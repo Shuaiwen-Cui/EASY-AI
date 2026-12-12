@@ -146,8 +146,14 @@ function diagrams() {
     data.forEach((o) => {
       line += dot(X(o.recall), Y(o.precision), 3.5, teal);
     });
-    if (c.precision !== null) line += dot(X(c.recall), Y(c.precision), 6.5, orange);
-    else line += text(w * 0.54, 61, tr("未选中，精确率无定义", "No matches · precision undefined"));
+    const selected = c.tp + c.fp;
+    if (selected) line += dot(X(c.recall), Y(c.precision), 6.5, orange);
+    const note = selected
+      ? tr(
+          `选中 ${selected} 张，找到 ${c.tp} 张猫照。精确率 ${c.tp}/${selected}，召回率 ${c.tp}/2。`,
+          `Selected ${selected} · With a cat ${c.tp} · Precision ${c.tp}/${selected} · Recall ${c.tp}/2`
+        )
+      : tr("没有选中照片，精确率分母为 0，暂不画橙点。", "No picks. Precision is undefined, so the orange point is hidden.");
     return (
       '<div class="confusion">' +
       svg(
@@ -166,7 +172,8 @@ function diagrams() {
         ["F1", fmt((2 * c.tp) / (2 * c.tp + c.fp + c.fn), 3)],
         [tr("代价", "Cost"), c.cost]
       ) +
-      svg(w, 130, tr("不同阈值的 PR 工作点", "Precision and recall at distinct thresholds"), line)
+      svg(w, 130, tr("不同阈值的 PR 工作点", "Precision and recall at distinct thresholds"), line) +
+      `<div class="step-note">${note}</div>`
     );
   }
   function distribution(mu, _, w) {
@@ -272,8 +279,30 @@ function diagrams() {
         );
       })
       .join("");
+    // A negative value reverses the contribution without changing its probability.
+    const limit = Math.max(1, Math.ceil(Math.max(...a.parts.map(Math.abs))));
+    const guide =
+      k === 3
+        ? tr(
+            `贡献 = 权重 × 值。中线为 0，左端 −${limit}，右端 +${limit}。`,
+            `Term = weight × value. Center 0, left −${limit}, right +${limit}.`
+          )
+        : k === 2
+          ? tr("权重从 0 到 100%，四项相加为 1。", "Weights run from 0 to 100% and sum to 1.")
+          : "";
     const bars = a.weights
       .map((p, i) => {
+        if (k === 3) {
+          const term = a.parts[i],
+            extent = (50 * Math.abs(term)) / limit,
+            left = term < 0 ? 50 - extent : 50,
+            color = term < 0 ? "var(--a-tan)" : teal;
+          return `<div><small>${tokens[i]}</small>
+            <span aria-hidden="true" style="position:relative">
+              <i style="margin-left:${left}%;width:${extent}%;background:${color}"></i>
+              <i style="position:absolute;left:50%;top:-.15rem;height:.72rem;width:1px;background:currentColor"></i>
+            </span><b>${fmt(term, 3)}</b></div>`;
+        }
         const score = `(${a.q.join(", ")}) · (${a.keys[i].join(", ")}) / √2`;
         const mask =
           flag && i === 3
@@ -290,7 +319,8 @@ function diagrams() {
       })
       .join("");
     return `<div class="attn"><strong>${k + 1} / 4　${stages[k]}</strong>
-      <div class="heat">${heads}${rows}</div><div class="bars ${k < 2 ? "working" : ""}">${bars}</div>
+      <div class="heat">${heads}${rows}</div>${guide ? `<small>${guide}</small>` : ""}
+      <div class="bars ${k < 2 ? "working" : ""}">${bars}</div>
       <div class="step-note">V = [${a.values.join(", ")}]　 ${tr("输出", "Output")} = ${k === 3 ? fmt(a.output, 3) : "?"}</div></div>`;
   }
   function windows(s, _, w) {

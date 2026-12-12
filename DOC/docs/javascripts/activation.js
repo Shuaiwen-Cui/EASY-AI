@@ -1,8 +1,17 @@
 // Single-point comparison. The shared player drives all four plots.
+function activationValue(value, number) {
+  if (value === 0) return "0";
+  // Preserve the sign and at least three significant digits near a stationary point.
+  const places = Math.max(4, 2 - Math.floor(Math.log10(Math.abs(value))));
+  return places <= 6 ? number(value, places) : value.toExponential(2).replaceAll("-", "−");
+}
+if (typeof module !== "undefined") module.exports = { activationValue };
+
 function activationPlots(root, tr, number) {
   const words = {
     output: tr("输出", "Output"),
     slope: tr("斜率", "Slope"),
+    gradient: tr("传回输入的梯度", "Input gradient"),
     undefined: tr("不可导", "undefined"),
   };
   function graph(panel, [name, f, derivative], words) {
@@ -18,7 +27,7 @@ function activationPlots(root, tr, number) {
       ' <b></b></span></div></div><svg role="img"></svg>';
     const backLabel = document.createElement("div");
     backLabel.className = "back-label";
-    backLabel.innerHTML = tr("传回输入的梯度", "Input gradient") + "　<b></b>";
+    backLabel.innerHTML = words.gradient + "　<b></b>";
     panel.append(backLabel);
     const back = backLabel.querySelector("b");
     const svg = panel.querySelector("svg");
@@ -79,9 +88,9 @@ function activationPlots(root, tr, number) {
       update(x, upstream) {
         const y = f(x),
           m = derivative(x);
-        output.textContent = number(y);
-        slope.textContent = m === null ? words.undefined : number(m);
-        back.textContent = m === null ? "—" : number(m * upstream);
+        output.textContent = activationValue(y, number);
+        slope.textContent = m === null ? words.undefined : activationValue(m, number);
+        back.textContent = m === null ? "—" : activationValue(m * upstream, number);
         svg.setAttribute(
           "aria-label",
           [
@@ -89,6 +98,7 @@ function activationPlots(root, tr, number) {
             "x=" + x,
             words.output + " " + output.textContent,
             words.slope + " " + slope.textContent,
+            words.gradient + " " + back.textContent,
           ].join(", ")
         );
         if (transform) transform(x, y, m);

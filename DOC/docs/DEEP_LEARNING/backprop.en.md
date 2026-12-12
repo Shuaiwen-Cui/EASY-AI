@@ -25,7 +25,12 @@ Raise the weight from 0.75 to 0.76. A forward pass gives $z=a=0.52$ and loss $0.
 
 Choose **0 · ReLU**. Now $z=-1$ and loss is 0.5. The local slope is zero, so the product vanishes. Change only the activation to **0 · LeakyReLU**. With slope 0.1 on the negative side, the output becomes −0.1. Loss increases to 0.605, but the weight now receives a gradient of −0.22.
 
-Suppose the bias could also move. For $z=wx+b$, the local derivative $\partial z/\partial b=1$. Under the original settings the bias gradient is −0.5 and the weight gradient is −1. Both calculations reuse the loss gradient at $z$ and differ only in their last factor. Reuse like this saves work during backpropagation.
+Suppose the bias could also move. For $z=wx+b$, the local derivatives are $\partial z/\partial b=1$ and $\partial z/\partial w=x=2$. Look at $\partial L/\partial z$ in the diagram. The bias receives this number and the weight receives twice as much.
+
+- Stay on **0 · LeakyReLU**. The gradient at $z$ is $(-0.1-1)\times0.1=-0.11$, giving a bias gradient of −0.11 and a weight gradient of −0.22.
+- Switch back to **0.75 · ReLU**. The gradient at $z$ returns to −0.5, giving a bias gradient of −0.5 and a weight gradient of −1.
+
+Both calculations reuse the loss gradient at $z$ and differ only in their last factor. Reuse like this saves work during backpropagation.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>Raise the weight from 0.75 to 1.5. With ReLU, which way does gradient descent move it?</strong>

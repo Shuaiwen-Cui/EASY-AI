@@ -35,9 +35,11 @@ $$
 f'(-2)\approx 0.1192 - 2\times 0.1192 \times 0.8808 \approx -0.0908
 $$
 
-Increasing the input slightly reduces the SiLU output here. With a negative upstream gradient, that reduction raises the loss. The input gradient is positive, about **+0.182**. ReLU is flat at the same input, so this path passes back zero.
+Increasing the input slightly reduces the SiLU output here. With a negative upstream gradient, that reduction raises the loss. The input gradient is positive, about **+0.1816**. ReLU is flat at the same input, so this path passes back zero.
 
 At −2, switch $g$ to zero. Points and tangents stay put while all four input gradients become zero. Each slope depends on the activation and input. The later calculation determines how sensitive the loss is to that output.
+
+Set $g$ back to −2 and move to $x=-1.28$. Use the arrow keys for fine adjustments. The SiLU tangent looks almost horizontal, yet its slope is about −0.000334 and the input gradient is about +0.000668. Move one step right to −1.27. The slope turns positive and the input gradient turns negative. Rounding the first slope to three decimal places would disguise it as zero.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>Try a new point. What does SiLU pass back at x = 0 with g = −2?</strong>

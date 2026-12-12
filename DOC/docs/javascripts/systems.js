@@ -175,6 +175,20 @@ function systemsLabs({ tr, fmt }) {
       span = d * 6 + 64;
     const left = bfs[Math.min(k, bfs.length - 1)],
       right = heur ? astar[Math.min(k, astar.length - 1)] : left;
+    // The SVG is a single accessible image, so describe this frame in its name.
+    const describe = (name, state) => {
+      if (!state.seen.length)
+        return tr(`${name} 从 S 出发，尚未取出格子。`, `${name} starts at S. No cells popped yet.`);
+      const row = Math.floor(state.v / 8) + 1,
+        col = (state.v % 8) + 1,
+        status = state.route.length
+          ? tr("已到达终点", "goal reached")
+          : tr("尚未到达终点", "still searching");
+      return tr(
+        `${name} 已取出 ${state.seen.length} 格，当前在第 ${row} 行第 ${col} 列，代价 ${state.d}，${status}。`,
+        `${name} popped ${state.seen.length} cell${state.seen.length === 1 ? "" : "s"}. Row ${row}, column ${col}, cost ${state.d}, ${status}.`
+      );
+    };
     let g = "";
     [left, right].forEach((state, idx) => {
       const dx = (zone - d * 8) / 2 + (narrow ? 0 : idx * zone),
@@ -214,7 +228,7 @@ function systemsLabs({ tr, fmt }) {
     return plot(
       w,
       narrow ? 2 * span : span,
-      tr("两种搜索逐步取出的格子", "Grid cells popped by two searches"),
+      describe("BFS", left) + " " + describe(heur ? "A*" : "A* (h = 0)", right),
       g,
       tr(
         "青点待取 · 紫格已取 · 橙色为当前格或最终路径",
@@ -326,6 +340,7 @@ function systemsLabs({ tr, fmt }) {
     for (let t = 0; t <= 14; t += 2) {
       g += line(X(t), 41, X(t), 207) + text(X(t), 224, t);
     }
+    g += line(X(cut), 34, X(cut), 207, purple, true, 2) + text(X(cut), 28, "t = " + cut, purple);
     let naive, available;
     [
       [1, 2, 4],
@@ -337,23 +352,26 @@ function systemsLabs({ tr, fmt }) {
         c = t > cut ? ink : a > cut ? amber : teal;
       if (t <= cut) naive = v;
       if (a <= cut) available = v;
-      g +=
-        text(10, y + 4, "x=" + v, c, "start", true) +
-        line(X(t), y, X(a), y, c, false, 3) +
-        dot(X(t), y, 5, c);
+      g += text(10, y + 4, "x=" + v, c, "start", true) + line(X(t), y, X(a), y, c, false, 3);
       g += `<path d="M${X(a)} ${y - 7}l7 7 -7 7 -7 -7z" stroke="${c}" stroke-width="2" fill="var(--md-default-bg-color)"/>`;
+      g += dot(X(t), y, t === a ? 2.5 : 5, c);
+      if (a === cut) g += rect(X(a) - 9, y - 23, 18, 14, "var(--md-default-bg-color)");
       g += text(X(a), y - 12, a, c);
     });
-    g += line(X(cut), 34, X(cut), 207, purple, true, 2) + text(X(cut), 28, "t = " + cut, purple);
     return plot(
       w,
       234,
       tr("预测时刻能看到哪些关卡的成绩", "Scores available at prediction time"),
       g,
-      tr(
-        `9 分在第 ${7 + delay} 分钟公布，${available === 9 ? "已可见" : "预测时还看不到"}`,
-        `Score 9 appears at minute ${7 + delay}, ${available === 9 ? "in time" : "too late"}`
-      ),
+      delay === 0
+        ? tr(
+            "第 7 分钟结束就公布了 9 分。圆点在菱形内，表示同时发生。",
+            "The round ends and the 9 appears at minute 7. The dot inside the diamond marks a tie."
+          )
+        : tr(
+            `9 分在第 ${7 + delay} 分钟公布，${available === 9 ? "已可见" : "预测时还看不到"}`,
+            `Score 9 appears at minute ${7 + delay}, ${available === 9 ? "in time" : "too late"}`
+          ),
       [
         [tr("只看结束时间", "Round end only"), naive],
         [tr("当时可见", "Visible then"), available],
@@ -531,7 +549,7 @@ function systemsLabs({ tr, fmt }) {
     },
     b34: {
       options: {
-        ...series(0, 6, 0, 0.95, [1, 2, 4]),
+        ...series(0, 6, 2, 0.95, [0, 1, 2, 4]),
         label: tr("延迟", "Delay"),
         choice: tr("预测时刻", "Predict at"),
         choices: [

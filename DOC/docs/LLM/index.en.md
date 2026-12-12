@@ -32,11 +32,13 @@ The masked weights round to $[0.306,0.074,0.620,0]$. Multiplying the rounded num
 
 ## Does the token with 62% of the weight supply most of the output?
 
-Compare the last two columns. “Chasing” contributes about $0.620\times1=0.620$. “Cat” has only about 0.306 of the weight but its value is 2, so it contributes about 0.612, nearly as much. “Is” receives some weight and supplies zero because its value is zero. Removing it can still change the other shares through normalization.
+Pause at step 3. The four bars show probabilities. At step 4 they switch to each token's **contribution** $p_iv_i$. Zero is in the middle. Positive terms extend right and negative terms extend left. All four bars share a scale in each frame. Check its endpoints when you change the mask.
+
+“Chasing” has value 1 and contributes about 0.620. “Cat” has weight 0.305695 and value 2, giving **0.611** when we multiply before rounding to three decimals. The two contributions are almost equal. “Is” gets some weight but has value zero, so its contribution bar disappears. It still participates in normalization. Removing it changes the other shares.
 
 ## Test the causal boundary
 
-Keep the query and keys fixed. With masking on, changing the fourth value from 9 to −9 leaves the output at 1.231. Turn masking off and repeat. The output moves from 6.812 to −6.118. For a fixed mask, the weights stay the same when you edit only the value.
+Keep the query and keys fixed. With masking on, changing the fourth value from 9 to −9 leaves the output at 1.231. Turn masking off and repeat. The output moves from 6.812 to −6.118. “Ball” still has about 71.8% of the weight at step 3, yet at step 4 its contribution flips from 6.465 on the right to −6.465 on the left. **The weight controls the share. The value supplies the content and its sign.**
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>If we first apply softmax to all four scores, can we just set weight four to zero?</strong>
@@ -50,6 +52,8 @@ Keep the query and keys fixed. With masking on, changing the fourth value from 9
 Each **row asks a question**. Each column is a key it might read. Set each query equal to the corresponding key for this example, preserving row three above. Teal highlights the active row. Darker cells carry more weight and crosses mark blocked positions. Watch the upper right as you turn masking off.
 
 <div data-ai-demo="b29" data-autoplay="true"></div>
+
+Set the query to position 4. The second column shows $<0.01$ because “is” has a tiny positive weight, about 0.000791. The row below rounds it to 0.001. Only a cross denotes a masked position.
 
 Actual heads use three learned [matrix products](../FOUNDATIONS/index.md), $Q=XW_Q$, $K=XW_K$, $V=XW_V$. With four positions and two key coordinates per head, $QK^\top$ has shape $4\times4$. Normalize each row independently. Two heads with three value coordinates each produce two $4\times3$ outputs. Concatenate features into $4\times6$ and mix them with an output projection. The token count stays four.
 

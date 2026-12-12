@@ -154,6 +154,15 @@ function classicalLabs({ tr, fmt }) {
         } else g += label(152, 44, tr("未选中，精确率未定义", "No matches · undefined precision"));
         return panel(pr ? "PR" : "ROC", g);
       }
+      // On a full ROC axis 0 → 1/98 is only 2.5 SVG units. Separate the
+      // first three attainable rates so the marker cannot obscure a neighbor.
+      const zoom = [0, 1, 2].map((i) => {
+        const here = now.fp === i * mult;
+        const color = here ? amber : "currentColor";
+        return `<span aria-current="${here}" style="color:${color};font-weight:${here ? 700 : 400}">
+          <span style="display:block" aria-hidden="true">${here ? "◆" : "○"}</span>
+          ${fmt(100 * i / 98, 2)}%</span>`;
+      }).join("");
       return pair(
         chart(false),
         chart(true),
@@ -163,7 +172,13 @@ function classicalLabs({ tr, fmt }) {
           tr("认错猫 ", "False matches ") +
           now.fp +
           " / " +
-          98 * mult,
+          98 * mult +
+          '<div style="margin-top:.26rem;font-size:.68rem">' +
+          (now.fp > 2 * mult
+            ? tr("当前误选率超出放大范围", "Current false positive rate exceeds this range")
+            : tr("误选率放大至两位小数 · ◆ 当前值", "False positive rate to two decimals · ◆ current")) +
+          '</div><div style="display:grid;grid-template-columns:repeat(3,1fr);max-width:18rem;margin:auto;line-height:1.3">' +
+          zoom + "</div>",
         ["FPR", pct(now.f)],
         [tr("召回率", "Recall"), pct(now.r)],
         [tr("精确率", "Precision"), pct(now.p)],
@@ -296,18 +311,26 @@ function classicalLabs({ tr, fmt }) {
         return impurity(data) - (i * impurity(data.slice(0, i)) + (8 - i) * impurity(data.slice(i))) / 8;
       }
       const X = (i) => 27 + 35 * i;
+      const piece = (x, y, value, r) => value
+        ? box(x - r, y - r, 2 * r, 2 * r, teal)
+        : dot(x, y, purple, r);
+      const children = [data.slice(0, n), data.slice(n)];
+      const counts = children.map((child) => {
+        const ones = sum(child);
+        return "(" + (child.length - ones) + ", " + ones + ")";
+      });
       let g = label(150, 15, "x ≤ " + (n + 0.5) + " ?") + line(X(n - 0.5), 23, X(n - 0.5), 72, amber, 2.5);
       data.forEach((v, i) => {
-        g += dot(X(i), 38, v ? teal : purple, 8) + label(X(i), 65, i + 1);
+        g += piece(X(i), 38, v, 8) + label(X(i), 65, i + 1);
       });
-      [data.slice(0, n), data.slice(n)].forEach((child, i) => {
+      children.forEach((child, i) => {
         const x = 75 + i * 150,
           start = i ? n : 0;
         g +=
           line(X(start), 74, X(start + child.length - 1), 74, ink, 1.3) +
           line(X(start + (child.length - 1) / 2), 74, x, 102, ink, 1.3);
         child.forEach((v, j) => {
-          g += dot(x + (j - (child.length - 1) / 2) * 18, 114, v ? teal : purple, 7);
+          g += piece(x + (j - (child.length - 1) / 2) * 18, 114, v, 7);
         });
         g += label(x, 143, child.length + "/8") + label(x, 164, "I = " + fmt(impurity(child)));
       });
@@ -321,9 +344,12 @@ function classicalLabs({ tr, fmt }) {
           label(x, y - 6, fmt(gain(i), 2));
       }
       return pair(
-        panel(tr("按特征值分成两组", "Split by feature value"), g),
+        panel(tr("左 ", "Left ") + counts[0] + tr(" · 右 ", " · Right ") + counts[1], g),
         panel(tr("各切分点带来的下降量", "Impurity reduction by cut"), h),
-        tr("子节点按样本数加权，再与父节点比较。", "Weight child impurities by their sample counts."),
+        tr(
+          "括号内依次为 0 类圆形、1 类方形的数量。按样本数给两组加权。",
+          "Each pair counts circles (class 0), then squares (class 1). Weight each group by its size.",
+        ),
         [tr("父节点", "Parent"), fmt(impurity(data))],
         [tr("加权平均", "Weighted"), fmt(impurity(data) - gain(n))],
         [tr("下降量", "Gain"), fmt(gain(n))],
@@ -357,7 +383,7 @@ function classicalLabs({ tr, fmt }) {
             error = sum(bag.map((i) => (f[i] - y[i]) ** 2));
           if (error < best) {
             best = error;
-            result = f;
+            result = { prediction: f, cut: cut + 1 };
           }
         }
         return result;
@@ -373,15 +399,17 @@ function classicalLabs({ tr, fmt }) {
         boost = ids.map(() => 0),
         last,
         increment,
+        bagCut,
+        boostCut,
         base;
       for (let i = 0; i < n; i++) {
-        last = stump(targets, bags[i]);
+        ({ prediction: last, cut: bagCut } = stump(targets, bags[i]));
         bag = ids.map((j) => (bag[j] * i + last[j]) / (i + 1));
         base = boost;
-        increment = stump(
+        ({ prediction: increment, cut: boostCut } = stump(
           targets.map((y, j) => y - base[j]),
           ids,
-        );
+        ));
         boost = base.map((y, j) => y + eta * increment[j]);
       }
       function plot(pred, isBoost) {
@@ -412,10 +440,11 @@ function classicalLabs({ tr, fmt }) {
       return pair(
         plot(bag, false),
         plot(boost, true),
-        tr("本轮抽到的行号 ", "This bootstrap sample ") +
+        tr("装袋抽到行号 ", "Bagging draws ") +
           bags[n - 1].map((i) => i + 1).join(" · ") +
-          "　|　" +
-          tr("残差树预测 ", "Residual tree ") +
+          tr("，切在 ", ", cut at ") + bagCut +
+          tr("。<br>残差树切在 ", ".<br>Residual tree cuts at ") + boostCut +
+          tr("，预测 ", ", predicts ") +
           increment.map((x) => fmt(x, 2)).join(" / "),
         ["Bagging MSE", mse(bag)],
         ["Boosting MSE", mse(boost)],
@@ -526,6 +555,7 @@ function classicalLabs({ tr, fmt }) {
         g += dot(X(s * a), 143, c);
       }
       const p = right(x);
+      const height = (y) => y > 0 && y < 0.00005 ? "&lt; 0.0001" : fmt(y, 4);
       let h =
         line(X(-3), 143, X(3), 143) + line(X(-3), 83, X(3), 83, grid, 1, true) + line(X(-3), 23, X(3), 23);
       h +=
@@ -546,8 +576,8 @@ function classicalLabs({ tr, fmt }) {
         panel(tr("两条加权密度曲线", "Weighted densities"), g),
         panel(tr("属于右组的概率", "Right membership"), h),
         tr("用青色曲线的高度除以两个高度之和。", "Divide the teal height by the sum of both heights."),
-        [tr("左组密度 × ½", "Left × ½"), fmt(density(x, -a), 4)],
-        [tr("右组密度 × ½", "Right × ½"), fmt(density(x, a), 4)],
+        [tr("左组密度 × ½", "Left × ½"), height(density(x, -a))],
+        [tr("右组密度 × ½", "Right × ½"), height(density(x, a))],
         [tr("右组责任度", "Right share"), p < 0.0005 ? "&lt; 0.05%" : p > 0.9995 ? "&gt; 99.95%" : pct(p)],
       );
     },

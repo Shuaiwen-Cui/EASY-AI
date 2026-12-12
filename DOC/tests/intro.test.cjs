@@ -59,3 +59,45 @@ test("refitting, stable logits and attention heatmap", () => {
   assert.equal((read("b29", 4, true).match(/×/g) || []).length, 6);
   assert.equal((read("b29", 4, false).match(/×/g) || []).length, 0);
 });
+
+test("decision threshold moves with consequences, including every tie", () => {
+  for (const cost of [2, 5, 10]) {
+    for (let p = 0; p <= 100; p++) {
+      const choice = p === 100 / cost ? "Tie" : p > 100 / cost ? "Bring in" : "Wait";
+      const display = read("b01a", p, cost);
+      assert.ok(display.includes("Tie at " + 100 / cost + "%"));
+      assert.ok(display.includes("Choice " + choice));
+    }
+  }
+});
+
+test("turning a fixed-length step separates linear prediction from actual loss", () => {
+  const d = (degrees, step) => read("b06a", degrees, step).replaceAll("-0.000", "0.000");
+  assert.match(d(0, 0.5), /Linear Δ -3.162 Quadratic 0.700 Actual Δ -2.462/);
+  assert.match(d(0, 2.5), /Linear Δ -15.811 Quadratic 17.500 Actual Δ 1.689/);
+  assert.match(d(90, 0.5), /Linear Δ 0.000 Quadratic 0.300 Actual Δ 0.300/);
+  assert.match(d(90, 0.1), /Linear Δ 0.000 Quadratic 0.012 Actual Δ 0.012/);
+  for (const step of [0.1, 0.5, 2.5]) {
+    for (let turn = 0; turn <= 360; turn++) {
+      const values = d(turn, step).match(/Linear Δ ([-.\d]+) Quadratic ([-.\d]+) Actual Δ ([-.\d]+)/);
+      const [linear, quadratic, actual] = values.slice(1).map(Number);
+      const predicted = -Math.sqrt(40) * step * Math.cos(turn * Math.PI / 180);
+      assert.ok(Math.abs(linear - predicted) < 0.000501);
+      assert.ok(Math.abs(linear + quadratic - actual) < 0.0011);
+      assert.ok(quadratic >= step * step - 0.00051 && quadratic <= 3 * step * step + 0.00051);
+    }
+  }
+});
+
+test("a test value of 20 shifts the scale only when it leaks into the fit", () => {
+  assert.match(read("b03", 20), /z\(4\) = 0.000.*σ = 7.071.*μ = 8.00.*z\(4\) = -0.566/);
+});
+
+test("a secant stays above the horizontal tick labels even when h tends to zero", () => {
+  for (const k of [1, 10, 50, 99, 100]) {
+    const html = labs.b06.draw(k, 0, 320);
+    const lines = [...html.matchAll(/<line [^>]+y2="([^"]+)"[^>]+stroke-dasharray="6 3"/g)];
+    assert.equal(lines.length, 2);
+    for (const [, y] of lines) assert.ok(Number(y) <= 192.01);
+  }
+});

@@ -35,16 +35,20 @@ const NeuralMath = (() => {
         g += delta;
       }
       if (part === 4) w -= 0.5 * g;
-      records.push({ w, g, old, delta, loss, y, part });
+      // Compare the same batch before and after the step, without accumulating another gradient.
+      const lossAfter = part === 4 ? (w - y) ** 2 / 2 : null;
+      records.push({ w, g, old, delta, loss, lossAfter, y, part });
     }
     return records;
   }
-  function optimize(steps, eta, method) {
+  const rateAt = (schedule, step) => (schedule === "half" ? (step < 2 ? 0.1 : 0.05) : schedule);
+  function optimize(steps, schedule, method) {
     let xy = [2, 1],
       m = [0, 0],
       v = [0, 0];
     const path = [xy];
     for (let k = 1; k <= steps; k++) {
+      const eta = rateAt(schedule, k);
       xy = xy.map((x, i) => {
         const g = (i === 0 ? 1 : 16) * x;
         if (method === "sgd") return x - eta * g;
@@ -115,9 +119,9 @@ const NeuralMath = (() => {
     }
     return path;
   }
-  return { xor, training, optimize, loss, norm, conv, pool, memory };
+  return { xor, training, rateAt, optimize, loss, norm, conv, pool, memory };
 })();
-if (typeof module !== "undefined") module.exports = NeuralMath;
+if (typeof module !== "undefined") module.exports = { ...NeuralMath, neuralLabs };
 
 function neuralLabs({ tr, fmt }) {
   const violet = "var(--a-line)",
@@ -164,7 +168,7 @@ function neuralLabs({ tr, fmt }) {
   }
   function xor(percent, nonlinear, w) {
     const entries = NeuralMath.xor(percent / 100, nonlinear);
-    const X = (x) => 32 + (x * (w - 66)) / 2,
+    const X = (x) => 42 + (x * (w - 76)) / 2,
       Y = (y) => (nonlinear ? 171 - 136 * y : 119 - 84 * y);
     let g = "";
     for (let j = 0; j <= 2; j++) g += line(X(j), 19, X(j), 209) + text(X(j), 225, j);
@@ -186,17 +190,22 @@ function neuralLabs({ tr, fmt }) {
       g += positive ? dot(x, y, c, 7) : rect(x - 6, y - 6, 12, 12, c, 1);
     }
     if (percent === 100) g += text(X(1) + 13, Y(0) - 12, "×2", teal, "start");
-    const n = entries.filter((p) => p.score > 0.5 === p.positive).length;
+    const errors = entries.filter((p) => p.score > 0.5 !== p.positive);
+    const status = errors.length
+      ? tr("误判输入 ", "Misclassified inputs ") + errors.map(({ a, b }) => `(${a},${b})`).join(", ")
+      : tr("全部正确", "All correct");
     return (
       note(tr("青圆 = 1　紫方 = 0　橙圈 = 误判", "Teal dot = 1 · Purple square = 0 · Ring = wrong")) +
       svg(
         w,
         249,
-        tr("虚线下方预测 1，虚线上及上方预测 0", "Predict one below the dashed line and zero elsewhere"),
+        tr("虚线下方预测 1，虚线上及上方预测 0。", "Predict one below the dashed line and zero elsewhere. ") +
+          status,
         g
       ) +
       readings([
-        [tr("正确", "Correct"), n + "/4"],
+        [tr("正确", "Correct"), entries.length - errors.length + "/4"],
+        ["(0,0) · u−2v", fmt(entries[0].score, 2)],
         ["(0,1) · u−2v", fmt(entries[2].score, 2)],
         ["(1,1) · u−2v", fmt(entries[3].score, 2)],
       ])
@@ -213,16 +222,22 @@ function neuralLabs({ tr, fmt }) {
     const strip = titles
       .map((s, i) => `<div class="node ${i === part ? "current" : ""}">${s}</div>`)
       .join("");
-    const fields = tr(["权重 w", "损失 L", "新增梯度", "梯度缓存"], ["Weight", "Loss", "New grad", "Buffer"]);
+    const fields = tr(
+      ["权重 w", "更新前 L", "新增梯度", "梯度缓存"],
+      ["Weight", "L before", "New grad", "Buffer"]
+    );
     const lane = (state, clear) => {
       const c = clear ? teal : orange;
       const body = [state.w, state.loss, state.delta, state.g]
         .map(
           (v, i) =>
-            `<div class="node"><span>${fields[i]}</span><b style="color:${c}">${v === null ? "·" : fmt(v, 2)}</b></div>`
+            `<div class="node"><span>${fields[i]}</span><b style="color:${c}">${v === null ? "·" : fmt(v, i === 1 ? 3 : 2)}</b></div>`
         )
         .join("");
-      return `<b style="color:${c}">${clear ? tr("每批清零", "Reset every batch") : tr("漏掉清零", "Skip reset")}</b><div>${body}</div>`;
+      const name = clear ? tr("每批清零", "Reset every batch") : tr("漏掉清零", "Skip reset");
+      const comparison =
+        state.lossAfter === null ? "" : tr(" · 更新后 L = ", " · L after = ") + fmt(state.lossAfter, 3);
+      return `<b style="color:${c}">${name}${comparison}</b><div>${body}</div>`;
     };
     let g = "";
     const X = (x) => 23 + ((x + 1) * (w - 46)) / 4;
@@ -248,7 +263,7 @@ function neuralLabs({ tr, fmt }) {
       `<div class="chain"><div style="grid-template-columns:repeat(5,1fr);font-size:.60rem">${strip}</div>${lane(a, true)}${lane(b, false)}${svg(w, 90, tr("两种训练流程的权重位置", "Weight on each training path"), g)}${note(notes[part])}</div>`
     );
   }
-  function optimize(k, eta, w) {
+  function optimize(k, schedule, w) {
     const X = (x) => 31 + ((x + 1.55) * (w - 56)) / 3.95,
       Y = (y) => 137 - 89 * y;
     let g = "";
@@ -259,12 +274,19 @@ function neuralLabs({ tr, fmt }) {
       g += `<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${X(r) - X(0)}" ry="${(89 * r) / 4}" stroke="${violet}" stroke-opacity=".22" fill="none" />`;
     g += text(w - 13, 130, "x") + text(X(0) + 11, 18, "y") + dot(X(0), Y(0), ink, 3);
     const losses = [];
+    let momentum;
     [
       ["sgd", "SGD", violet],
       ["momentum", "Momentum", teal],
       ["adam", "AdamW", orange],
     ].forEach(([method, name, c], i) => {
-      const path = NeuralMath.optimize(k, eta, method);
+      const path = NeuralMath.optimize(k, schedule, method);
+      if (method === "momentum") {
+        const eta = NeuralMath.rateAt(schedule, k);
+        const y = path[k][1];
+        const velocity = k ? (path[k - 1][1] - y) / eta : 0;
+        momentum = `Momentum · η = ${k ? eta : "—"} · v<sub>y</sub> = ${fmt(velocity)} · y = ${fmt(y)}`;
+      }
       g += trace(
         path.map(([x, y]) => [X(x), Y(y)]),
         c,
@@ -274,6 +296,7 @@ function neuralLabs({ tr, fmt }) {
       losses.push([name, fmt(NeuralMath.loss(path.at(-1)), 4), c]);
     });
     return (
+      note(momentum) +
       svg(w, 276, tr("同一狭长谷底上的三条优化路径", "Three paths along the same elongated valley"), g) +
       note(tr("当前位置的损失 L", "Current loss L")) +
       readings(losses)
@@ -335,8 +358,8 @@ function neuralLabs({ tr, fmt }) {
       note(tr("紫框是目标，青色格一起计算统计量", "Purple outline = target · Teal = values used")) +
       svg(w, 132, tr("比较沿列与沿行归一化", "Compare column and row normalization"), g) +
       readings([
-        ["μ", fmt(mu, 2)],
-        ["σ²", fmt(variance, 2)],
+        ["μ", fmt(mu, 4)],
+        ["σ²", variance > 0 && variance < 0.001 ? variance.toExponential(2) : fmt(variance, 4)],
         ["A₁", fmt(output, 3), violet],
       ])
     );
@@ -572,6 +595,7 @@ function neuralLabs({ tr, fmt }) {
           [0.1, 0.1],
           [0.05, 0.05],
           [0.12, 0.12],
+          ["0.1 → 0.05 (k ≥ 2)", "half"],
         ],
         "k",
         0,
@@ -596,13 +620,14 @@ function neuralLabs({ tr, fmt }) {
     },
     b24a: {
       options: {
-        min: 1,
+        min: 0,
         max: 9,
-        step: 1,
+        step: 0.001,
+        display: String,
         initial: 3,
         label: "B₁",
         speed: 1.8,
-        stops: [1, 3, 9],
+        stops: [0, 1, 1.001, 3, 9],
         choice: tr("归一化", "Normalize"),
         choices: [
           ["BatchNorm", "bn"],

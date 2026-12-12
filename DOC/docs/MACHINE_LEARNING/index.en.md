@@ -34,7 +34,11 @@ $$
 \text{Recall}=\frac{TP}{TP+FN}
 $$
 
-Precision asks how many picks show cats. Read the first column of the confusion matrix. Recall asks how many cat photos were found. Read the first row. At 0.95 there are no picks, so precision is undefined and shown as a dash. Each teal point represents a possible set of picks. Orange marks the current choice. Lowering the threshold keeps every earlier pick, so recall cannot fall. Precision depends on whether the new picks contain cats.
+Precision asks what fraction of picks show cats. Read the “Picked” column in the confusion matrix. Recall asks what fraction of cat photos were found. Read the “Cat” row.
+
+The lower plot puts recall on the horizontal axis and precision on the vertical axis. Teal points show possible selections. Orange marks the current one. At **0.95** the filter picks nothing. Recall is $0/2=0$, but precision would require $0/0$. It is undefined, so the readout shows a dash and the orange marker disappears. Lower the cutoff to **0.85** and compare the two fractions below the plot. The marker appears at $(1/2,1)$.
+
+At **0.75**, the extra photo has no cat. Recall stays at $1/2$ while precision drops from $1/1$ to $1/2$. Lowering the cutoff keeps every earlier pick, so recall cannot fall. Precision depends on whether the new picks contain cats.
 
 ## Price the mistakes
 

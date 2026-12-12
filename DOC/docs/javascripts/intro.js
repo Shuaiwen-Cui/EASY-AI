@@ -125,6 +125,38 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
+  const b01a = {
+    options: {
+      label: t("大雨概率", "Rain chance"), min: 0, max: 100, initial: 30, step: 1,
+      speed: 12, stops: [10, 20, 30, 50], display: (x) => x + "%",
+      choice: t("淋湿扣分", "Wet cost"), choices: [["5", 5], ["2", 2], ["10", 10]],
+    },
+    draw(percent, cost, w) {
+      // Compare in units of one hundredth of a point so the tie is exact.
+      const wait = percent * cost;
+      const cutoff = 100 / cost;
+      const action = wait < 100 ? t("等待", "Wait") : wait === 100 ? t("平手", "Tie") : t("收衣服", "Bring in");
+      const X = (p) => 29 + (w - 58) * p / 100;
+      const Y = (loss) => 210 - 154 * loss / cost;
+      let g = txt(14, 19, t("平均扣分", "Mean cost"), "start", K, true)
+        + txt(w-13, 19, t("交点 ", "Tie at ") + cutoff + "%", "end", K, true);
+      for (const i of [0, 1, cost]) g += line(25,Y(i),w-20,Y(i)) + txt(21,Y(i)+4,i,"end");
+      for (const i of [0, 25, 50, 75, 100]) g += txt(X(i),229,i + "%");
+      g += line(X(cutoff),Y(1),X(cutoff),210,K,1,"2 3")
+        + line(X(0),Y(1),X(100),Y(1),V,2.5)
+        + line(X(0),Y(0),X(100),Y(cost),T,2.5,"6 3")
+        + dot(X(cutoff),Y(1),K,4)
+        + line(X(percent),38,X(percent),210,O,1.6)
+        + dot(X(percent),Y(1),V,6)
+        + dot(X(percent),Y(wait/100),T,wait===100?3.4:6);
+      const summary = t("平均扣分较少的选择", "Lower expected cost") + " · " + action;
+      return svg(w,242,t("实线收衣服，虚线等待。", "Solid for bringing in, dashed for waiting. ") + summary,g)
+        + stats([t("收衣服", "Bring in"), "1.00"], [t("等待", "Wait"), f(wait/100,2)],
+            [t("选择", "Choice"), action])
+        + note(t("等待", "Wait") + " · " + percent + "% × " + cost + " = " + f(wait/100,2)
+          + (wait===100?" = ":wait<100?" &lt; ":" &gt; ") + "1");
+    },
+  };
   function matrix(w, rows, blocks, indices) {
     const pad = 14,
       gap = 24,
@@ -213,9 +245,13 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       const a = [2, 4, 6],
         b = [...a, x],
         X = (v) => 22 + ((w - 44) * v) / 22;
-      const track = (data, y, label, c) => {
-        const mu = sum(data) / data.length,
-          sd = Math.sqrt(sum(data.map((v) => (v - mu) ** 2)) / data.length);
+      function scale(data) {
+        const mu = sum(data) / data.length;
+        const sd = Math.sqrt(sum(data.map((v) => (v - mu) ** 2)) / data.length);
+        return { mu, sd, z: (4 - mu)/sd };
+      }
+      const train = scale(a), joint = scale(b);
+      const track = ({ mu, sd, z }, y, label, c) => {
         return (
           txt(16, y - 36, label, "start", c, true) +
           txt(16, y + 45, "σ = " + f(sd, 3), "start", c) +
@@ -226,17 +262,18 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           dot(X(x), y, O, 6) +
           txt(X(x), y + 24, x, "middle", O, true) +
           line(X(mu), y - 21, X(mu), y + 10, c, 2.5) +
-          txt(w - 16, y + 45, "z(4) = " + f((4 - mu) / sd, 3), "end", c, true)
+          txt(w - 16, y + 45, "z(4) = " + f(z, 3), "end", c, true)
         );
       };
       return (
         svg(
           w,
           235,
-          t("测试值对训练均值的影响", "How the test value affects the training mean"),
-          track(a, 56, t("只用训练集", "Train only"), T) +
+          t("测试值对训练均值的影响。只用训练集时 z(4) 为零。合并时为 ",
+            "Training alone gives z(4) = 0. With test data it becomes ") + f(joint.z, 3),
+          track(train, 56, t("只用训练集", "Train only"), T) +
             line(12, 116, w - 12, 116) +
-            track(b, 175, t("提前看了测试集", "Train + test"), R)
+            track(joint, 175, t("提前看了测试集", "Train + test"), R)
         ) +
         note(
           t(
@@ -336,7 +373,9 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           true
         );
       return (
-        svg(w, 248, t("从相册中选出可能有猫的照片", "Filtering a photo album for cats"), g) +
+        svg(w, 248, t("有猫照片入选 ", "Cat photos picked ") + tp + " / " + pos
+          + t("，无猫照片入选 ", ". Other photos picked ") + fp + " / " + neg
+          + t("，入选后有猫的比例 ", ". Cats among picks ") + f(100*fraction,1) + "%", g) +
         note(
           t(
             "上条是整个相册，下条只看入选照片。两条各占 100%。",
@@ -383,9 +422,11 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
         [1, right, O],
       ]) {
         const u = a + dir * h,
-          v = a + dir;
+          // Keep the extended left secant above the tick labels at small h.
+          reach = !corner && dir < 0 ? Math.min(1, 1/m) : 1,
+          v = a + dir*reach;
         g +=
-          line(X(a), Y(F(a)), X(v), Y(F(a) + dir * m), c, 2.5, "6 3") +
+          line(X(a), Y(F(a)), X(v), Y(F(a) + dir * reach * m), c, 2.5, "6 3") +
           line(X(a), Y(F(a)), X(u), Y(F(a)), c) +
           line(X(u), Y(F(a)), X(u), Y(F(u)), c) +
           dot(X(u), Y(F(u)), c, 6);
@@ -406,6 +447,45 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           t("右侧", "Right") + "　(" + f(F(a + h), 4) + " − " + F(a) + ") / " + f(h, 2) + " = " + f(right, 2)
         )
       );
+    },
+  };
+  // Rotate the negative gradient. A step is measured in Euclidean units,
+  // keeping all directions comparable. Both axes use the same scale.
+  const b06a = {
+    options: {
+      label: t("转角", "Turn"), min: 0, max: 360, step: 1, initial: 0, speed: 38,
+      stops: [0,90,180,270], display: (x) => x + "°",
+      choice: t("步长", "Step length"), choices: [["0.5", 0.5], ["0.1", 0.1], ["2.5", 2.5]],
+    },
+    draw(angle, step, w) {
+      const a = angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      const u = (-c + 3*s) / Math.sqrt(10), v = (-3*c - s) / Math.sqrt(10);
+      const du = step*u, dv = step*v;
+      const predicted = 2*du + 6*dv;
+      const actual = (1+du)**2 + 3*(1+dv)**2 - 4;
+      const remainder = du**2 + 3*dv**2;
+      const h = Math.min(w, 370), scale = (h-50)/6;
+      const X = (x) => w/2 + (x-1)*scale;
+      const Y = (y) => h/2 - (y-1)*scale;
+      let g = "";
+      for (const level of [36, 25, 16, 9, 4, 1]) {
+        const color = level === 4 ? V : G;
+        g += `<ellipse cx="${X(0)}" cy="${Y(0)}" rx="${Math.sqrt(level)*scale}" ry="${Math.sqrt(level/3)*scale}" fill="${V}" fill-opacity=".035" stroke="${color}" stroke-width="${level === 4 ? 2.5 : 1.5}"/>`;
+      }
+      g += line(X(-2),Y(0),X(4),Y(0)) + line(X(0),Y(-2),X(0),Y(4))
+        + txt(X(4)+11,Y(0)+4,"u","middle",K,true) + txt(X(0),Y(4)-7,"v","middle",K,true)
+        + dot(X(0),Y(0),K,3.5) + txt(X(0)-9,Y(0)+15,"0")
+        + line(X(-1.4),Y(1.8),X(3.4),Y(.2),V,1.3,"4 3")
+        + `<circle cx="${X(1)}" cy="${Y(1)}" r="${step*scale}" stroke="${O}" stroke-dasharray="2 4" fill="none"/>`;
+      // A fixed-length dotted ray shows direction even for a very small step.
+      g += line(X(1),Y(1),X(1+2.7*u),Y(1+2.7*v),T,1.8,"3 4")
+        + line(X(1),Y(1),X(1+du),Y(1+dv),T,3.3)
+        + dot(X(1),Y(1),V,5.5) + dot(X(1+du),Y(1+dv),T,step < 0.2 ? 3.4 : 6);
+      const result = t("新位置", "New point") + " (" + f(1+du,3) + ", " + f(1+dv,3) + ")";
+      return svg(w,h,t("损失等高线，从 (1, 1) 出发。", "Loss contours from (1, 1). ") + result,g)
+        + stats([t("一阶估计", "Linear Δ"), f(predicted,3)],
+            [t("二次项", "Quadratic"), f(remainder,3)], [t("实际变化", "Actual Δ"), f(actual,3)])
+        + note(result + "　 L = " + f(actual+4,3));
     },
   };
   const b07 = {
@@ -526,10 +606,12 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
         g += txt(x + s / 2, 25, word) + txt(x0 - 9, y + s / 2 + 4, word, "end", i === k - 1 ? T : K, true);
         rows[i].forEach((p, j) => {
           const u = x0 + j * s,
-            c = i === k - 1 ? T : V;
+            c = i === k - 1 ? T : V,
+            blocked = mask && j > i,
+            label = blocked ? "×" : p < 0.01 ? "&lt;0.01" : f(p, 2);
           g +=
-            rect(u + 1, y + 1, s - 2, s - 2, p ? c : G, 3, p ? 0.08 + 0.42 * p : 0.55) +
-            txt(u + s / 2, y + s / 2 + 4, p ? f(p, 2) : "×", "middle", K, i === k - 1);
+            rect(u + 1, y + 1, s - 2, s - 2, blocked ? G : c, 3, blocked ? 0.55 : 0.08 + 0.42 * p) +
+            txt(u + s / 2, y + s / 2 + 4, label, "middle", K, i === k - 1);
         });
       });
       return (
@@ -546,6 +628,6 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
-  return { b01, b02, b03, b04, b05, b06, b07, b09, b29 };
+  return { b01, b01a, b02, b03, b04, b05, b06, b06a, b07, b09, b29 };
 }
 if (typeof module !== "undefined") module.exports = introLabs;
