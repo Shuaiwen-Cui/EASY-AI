@@ -68,6 +68,8 @@ python DOC/tests/check_site.py
 python -I -B DOC/tests/check_examples.py --stdlib-only
 ```
 
+[输出提示](readouts)与 [脚本清单](tests/reviewed.json) 共用同一个键。每项依次填写参考输出中从 1 开始的行号、中文读法、英文读法。让读者能从数据独立复算该行。[发布钩子](readouts.py)只取源码并校验摘要，构建时不执行示例。每个下载文件的内容要与两个页面中的代码相同。用 `#read-output`、`#read-output-2` 引用完整输出。核对框仅在页面中比较文本和数字，不运行输入内容。对数值采用绝对和相对容差各 1e−12。
+
 在已安装 NumPy 和 PyTorch 的环境中，去掉 `--stdlib-only` 可验证全部中英文 Markdown 里的 Python 代码块。脚本会先比对两版源码和 [reviewed.json](tests/reviewed.json) 的 SHA-256，再检查断言和输出。新增或改写代码时先检查其行为、用另一种方法核对结果，再更新摘要和预期输出。只在受信任的仓库中运行示例。
 
 [二阶提升树的可下载示例](docs/assets/examples/boost_seeds.py)另用 NumPy 和 XGBoost 3.1.3 做过验证。运行 `python -I -B DOC/docs/assets/examples/boost_seeds.py` 可核对树文件里的分界点、叶子修正量、增益与最小子叶约束。构建静态网站无需安装 XGBoost。

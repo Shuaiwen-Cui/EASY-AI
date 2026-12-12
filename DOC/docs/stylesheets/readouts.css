@@ -1,0 +1,167 @@
+.md-typeset .py-source,.md-typeset .py-output {
+  --py-line:color-mix(in srgb,var(--md-typeset-a-color) 22%,var(--md-default-bg-color));
+  min-width:0;
+  margin:1rem auto 0;
+  border:1px solid var(--py-line);
+  border-radius:.7rem .7rem 0 0;
+  scroll-margin-top:5.1rem;
+}
+.md-typeset .py-output {
+  border-top:0;
+  border-radius:0 0 .7rem .7rem;
+  margin:0 auto 1.3rem;
+  background:var(--md-default-bg-color);
+}
+.md-typeset .py-source .highlight,.md-typeset .py-source .highlight pre {
+  margin:0;
+  border-radius:0;
+}
+.py-strip {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:.27rem .7rem;
+  gap:.12rem .8rem;
+  font-size:.7rem;
+  line-height:1.4;
+  font-weight:600;
+}
+.py-strip:first-child>span,.py-strip>strong {margin-right:auto}
+.py-source .py-strip {background:var(--ai-soft);border-radius:inherit}
+.md-typeset .py-strip a {display:inline-flex;align-items:center;min-height:1.72rem;text-underline-offset:.17rem}
+.md-typeset .py-strip a:hover {text-decoration:underline}
+.md-typeset .py-output pre {
+  color:var(--md-default-fg-color);
+  background:var(--md-code-bg-color);
+  margin:0 .6rem .35rem;
+  border-left:3px solid var(--py-line);
+  padding:.4rem .48rem;
+  line-height:1.65;
+  overflow-x:auto;
+  font-family:var(--md-code-font-family,monospace);
+  font-size:.68rem;
+  white-space:normal;
+  font-variant-numeric:tabular-nums;
+}
+.py-output pre samp {font:inherit}
+.md-typeset .py-output mark {
+  font-weight:750;
+  color:var(--md-default-fg-color);
+  background:color-mix(in srgb,#efac11 28%,var(--md-code-bg-color));
+  box-shadow:0 0 0 .08rem color-mix(in srgb,#efac11 28%,var(--md-code-bg-color));
+}
+.md-typeset .py-output .py-note {
+  padding:.18rem .72rem .46rem;
+  margin:0;
+  font-size:.77rem;
+  line-height:1.65;
+}
+.py-output .py-note b {color:var(--md-typeset-a-color);margin-right:.26rem;white-space:nowrap}
+.md-typeset .py-output .py-run {
+  margin:0;
+  border-top:1px solid var(--py-line);
+  padding:.32rem .68rem;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.15rem .44rem;
+  font-size:.68rem;
+}
+.py-run code {overflow-wrap:anywhere;min-width:0}
+.md-typeset .py-output:target {outline:2px solid var(--md-typeset-a-color);outline-offset:.06rem}
+@media (max-width:480px) {
+  .py-strip {padding:.15rem .55rem;column-gap:.6rem}
+  .py-strip a {min-height:1.9rem}
+  .md-typeset .py-output pre {margin-inline:.38rem}
+  .md-typeset .py-output .py-note {padding-inline:.55rem}
+}
+@media print {
+  .py-strip a {display:none}
+  .py-output {break-inside:avoid}
+}
+
+.py-row {
+  display:block;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  position:relative;
+  padding-left:2rem;
+  min-height:1.65em;
+}
+.py-row::before {
+  content:attr(data-line);
+  position:absolute;
+  left:0;
+  min-width:1.45rem;
+  text-align:right;
+  color:var(--md-default-fg-color--light);
+  font-size:.59rem;
+  line-height:1.9;
+  font-variant-numeric:tabular-nums;
+  border-right:1px solid var(--py-line);
+  padding-right:.35rem;
+}
+.py-row.py-diff {box-shadow:inset 0 -.09rem #d85d15}
+.md-typeset .py-strip button,.md-typeset .py-compare button {
+  min-height:1.75rem;
+  font-weight:650;
+  color:var(--md-typeset-a-color);
+  cursor:pointer;
+  border-radius:.23rem;
+  line-height:1.3;
+  padding-inline:.2rem;
+}
+.py-strip button[aria-pressed=true],.py-strip button[aria-expanded=true] {background:var(--py-line)}
+.py-source .py-wrapped pre code,.py-source .py-wrapped pre code span {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.md-typeset .py-compare:not([hidden]) {
+  display:block;
+  background:var(--ai-soft);
+  margin:.1rem .55rem .6rem;
+  border-radius:.46rem;
+  padding:.57rem;
+  font-size:.72rem;
+}
+.py-compare label {display:block;line-height:1.5}
+.py-compare textarea {
+  display:block;
+  margin:.45rem auto;
+  width:100%;
+  min-width:0;
+  font: .69rem/1.5 var(--md-code-font-family,monospace);
+  color:var(--md-default-fg-color);
+  background:var(--md-default-bg-color);
+  border:1px solid var(--md-default-fg-color--light);
+  border-radius:.32rem;
+  padding:.42rem;
+  resize:vertical;
+}
+.md-typeset .py-compare button.py-test {
+  padding-inline:.54rem;
+  background:var(--md-typeset-a-color);
+  color:var(--md-default-bg-color);
+  margin-right:.3rem;
+}
+.md-typeset .py-message {margin:.32rem 0 0;line-height:1.55}
+.md-typeset .py-message:empty {margin:0}
+.py-output :focus-visible,.py-source :focus-visible {
+  outline:.1rem solid var(--md-typeset-a-color);
+  outline-offset:.08rem;
+}
+@media (max-width:480px) {
+  .py-row {padding-left:1.47rem}
+  .py-row::before {min-width:1.17rem;padding-right:.22rem}
+  .md-typeset .py-output pre {padding-inline:.25rem}
+  .py-source .py-strip>span {width:100%;padding:.19rem 0 0}
+  .py-strip {justify-content:space-between;column-gap:.36rem}
+  .py-output .py-strip {font-size:.68rem}
+  .py-output .py-strip>strong {margin-right:0}
+  .py-compare textarea {font-size:16px}
+  .md-typeset .py-strip button,.md-typeset .py-compare button {min-height:2rem}
+}
+@media print {
+  .md-typeset .py-compare:not([hidden]), .py-strip button {display:none}
+}

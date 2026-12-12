@@ -21,7 +21,9 @@ In worked examples and deep dives, **Copy frame link** also preserves settings a
 
 In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an observation and $\hat{y}$ is a prediction. Predict six pages and read five, and $\hat{y}-y=1$. The positive sign tells you the prediction was one page too high.
 
-All animations run in your browser. The optional Python examples let you check the calculations with different numbers.
+**Want to check the numbers?** Start with [the opening example’s output](first-model.md#read-output). Why do two 4.5s lead to 2.25 in line 3? Read the highlighted line and its explanation, or download the script. Open a terminal in the download folder and run the command below the output. If you normally start Python 3 with `python3` or `py`, use that in place of `python`.
+
+Select **Compare** and paste just the printed results. The page flags the first difference and clears your input when you close the panel. Try changing the last value on line 3 to 2.5. Can you trace it back to the calculation?
 
 Each chapter ends with a calculation you can try on three sets of data. Check one answer or read its solution. Switching sets on the same page keeps your inputs. Answers are never stored by the site.
 

@@ -4,6 +4,7 @@ from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
@@ -32,6 +33,9 @@ class Page(HTMLParser):
         self.scripts = []
         self.languages = {}
         self.bookmarks = []
+        self.downloads = []
+        self.references = []
+        self.capturing_output = False
         self.pair_frames = []
         self.pair_scenes = []
         self.signs = []
@@ -79,6 +83,13 @@ class Page(HTMLParser):
                 self.links.add(url)
         if not self.article:
             return
+        if tag == "a" and a.get("download","").endswith(".py"):
+            location = urlsplit(urljoin(BASE + self.name, a["href"])).path
+            self.check(location == "/assets/python/"+a["download"], "wrong download destination")
+            self.downloads.append(a["download"])
+        if tag == "samp":
+            self.capturing_output = True
+            self.references.append("")
         if tag == "h1":
             self.heading += 1
         if tag in ("h2", "h3", "h4", "h5"):
@@ -119,7 +130,13 @@ class Page(HTMLParser):
             self.check(a.get("data-why", "").strip(), "missing feedback")
             self.quizzes[-1].append(a.get("data-correct") == "true")
 
+    def handle_data(self, text):
+        if self.capturing_output:
+            self.references[-1] += text
+
     def handle_endtag(self, tag):
+        if tag == "samp":
+            self.capturing_output = False
         if tag == "article":
             self.article = False
 
@@ -144,6 +161,11 @@ class Page(HTMLParser):
         self.check(self.languages == {"en": "/" + path, "zh": "/zh/" + path},
                    f"wrong translation targets {self.languages}")
         self.check(len(set(self.scripts)) == len(self.scripts), "duplicate script")
+        self.check(("readouts.js" in self.scripts) == bool(self.downloads), "readout loader mismatch")
+        self.check(len(self.downloads) == len(self.references) == sum(item.startswith("run-example") for item in self.stops),
+                   "missing download or readout")
+        for file, text in zip(self.downloads, self.references):
+            self.check(file in manifest and manifest[file]["stdout"] == text, f"wrong output for {file}")
         self.check(("mathjax.js" in self.scripts) == bool(self.math), "math loader mismatch")
         self.check(("tex-svg.js" in self.scripts) == bool(self.math), "math bundle mismatch")
         if "mathjax.js" in self.scripts and "tex-svg.js" in self.scripts:
@@ -206,6 +228,7 @@ class Page(HTMLParser):
                 self.check(self.bookmarks == other.bookmarks, "different frame bookmarks")
                 self.check(self.signs == other.signs, "different mathematical notation hints")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
+                self.check(self.downloads == other.downloads, "different localized downloads")
                 self.check(self.scripts == other.scripts, "different scripts")
         else:
             self.check(self.name[3:] in pages, "missing translation")
@@ -224,6 +247,12 @@ if __name__ == "__main__":
     }.items():
         if sha256((renderer / name).read_bytes()).hexdigest() != digest:
             problems.append(f"MathJax integrity check failed for {name}")
+    reviewed = json.loads((ROOT / "tests/reviewed.json").read_text(encoding="utf-8"))
+    manifest = {key.lower().replace("/", "-").replace(":", "-")+".py": value for key, value in reviewed.items()}
+    for name, record in manifest.items():
+        download = SITE / "assets/python" / name
+        if not download.is_file() or sha256(download.read_bytes()).hexdigest() != record["sha256"]:
+            problems.append(f"unverified download {name}")
     pages = {p.name: p for p in map(Page, SITE.rglob("index.html"))}
     for page in pages.values():
         page.validate(pages)
@@ -233,9 +262,11 @@ if __name__ == "__main__":
     chapter_ids = sorted(p.practice for p in pages.values() if p.lang == "en" and p.practice)
     if chapter_ids != list(range(1,13)):
         problems.append(f"unexpected chapter exercises: {chapter_ids}")
+    if Counter(name for page in pages.values() for name in page.downloads) != Counter(dict.fromkeys(manifest, 2)):
+        problems.append("Each verified .py file should have two localized links")
     if problems:
         raise SystemExit("\n".join(problems))
     print(f"OK {counts['en']} pairs, {counts['redirects']} redirects, "
           f"{sum(len(p.links) for p in pages.values())} link targets, "
           f"{sum(len(p.demos) for p in pages.values())} diagrams, "
-          f"{sum(len(p.quizzes) for p in pages.values())} quizzes")
+          f"{sum(len(p.quizzes) for p in pages.values())} quizzes, {len(manifest)} Python files")

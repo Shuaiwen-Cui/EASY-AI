@@ -115,6 +115,9 @@ def page_assets(html, extra):
     if 'class="lex-launch"' in html or 'class="lex-directory"' in html:
         styles.append("terms")
         scripts.append("terms")
+    if 'class="py-output"' in html:
+        styles.append("readouts")
+        scripts.append("readouts")
     if "study-" in html:
         styles.append("study")
     if demos or 'class="ai-quiz"' in html:

@@ -692,5 +692,43 @@
   for (const node of all('article :is(button,label,.step-note,.reading)')) {
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
   }
-  return {calculations, formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
+  const scripts=all("article .py-source");
+  for(const source of scripts){
+    const out=source.nextElementSibling;
+    const file=source.querySelector("a[download]");
+    const wrap=source.querySelector(".py-wrap");
+    check(file?.href.endsWith("/"+file.download),"download mismatch");
+    check(out?.classList.contains("py-output") && out.querySelectorAll(".py-row mark").length===1,
+          "missing highlight");
+    const plain=source.querySelector("pre code");
+    const backup=plain.textContent;
+    wrap.click();
+    check(wrap.getAttribute("aria-pressed")==="true" &&
+          getComputedStyle(plain).whiteSpace==="pre-wrap" && plain.scrollWidth<=plain.clientWidth+3,
+          "wrap failed "+file.download);
+    wrap.click();
+    check(backup===plain.textContent && wrap.getAttribute("aria-pressed")==="false","code changed");
+    const toggle=out.querySelector(".py-check");
+    toggle.click();
+    const paste=out.querySelector("textarea"), compare=out.querySelector(".py-test");
+    check(document.activeElement===paste && html.scrollWidth<=html.clientWidth+1,"compare keyboard or overflow");
+    const expected=out.querySelector("samp").textContent;
+    const good=html.lang==="zh"?"与参考输出一致":"The output matches";
+    paste.value=expected;
+    compare.click();
+    const message=out.querySelector(".py-message");
+    check(message.textContent.includes(good) && !out.querySelector(".py-diff"),"matching output");
+    paste.value=expected.replace(/[-+]?\d+\.?\d*(?:[eE][+-]?\d+)?/,"77777");
+    paste.dispatchEvent(new Event("input"));
+    check(!message.textContent,"stale output feedback");
+    compare.click();
+    check(!message.textContent.includes(good) && out.querySelectorAll(".py-diff").length===1,"missed wrong output");
+    paste.value="<em>untrusted</em>";
+    compare.click();
+    check(!message.querySelector("em") && !message.textContent.includes("untrusted"),"pasted markup");
+    paste.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+    check(document.activeElement===toggle && !paste.value && toggle.getAttribute("aria-expanded")==="false",
+          "clear on close");
+  }
+  return {scripts:scripts.length, calculations, formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
 })()

@@ -57,6 +57,7 @@ def check(browser, base, width):
         "BASICS/boost/#figure-boost-gain", "BASICS/ctc/#figure-ctc-forward",
         "BASICS/calibration/#figure-calibration-bins", "BASICS/norms/#figure-norms-geometry",
         "BASICS/information/#figure-information-teacher", "BASICS/matrices/#quiz-2",
+        "BASICS/02/#read-output-2", "TOPICS/clip/#read-output",
         "BASICS/06/#run-example", "TOPICS/rag/#derive", "BASICS/03/#practice-3",
     ]
     for route in pairs:

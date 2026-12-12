@@ -55,10 +55,13 @@ theme:
 watch:
   - glossary
   - guides
+  - readouts
+  - tests/reviewed.json
 
 hooks:
   - course.py
   - lexicon.py
+  - readouts.py
   - redirects.py
 
 plugins:
