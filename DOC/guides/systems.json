@@ -95,6 +95,14 @@
     ],
     "insight": ["第 8 分钟公布刚好赶上预测。改到第 9 分钟公布，就只能沿用上轮的 6 分。", "A score released at minute 8 arrives in time. A release at minute 9 leaves only the previous score of 6 available."]
   },
+  "b34a": {
+    "question": ["还有 3 人没出结果，就能确定谁赢吗？", "Can we know who wins while 3 results are still missing?"],
+    "frames": [
+      [14, 0, "第14分钟，A先到", "Minute 14, A first", "最终差 0 或 +2", "Final gap 0 or +2"],
+      [15, 0, "第15分钟，A先到", "Minute 15, A first", "最终差固定 +2", "Final gap fixed at +2"]
+    ],
+    "insight": ["D 让 R6 再赢一分。余下三人，两条规则对每个人的预测都相同，猜对猜错都不改差距。", "D adds to the lead for R6. Both rules agree on each remaining player, so the gap stays fixed."]
+  },
   "b35": {
     "question": ["平均延迟低，前 10 ms 就能做完更多吗？", "Does lower mean latency mean more photos done by 10 ms?"],
     "frames": [
@@ -103,6 +111,14 @@
     ],
     "insight": ["大批量要等 3 ms 凑齐，再算 8 ms，到第 11 ms 才返回。少做准备降低了整轮平均延迟。", "The larger batch waits 3 ms to fill and runs for 8 ms, finishing at 11 ms. Less setup lowers the mean over the full run."]
   },
+  "b35a": {
+    "question": ["3 ms 内发得更多，收齐的人也更多吗？", "Do more tokens by 3 ms mean more complete answers?"],
+    "frames": [
+      [3, 1, "按序补位 · 3 ms", "Refill in order · 3 ms", "发 6 个，3 人收齐", "6 tokens · 3 done"],
+      [3, 2, "短的优先 · 3 ms", "Short first · 3 ms", "发 5 个，4 人收齐", "5 tokens · 4 done"]
+    ],
+    "insight": ["按序补位时，A 已收 3 个还差 3 个。短的先走，前 4 个词元就能结束 4 条请求。", "In order, A has 3 tokens and needs 3 more. With short jobs first, the first 4 tokens finish 4 requests."]
+  },
   "b36": {
     "question": ["只改 B 的易题占比，领先者会换吗？", "Can changing only B’s share of easy questions flip the winner?"],
     "frames": [
@@ -110,5 +126,13 @@
       [72, 0, "B 易题占 72%", "B gets 72% easy questions", "B 78.2%，A 78%", "B 78.2% · A 78%"]
     ],
     "insight": ["B 两组答对率仍为 95% 和 35%。易题占比多 2 个百分点，总答对率就多 1.2 个百分点。", "B still scores 95% and 35% in the two groups. Raising the easy share by 2 percentage points lifts overall accuracy by 1.2 points."]
+  },
+  "b36a": {
+    "question": ["同样 12 条记录，B 答对 5 题有几种分法？", "With the same 12 records, how many draws give B 5 hits?"],
+    "frames": [
+      [5, 0, "6 人各答 2 题", "6 pupils, 2 answers each", "0 种，得拆开 2 人", "0 ways, would split 2 pupils"],
+      [5, 1, "12 人各答 1 题", "12 pupils, 1 answer each", "36 种，分组可行", "36 possible draws"]
+    ],
+    "insight": ["按人抽签时，每人的答案要一起移动。全对和全错的两题卡凑不出奇数，单题卡可以。", "Assigning by pupil keeps each person’s answers together. Cards with both right or both wrong cannot yield odd totals. Single answers can."]
   }
 }

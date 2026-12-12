@@ -1543,6 +1543,478 @@ function systemsLabs({ tr, fmt }) {
       );
     },
   };
+  const b34a = (() => {
+    // Both rules predict at minute 8. A's feature remains 6 throughout.
+    // Only the release schedule changes. A null outcome means "not yet seen".
+    function experiment(t, mode) {
+      const order = mode === 1 ? "BCDEFGA" : "ABCDEFG";
+      const scores = [6, 7, 6, 7, 9, 4, 8];
+      const outcomes = [0, 1, 1, 1, 1, 0, 0];
+      const rows = scores.map((score, i) => {
+        const id = "ABCDEFG"[i], arrival = 12 + order.indexOf(id);
+        const y = arrival <= t ? outcomes[i] : null;
+        const p8 = +(score >= 8), p6 = +(score >= 6);
+        const delta = p8 === p6 ? 0 : y === null ? null : +(p6 === y) - +(p8 === y);
+        return { id, score, p8, p6, arrival, y, delta };
+      });
+      const seen = rows.filter((row) => row.y !== null);
+      const n = seen.length;
+      const right8 = seen.filter((row) => row.p8 === row.y).length;
+      const right6 = seen.filter((row) => row.p6 === row.y).length;
+      const d = right6 - right8;
+      const r = rows.filter((row) => row.delta === null).length;
+      // If j of the remaining disagreements favor R6, the rest favor R8.
+      const possible = Array.from({ length: r + 1 }, (_, j) => d - r + 2 * j);
+      return { rows, n, right8, right6, d, r, possible };
+    }
+    const sign = (v) => v < 0 ? "−" + Math.abs(v) : v ? "+" + v : "0";
+    return {
+      options: {
+        ...steps(11, 18, 2.9),
+        label: tr("分钟", "Minute"),
+        choice: tr("公布顺序", "Release order"),
+        choices: [[tr("A 先到", "A first"), 0], [tr("A 最后到", "A last"), 1]],
+      },
+      experiment,
+      draw(t, mode, w) {
+        const { rows, n, right8, right6, d, r, possible } = experiment(t, mode);
+        const accuracy = (k) => n ? k + "/" + n : "—";
+        const col = (i) => w * [0.055, 0.19, 0.335, 0.475, 0.625, 0.765, 0.915][i];
+        const color = (v) => v > 0 ? teal : v < 0 ? purple : ink;
+        const size = Math.min(15, Math.max(12.5, w / 19));
+        const headers = tr(["人", "得分", "R8", "R6", "公布", "结果", "差"], ["ID", "Prev", "R8", "R6", "At", "Result", "Gap"]);
+        // Use the outcome variable from the text on narrow screens.
+        if (w < 372) headers[5] = tr("结果", "y");
+        let g = '<g style="font-size:' + size + 'px">';
+        headers.forEach((s, j) => {
+          const c = j === 2 ? purple : j === 3 ? teal : ink;
+          g += text(col(j), 21, s, c, "middle", true);
+        });
+        g += line(6, 31, w - 6, 31);
+        const labels = [];
+        rows.forEach((row, i) => {
+          const y = 49 + 28 * i;
+          const { id, score, p8, p6, arrival, y: outcome, delta } = row;
+          const fresh = arrival === t, known = outcome !== null;
+          const contribution = delta === null ? "±1" : sign(delta);
+          const actual = known ? String(outcome) : "?";
+          if (fresh) g += rect(4, y - 13, w - 8, 26, amber, 0.13, 5) + line(4, y - 10, 4, y + 10, amber, false, 3);
+          if (p8 !== p6) {
+            g += rect(col(2) - 11, y - 11, 22, 22, purple, 0.10, 4) +
+              rect(col(3) - 11, y - 11, 22, 22, teal, 0.10, 4);
+          }
+          g +=
+            text(col(0), y + 5, id, fresh ? amber : ink, "middle", fresh) +
+            text(col(1), y + 5, score) +
+            text(col(2), y + 5, p8, purple, "middle", p8 !== p6) +
+            text(col(3), y + 5, p6, teal, "middle", p8 !== p6) +
+            text(col(4), y + 5, arrival, fresh ? amber : ink, "middle", fresh) +
+            text(col(5), y + 5, actual, known ? ink : amber, "middle", true) +
+            text(col(6), y + 5, contribution, delta === null ? amber : color(delta), "middle", true);
+          labels.push([id, score, p8, p6, arrival, actual, contribution].join(" "));
+        });
+        // A hollow diamond is the observed lead. The dots are all attainable
+        // final leads, so a missing integer is meaningful, not rounding.
+        const X = (v) => 19 + (v + 4) * (w - 38) / 8;
+        const center = X(d);
+        const key = tr("◇ 当前差　● 可能的最终差", "◇ Now    ● Possible final gaps");
+        g += line(6, 235, w - 6, 235) + text(w / 2, 256, key, ink, "middle", true);
+        g += line(X(-4), 300, X(4), 300, grid, false, 2);
+        for (let v = -4; v <= 4; v++) {
+          const x = X(v), can = possible.includes(v);
+          g += line(x, 295, x, 305, ink, false, 1.2);
+          if (can) g += dot(x, 300, 6.5, color(v));
+          g += text(x, 325, sign(v), can ? color(v) : ink, "middle", can);
+        }
+        g += line(center, 286, center, 292, amber, true, 1.6) +
+          '<path d="M' + center + ' 270l7 7-7 7-7-7z" stroke="' + amber +
+          '" stroke-width="2.4" fill="var(--md-default-bg-color)"/></g>';
+        const possibilities = possible.map(sign).join(", ");
+        let why;
+        if (!n) why = tr("还没人公布结果。问号不算没通过。", "No results yet. A question mark is not a failure.");
+        else if (n === rows.length) why = tr("七人都已公布。R6 多猜对 2 人。", "All seven results are in. R6 gets 2 more right.");
+        else if (!r) why = tr("剩下的人两条规则都猜得一样，差距已经固定。", "Both rules agree on every remaining player. The gap is fixed.");
+        else if (d - r > 0) why = tr("即使剩下的分歧全由 R8 猜对，R6 仍会赢。", "R6 wins even if R8 gets all remaining disagreements right.");
+        else if (d === r) why = tr("R6 还可能被追平，但不会输。", "R6 can still tie but cannot lose.");
+        else why = tr("还没揭晓的分歧可能改变胜负。", "The unresolved disagreements can change the winner.");
+        const title = tr("第 " + t + " 分钟", "Minute " + t) + ". " +
+          headers.join(" ") + ". " + labels.join(", ") + ". " + key + ". " +
+          "d = " + sign(d) + ", r = " + r + ". " + tr("最终差 ", "Final gaps ") + possibilities;
+        return plot(w, 336, title, g,
+          tr("可能的最终差 ", "Possible final gaps ") + possibilities + "<br>" + why,
+          [
+            ["R8", accuracy(right8)],
+            ["R6", accuracy(right6)],
+            [tr("当前差 d", "Gap d"), sign(d)],
+            [tr("未决分歧 r", "Pending r"), r],
+          ]
+        );
+      },
+    };
+  })();
+  const b35a = {
+    options: {
+      ...steps(0, 8, 2.55),
+      label: "ms",
+      choice: tr("排法", "Schedule"),
+      choices: [
+        [tr("固定批", "Fixed"), "fixed"],
+        [tr("按序补位", "Refill in order"), "fifo"],
+        [tr("短的优先", "Short first"), "short"],
+        [tr("先放两条短的", "Two short first"), "two"],
+      ],
+    },
+    draw(t, mode, w) {
+      // All five jobs arrive at 0. One slot emits one token per millisecond,
+      // including the first. A fixed batch still streams each token immediately.
+      const fixed = mode === "fixed";
+      const order = mode === "short" ? "BCDEA" : mode === "two" ? "BCADE" : "ABCDE";
+      const jobs = [..."ABCDE"].map((name) => ({ name, n: name === "A" ? 6 : 1, events: [] }));
+      const queue = [...order].map((key) => jobs.find((j) => j.name === key));
+      const finished = (j) => !j || j.events.length === j.n;
+      let slots = [null, null];
+      const columns = [];
+      for (let ms = 1; ms <= 8; ms++) {
+        // Decide admissions at the boundary, before either lane runs.
+        if (!fixed || slots.every(finished)) {
+          slots = slots.map((j) => (finished(j) ? queue.shift() || null : j));
+        }
+        columns.push(
+          slots.map((j) => {
+            if (!j) return { symbol: "·" };
+            if (finished(j)) return { symbol: "×" };
+            j.events.push(ms);
+            return { symbol: j.name, token: j.events.length };
+          })
+        );
+      }
+      const stats = jobs.map(({ name, events, n }) => ({
+        name,
+        n,
+        first: events[0],
+        last: events[n - 1],
+        sent: events.filter((time) => time <= t).length,
+      }));
+      const count = (field) => stats.reduce((total, j) => total + Number(field(j)), 0);
+      const tokens = count((j) => j.sent),
+        firsts = count((j) => j.first <= t),
+        done = count((j) => j.last <= t);
+      const end = Math.max(...stats.map((j) => j.last));
+      const means = [
+        [tr("平均首词 ms", "Mean first ms"), fmt(count((j) => j.first) / 5, 1)],
+        [tr("平均完成 ms", "Mean end ms"), fmt(count((j) => j.last) / 5, 1)],
+        [tr("全程 ms", "Total ms"), String(end)],
+      ];
+      // Counting a request once for every interval before its last token
+      // gives the area under the unfinished-request count, in request-ms.
+      const unfinished = columns.map((_, i) => count((j) => j.last > i));
+      const area = unfinished.slice(0, t).reduce((a, b) => a + b, 0);
+      const split = w >= 550;
+      const block = split ? Math.floor(w / 2) - 9 : w;
+      const dx = split ? w - block : 0,
+        dy = split ? 23 : 268;
+      const tone = (key) => (key === "A" ? purple : key === "×" ? amber : key === "·" ? ink : teal);
+      const cell = (block - 34) / 8,
+        center = (i) => 28 + (i + 0.5) * cell;
+      const outline = (x, y, width, height, c) =>
+        `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="4" fill="none" stroke="${c}" stroke-width="1.8"/>`;
+      let g =
+        text(7, 18, tr("入场顺序", "Queue"), ink, "start", true) +
+        text(block - 7, 18, [...order].join("  "), purple, "end", true) +
+        line(6, 28, block - 6, 28);
+      g += text(13, 47, "ms", ink, "middle", true);
+      for (let r = 0; r < 2; r++) g += text(13, 76 + 34 * r, r + 1, ink, "middle", true);
+      columns.forEach((pair, i) => {
+        const x = center(i),
+          shown = i < t,
+          now = i + 1 === t;
+        if (now) g += outline(x - cell * 0.5 + 1, 32, cell - 2, 150, purple);
+        g += text(x, 47, i + 1, now ? purple : ink, "middle", now);
+        pair.forEach(({ symbol }, lane) => {
+          const y = 56 + 34 * lane,
+            c = tone(symbol);
+          g += rect(x - cell * 0.5 + 2.5, y, cell - 5, 30, symbol === "·" ? grid : c, shown ? 0.17 : 0.045, 3);
+          const label = text(x, y + 20, symbol, shown ? c : ink, "middle", shown);
+          g += shown ? label : `<g opacity="0.74">${label}</g>`;
+        });
+        const u = unfinished[i];
+        if (u) g += rect(x - cell * 0.5 + 4, 177 - 7 * u, cell - 8, 7 * u, purple, shown ? 0.8 : 0.12, 2);
+        g += text(x, 171 - 7 * u, String(u), shown ? purple : ink, "middle", shown);
+      });
+      g += text(13, 157, "U", ink, "middle", true);
+      g +=
+        text(7, 202, tr("× 锁定", "× Held"), amber, "start", true) +
+        text(block / 2, 202, "ΣU = " + area, purple, "middle", true) +
+        text(block - 7, 202, tr("· 空闲", "· Idle"), ink, "end", true);
+      g += line(6, 210, block - 6, 210);
+      const progress = [
+        [tr("已发词元", "Tokens"), tokens + "/10", purple],
+        [tr("见首词", "First"), firsts + "/5", teal],
+        [tr("已收齐", "Done"), done + "/5", teal],
+      ];
+      progress.forEach(([label, v, c], i) => {
+        const x = (block * (i + 0.5)) / 3;
+        g += text(x, 229, label) + text(x, 250, v, c, "middle", true);
+      });
+      g += split ? line(w / 2, 8, w / 2, 253) : line(7, 259, w - 7, 259);
+      const stripX = dx + 31,
+        stripWidth = 0.5 * block - 27;
+      const firstX = dx + block * 0.655,
+        lastX = dx + block * 0.882;
+      g +=
+        text(dx + 16, dy + 18, tr("号", "ID"), ink, "middle", true) +
+        text(stripX + stripWidth * 0.5, dy + 18, tr("已发", "Sent"), ink, "middle", true) +
+        text(firstX, dy + 18, tr("首 ms", "1st ms"), ink, "middle", true) +
+        text(lastX, dy + 18, tr("末 ms", "End ms"), ink, "middle", true);
+      stats.forEach(({ name, n, first, last, sent }, i) => {
+        const y = dy + 43 + 32 * i,
+          c = tone(name);
+        g += text(dx + 16, y + 4, name, c, "middle", true);
+        for (let j = 0; j < n; j++) {
+          const bw = stripWidth / 6;
+          g += rect(stripX + j * bw + 1, y - 8, bw - 3, 16, c, j < sent ? 0.96 : 0.14, 2);
+        }
+        for (const [stamp, x] of [
+          [first, firstX],
+          [last, lastX],
+        ]) {
+          const reached = stamp <= t;
+          if (reached) g += rect(x - 15, y - 12, 30, 24, c, 0.15, 4);
+          if (stamp === t) g += outline(x - 15, y - 12, 30, 24, c);
+          g += text(x, y + 4, stamp, reached ? c : ink, "middle", reached);
+        }
+      });
+      g += text(dx + block / 2, dy + 202, tr("着色表示已到，框出当前", "Tinted if reached · box = now"));
+      const now = t === 0 ? [] : columns[t - 1].filter((s) => s.token);
+      const step = now.map((s) => s.symbol + s.token).join(" · ");
+      const focus =
+        t === 0
+          ? tr("5 条都已到达。", "All 5 requests have arrived.")
+          : !now.length
+            ? tr("已全部完成。", "All requests have finished.")
+            : t + " ms · " + step;
+      let tip;
+      if (!t) tip = tr("先猜哪两条会在第 1 毫秒见到首词。", "Predict who gets a first token at 1 ms.");
+      else if (t >= end) tip = tr("整轮发出 10 个词元。", "The run delivered 10 tokens.");
+      else if (fixed && t < 6)
+        tip = tr("B 已收齐，C 还要等 A 结束。", "B has finished. C must still wait for A.");
+      else if (fixed)
+        tip =
+          t === 6
+            ? tr("A 结束，下一轮能接 C、D。", "A is done. C and D can start next.")
+            : tr("C、D 都结束了，最后一批只有 E。", "C and D are done. Only E remains.");
+      else if (firsts === 5)
+        tip = tr(
+          "A 不能同时用两个位置生成相邻词元。",
+          "A cannot generate consecutive tokens in both slots at once."
+        );
+      else if (mode === "short" && t <= 2)
+        tip = tr(
+          "短请求先走，A 要到第 3 毫秒才见首词。",
+          "Short jobs go first. A gets its first token at 3 ms."
+        );
+      else tip = tr("空出的位置下一轮就能接人。", "A free slot can take a new job next round.");
+      const note = focus + "　" + tip;
+      const title = [
+        t + " ms",
+        order,
+        "U " + unfinished.join(", "),
+        "ΣU = " + area,
+        ...progress.map(([label, v]) => label + " " + v),
+        ...stats.map(
+          (j) =>
+            j.name +
+            " " +
+            j.sent +
+            "/" +
+            j.n +
+            ", " +
+            tr("首", "first") +
+            " " +
+            j.first +
+            ", " +
+            tr("末", "end") +
+            " " +
+            j.last
+        ),
+        note,
+      ].join(". ");
+      return plot(w, split ? 262 : 483, title, `<g style="font-size:13px">${g}</g>`, note, means);
+    },
+  };
+  const b36a = {
+    options: {
+      ...steps(0, 6, 3),
+      initial: 6,
+      stops: [1, 3, 5],
+      label: "B · k",
+      choice: tr("记录来源", "Records"),
+      choices: [
+        [tr("6 人，各 2 题", "6 pupils × 2"), "pairs"],
+        [tr("12 人，各 1 题", "12 pupils × 1"), "solo"],
+        [tr("6 人，2 人各对 1 题", "6 pupils, 2 score 1/2"), "mixed"],
+      ],
+    },
+    draw(k, mode, width) {
+      // Each record keeps its original outcome. Enumerate balanced row labels,
+      // but count only assignments that give all of a pupil's records one version.
+      const solo = mode === "solo",
+        mixed = mode === "mixed";
+      const size = solo ? 1 : 2;
+      const score = (mixed ? "000001011111" : "000000111111").split("").map(Number);
+      const observed = score.slice(6).reduce((s, v) => s + v, 0);
+      const counts = Array(7).fill(0);
+      let selected,
+        breaks = Infinity;
+      function deal(labels, left, hits, split) {
+        const i = labels.length;
+        if (i === 12) {
+          if (!split) counts[hits]++;
+          // For a zero bin keep a counterexample with the fewest broken pairs.
+          if (hits === k && split < breaks) {
+            selected = labels;
+            breaks = split;
+          }
+          return;
+        }
+        for (const b of [0, 1]) {
+          if (left < b || left - b > 11 - i) continue;
+          const torn = i % size !== 0 && labels[i - 1] !== (b ? "B" : "A");
+          deal(labels + (b ? "B" : "A"), left - b, hits + score[i] * b, split + Number(torn));
+        }
+      }
+      deal("", 6, 0, 0);
+      const extreme = (h) => Math.abs(h - 3) >= observed - 3;
+      const total = counts.reduce((a, b) => a + b, 0);
+      const tail = counts.reduce((s, n, i) => s + (extreme(i) ? n : 0), 0);
+      const fraction = tail + "/" + total;
+      const p = (solo ? "≈" : "") + +((100 * tail) / total).toFixed(3) + "%";
+      const valid = counts[k] > 0;
+      const status = valid ? tr("分组可行", "Possible") : tr("拆开 " + breaks + " 人", breaks + " split");
+      const w = Math.max(236, width),
+        wide = w >= 530;
+      const span = wide ? Math.floor(w / 2) - 8 : w;
+      const ox = wide ? w - span : 0,
+        oy = wide ? 0 : 220;
+      const border = (x, y, d, h, c, broken = false) =>
+        `<rect x="${x}" y="${y}" width="${d}" height="${h}" rx="6" fill="none" stroke="${c}" stroke-width="${broken ? 2 : 1.3}"${broken ? ' stroke-dasharray="4 2"' : ""}/>`;
+      const stride = (span - 10) / 6,
+        col = (j) => 5 + (j + 0.5) * stride;
+      let g =
+        text(8, 18, tr("一框一人", "One card per pupil"), ink, "start", true) +
+        text(span - 8, 18, status, valid ? teal : amber, "end", true);
+      for (let row = 0; row < 2; row++) {
+        const base = row * 79;
+        const orig = (row ? "B" : "A") + " · " + (row ? observed : 6 - observed) + "/6";
+        g +=
+          text(8, base + 43, tr("原 ", "Original ") + orig, row ? teal : purple, "start", true) +
+          text(
+            span - 8,
+            base + 43,
+            row ? tr("字母为试排", "Letters = trial") : tr("0 错 · 1 对", "0 miss · 1 hit"),
+            ink,
+            "end"
+          );
+        for (let j = 0; j < 6; j++) {
+          const i = row * 6 + j,
+            letter = selected[i],
+            color = letter === "A" ? purple : teal,
+            x = col(j);
+          if (j % size === 0) {
+            const torn = !solo && selected[i + 1] !== letter;
+            g += border(8 + j * stride, base + 51, size * stride - 6, 51, torn ? amber : color, torn);
+            if (torn) g += line(x + stride / 2, base + 54, x + stride / 2, base + 99, amber, true, 1.7);
+          }
+          g +=
+            text(x, base + 68, score[i], ink, "middle", true) +
+            rect(x - stride / 2 + 6, base + 74, stride - 12, 23, color, 0.15, 4) +
+            text(x, base + 90, letter, color, "middle", true);
+        }
+      }
+      g +=
+        text(8, 205, tr("试排", "Trial"), ink, "start", true) +
+        text(span - 8, 205, "A " + (6 - k) + "/6 · B " + k + "/6", valid ? ink : amber, "end", true);
+      if (wide) g += line(w / 2, 6, w / 2, 212);
+      else g += line(5, 217, w - 5, 217);
+      const dx = (span - 12) / 7,
+        x = (i) => ox + 6 + (i + 0.5) * dx,
+        base = oy + 146;
+      const b = Math.min(40, dx * 0.58),
+        max = Math.max(...counts);
+      g +=
+        text(ox + 8, oy + 18, tr("分组数", "Ways"), ink, "start", true) +
+        text(w - 8, oy + 18, tr("双侧 ", "Two tails ") + fraction, amber, "end", true) +
+        rect(x(k) - dx / 2 + 1, oy + 29, dx - 2, 151, purple, 0.1, 6) +
+        line(ox + 6, base, w - 6, base);
+      counts.forEach((n, i) => {
+        const h = (90 * n) / max,
+          y = base - h;
+        const tailBin = n > 0 && extreme(i);
+        const color = tailBin ? amber : teal;
+        if (n) g += rect(x(i) - b / 2, y, b, h, color, 0.76, Math.min(2, h / 2));
+        if (tailBin) g += dot(x(i), y, 3.5, amber);
+        g +=
+          text(x(i), y - 10, n, tailBin ? amber : ink, "middle", true) +
+          text(x(i), base + 21, i, i === k ? purple : ink, "middle", i === k);
+      });
+      g +=
+        line(x(k) - 9, base + 28, x(k) + 9, base + 28, purple, false, 2.6) +
+        text(ox + 8, oy + 205, tr("B 答对数", "B correct") + " k = " + k, ink, "start", true) +
+        text(
+          w - 8,
+          oy + 205,
+          tr(counts[k] + " 种", counts[k] + " way" + (counts[k] === 1 ? "" : "s")),
+          valid ? teal : amber,
+          "end",
+          true
+        );
+      const why = !valid
+        ? mixed
+          ? tr(
+              "两人各答对一题，拆开他们才能让一组全对。虚线框违反了按人分组的规则。",
+              "Two pupils each got one right. To make one group perfect, both dashed cards would have to be split. The design forbids this."
+            )
+          : tr(
+              "虚线框把同一个人分给了两个版本。整框移动时每人贡献 0 或 2 个正确答案，凑不出奇数。",
+              "Dashed cards split a pupil between versions. Moving whole cards adds 0 or 2 hits per pupil, so odd totals are impossible."
+            )
+        : solo
+          ? tr(
+              "这次每题来自不同的人，可以单独换组。橙点标出差距至少和原来一样大的分组。",
+              "Each answer belongs to a different pupil and can move alone. Orange dots mark gaps at least as large as observed."
+            )
+          : mixed
+            ? tr(
+                "两人各答对一题，整框移动也能凑出奇数。橙点从原来的差距开始，两边都计入。",
+                "Two pupils each got one right, so whole cards can give odd totals. Orange dots count both tails from the observed gap."
+              )
+            : tr(
+                "每人两题一起换组。橙点标出和原来一样悬殊的两种分法，包括 A 全对的情形。",
+                "Both answers move together. Orange dots mark the two equally extreme assignments, including a perfect A."
+              );
+      const description = [
+        tr("原分组 A、B 答对数", "Original A and B hits") + " " + (6 - observed) + ", " + observed,
+        tr("每人题数", "Answers per pupil") + " " + size,
+        tr("每人得分与试排", "Outcomes and trial labels by pupil") +
+          " " +
+          Array.from({ length: 12 / size }, (_, j) => {
+            const start = j * size,
+              end = start + size;
+            return score.slice(start, end).join(", ") + " → " + selected.slice(start, end).split("").join(", ");
+          }).join(". "),
+        status,
+        "k = " + k,
+        tr("k 从 0 到 6 的分组数", "Counts at k = 0 to 6") + " " + counts.join(", "),
+        tr("双侧", "Two tails") + " " + fraction + (solo ? ", p " : ", p = ") + p,
+      ].join(". ");
+      return plot(w, oy + 217, description, '<g style="font-size:12px">' + g + "</g>", why, [
+        [tr("每组人数", "Group size"), 6 / size],
+        [tr("原答对数之差", "Gap in hits"), observed - (6 - observed)],
+        [tr("双侧计数", "Two tails"), fraction],
+        [tr("双侧 p 值", "Two-sided p"), p],
+      ]);
+    },
+  };
   return {
     b28: {
       options: {
@@ -1658,6 +2130,7 @@ function systemsLabs({ tr, fmt }) {
       },
       draw: snapshot,
     },
+    b34a,
     b35: {
       options: {
         ...steps(0, 40, 0.32),
@@ -1672,6 +2145,7 @@ function systemsLabs({ tr, fmt }) {
       },
       draw: batching,
     },
+    b35a,
     b36: {
       options: {
         ...series(20, 80, 20, 10, [20, 50, 70, 72, 80]),
@@ -1684,6 +2158,7 @@ function systemsLabs({ tr, fmt }) {
       },
       draw: cohorts,
     },
+    b36a,
   };
 }
 if (typeof module !== "undefined") module.exports = systemsLabs;

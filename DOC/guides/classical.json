@@ -7,6 +7,14 @@
     ],
     "insight": ["两次都找到 1 张真猫照。按原比例误选，错选数从 1 增到 10，选中的照片里只有 1/11 有猫。", "Both find 1 cat photo. At the same rate, false hits rise from 1 to 10, so only 1/11 of the picks show a cat."]
   },
+  "b11a": {
+    "question": ["多赢一对，平均精确率也会上升吗？", "Does one more pair won raise average precision?"],
+    "frames": [
+      [6, 0, "排序 A", "Order A", "AUC 0.625，AP 0.700", "AUC 0.625, AP 0.700"],
+      [6, 1, "排序 B", "Order B", "AUC 0.750，AP 约 0.583", "AUC 0.750, AP ≈ 0.583"]
+    ],
+    "insight": ["第一张猫照从第 1 名退到第 2 名，第二张从第 5 名升到第 3 名。配对多赢一次，第一块面积却缩水一半。", "The first cat drops from 1st to 2nd and the second rises from 5th to 3rd. The cats win one extra pair but lose half of the first rectangle."]
+  },
   "b12": {
     "question": ["预测波动越小，总误差就越小吗？", "Does less variation always mean less total error?"],
     "frames": [

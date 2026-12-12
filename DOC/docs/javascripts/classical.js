@@ -1609,6 +1609,109 @@ function classicalLabs({ tr, fmt }) {
       },
     };
   })();
-  return { b11, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b16a, b17, b17a, b18, b18a };
+  const b11a = (() => {
+    // A threshold takes the whole score group at once, even if it contains a tie.
+    function experiment(k, mode=0) {
+      const ranks = [[1,5],[2,3],[2,4],[2,4]][mode];
+      let pos=0, neg=0;
+      const photos=seq(6).map(i=>{
+        const cat=ranks.includes(i+1);
+        const score=mode===3 && i===2 ? 8 : 9-i;
+        return {cat,score,selected:score>=10-k,id:cat?"C"+(++pos):"N"+(++neg)};
+      });
+      const cats=photos.filter(p=>p.cat), rest=photos.filter(p=>!p.cat);
+      const pairs=cats.map(c=>rest.map(n=>c.score===n.score ? .5 : Number(c.score>n.score)));
+      const steps=[];
+      let hit=0,count=0,ap=0;
+      for(let i=1;i<=6;i++){
+        const added=photos.filter(p=>p.score===10-i);
+        const gain=added.filter(p=>p.cat).length;
+        hit+=gain;
+        count+=added.length;
+        const precision=hit/count;
+        const piece=gain/2*precision;
+        ap+=piece;
+        steps.push({i,hit,count,gain,precision,piece,added});
+      }
+      const now=steps[k-1];
+      const wins=sum(pairs.flat());
+      const auc=wins/8, accrued=sum(steps.slice(0,k).map(s=>s.piece));
+      return {photos,rest,pairs,steps,now,wins,auc,ap,accrued};
+    }
+    return {
+      experiment,
+      options:{
+        ...step(tr("门槛","Cutoff"),1,6,1,2.1),
+        display:k=>fmt((10-k)/10,1),
+        choice:tr("排序","Order"),
+        choices:[["A",0],["B",1],["C",2],[tr("D · 同分","D · tie"),3]],
+        stops:[1,2,3,4,5,6]
+      },
+      draw(k,mode) {
+        const {photos,rest,pairs,steps,now,accrued}=experiment(k,mode);
+        const w=48;
+        let g="";
+        photos.forEach(({cat,score,id,selected},i)=>{
+          const x=30+w*i, color=cat?teal:purple;
+          g+=box(x-21,2,42,66,color,selected ? .17:.045);
+          if(selected)g+=line(x-20,68,x+20,68,color,3);
+          if(cat) {
+            g+=`<path d="M${x-12} 12l7 4h10l7-4v13q-12 10-24 0Z" fill="${color}"/>`;
+            for(const a of [-4,4]) g+=dot(x+a,22,bg,1.4,bg);
+          } else {
+            g+=box(x-11,13,22,16,color,.75)+dot(x+4,18,bg,1.6,bg)
+              +path([[x-10,27],[x-4,21],[x,25],[x+4,22],[x+10,27]],bg,1.7);
+          }
+          g+=label(x,45,id)+label(x,60,fmt(score/10,1));
+        });
+        g+=label(150,87,tr("按无猫照逐列计分","One column per non-cat photo"));
+        rest.forEach(({id,selected},j)=>{
+          const x=75+j*60;
+          g+=label(x,109,id);
+          for(let row=0;row<2;row++){
+            const y=130+row*33, v=pairs[row][j];
+            const color=v===1?teal:v===0?amber:purple;
+            g+=box(x-24,y-14,48,28,selected?color:grid,selected ? .21:.65);
+            g+=label(x,y+5,selected?(v===.5?"½":v):"·");
+          }
+        });
+        const scored=sum(pairs.flatMap(row=>row.filter((_,j)=>rest[j].selected)));
+        g+=label(25,135,"C1")+label(25,168,"C2");
+        g+=label(150,204,tr("已计 ","Scored ")+scored+" / 8");
+        const X=r=>44+236*r, Y=p=>157-129*p;
+        let h=label(43,15,tr("精确率","Precision"),"start");
+        for(const q of [0,.5,1]) {
+          h+=line(X(0),Y(q),X(1),Y(q))+label(X(0)-8,Y(q)+4,q,"end");
+          h+=line(X(q),Y(0),X(q),Y(1))+label(X(q),176,q);
+        }
+        const prev=[];
+        for(const step of steps.slice(0,k)){
+          const x=X(step.hit/2),y=Y(step.precision);
+          if(step.gain){
+            const x0=X((step.hit-step.gain)/2);
+            h+=box(x0,y,x-x0,157-y,teal,.24)+line(x0,y,x,y,teal,3);
+            h+=label((x+x0)/2,(y+157)/2+4,fmt(step.piece,3));
+          }
+          prev.push([x,y]);
+        }
+        for (const [x,y] of prev.slice(0,-1))h+=dot(x,y,purple,3.3);
+        h+=dot(X(now.hit/2),Y(now.precision),amber,5.5);
+        h+=label(150,199,tr("召回率","Recall"));
+        const desc=now.added.length>0
+          ?tr("新选入 ","Added ")+now.added.map(p=>p.id).join(" + ")+tr("。精确率 ",". Precision ")+now.hit+"/"+now.count+tr("，本步 AP 增加 ",", AP gains ")+fmt(now.piece,3)+tr("。",".")
+          :tr("0.7 这一档没有新照片。0.8 时两张同分照片已经一起入选。","No new photo at 0.7. Both tied photos entered together at 0.8.");
+        const subtotal=key=>k===6 ? key : key+tr(" 小计"," so far");
+        return pair(
+          panel(tr("猫照赢了几对？","How many pairs do the cats win?"),g,217),
+          panel(tr("新找到猫照才加面积","Area grows with recall"),h,217),
+          desc,
+          [tr("已入选","Selected"),now.count+" / 6"],
+          [subtotal("AUC"),fmt(scored/8,4)],
+          [subtotal("AP"),fmt(accrued,4)],
+        );
+      }
+    };
+  })();
+  return { b11, b11a, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b16a, b17, b17a, b18, b18a };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;
