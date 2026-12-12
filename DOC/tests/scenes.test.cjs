@@ -35,3 +35,30 @@ test("the state format is a short integer tuple for one explicitly selected figu
   const other=encode(url.replace("book=2","book=2&lab=activation&x=3&mode=1"),"demo-4",adapter);
   assert.equal(other,"https://example.org/manual/zh/TOPICS/example/?book=2&scene=demo-4.1.0#figure-demo-4");
 });
+
+
+test("every standalone diagram has a paired prediction changing one parameter",()=>{
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const folder = path.join(__dirname, "../guides/scenes");
+  const seen = new Set();
+  for(const file of fs.readdirSync(folder).filter(f=>f.endsWith(".json"))) {
+    const items=require(path.join(folder,file));
+    for(const [key,item] of Object.entries(items)) {
+      assert.ok(cases[key] && !seen.has(key),key);
+      seen.add(key);
+      assert.equal(item.frames.length,2);
+      const [[a],[b]]=item.frames;
+      assert.equal(a.filter((n,i)=>n!==b[i]).length,1,key);
+      for(const [state,...labels] of item.frames) {
+        assert.equal(labels.length,4);
+        assert.ok([...item.insight,...item.question,...labels].every(s=>s.trim()),key);
+        assert.equal(state.length,cases[key].length,key);
+        const adapter={read:()=>cases[key],valid:()=>true};
+        const href=encode(url,key,{...adapter,read:()=>state});
+        assert.deepEqual(decode(href,key,adapter),state,key);
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(),Object.keys(cases).sort());
+});

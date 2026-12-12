@@ -1,0 +1,234 @@
+{
+  "agents-audit": {
+    "question": ["第 1 和第 3 次都答 48，能算两次成功吗？", "Runs 1 and 3 both say 48. Should both count as successes?"],
+    "frames": [
+      [[2, 0, 1], "只看数字", "Check the number", "通过 2/2", "2/2 pass"],
+      [[2, 1, 1], "还要核对依据", "Also check evidence", "通过 1/2", "1/2 pass"]
+    ],
+    "insight": ["第 3 次查目录两次都超时，没拿到总页数。只看答案会把猜中也算进去。", "Both catalog calls timed out in run 3, so it never got the page count. Checking only the answer rewards a lucky guess."]
+  },
+  "agents-retry": {
+    "question": ["查目录超时了，剩几次调用才值得重试？", "After a catalog timeout, how many calls must remain for a retry to help?"],
+    "frames": [
+      [[2, 1, 0], "上限 3 次", "Limit of 3 calls", "余 1 次，停答", "1 left · stop"],
+      [[2, 1, 1], "上限 4 次", "Limit of 4 calls", "余 2 次，能再查", "2 left · retry possible"]
+    ],
+    "insight": ["超时也占一次调用。即使下次查到页数，还得留一次调用做减法。", "A timeout still costs a call. Even if the next lookup succeeds, the agent needs another call for subtraction."]
+  },
+  "agents-trace": {
+    "question": ["都读了 80 页，为什么剩下的页数不同？", "Why can the number of pages left differ after reading 80 pages?"],
+    "frames": [
+      [[5, 0, 1], "借到 A 版", "Borrow edition A", "总计 120，余 40 页", "120 total · 40 pages left"],
+      [[5, 1, 1], "借到 B 版", "Borrow edition B", "总计 144，余 64 页", "144 total · 64 pages left"]
+    ],
+    "insight": ["借阅回执上的版本号决定下一步查哪本书。读到同一页，B 版还多出 24 页。", "The loan receipt tells the next tool which edition to look up. At the same page, edition B has 24 more pages left."]
+  },
+  "constrained-mass": {
+    "question": ["开头选猫的概率是 60%，合法成品里猫占多少？", "Cats start 60% of attempts. What share of valid cards are cats?"],
+    "frames": [
+      [[1, 0], "猫成功率 10%", "Cat success 10%", "猫占 6/30 = 20%", "Cats · 6/30 = 20%"],
+      [[6, 0], "猫成功率 60%", "Cat success 60%", "猫占 36/60 = 60%", "Cats · 36/60 = 60%"]
+    ],
+    "insight": ["逐步屏蔽只看能否补完，开头仍有 60% 选猫。筛成品时还得数有多少次真能补完。", "Stepwise masking keeps the 60% cat share because both starts can finish. Filtering complete cards also accounts for how often they finish successfully."]
+  },
+  "constrained-prefix": {
+    "question": ["写完 [CAT] 再添一个符号，还能结束吗？", "Can you finish after adding one more symbol to [CAT]?"],
+    "frames": [
+      [[6, 0], "再写 !", "Append !", "匹配 1/4，可结束", "1/4 match · EOS allowed"],
+      [[6, 2], "再写 ?", "Append ?", "匹配 0/4，无解", "0/4 match · dead end"]
+    ],
+    "insight": ["短卡已经完整。长卡允许接叹号，问号却让所有卡都失配，再往后写也救不回。", "The short card is already complete. The long card permits an exclamation mark. No continuation can fix a question mark here."]
+  },
+  "constrained-token": {
+    "question": ["[D 接上 OG 还匹配 2 张卡，为什么会被拦？", "Adding OG to [D still matches 2 cards. Why might it be blocked?"],
+    "frames": [
+      [[3, 1, 0], "有单独的 ]", "Standalone ] available", "放行，留下 [DOG", "Allowed · keep [DOG"],
+      [[3, 1, 1], "没有单独的 ]", "No standalone ]", "屏蔽，留下 [D", "Blocked · keep [D"]
+    ],
+    "insight": ["匹配字符还不够。去掉单独的右括号后，词表里再没有能接着写出右括号的词元。", "A character match alone cannot finish the card. Remove the standalone closing bracket and no token in this vocabulary starts with it."]
+  },
+  "decoder-trace": {
+    "question": ["参数还没更新，模型怎么更确信下个词是球？", "How can the model grow more confident about “balls” before any update?"],
+    "frames": [
+      [[3, 0, 0, 0, 0, 0], "遮住答案", "Mask the target", "球的概率 57.3%", "P(balls) = 57.3%"],
+      [[3, 0, 0, 1, 0, 0], "偷看答案", "Peek at the target", "球的概率 72.4%", "P(balls) = 72.4%"]
+    ],
+    "insight": ["偷看让球自己的值参与混合，读数从 0.75 升到 1.286。参数 w 仍是 1。", "Peeking mixes in the value of “balls” itself. The readout rises from 0.75 to 1.286 while w stays at 1."]
+  },
+  "decoder-training": {
+    "question": ["偷看时损失越低，遮住答案后损失也会降吗？", "As loss falls while peeking, does it also fall with the answer hidden?"],
+    "frames": [
+      [[8, 1], "更新 8 步", "After 8 updates", "0.136 → 1.108", "0.136 → 1.108"],
+      [[40, 1], "更新 40 步", "After 40 updates", "0.057 → 1.558", "0.057 → 1.558"]
+    ],
+    "insight": ["箭头前后用同一个 w，先偷看再遮住。训练把 w 推高，遮住后猜错例外句的代价也变大。", "Each arrow compares peeking and masking at the same w. Training increases w, making mistakes on exceptions costlier when the target is hidden."]
+  },
+  "kvcache-heads": {
+    "question": ["缓存缩到四分之一，每层打分次数也会变少吗？", "If the cache shrinks to a quarter, does each layer compute fewer scores?"],
+    "frames": [
+      [[0, 1024, 1, 4], "MHA，8 对头", "MHA · 8 KV pairs", "32 MiB，打分 8192 次", "32 MiB · 8192 scores"],
+      [[2, 1024, 1, 4], "GQA，2 对头", "GQA · 2 KV pairs", "8 MiB，打分 8192 次", "8 MiB · 8192 scores"]
+    ],
+    "insight": ["共享的是键和值。8 个查询头仍各自比较 1024 个位置，每层新一行要算 8192 个分数。", "Keys and values are shared. Each of 8 query heads still compares 1024 positions, giving 8192 scores per new row per layer."]
+  },
+  "kvcache-pool": {
+    "question": ["只改头 2 的值，头 1 的读数怎么也变了？", "How can changing a value in head 2 affect head 1?"],
+    "frames": [
+      [[3, 0], "头 2 首值为 1", "Head 2 · first value 1", "头 1 共享后 0.75", "Head 1 after pooling · 0.75"],
+      [[3, 3], "头 2 首值为 3", "Head 2 · first value 3", "头 1 共享后 1.5", "Head 1 after pooling · 1.5"]
+    ],
+    "insight": ["共享首值取平均，从 1 变成 2。头 1 的权重仍是 0.75，乘出的读数可以大于 1。", "The pooled first value rises from 1 to 2. Head 1 still gives it weight 0.75, so the weighted output can exceed 1."]
+  },
+  "kvcache-trace": {
+    "question": ["把小猫换成青蛙，权重全对就能沿用旧缓存吗？", "After switching from Cats to Frogs, can correct weights rescue a stale cache?"],
+    "frames": [
+      [[5, 2], "重算新前缀", "Recompute the prefix", "缓存读数 0.3333", "Cached output 0.3333"],
+      [[5, 3], "误用旧前缀", "Reuse the old prefix", "缓存读数 1", "Cached output 1"]
+    ],
+    "insight": ["三个权重都是 1/3。旧缓存把青蛙的 −1 换成小猫的 1，平均值就多了 2/3。", "Each weight is 1/3. Reusing 1 for Cats instead of −1 for Frogs raises the average by 2/3."]
+  },
+  "moe-bias": {
+    "question": ["偏置只多调 0.01，实线怎么跳了这么高？", "Why does a 0.01 change in bias make the solid line jump?"],
+    "frames": [
+      [[5, 0], "δ = 0.05", "δ = 0.05", "A + B，实线 1", "A + B · solid line 1"],
+      [[6, 0], "δ = 0.06", "δ = 0.06", "A + C，实线 4", "A + C · solid line 4"]
+    ],
+    "insight": ["B 和 C 同为 0.25 时按字母顺序选 B。C 一旦反超，入选名单就变了，权重仍按原分算。", "B wins the alphabetical tie at 0.25. Once C overtakes B, the selected pair changes. The solid line still weights them by their original scores."]
+  },
+  "moe-capacity": {
+    "question": ["A 的平均概率都是 33.3%，请求还会超额吗？", "A averages 33.3% in both cases. Can it still overflow?"],
+    "frames": [
+      [[6, 0], "集中，各 2 格", "Clustered · 2 slots each", "跳过 2，空位 2", "2 skipped · 2 empty"],
+      [[6, 3], "均匀，各 2 格", "Even · 2 slots each", "跳过 0，空位 0", "0 skipped · 0 empty"]
+    ],
+    "insight": ["每个词元选得分最高的专家。A 可以赢下 4 个词元却只有 2 个名额，这里不能借用 B 和 C 的空位。", "Each token goes to its highest scorer. A can win 4 tokens with only 2 slots. Spare slots at B and C cannot help here."]
+  },
+  "moe-mix": {
+    "question": ["多选一位专家，合成值反而变小了？", "Why does adding a second expert make the output smaller?"],
+    "frames": [
+      [[4, 1], "只选 A", "Select A", "合成值 3", "Output 3"],
+      [[4, 0], "选 A 和 B", "Select A and B", "合成值 1", "Output 1"]
+    ],
+    "insight": ["加入 B 后要重分权重。A 的贡献从 3 降到 2，B 又贡献了 −1。", "Selecting B redistributes the weights. A’s contribution falls from 3 to 2, and B adds −1."]
+  },
+  "quantization-layer": {
+    "question": ["量化后总误差为零，换个输入还能抵消吗？", "If quantization errors cancel, will they still cancel on a different input?"],
+    "frames": [
+      [[1, 2], "第一路输入 2", "First input 2", "总误差 0", "Total error 0"],
+      [[1, -2], "第一路输入 −2", "First input −2", "总误差 +1", "Total error +1"]
+    ],
+    "insight": ["第一路误差从 −0.5 翻成 +0.5，第二路仍是 +0.5。两项原来相消，现在相加。", "The first error flips from −0.5 to +0.5. The second stays at +0.5, so the errors now add up instead of canceling."]
+  },
+  "quantization-signal": {
+    "question": ["多用一位，为什么反而还原不出 0.5？", "Why does an extra bit make 0.5 harder to recover?"],
+    "frames": [
+      [[3, 3, 1, 0], "第 1 点，3 位", "Point 1 · 3 bits", "整数码 1，还原 0.5", "Code 1 · restored 0.5"],
+      [[3, 4, 1, 0], "第 1 点，4 位", "Point 1 · 4 bits", "整数码 2，还原 0.429", "Code 2 · restored 0.429"]
+    ],
+    "insight": ["上限固定在 1.5，步长从 0.5 变成 1.5/7。新格子更密，却没有格点正好落在 0.5。", "With the limit fixed at 1.5, the step changes from 0.5 to 1.5/7. The finer grid has no point exactly at 0.5."]
+  },
+  "rag-evidence": {
+    "question": ["两项全答对，引用怎么还能一项都不支持？", "How can both answers be right while neither citation supports them?"],
+    "frames": [
+      [[4, 3, 0, 0, 0, 0], "都引首张 A", "Cite A for both", "答对 2/2，支持 0/2", "2/2 correct · 0/2 supported"],
+      [[4, 3, 1, 0, 0, 0], "分别引 B 和 C", "Cite B and C separately", "答对 2/2，支持 2/2", "2/2 correct · 2/2 supported"]
+    ],
+    "insight": ["A 的场次不符。开始时间来自 B，自带的 A4 纸来自 C，逐项引用才查得到依据。", "A describes a different session. B gives the start time and C specifies A4 paper. Citing each source makes both claims verifiable."]
+  },
+  "rag-ranking": {
+    "question": ["上下文只能放 2 张卡，多找一张候选有用吗？", "If only 2 cards fit, can retrieving one extra candidate help?"],
+    "frames": [
+      [[4, 3, 2, 1, 2], "重排 3 张", "Rerank 3 cards", "B → A，命中 1/2", "B → A · 1/2 hits"],
+      [[4, 4, 2, 1, 2], "重排 4 张", "Rerank 4 cards", "B → C，命中 2/2", "B → C · 2/2 hits"]
+    ],
+    "insight": ["C 初排第 4。进了候选集，重排才有机会把它从 3 分提到 5 分，超过 A 的 4 分。", "C ranks 4th initially. Only after retrieval can reranking lift C from 3 to 5 points and beat A’s 4."]
+  },
+  "rope-bands": {
+    "question": ["快针转完一圈，第 4 格就像起点吗？", "When the fast hand completes one turn, does position 4 look like the start?"],
+    "frames": [
+      [[4, 0, 0], "两针同速", "Same speed", "S(4) = 1", "S(4) = 1"],
+      [[4, 1, 0], "一快一慢", "Fast and slow", "S(4) = 0.5", "S(4) = 0.5"]
+    ],
+    "insight": ["慢针只转了四分之一圈，投影为 0。和快针的 1 取平均，分数就降到 0.5。", "The slow hand has made only a quarter turn and projects to 0. Averaging with the fast hand’s 1 gives 0.5."]
+  },
+  "rope-extend": {
+    "question": ["把位置刻度拉长，相邻两格还容易分开吗？", "After stretching the position scale, how distinct are neighboring positions?"],
+    "frames": [
+      [[1, 0, 0], "两针都用原速", "Original speeds", "S(1) = 0.4619", "S(1) = 0.4619"],
+      [[1, 1, 0], "两针速度都除以 4", "Both speeds divided by 4", "S(1) = 0.9595", "S(1) = 0.9595"]
+    ],
+    "insight": ["每走一格，两针都只转原来四分之一的角度。这里相邻两格的分数更接近满分 1。", "Both hands now turn only a quarter as far per step. Here the similarity of neighboring positions gets much closer to 1."]
+  },
+  "rope-turn": {
+    "question": ["间隔都是 2 格，点积为什么不同？", "Why can a gap of 2 give different dot products?"],
+    "frames": [
+      [[3, 2, 0], "K 从 0° 出发", "K starts at 0°", "角差 −90°，点积 0", "Angle −90° · dot product 0"],
+      [[3, 2, 1], "K 从 90° 出发", "K starts at 90°", "角差 0°，点积 1", "Angle 0° · dot product 1"]
+    ],
+    "insight": ["每格转 45°。K 起初领先的 90° 正好抵消两格的位置差，两根指针最终同向。", "Each step rotates by 45°. A 90° head start for K cancels the two-position gap, so the arrows end up aligned."]
+  },
+  "scaling-budget": {
+    "question": ["同一次拟合，少写几位小数会移动谷底吗？", "Can rounding the same fit shift the minimum?"],
+    "frames": [
+      [[3, 0, 0], "原文印刷值", "Printed coefficients", "谷底 N 0.7002 B", "Minimum at N = 0.7002 B"],
+      [[3, 0, 1], "保留更多位", "Extra digits", "谷底 N 0.8413 B", "Minimum at N = 0.8413 B"]
+    ],
+    "insight": ["指数作用在数以亿计的参数量和词元数上。舍入会改变两项变化率相抵的位置，即使预算不变。", "The exponents act on huge parameter and token counts. Rounding shifts where the two rates of change balance, even at the same budget."]
+  },
+  "scaling-inference": {
+    "question": ["小模型多花的训练算力，何时能省回来？", "When do inference savings repay the smaller model’s extra training work?"],
+    "frames": [
+      [[20, 1, 0], "使用 20 百万次", "20 million requests", "小模型多花 3.84", "Smaller costs 3.84 more"],
+      [[24, 1, 0], "使用 24 百万次", "24 million requests", "小模型节省 0.16", "Smaller saves 0.16"]
+    ],
+    "insight": ["每次处理 1000 个位置，小模型每百万次省 1 个单位，约 23.84 百万次就能抵消训练差额。", "At 1000 positions per request, the smaller model saves 1 unit per million requests. It breaks even after about 23.84 million requests."]
+  },
+  "scaling-tokens": {
+    "question": ["原文损失同为 0.415，续写能差多远？", "Both models score 0.415 loss on the text. How different can their continuations be?"],
+    "frames": [
+      [[3, 0, 0], "模型 1，取最高", "Model 1 · greedy", "BBA，同位相同 2/3", "BBA · 2/3 positions match"],
+      [[3, 1, 0], "模型 2，取最高", "Model 2 · greedy", "BAB，同位相同 0/3", "BAB · 0/3 positions match"]
+    ],
+    "insight": ["给原文 ABA 打分时，第二步读入 A。自己先写出 B 后怎么办，原文这项损失没有考到。", "Scoring ABA uses A as the prefix at step two. This loss never tests what the models do after writing B first."]
+  },
+  "speculative-block": {
+    "question": ["最后都抽到 A，为什么一轮会多写出一个词元？", "Both final draws give A. Why does one round emit an extra token?"],
+    "frames": [
+      [[8, 2, 0], "第 3 次抽到 3/4", "Check 3 draws 3/4", "拒绝 C，输出 ABA", "Reject C · emit ABA"],
+      [[8, 3, 0], "核对都抽到 1/4", "All checks draw 1/4", "全过，输出 ABCA", "All pass · emit ABCA"]
+    ],
+    "insight": ["拒绝 C 时，A 用来替换 C，前缀 ABC 作废。只有 ABC 全过，A 才是额外加抽的词元。", "When C fails, A replaces it and the ABC prefix is discarded. Only if ABC passes does A become an extra token."]
+  },
+  "speculative-cost": {
+    "question": ["接受率同为 80%，为什么有时还会变慢？", "How can the same 80% acceptance rate lead to a slowdown?"],
+    "frames": [
+      [[5, 1, 2, 0], "验证耗时 1", "Verification costs 1", "总耗时 3.5，1.05×", "Total time 3.5 · 1.05×"],
+      [[5, 1, 2, 1], "验证耗时 2", "Verification costs 2", "总耗时 4.5，0.82×", "Total time 4.5 · 0.82×"]
+    ],
+    "insight": ["草稿长度都为 5，平均输出 3.68928 个词元。验证变贵，总耗时就超过了逐词生成的耗时。", "With 5 draft tokens, both rounds average 3.68928 output tokens. The higher verification cost pushes total time past sequential decoding."]
+  },
+  "speculative-mass": {
+    "question": ["草稿被拒后照目标重抽，A 还占 40% 吗？", "If we redraw from the target after rejection, does A still get 40%?"],
+    "frames": [
+      [[4, 0, 0], "按缺口补", "Fill the gaps", "A 占 40%", "A gets 40%"],
+      [[4, 0, 1], "重抽目标 p", "Redraw from target p", "A 占 48%", "A gets 48%"]
+    ],
+    "insight": ["A 已留下足额的 40%。再把拒绝的 20% 按目标分，A 又分走 8 个百分点。", "A already keeps its full 40%. Redistributing the rejected 20% according to the target gives A another 8 percentage points."]
+  },
+  "streaming-row": {
+    "question": ["B 块分数更高，A 块的分子和分母怎么办？", "When B has the higher score, what happens to A’s numerator and denominator?"],
+    "frames": [
+      [[2, 1, 0, 2], "各用块内最高分", "Separate block maxima", "u 2.0000，ℓ 1.2431", "u 2.0000 · ℓ 1.2431"],
+      [[3, 1, 0, 2], "共用最高分", "Shared maximum", "u 0.9861，ℓ 0.6129", "u 0.9861 · ℓ 0.6129"]
+    ],
+    "insight": ["最高分抬高 0.7071，A 的每个权重都乘约 0.4931。分子和分母得一起缩小才能和 B 相加。", "Raising the maximum by 0.7071 scales each weight in A by about 0.4931. Rescale both sums before adding B’s contributions."]
+  },
+  "streaming-tiles": {
+    "question": ["分数块的边长翻倍，复用一块要多大空间？", "If a score tile doubles in width and height, how much reusable space does it need?"],
+    "frames": [
+      [[1, 512, 64, 2], "块边长 64", "Tile side 64", "峰值8 KiB，64 块", "8 KiB peak · 64 tiles"],
+      [[1, 512, 128, 2], "块边长 128", "Tile side 128", "峰值32 KiB，16 块", "32 KiB peak · 16 tiles"]
+    ],
+    "insight": ["每块的行列数都翻倍，要存的分数变成 4 倍。整张表大小不变，要算的块数只剩四分之一。", "Doubling both dimensions quadruples the scores per tile. The table size stays fixed, so only a quarter as many tiles remain."]
+  }
+}

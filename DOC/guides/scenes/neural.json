@@ -1,0 +1,234 @@
+{
+  "autodiff-check": {
+    "question": ["中心差分也算出 0，就能相信自动微分吗？", "If the centered difference also gives 0, can we trust the derivative?"],
+    "frames": [
+      [[3, 1], "两项相减", "Subtract the ReLUs", "左右斜率都是 1", "Both slopes are 1"],
+      [[3, 2], "两项相加", "Add the ReLUs", "左斜率 −1，右斜率 1", "Left slope −1, right 1"]
+    ],
+    "insight": ["相减得到直线，自动微分却回传 0。相加得到尖角，中心差分也给出 0，但左右斜率不一致。", "Subtraction gives a straight line, yet AD returns 0. Addition gives a corner where the centered difference also gives 0, but the one-sided slopes disagree."]
+  },
+  "autodiff-fork": {
+    "question": ["总分同是 30，x 的梯度少掉的 6 在哪？", "Both scores are 30. Where did the missing 6 in the x gradient go?"],
+    "frames": [
+      [[7, 0], "两条路径相加", "Add both paths", "x 梯度 21，y 梯度 16", "∂L/∂x = 21, ∂L/∂y = 16"],
+      [[7, 3], "后到的覆盖前一条", "Overwrite the first path", "误写成 15 和 10", "Wrong values 15 and 10"]
+    ],
+    "insight": ["总和那条路先给 x 和 y 各送回 6。乘积那条路再送回 15 和 10，写成赋值就丢了前一份。", "The sum sends 6 to each input. Assigning the product’s contributions of 15 and 10 overwrites those earlier values."]
+  },
+  "autodiff-products": {
+    "question": ["让 y 也匀速增加，得分变化率会多多少？", "How much faster does the score rise if y starts increasing too?"],
+    "frames": [
+      [[6, 1], "只动 x", "Only x", "得分变化率 21", "Score rate 21"],
+      [[6, 2], "x 和 y 一起增加", "Both x and y rise", "得分变化率 37", "Score rate 37"]
+    ],
+    "insight": ["两次回传都得到 (21, 16)。输入速度从 (1, 0) 改为 (1, 1)，点积多出 y 的 16。", "Both backward passes give (21, 16). Changing the input velocity from (1, 0) to (1, 1) adds y’s 16 to the dot product."]
+  },
+  "clip-labels": {
+    "question": ["没动图文分数，A2 的斜率怎么翻了号？", "Why does the A2 slope flip when the image and text scores stay fixed?"],
+    "frames": [
+      [[1, 0, 0], "只认原配", "Original pairs only", "A2 斜率 0.0922", "A2 slope 0.0922"],
+      [[1, 1, 0], "加 A2", "Also accept A2", "A2 斜率 −0.0745", "A2 slope −0.0745"]
+    ],
+    "insight": ["A2 在行和列的目标都从 0 升至 0.5，超过了对应预测。只把这格分数略微调高，损失便由升转降。", "Both targets for A2 rise from 0 to 0.5, exceeding their predictions. A small increase in this score alone now lowers the loss."]
+  },
+  "clip-pairs": {
+    "question": ["图向量放大 3 倍，B2 能多得几分？", "If the image vector grows by a factor of 3, does B2 score higher?"],
+    "frames": [
+      [[4, 1], "B 为 (3, 4)", "B is (3, 4)", "B2 的余弦为 0.8", "B2 cosine is 0.8"],
+      [[4, 3], "B 为 (9, 12)", "B is (9, 12)", "B2 的余弦仍为 0.8", "B2 cosine stays at 0.8"]
+    ],
+    "insight": ["长度也放大了 3 倍。除以各自的长度后，两个方向都是 (0.6, 0.8)，在竖轴上投影相同。", "Length also grows by a factor of 3. Both unit vectors are (0.6, 0.8), giving the same vertical projection."]
+  },
+  "clip-temperature": {
+    "question": ["让分数差距变大，排第二的 B2 一定吃亏吗？", "Does the runner-up B2 always lose probability as scores spread apart?"],
+    "frames": [
+      [[1, 0, 1, 1], "B (4, 3)，b=1", "B is (4, 3), b = 1", "B2 占 39.6%", "B2 takes 39.6%"],
+      [[1, 0, 2, 1], "B (4, 3)，b=2", "B is (4, 3), b = 2", "B2 升至 40.6%", "B2 rises to 40.6%"]
+    ],
+    "insight": ["末名的份额从 15.0% 跌至 5.8%，前两名都受益。继续到 b = 5，B2 又跌到 33.2%。", "The last option falls from 15.0% to 5.8%, helping both leaders. At b = 5, B2 falls back to 33.2%."]
+  },
+  "ctc-collapse": {
+    "question": ["中间多写一个 A，怎么反而少听到一声？", "How can adding an A in the middle leave one fewer beat?"],
+    "frames": [
+      [[5, 0], "路径 A·A", "Path A·A", "转写 AA，路径占 18%", "Reads AA, path 18%"],
+      [[5, 1], "路径 AAA", "Path AAA", "转写 A，路径占 7.2%", "Reads A, path 7.2%"]
+    ],
+    "insight": ["先合并相邻的重复符号，再删空白。中间的空白能隔开两声，连续的 AAA 却只算一声。", "Repeated neighbors merge before blanks disappear. The blank separates two beats, while the uninterrupted AAA counts as a single beat."]
+  },
+  "ctc-decode": {
+    "question": ["贪心都选 AA，哪次和路径求和的结果一致？", "Greedy picks AA twice. When does summing all paths agree?"],
+    "frames": [
+      [[26, 1], "首尾 A 概率 0.6", "Outer A probability 0.6", "A 得 342，AA 得 180", "A gets 342, AA gets 180"],
+      [[26, 2], "首尾 A 概率 0.8", "Outer A probability 0.8", "A 得 242，AA 得 320", "A gets 242, AA gets 320"]
+    ],
+    "insight": ["首尾更倾向 A，唯一读成 AA 的路径 A·A 就更强。读成 A 的路径虽有 6 条，总和仍会被超过。", "Stronger A probabilities at both ends favor A·A, the only path to AA. Its probability can outweigh all 6 paths to A combined."]
+  },
+  "ctc-forward": {
+    "question": ["知道转写后，中间一帧还必须空着吗？", "Once we know the transcript, must the middle frame be blank?"],
+    "frames": [
+      [[17, 1], "目标 AA", "Target AA", "中间空白的后验 100%", "Middle blank posterior 100%"],
+      [[17, 2], "目标 AB", "Target AB", "中间空白的后验 25%", "Middle blank posterior 25%"]
+    ],
+    "insight": ["三帧写 AA 只有 A·A 一条路。写 AB 可以连着换符号，120 份里只有 30 份来自 A·B。", "Only A·A yields AA in three frames. AB permits a direct switch, so of its 120 units just 30 come from A·B."]
+  },
+  "gallery-flow": {
+    "question": ["SwiGLU 输出归零，两路梯度都归零吗？", "If SwiGLU gives zero, do gradients stop at both inputs?"],
+    "frames": [
+      [[-40, 0, 0], "x = −2，b = 1", "x = −2, b = 1", "对 x 的偏导 −0.091", "∂y/∂x ≈ −0.091"],
+      [[-40, 0, 1], "x = −2，b = 0", "x = −2, b = 0", "对 x 的偏导 0", "∂y/∂x = 0"]
+    ],
+    "insight": ["b 清零会截断传给 x 的梯度，但对 b 的偏导仍为 SiLU(−2) ≈ −0.238。", "Setting b to zero blocks the gradient to x. The derivative with respect to b remains SiLU(−2) ≈ −0.238."]
+  },
+  "gallery-trim": {
+    "question": ["同样删去 0.01，相对误差能相差多远？", "How different can the relative errors be after removing the same 0.01?"],
+    "frames": [
+      [[0, 0], "第二项 +1，w=1", "Second term +1, w = 1", "相对误差约 0.50%", "Relative error ≈ 0.50%"],
+      [[0, 1], "第二项 −0.99，w=1", "Second term −0.99, w = 1", "相对误差 50.00%", "Relative error 50.00%"]
+    ],
+    "insight": ["前两项几乎相消时，完整输出从 2.01 缩到 0.02。删去的量没变，作分母的数小了很多。", "The first two terms nearly cancel, shrinking the full output from 2.01 to 0.02. The same deletion now has a much smaller denominator."]
+  },
+  "graph-read": {
+    "question": ["同一批节点值，换个读法能分清两张图吗？", "Can a different readout distinguish the graphs without changing any node values?"],
+    "frames": [
+      [[3, 1], "标记 A 后求和", "Mark A, then sum", "整环和双环都是 6", "Both totals are 6"],
+      [[3, 2], "标记 A 后求平方和", "Mark A, sum squares", "整环约 7.06，双环 12", "One ring ≈ 7.06, two rings 12"]
+    ],
+    "insight": ["两张图都守住了总量。双环里只有一个环收到信号，平方后相加会放大这种集中程度。", "Both graphs preserve the total. Only one of the two small rings receives a signal. Squaring before summing reveals that concentration."]
+  },
+  "graph-send": {
+    "question": ["从 A 出发的消息，第几层才能到对面的 D？", "At which layer does A’s message reach the opposite node D?"],
+    "frames": [
+      [[1, 0, 3], "从第 1 层再传一次", "Send from layer 1", "下一层 D = 0", "Next layer D = 0"],
+      [[2, 0, 3], "从第 2 层再传一次", "Send from layer 2", "下一层 D ≈ 0.44", "Next layer D ≈ 0.44"]
+    ],
+    "insight": ["同步更新每层最多走一条边。第 2 层 C 和 E 才各有 2/3，连同 D 的 0 取平均得到 4/9。", "Messages cross at most one edge per layer. At layer 2, C and E each have 2/3. Averaging both with D’s 0 gives 4/9."]
+  },
+  "graph-walk": {
+    "question": ["多走一步，返回概率的差异反而会消失吗？", "Can one extra step erase the difference in return probabilities?"],
+    "frames": [
+      [[3, 0], "走 3 步", "Walk 3 steps", "整环 0%，双环 25%", "One ring 0%, two rings 25%"],
+      [[4, 0], "走 4 步", "Walk 4 steps", "两边都是 37.5%", "Both give 37.5%"]
+    ],
+    "insight": ["三角形同向走 3 步能回起点。走 4 步时，两图都只剩左右各走 2 步的 6 条返回路径。", "A triangle closes in 3 steps in one direction. At 4 steps both graphs need 2 steps each way, giving 6 return paths."]
+  },
+  "norms-axes": {
+    "question": ["A1 没动，改了 A2，BN 为什么输出 0？", "A1 stays fixed. Why can changing A2 make BN output 0?"],
+    "frames": [
+      [[0, 0, 0], "A2 的 C1 为 3", "A2 has C1 = 3", "A1 输出约 −1.3416", "A1 output ≈ −1.3416"],
+      [[0, 1, 0], "A2 的 C1 为 −9", "A2 has C1 = −9", "A1 输出 0", "A1 output 0"]
+    ],
+    "insight": ["BN 跨帧计算同一特征。均值从 4 变为 1，恰好等于 A1 的 C1，减完均值分子就成了 0。", "BN pools the same feature across frames. The mean moves from 4 to 1, exactly A1’s C1 value, so subtracting it leaves 0."]
+  },
+  "norms-geometry": {
+    "question": ["两项一起平移，什么时候菱形会追上紫圈？", "When does shifting both entries bring the diamond onto the purple ring?"],
+    "frames": [
+      [[0, 0, 0], "输入 (1, 3)", "Input (1, 3)", "菱形首项约 0.4472", "Diamond’s first value ≈ 0.4472"],
+      [[0, 0, -20], "两项都减 2", "Subtract 2 from both", "两者首项均约 −1", "Both first outputs ≈ −1"]
+    ],
+    "insight": ["平移后均值恰好为 0。LN 减均值不再改变输入，平方均值也等于方差，两种算法得到同一个点。", "The shift makes the mean exactly 0. Centering now leaves the input unchanged, and mean square equals variance, so both methods reach the same point."]
+  },
+  "norms-running": {
+    "question": ["同一批 U、同一均值，评估时为何更接近 0？", "Same batch U, same mean. Why is the evaluation output closer to 0?"],
+    "frames": [
+      [[1, 1, 1], "训练 U，α = 1", "Train on U, α = 1", "输出约 −1.3416", "Output ≈ −1.3416"],
+      [[1, 1, 2], "评估 U，α = 1", "Evaluate U, α = 1", "输出约 −1.1619", "Output ≈ −1.1619"]
+    ],
+    "insight": ["离均差的平方和都是 20，训练除以 4，缓存除以 3。评估读缓存，分母更大，输出更接近零。", "Squared deviations sum to 20 both times. Training divides by 4 and the cache by 3, so the larger denominator at evaluation brings the output closer to zero."]
+  },
+  "selfsupervised-covariance": {
+    "question": ["协方差为 0，大圆和小方块会重合吗？", "At covariance 0, can the large circle and small square coincide?"],
+    "frames": [
+      [[4, 0], "形状与大小，r = 0", "Shape and size, r = 0", "大圆 x=−1，小方 x=1", "Circle x = −1, square x = 1"],
+      [[4, 1], "平方关系，r = 0", "Square law, r = 0", "两图同在 (0, −1)", "Both at (0, −1)"]
+    ],
+    "insight": ["两套表示的乘积都正负相消。平方关系中，知道 x 就能算出 y，协方差却看不出这种依赖。", "Positive and negative products cancel in both cases. With the square law, x determines y even though covariance misses that dependence."]
+  },
+  "selfsupervised-spread": {
+    "question": ["放大 x，能补上 y 清零留下的缺口吗？", "Can stretching x make up for zeroing y?"],
+    "frames": [
+      [[5, 2], "y 清零，a = 1", "Zero y, a = 1", "缺口 V = 0.495", "Shortfall V = 0.495"],
+      [[6, 2], "y 清零，a = 1.25", "Zero y, a = 1.25", "V 仍是 0.495", "V stays at 0.495"]
+    ],
+    "insight": ["每列只罚低于 1 的部分。x 达标后，再增加它的标准差也抵不了 y 的 0.99 缺口。", "Each column pays only for falling below 1. Once x clears the target, extra spread cannot offset the 0.99 shortfall in y."]
+  },
+  "selfsupervised-views": {
+    "question": ["配对误差都是 0，圆和方还分得开吗？", "With pair error 0, can we still tell circles from squares?"],
+    "frames": [
+      [[5, 0], "只去颜色", "Drop tint", "A 的 x 极差为 2", "Range of x in A is 2"],
+      [[5, 1], "一起缩小", "Shrink all", "A 的 x 极差为 0", "Range of x in A is 0"]
+    ],
+    "insight": ["配对只比较同图的两种颜色。所有图都写成 (0, 0)，也能让每对完全一致。", "Matching only compares two colors of the same drawing. Mapping every image to (0, 0) also matches every pair perfectly."]
+  },
+  "ssm-kernel": {
+    "question": ["到末拍，首拍的 8 还贡献多少？", "How much of the first 8 survives to the last beat?"],
+    "frames": [
+      [[1, 0, 0], "每拍更新", "Every beat", "系数 1/16，贡献 0.5", "Weight 1/16, adds 0.5"],
+      [[1, 0, 1], "略过空拍", "Skip blanks", "系数 1/8，贡献 1", "Weight 1/8, adds 1"]
+    ],
+    "insight": ["第 2 拍不衰减，首拍的影响就少减半一次。末拍总亮度还要计入第 3 拍的贡献。", "Skipping decay at beat 2 saves the first input one halving. The final brightness also includes the contribution from beat 3."]
+  },
+  "ssm-scan": {
+    "question": ["右段单独算出 0.5，还漏了多少亮度？", "The right block gives 0.5 alone. How much brightness is missing?"],
+    "frames": [
+      [[5, 1, 0], "丢弃左段结果", "Drop the left result", "末值 0.5", "Final value 0.5"],
+      [[5, 0, 0], "传入左段的 4", "Carry 4 from the left", "末值 1.5", "Final value 1.5"]
+    ],
+    "insight": ["右段把传入亮度连续减半两次。左段传来的 4 最后还剩 1，正好补上差额。", "The right block halves incoming brightness twice. Of the 4 carried over, 1 survives and exactly fills the gap."]
+  },
+  "ssm-tape": {
+    "question": ["空拍填成 0，圆圈的亮度会怎样变？", "What happens to the round marker if we replace a blank with 0?"],
+    "frames": [
+      [[2, 0, 0], "第 2 拍缺失", "Beat 2 is blank", "圆圈保持在 4", "Circle stays at 4"],
+      [[2, 1, 0], "第 2 拍收到 0", "Beat 2 sends 0", "圆圈降到 2", "Circle falls to 2"]
+    ],
+    "insight": ["圆圈只跳过缺失的指令。收到 0 也要更新，旧亮度 4 和 0 取平均得到 2。", "The circle skips only missing commands. A real 0 triggers an update, averaging the old brightness 4 with 0 to get 2."]
+  },
+  "vision-census": {
+    "question": ["四个位置权重都不同，为何还有同分拼图？", "Why can two layouts tie with four different position weights?"],
+    "frames": [
+      [[13, 2, 1], "右侧稍重，位置 ×2", "Favor right, weights ×2", "23 种，CADB 同 DBCA", "23 scores, CADB ties DBCA"],
+      [[13, 3, 1], "右侧稍重，位置 ×3", "Favor right, weights ×3", "24 种，CADB 无同分", "24 scores, CADB alone"]
+    ],
+    "insight": ["位置因子按 2 倍递增时，两种排法各项的差刚好抵消。改成 3 倍才分开，结论只限这四块。", "When adjacent weights differ by a factor of 2, the changes cancel. A factor of 3 separates all layouts for these particular tiles."]
+  },
+  "vision-patch": {
+    "question": ["屋顶像素总和都为 10，镜像会改变读数吗？", "Both roof tiles sum to 10. Does mirroring change the reading?"],
+    "frames": [
+      [[0, 1], "右侧稍重，图块 A", "Favor right, tile A", "左 3 右 7，读数 1.04", "L 3, R 7, value 1.04"],
+      [[1, 1], "右侧稍重，图块 B", "Favor right, tile B", "左 7 右 3，读数 0.96", "L 7, R 3, value 0.96"]
+    ],
+    "insight": ["镜像让右半边少了 4 个亮格。每格权重从 0.11 降到 0.09，总读数少了 0.08。", "Mirroring shifts 4 lit cells from right to left on balance. Each loses 0.11 − 0.09 in weight, reducing the reading by 0.08."]
+  },
+  "vision-swap": {
+    "question": ["屋顶都在下面，注意力读数为什么变号？", "Why does the reading change sign with the roof still at the bottom?"],
+    "frames": [
+      [[16, 1, 0, -1], "CDAB，位置固定", "CDAB, fixed positions", "当前读数 −0.5", "Current reading −0.5"],
+      [[16, 2, 0, -1], "CDAB，位置跟图走", "CDAB, carry positions", "当前读数 0.5", "Current reading 0.5"]
+    ],
+    "insight": ["位置固定时，上排墙面得到大权重。位置跟图走时，屋顶带着原来上排的标签，大权重也跟到了下面。", "Fixed positions favor the walls on top. If positions move with the tiles, the roof keeps its top-row tags and the larger weights."]
+  },
+  "xor-compare": {
+    "question": ["A 学会了准星这一点，检查网格也更准了吗？", "When A learns the point under the cursor, does its grid score improve?"],
+    "frames": [
+      [[5, 5, 4, 0, 1], "只教四角", "Train on corners", "A 答对 80/100", "A gets 80/100 right"],
+      [[5, 5, 8, 0, 1], "再加四点", "Add four points", "A 答对 74/100", "A gets 74/100 right"]
+    ],
+    "insight": ["新增样本包含准星处。A 只看两旋钮之和，改对这一点会移动整条分界，别处可能更差。", "The added samples include this point. A uses only the sum of the dials, so fitting this point can shift an entire boundary and hurt other predictions."]
+  },
+  "xor-trace": {
+    "question": ["同一输入权重，为什么第二次更新才动？", "Why does this input weight first move on the second update?"],
+    "frames": [
+      [[0, 1, 3], "输入权重，0 → 1", "Input weight, 0 → 1", "更新后 a₁ = 0.50000", "New a₁ = 0.50000"],
+      [[1, 1, 3], "输入权重，1 → 2", "Input weight, 1 → 2", "更新后 a₁ ≈ 0.50462", "New a₁ ≈ 0.50462"]
+    ],
+    "insight": ["回传要乘更新前的输出权重。第一步它是 0，截断了四项贡献，第二步才用上非零的输出权重。", "Backpropagation uses the old output weight. It starts at 0 and blocks all four contributions until the second update uses the new weight."]
+  },
+  "xor-train": {
+    "question": ["亮灯概率只动了一点，怎么一下多答对两个角？", "How does a tiny change in light probability fix two corners at once?"],
+    "frames": [
+      [[7, 0], "网络 A，第 7 步", "Network A, step 7", "右上 0.5044，答对 2/4", "Top right 0.5044, 2/4 correct"],
+      [[8, 0], "网络 A，第 8 步", "Network A, step 8", "右上 0.4997，答对 4/4", "Top right 0.4997, 4/4 correct"]
+    ],
+    "insight": ["右上角和左下角的亮灯概率因对称而相同。两者一起跌过 0.5，就同时改判为灭灯。", "Symmetry gives the top right and bottom left equal probabilities. Both cross below 0.5 together, so both predictions switch to off."]
+  }
+}

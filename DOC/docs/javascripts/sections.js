@@ -5,7 +5,7 @@
   const links = Array.from(document.querySelectorAll(".md-select__link[hreflang]"));
   if (!article || links.length === 0) return;
   const headings = "h2[id],h3[id],h4[id],h5[id]";
-  const examples = '[id^="figure-"],[id^="quiz"],[id^="run-example"]';
+  const examples = '[id^="figure-"],[id^="quiz"],[id^="run-example"],[id^="compare-"]';
   const targets = Array.from(article.querySelectorAll(headings + "," + examples));
   function idFor(node) {
     if (node?.id === "practice") return node.dataset.currentCase || node.id;
@@ -24,7 +24,10 @@
     if ((active?.matches("[data-ai-demo]") && new URL(links[0].href).searchParams.has("lab")) ||
         globalThis.EasyScenes?.isPaused(active)) {
       const box = active.getBoundingClientRect();
-      if (box.bottom > edge && box.top < innerHeight) return active;
+      const controls = active.nextElementSibling;
+      const guide = controls?.matches(".scene-tools") && controls.nextElementSibling;
+      const bottom = guide && guide.matches(".scene-guide") ? guide.getBoundingClientRect().bottom : box.bottom;
+      if (bottom > edge && box.top < innerHeight) return active;
     }
     const anchor = explicit();
     if (anchor) {

@@ -15,7 +15,10 @@
   }
   let off = read(false);
   // Players check this synchronously, before their first visible frame.
-  globalThis.EasyMotion = Object.freeze({get paused() { return off; }});
+  globalThis.EasyMotion = Object.freeze({
+    get paused() { return off; },
+    remember(root) { touched.add(root); }
+  });
 
   const control = document.createElement("button");
   control.type = "button";

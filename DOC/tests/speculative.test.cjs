@@ -39,6 +39,30 @@ test("all 4356 pairs of three-letter distributions on a ten-ticket grid preserve
   assert.deepEqual(allocate(p, drafts[3]).extra, [0, 0, 0]);
 });
 
+test("conditional redraw shares multiply by the rejected pool to give the increments under the boxes", () => {
+  for (const zh of [true, false]) for (const [version, draft] of drafts.entries()) {
+    for (const rule of [0, 1, 2]) {
+      const { html, status } = frame("mass", [3, version, rule], zh);
+      const expected = rule === 0 ? target.map((v, i) => Math.max(0, v - draft[i])) : target;
+      const pool = rule === 2 ? 100 - draft[0] : sum(target.map((v, i) => Math.max(0, draft[i] - v)));
+      const conditional = zh ? "已知被拒" : "Given rejection";
+      if (pool === 0) {
+        assert.ok(!html.includes(conditional));
+        assert.ok(status.includes(zh ? "没有拒绝" : "No rejection"));
+        continue;
+      }
+      const shares = expected.map((v) => 100 * v / sum(expected));
+      const description = shares.join("% · ") + "%";
+      for (const text of [html, status]) {
+        assert.ok(text.includes(conditional));
+        assert.ok(text.includes(description));
+      }
+      const shown = [...html.matchAll(/<strong>\+ ([\d.]+)%<\/strong>/g)].map((m) => Number(m[1]));
+      assert.deepEqual(shown, shares.map((x) => x * pool / 100));
+    }
+  }
+});
+
 test("ticket fills, cut marks and outline geometry encode all modes, including fractional redraws", () => {
   for (const zh of [false, true]) for (const [j, q] of drafts.entries()) {
     for (let rule = 0; rule < 3; rule++) for (let step = 1; step <= 4; step++) {
@@ -94,6 +118,17 @@ test("the first rejected token invalidates the whole suffix and only a full pass
       assert.equal(r.check, fail === i ? 0.75 : 0.25);
     }
     const end = 5 + run.checks;
+    for (const zh of [true, false]) {
+      const done = frame("block", [end, fail, ticket], zh);
+      const prefix = run.word.slice(0, fail) || "∅";
+      const token = results[fail][ticket].at(-1);
+      const annotation = fail === 3
+        ? (zh ? "在 ABC 后加抽 " + token : "Add " + token + " after ABC")
+        : (zh ? "按前缀 " + prefix + " 的缺口，补 " + token + " 换掉 " + run.word[fail]
+          : "Use the gaps for " + prefix + " to replace " + run.word[fail] + " with " + token);
+      assert.ok(done.html.includes(annotation));
+      assert.ok(done.status.includes(annotation));
+    }
     for (let step = 1; step <= end; step++) {
       const { html, status } = frame("block", [step, fail, ticket], false);
       const reported = step === end ? run.output : "ABC".slice(0, Math.min(fail, Math.max(step - 4, 0)));
@@ -189,6 +224,42 @@ test("enumerate every pass/fail string to check the mean, both clocks and speed 
   assert.ok(cost(4, 0.8, 0.2, 0).speed > cost(5, 0.8, 0.2, 0).speed);
   close(cost(5, 0.8, 0.5, 0.2).speed, 3.68928 / 4.5);
   close(cost(3, 0.4, 0.5, 0).speed, 1.624 / 2.5);
+});
+
+test("the displayed best length includes ties and compares marginal gains with the previous speed", () => {
+  for (const [a, alpha] of [0.4, 0.8, 1].entries()) {
+    for (const [c, price] of [0, 0.2, 0.5].entries()) for (const v of [0, 1]) {
+      const h = price + v / 5;
+      // A new token adds alpha^k expected output. The same extra time at the
+      // old speed would have delivered h times that speed.
+      let best = [0], mean = 1, top = 1;
+      for (let k = 1; k <= 5; k++) {
+        const margin = alpha ** k - h * mean / (1 + (k - 1) * h);
+        mean += alpha ** k;
+        const speed = mean / (1 + k * h);
+        if (speed > top + 1e-10) {
+          best = [k];
+          top = speed;
+        } else if (Math.abs(speed - top) < 1e-10) best.push(k);
+        const label = margin > 1e-10 ? "Faster" : margin < -1e-10 ? "Slower" : "Tie";
+        const { status } = frame("cost", [k, a, c, v], false);
+        assert.ok(status.includes(label + " vs k = " + (k - 1)));
+      }
+      assert.equal(top > 1 + 1e-10, alpha > h);
+      for (const zh of [false, true]) for (let k = 0; k <= 5; k++) {
+        const { status, html } = frame("cost", [k, a, c, v], zh);
+        const suffix = "k = " + best.join(zh ? "、" : ", ");
+        assert.ok(status.endsWith(suffix));
+        assert.ok(html.endsWith(suffix + "</div>"));
+      }
+    }
+  }
+  const tied = frame("cost", [1, 0, 1, 1], false);
+  assert.ok(tied.status.includes("Tied for best · k = 0, 1"));
+  assert.ok(tied.status.includes("1.4 ÷ 1.4 ≈ 1.00×"));
+  const next = frame("cost", [2, 0, 1, 1], true);
+  assert.ok(next.status.includes("并列最快 · k = 0、1"));
+  assert.ok(next.status.includes("1.56 ÷ 1.8 ≈ 0.87×"));
 });
 
 test("lessons agree on notation, figures, question order, executable example and references", () => {

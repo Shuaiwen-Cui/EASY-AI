@@ -14,7 +14,7 @@ Press **Reset** and step through with **+**. Leave both settings as they are.
 
 1. **Step 1. Find the excess.** A has two boxes too many. B and C each lack one. Copying the draft whenever the top choices agree would give too many A's.
 2. **Step 2. Keep the overlap.** Given a proposal of A, four of its six boxes can stay. Use an independent draw to accept it with probability $4/6$. Always accept a proposed B or C. That keeps $4+2+2=8$ boxes, an **overall acceptance rate of 80%**.
-3. **Steps 3 and 4. Fill the gaps.** Two boxes need a new draw. A already has its share, so split the two equally between B and C. B gets 20% directly plus $20\%\times1/2=10\%$ from redraws, exactly the 30% it needs.
+3. **Steps 3 and 4. Fill the gaps.** Given a rejection, B and C split the redraw equally. B has a 50% chance. The **+10%** below B counts all attempts. In 100 attempts, expect 20 rejections and 10 redraws yielding B. B gets 20% directly plus $20\%\times1/2=10\%$ from redraws, exactly the 30% it needs.
 
 **Stay on the last step and test two plausible shortcuts.**
 
@@ -31,7 +31,7 @@ Press **Reset** and step through with **+**. Leave both settings as they are.
 
 ### Why do the pieces always fit?
 
-Fix a prefix and track one letter $x$. Given that the draft proposed it, its acceptance probability $a$ is the target share divided by the draft share, capped at 1. Multiply by its proposal probability to get the share $K$ that passes directly. We omit $x$ for brevity.
+Fix a prefix and track one letter $x$. If the draft proposed it, then $q>0$. Its acceptance probability $a$ is the target share divided by the draft share, capped at 1. Multiply by its proposal probability to get the share $K$ that passes directly. We omit $x$ for brevity.
 
 $$
 \begin{aligned}
@@ -41,7 +41,7 @@ d&=p-K.
 \end{aligned}
 $$
 
-The gap $d$ is the positive part of $p-q$. Summing $K$ across the vocabulary gives the acceptance rate $\alpha$. Since the target sums to 1, **the gaps sum to the rejection probability** $1-\alpha$. On rejection, draw in proportion to the gaps. This is **residual resampling**. Call the final output $Y$.
+The gap $d$ is the positive part of $p-q$. For a letter the draft can never propose, set $K=0$ directly. Its entire target share is missing. Summing $K$ across the vocabulary gives the acceptance rate $\alpha$. Since the target sums to 1, **the gaps sum to the rejection probability** $1-\alpha$. Rejection is possible only when $\alpha<1$. On rejection, draw in proportion to the gaps. This is **residual resampling**. Call the redraw distribution $r$ and the final output $Y$.
 
 $$
 \begin{aligned}
@@ -119,7 +119,7 @@ E[L]_{k=3}&=1+0.8+0.64\\
 \end{aligned}
 $$
 
-The sum also works at $\alpha=1$. Real prefixes vary in difficulty. If difficult stretches cluster, global mean acceptance alone is insufficient. Measure what fraction of rounds reach outputs 2, 3, 4 and so on, then add those fractions to the 100% for output 1.
+The sum also works at $\alpha=1$. Taking powers assumes that **given we reached a check, its pass rate is still** $\alpha$. Suppose 8 of 10 rounds pass the first check and only 4 of those 8 pass the second. Bar 3 then measures $0.8\times(4/8)=0.4$ instead of 0.64. With observed data we can simply add the measured bar heights.
 
 ### Which time bar is shorter for the same output?
 
@@ -136,6 +136,12 @@ The upper bar times ordinary decoding for the same mean output. The lower bar ti
 
 - **Keep the defaults.** At $k=3$, $2.952/1.6=1.845$. Going from 4 proposals to 5 adds $0.8^5=0.32768$ tokens on average for an extra 0.2 time units. This addition delivers about 1.64 tokens per unit, below the previous rate of 1.87. Overall speed falls to about 1.84 times baseline.
 - **Keep length 5, choose $c=0.5$ and the costlier verification.** The draft costs 2.5 and verification costs 2. Mean output stays at 3.68928, but speed drops to about 0.82 times baseline. Even an early rejection comes after paying for the entire draft and parallel check.
+
+### If one draft token just breaks even, will a second help?
+
+In the figure, each extra draft token adds a fixed time $h$ to the **whole round**. With constant verification time, $h=c$. The other setting gives $h=c+0.2$. The first proposal adds $\alpha$ tokens on average, saving that many units of ordinary decoding time. It pays off only if $\alpha>h$. Later proposals add $\alpha^2$, $\alpha^3$ and so on, each at most as much as the first. If the first cannot speed up decoding, a longer draft cannot beat ordinary decoding either. Compare the fixed verification case in [Corollary 3.9 of the original paper](https://proceedings.mlr.press/v202/leviathan23a/leviathan23a.pdf#page=4).
+
+Try $\alpha=0.4$, $c=0.2$ and $V=1+0.2k$. Now $h=0.4$. Going from 0 to 1 proposal raises both output and time from 1 to 1.4. **Both lengths tie for best speed.** The second proposal adds just 0.16 tokens for another 0.4 units of time. Speed falls to $1.56/1.8\approx0.87$ times baseline.
 
 <div class="ai-quiz" role="group" aria-label="Distinguish acceptance from speed">
   <strong>Draft 3 tokens at 0.5 time units each and verify for 1. At an overall acceptance rate of 0.4, what is the approximate speed relative to baseline?</strong>
@@ -221,6 +227,8 @@ Read the `length` line. These are the chances of emitting **exactly** 1, 2, 3 or
 3. **Replace a draft chain with a tree.** [Figure 7 of EAGLE-2](https://arxiv.org/pdf/2406.16858#page=5) explores several continuations. Suppose two paths have parent and child scores $(0.2,0.9)$ and $(0.8,0.5)$. Looking only at the final step favors 0.9. Multiplying along the path gives 0.18 versus 0.40. A promising child helps little if its parent is hard to reach. These scores guide exploration. They cannot replace $p/q$ in our verification rule.
 
 Open [EAGLE-2 Table 3](https://arxiv.org/pdf/2406.16858#page=8). Fix Vicuna 7B, temperature 0 and MT-bench. Keep reranking on. Compare `w/o value` with the full method. Mean acceptance length rises from 4.39 to 4.98, and the speed factor rises from 3.21 to 3.62. Calculate $3.62/3.21-1$ for a relative improvement of about $12.8\%$. Now turn reranking off. Do `w/o both` and `w/o reranking` give the same relative increase?
+
+Without reranking the baseline is now 2.81×. The ratio $3.48/2.81-1$ gives about $23.8\%$. The comparison starts from a different configuration. The 12.8% gain depends on what else is enabled.
 
 This checks the table arithmetic. To measure latency again, fix the models, hardware, batch size, generation limit and prompts. Record drafting, verification and other overheads separately. Divide total emitted tokens by total time. This page runs no real models. **Matching the target distribution and saving time on a given machine require separate checks.**
 

@@ -15,12 +15,31 @@ STOPS = (
 )
 
 guides = {}
+scene_guides = {}
 
 
 def on_config(config):
     """Read each comparison once per build, including after a watch rebuild."""
     guides.clear()
-    for path in sorted(Path(__file__).with_name("guides").glob("*.json")):
+    scene_guides.clear()
+    directory = Path(__file__).with_name("guides")
+    for path in sorted((directory / "scenes").glob("*.json")):
+        for name, data in json.loads(path.read_text(encoding="utf-8")).items():
+            if name in scene_guides or not re.fullmatch(r"[a-z][a-z0-9]*-[a-z0-9-]+", name):
+                raise ValueError(f"Duplicate or invalid scene comparison {name}: {path}")
+            for label in ("question", "insight"):
+                if len(data[label]) != 2 or not all(isinstance(v, str) and v.strip() for v in data[label]):
+                    raise ValueError(f"Missing bilingual {label}: {name}")
+            a, b = data["frames"]
+            for values, cn, en, result_cn, result_en in (a, b):
+                if not 1 <= len(values) <= 16 or any(type(n) is not int or abs(n)>10**8 for n in values):
+                    raise ValueError(f"Invalid scene values for {name}")
+                if not all(isinstance(v, str) and v.strip() for v in (cn, en, result_cn, result_en)):
+                    raise ValueError(f"Incomplete comparison for {name}")
+            if len(a[0]) != len(b[0]) or sum(x!=y for x, y in zip(a[0], b[0])) != 1:
+                raise ValueError(f"Change one scene control at a time in {name}")
+            scene_guides[name] = data
+    for path in sorted(directory.glob("*.json")):
         for name, data in json.loads(path.read_text(encoding="utf-8")).items():
             if name in guides or not re.fullmatch(r"[a-z0-9]+", name):
                 raise ValueError(f"Duplicate or invalid comparison {name} in {path}")
@@ -40,16 +59,22 @@ def on_config(config):
 
 def comparison(name, zh):
     """Two fully readable cases become controls when the lesson player loads."""
-    data = guides[name]
+    scene = name in scene_guides
+    data = scene_guides[name] if scene else guides[name]
     i = 0 if zh else 1
     question = escape(data["question"][i])
     insight = escape(data["insight"][i])
     choices = []
     for letter, row in zip("AB", data["frames"]):
-        x, mode = row[:2]
-        setting, result = escape(row[2+i]), escape(row[4+i])
+        if scene:
+            state, *labels = row
+            attributes = 'data-values="' + ".".join(map(str, state)) + '"'
+        else:
+            x, mode, *labels = row
+            attributes = f'data-point="{x}" data-mode="{mode}"'
+        setting, result = escape(labels[i]), escape(labels[2+i])
         choices.append(
-            f'<span class="pair-option" data-point="{x}" data-mode="{mode}">'
+            f'<span class="pair-option" {attributes}>'
             f'<i>{letter}</i><span>{setting}<b>{result}</b></span></span>'
         )
     return (
@@ -176,6 +201,18 @@ def numbered_stops(html, page, zh, components):
         lambda m: m[1] + comparison(m[2], zh), html
     )
 
+    # Standalone players rebuild their contents on mount. Keep the static
+    # teaching material just outside the player so it survives remounts.
+    def after_scene(match):
+        name = match[1]
+        if name not in scene_guides:
+            raise ValueError(f"Missing comparison for {name} on {page.url}")
+        if page.present_anchor_ids is not None:
+            page.present_anchor_ids.add("compare-" + name)
+        return match[0] + f'<div class="scene-guide">{comparison(name, zh)}</div>'
+
+    html = re.sub(r'<div id="figure-([a-z][a-z0-9]*-[a-z0-9-]+)"[^>]*>[^<]*</div>',
+                  after_scene, html)
     for css, anchor, cn, en in [
         ("ai-quiz", "quiz", "自测", "Quiz"),
         ("language-python highlight", "run-example", "复算", "Python"),

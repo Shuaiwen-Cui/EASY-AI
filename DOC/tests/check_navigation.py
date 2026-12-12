@@ -42,6 +42,7 @@ def check(browser, base, width):
     pairs = [
         "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
         "#bridge-use", "TOPICS/#area-use", "TOPICS/flow/#figure-flow-solve",
+        "TOPICS/flow/#compare-flow-solve", "MACHINE_LEARNING/descent/#compare-b08a",
         "TOPICS/physics/#figure-physics-grid", "TOPICS/agents/#figure-agents-retry",
         "TOPICS/ranking/#figure-ranking-mmr",
         "#bridge-sequence", "TOPICS/#area-sequence", "TOPICS/rope/#figure-rope-extend",
@@ -78,6 +79,20 @@ def check(browser, base, width):
     if not browser.js("""document.querySelector('[data-rope=turn][data-bookmarked] .rp-outputs')
                          ?.textContent.includes('−90°')"""):
         raise RuntimeError("Lost rotary position or initial angle")
+
+    # Change only the coupling. Switch languages while the explanation,
+    # possibly below a tall diagram, is in view.
+    path = "TOPICS/flow/"
+    browser.open(base + "zh/" + path, width, False)
+    browser.js("""(() => {
+        const guide=document.querySelector('#compare-flow-solve').closest('.scene-guide');
+        guide.querySelectorAll('button.pair-option')[1].click();
+        guide.scrollIntoView({block:'start',behavior:'instant'});
+    })()""")
+    translate(browser,base + path + "?scene=flow-solve.1.1.3#figure-flow-solve")
+    if not browser.js("""document.querySelector('#compare-flow-solve')
+       .closest('.scene-guide').querySelectorAll('.pair-option')[1].getAttribute('aria-pressed')==='true'"""):
+        raise RuntimeError("Comparison B lost in translation")
 
     # Combine a mode, a negative scale and a stepped budget, then leave the
     # saved figure. The next heading must drop all of the previous settings.

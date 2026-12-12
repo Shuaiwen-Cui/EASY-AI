@@ -36,6 +36,23 @@
   const fmt = x => Number(x.toFixed(2)).toString();
   const close = (a,b) => Math.abs(a-b)<1e-9;
   const eq = x => close(Number(fmt(x)),x) ? " = " : " ≈ ";
+  // On these regular cycles every summand has the same denominator.
+  // Retain integer numerators through the addition (and any squaring).
+  // With six inputs and at most eight layers here all integers are safe.
+  function layer(start, size, k, own=true) {
+    const numerators = rounds(start, size, k, own, false);
+    const denominator = (own ? 3 : 2)**k;
+    return {numerators, denominator, row:numerators.map(n=>n/denominator)};
+  }
+  function fraction(n,d) {
+    let a=n, b=d;
+    while (b) [a,b]=[b,a%b];
+    return d===a ? String(n/a) : n/a+"/"+d/a;
+  }
+  function reading(n,d) {
+    const text=fmt(n/d);
+    return close(Number(text),n/d) ? text : fraction(n,d)+" ≈ "+text;
+  }
   const uv = (x,y) => [Number(x.toFixed(2)), Number(y.toFixed(2))];
   function coords(n, split, step) {
     if (step) return [[150,32],[234,80],[234,176],[150,224],[66,176],[66,80]];
@@ -47,13 +64,13 @@
       return uv(x+r*Math.cos(theta),100+r*Math.sin(theta));
     });
   }
-  function map(row, size, label, dest=-1, own=true, packets=false) {
+  function map(row, size, label, dest=-1, own=true, packets=false, readings=null) {
     const step = dest>=0;
     const vertices = coords(row.length,size<row.length,step);
     const source = step ? hood(dest,size,own) : [];
     const focus = step ? dest : packets ? 0 : -1;
     const max = Math.max(...row,1);
-    const info = row.map((v,i)=>name(i)+" "+fmt(v)).join(", ");
+    const info = row.map((v,i)=>name(i)+" "+(readings ? readings[i] : fmt(v))).join(", ");
     const r = step ? 22 : row.length===6 ? 22 : 17;
     let s = `<svg viewBox="0 0 300 ${step ? 256 : 200}" role="img" aria-label="${label}. ${info}">`;
     vertices.forEach(([x,y],i)=>{
@@ -90,33 +107,42 @@
       `<div class="gg-card"><strong>${tag}</strong>${picture}<b>${result}</b></div>`;
     if (kind==="send") {
       const own = mode===0;
-      const row = rounds([6,0,0,0,0,0],6,tick,own);
-      const next = pass(row,6,own);
+      const {numerators,denominator,row} = layer([6,0,0,0,0,0],6,tick,own);
       const src = hood(target,6,own);
-      const formula = "(" + src.map(i=>fmt(row[i])).join(" + ") + ") / " + src.length;
-      const exact = src.every(i=>close(Number(fmt(row[i])),row[i]));
-      const answer = name(target) + (exact ? eq(next[target]) : " ≈ ") + fmt(next[target]);
+      const sums = pass(numerators,6,own,false);
+      const divisor = denominator * src.length;
+      const formula = "(" + src.map(i=>fraction(numerators[i],denominator)).join(" + ") + ") ÷ " + src.length;
+      const answer = name(target)+" = "+reading(sums[target],divisor);
       const title = t("第 "+tick+" 层","Layer "+tick);
-      const result = t("下一层","Next layer")+" · "+answer;
+      const nextTitle = t("第 "+(tick+1)+" 层","Layer "+(tick+1));
+      const sources = src.map(name).join(", ");
+      const rule = t("取平均","Average");
+      const result = nextTitle+" · "+answer;
       return {
         html: `<div class="gg-stage">
-          <div class="gg-in">${map(row,6,title,target,own)}
+          <div class="gg-in">${map(row,6,title,target,own,false,numerators.map(n=>reading(n,denominator)))}
             <span>${title}<b>→ ${name(target)}</b></span></div>
-          <div class="gg-out"><strong>${src.map(name).join(" + ")} → ${name(target)}</strong>
+          <div class="gg-out"><strong>${rule} (${sources}) → ${name(target)}</strong>
             <div>${formula}</div><b>${result}</b></div></div>`,
-        values: next.map(fmt),
-        status: title + ". " + formula + ". " + result,
+        values: sums.map(n=>fmt(n/divisor)),
+        labels: sums.map((n,i)=>name(i)+", "+nextTitle+", "+reading(n,divisor)),
+        status: title+". "+rule+" ("+sources+"). "+formula+". "+result,
       };
     }
     if (kind==="read") {
       const square = mode===2;
-      const states = pool(tick,mode!==0,square);
-      const cards = states.map(({row,score},i)=>{
+      const start = mode===0 ? Array(6).fill(1) : [6,0,0,0,0,0];
+      const states = [6,3].map((size,i)=>{
+        const {numerators,denominator,row} = layer(start,size,tick);
+        const n = total(numerators.map(x=>square ? x*x : x));
+        const d = square ? denominator**2 : denominator;
         const label = i ? pair : ring;
-        const value = (square ? "Σ h²" : "Σ h")+eq(score)+fmt(score);
-        return plate(label,map(row,i ? 3 : 6,label),value);
-      }).join("");
-      const same = close(states[0].score,states[1].score);
+        const value = (square ? "Σ h²" : "Σ h")+" = "+reading(n,d);
+        const details = numerators.map(x=>reading(x,denominator));
+        return {n, text:label+" "+value, card:plate(label,map(row,size,label,-1,true,false,details),value)};
+      });
+      const cards = states.map(s=>s.card).join("");
+      const same = states[0].n===states[1].n;
       const verdict = same ? t("读数相同","Equal readouts") : t("读数不同","Different readouts");
       const desc = !mode ? t("所有点都收到三个 1。","Every node sees three ones.") :
         !square ? t("两幅图都保留了总量 6。","Both sums stay at six.") :
@@ -124,7 +150,7 @@
         t("双环中有三个点始终是零。","Three values stay zero in the two cycles.");
       return {
         html: `<div class="gg-pair">${cards}</div><div class="gg-note"><b>${verdict}</b> · ${desc}</div>`,
-        status: states.map(a=>fmt(a.score)).join(", ")+". "+verdict,
+        status: states.map(a=>a.text).join(", ")+". "+verdict+". "+desc,
       };
     }
     const length = mode+3;
@@ -139,14 +165,19 @@
       t("只看这一步，返回数相同。","This step alone gives a tie.") :
       t("这一步的返回数不同。","The return counts differ at this step.");
     const summary = [t("步数","Step"),ring,pair].map((heading,i)=>
-      `<div class="gg-row"><b>${heading}</b>`+counts.map((c,k)=>
-        `<span class="${c[0]!==c[1]?'gg-hit ':''}${k+1===tick?'gg-current':''}">${i ? c[i-1] : k+1}</span>`
-      ).join("")+"</div>"
+      `<div class="gg-row" role="row"><b role="${i ? "rowheader" : "columnheader"}">${heading}</b>`+
+      counts.map((c,k)=>{
+        const current=k+1===tick;
+        const role=i ? "cell" : "columnheader";
+        const state=!i && current ? ' aria-current="step"' : "";
+        return `<span role="${role}"${state} class="${c[0]!==c[1]?'gg-hit ':''}${current?'gg-current':''}">${i ? c[i-1] : k+1}</span>`;
+      }).join("")+"</div>"
     ).join("");
+    const title = t("恰好走完各步后回到起点的路径条数","Walks ending back at the start after each step");
     return {
       html: `<div class="gg-pair">${cards}</div>
-        <div class="gg-grid">${summary}</div><div class="gg-note">${verdict}</div>`,
-      status: values.map(a=>a.count+"/"+2**tick).join(", ")+". "+verdict,
+        <div class="gg-grid" role="table" aria-label="${title}">${summary}</div><div class="gg-note">${verdict}</div>`,
+      status: values.map((a,i)=>(i ? pair : ring)+" "+a.count+"/"+2**tick).join(", ")+". "+verdict,
     };
   }
   if (typeof module !== "undefined") module.exports={hood,pass,rounds,pool,returns,frame,coords};
@@ -171,11 +202,11 @@
       ${button("play","")}${button("reset",t("复位","Reset"))}</div></div>
       <div class="gg-options" role="group" aria-label="${title}">${options.map(s=>button("mode",s)).join("")}</div>
       <div class="gg-scene"></div>
-      ${kind==="send" ? `<div class="gg-select">${t("下一层的值 · 点字母选接收点","Next values · choose a receiver")}</div>
-        <div class="gg-picks">${range(6).map(i=>button("nodepick",name(i)+"<b></b>")).join("")}</div>` : ""}
+      ${kind==="send" ? `<div class="gg-select">${t("下一层的值 · 点字母选接收点","Next values · choose a receiver")}<br>${t("圆内和按钮上的数最多显示两位小数","Nodes and buttons show up to two decimal places")}</div>
+        <div class="gg-picks" role="group" aria-label="${t("选择接收点","Choose a receiver")}">${range(6).map(i=>button("nodepick",name(i)+"<b></b>")).join("")}</div>` : ""}
       <div class="gg-tools">${button("prev","−")}<label><span></span>
         <input type="range" min="${min}" max="${max}" step="1" aria-label="${stepName}"></label>${button("next","+")}</div>
-      <span role="status" aria-live="polite" class="gg-status"></span>`;
+      <span role="status" aria-live="polite" aria-atomic="true" class="gg-status"></span>`;
     const q=s=>root.querySelector(".gg-"+s), buttons=s=>Array.from(root.querySelectorAll(".gg-"+s));
     const play=q("play"), input=root.querySelector("input");
     const modes=buttons("mode"), picks=buttons("nodepick");
@@ -196,8 +227,10 @@
       picks.forEach((b,i)=>{
         b.setAttribute("aria-pressed",String(i===target));
         b.querySelector("b").textContent=f.values[i];
+        b.setAttribute("aria-label",f.labels[i]);
       });
-      if (announce) speak.textContent=stepText+". "+f.status;
+      if (announce) speak.textContent=(kind==="send" ? "" : stepText+". ")+f.status;
+      else if (speak.textContent) speak.textContent="";
     }
     function sync() {
       clearInterval(timer);

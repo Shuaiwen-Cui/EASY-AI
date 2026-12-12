@@ -149,7 +149,7 @@ $$
 
 The first term reaches its minimum of zero at $Q=P_A$. The second is fixed at about 0.415 bits. Even though this model never draws Light, the missing probability changes the optimum through normalization.
 
-### Training gives us just one answer. Where is $P$?
+### Training gives us just one answer. Where is P?
 
 In [Lesson 09](09.md), a single example assigns 1 to the correct word and 0 to all others. This label distribution has entropy zero and its cross-entropy is just $-\ln q_{\text{correct}}$. The same prompt can yield different words in different rounds. Averaging losses across many rounds estimates the expectation above. **Drawing one Ball card does not tell us that every card says Ball.**
 

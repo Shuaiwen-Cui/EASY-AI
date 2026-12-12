@@ -25,6 +25,12 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 AUDIT = Path(__file__).with_name("browser_checks.js").read_text(encoding="utf-8")
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # Chromium may request a dozen chapter drawings alongside fonts and
+    # scripts before the default socket backlog has drained on Windows.
+    request_queue_size = 64
+
+
 class LocalFiles(SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -96,7 +102,7 @@ def find_chrome():
 
 @contextmanager
 def preview(executable):
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalFiles, directory=str(SITE))) as srv, \
+    with PreviewServer(("127.0.0.1", 0), partial(LocalFiles, directory=str(SITE))) as srv, \
             tempfile.TemporaryDirectory(prefix="easy-ai-test-", ignore_cleanup_errors=True) as tmp:
         Thread(target=srv.serve_forever, daemon=True).start()
         proc = subprocess.Popen([

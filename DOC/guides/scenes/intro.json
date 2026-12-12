@@ -1,0 +1,210 @@
+{
+  "acquire-ask": {
+    "question": ["同样只测三次，先测哪一档能找出分界？", "With three tests, which first question pins down the cut?"],
+    "frames": [
+      [[3, 0, 5], "先测第 1 档", "Start at 1", "还剩 4、5", "4 or 5"],
+      [[3, 3, 5], "先测第 4 档", "Start at 4", "只剩 k = 5", "Only k = 5"]
+    ],
+    "insight": ["看下图。先问 1，这一次只排除了 k = 0。先问 4 则一口气排除了四个候选。", "Look at the lower panel. Testing 1 first rules out only k = 0 here. Testing 4 first eliminates four candidates."]
+  },
+  "acquire-audit": {
+    "question": ["错签始终占一半，真实错误率能翻倍吗？", "Half the tickets stay wrong. Can the true error rate double?"],
+    "frames": [
+      [[9, 3, 0], "k = 5", "k = 5", "真实值 14.29%", "True rate 14.29%"],
+      [[9, 3, 1], "k = 6", "k = 6", "真实值 28.57%", "True rate 28.57%"]
+    ],
+    "insight": ["灯在第 6 档变了，签盒里却没有第 6 档。重复抽同一盒签再多次也看不到这处差异。", "Setting 6 changes, but the box has no ticket for it. Repeating the draw cannot reveal that difference."]
+  },
+  "acquire-risk": {
+    "question": ["第 6 档多用九次，平分可能性还最划算吗？", "With nine extra uses of level 6, is an even split the best test?"],
+    "frames": [
+      [[4, 1, 0], "测第 4 档", "Test 4", "还错 26/128", "26/128 errors"],
+      [[6, 1, 0], "测第 6 档", "Test 6", "还错 10/128", "10/128 errors"]
+    ],
+    "insight": ["看第 6 档的柱子。若先测 4，即使知道答案，第 6 档仍会错 20 次。直接测 6 能把这 20 次都省掉。", "Watch the bars at level 6. Even after testing 4, level 6 accounts for 20 errors. Testing 6 eliminates all 20."]
+  },
+  "diffusion-forward": {
+    "question": ["颜色还在，位置还认得出小猫的来处吗？", "Keep the colors. How much does position still reveal about the original cushion?"],
+    "frames": [
+      [[1, 0, 0], "第 1 步", "Step 1", "右组中心 0.707", "Right center 0.707"],
+      [[8, 0, 0], "第 8 步", "Step 8", "右组中心 0.0625", "Right center 0.0625"]
+    ],
+    "insight": ["中心往零靠，组内的点却散开了。两种颜色落进同一片区域，单看位置就很难区分。", "The centers approach zero as each cloud spreads. Both colors fill the same region, making position a weak clue."]
+  },
+  "diffusion-posterior": {
+    "question": ["看到同一个正数，时间为什么影响判断？", "Why does the same positive observation mean less at a later time?"],
+    "frames": [
+      [[12, 0, 0], "t = 2", "t = 2", "右垫 75.0%", "Right 75.0%"],
+      [[12, 2, 0], "t = 8", "t = 8", "右垫 52.6%", "Right 52.6%"]
+    ],
+    "insight": ["都观察到约 0.824。到第 8 步，两条曲线在这里几乎同高，支持右垫的证据变弱了。", "Both observations are about 0.824. At step 8 the curves are almost equally high there, weakening the evidence for the right cushion."]
+  },
+  "diffusion-reverse": {
+    "question": ["粗紫线倒数第二步偏左，最后一定在左垫吗？", "The bold path is on the left. Must it finish on the left cushion?"],
+    "frames": [
+      [[7, 0, 0], "已退 7 步", "7 steps back", "到达 −0.795", "At −0.795"],
+      [[8, 0, 0], "已退 8 步", "8 steps back", "到达 1.000", "At 1.000"]
+    ],
+    "insight": ["最后一步仍有约 9.5% 的机会选右垫。这条路径刚好抽中。临时选过左边，下一步还会重新算。", "There is still about a 9.5% chance of the right cushion, and this path draws it. Each step recomputes the probabilities."]
+  },
+  "dpo-calibrate": {
+    "question": ["固定 A/B = 4，多给 C 份额，校准项能看见吗？", "At A/B = 4, does calibration notice the extra weight on C?"],
+    "frames": [
+      [[8, 0], "C 有 2 份", "C weight 2", "Cal-DPO 0.5433", "Cal-DPO 0.5433"],
+      [[32, 0], "C 有 8 份", "C weight 8", "Cal-DPO 1.8373", "Cal-DPO 1.8373"]
+    ],
+    "insight": ["原来的 DPO 损失都为 0.4055。校准项还分别看 A、B 离目标有多远，两条短线的长度变了。", "DPO stays at 0.4055. Calibration measures how far A and B are from their individual targets. Watch the two short lines."]
+  },
+  "dpo-odds": {
+    "question": ["当前模型不动，换参考模型会怎样？", "Keep the current policy fixed. What changes with the reference?"],
+    "frames": [
+      [[4, 0, 0], "参考 A/B = 2", "Ref. A/B = 2", "偏好 66.67%", "Preference 66.67%"],
+      [[4, 1, 0], "参考 A/B = 1", "Ref. A/B = 1", "偏好 80%", "Preference 80%"]
+    ],
+    "insight": ["当前模型生成 A 的概率仍是 30.77%。偏好比较的是相对参考模型的改善，分母换了，结果也变了。", "The policy still generates A with probability 30.77%. Preference measures improvement relative to a reference. Its denominator changed."]
+  },
+  "dpo-trajectory": {
+    "question": ["五次更新后损失都为 0.1331，A 的概率一样吗？", "Both losses reach 0.1331 in five updates. Is A equally likely?"],
+    "frames": [
+      [[5, 0, 1], "C 的系数 0", "C coefficient 0", "A 占 63.65%", "A gets 63.65%"],
+      [[5, 2, 1], "C 的系数 2", "C coefficient 2", "A 占 3.89%", "A gets 3.89%"]
+    ],
+    "insight": ["A 和 B 的比值没有变。C 可以从两者同时分走概率，单独看这对回答的偏好损失察觉不到。", "The A to B ratio is unchanged. C can draw probability away from both without affecting the pairwise loss."]
+  },
+  "flow-field": {
+    "question": ["起终分布一样，半程宽度也会一样吗？", "Same endpoint distributions. Same width halfway?"],
+    "frames": [
+      [[50, 0, 4], "独立配对", "Independent", "σ = 0.707", "σ = 0.707"],
+      [[50, 1, 4], "同序配对", "Aligned", "σ = 1", "σ = 1"]
+    ],
+    "insight": ["独立配对时，高低两端的偏差可能相互抵消。同序配对时每个点都平移相同的距离。", "Independent endpoints can offset each other’s deviations. With matching ranks, every point shifts the same distance."]
+  },
+  "flow-meet": {
+    "question": ["同一处收到两条速度指令，完全听一条要付多少代价？", "Two velocities at one point. What does obeying just one cost?"],
+    "frames": [
+      [[50, 4, 3], "选速度 6", "Choose 6", "均方误差 32", "MSE 32"],
+      [[50, 2, 3], "选速度 2", "Choose 2", "均方误差 16", "MSE 16"]
+    ],
+    "insight": ["前者一条全对，另一条差 8。后者两条各差 4。平方以后，分摊误差更便宜。", "One choice misses by 0 and 8. The other misses by 4 twice. Squaring favors sharing the error."]
+  },
+  "flow-solve": {
+    "question": ["都只许计算两次，欧拉法能把起点 +1 送到 3 吗？", "With two evaluations, can Euler move +1 all the way to 3?"],
+    "frames": [
+      [[1, 0, 3], "独立配对", "Independent", "终点 2.5", "Ends at 2.5"],
+      [[1, 1, 3], "同序配对", "Aligned", "终点 3", "Ends at 3"]
+    ],
+    "insight": ["同序配对的速度恒为 2，沿直线走一次就能走对。独立配对的轨迹有弯曲，两步仍会留下误差。", "With matching ranks the velocity is a constant 2. Even one straight step is exact. The independent pairing bends the path, leaving error after two steps."]
+  },
+  "forecast-cases": {
+    "question": ["前五次记录相同，哪条线能猜中第六次？", "Can the same five readings produce a different winner on the sixth?"],
+    "frames": [
+      [[2, 1], "第六次 12 页", "12 pages", "直线误差² = 0", "Line error² = 0"],
+      [[2, 2], "第六次 15 页", "15 pages", "折线误差² = 0", "Bent line error² = 0"]
+    ],
+    "insight": ["两次都没重新训练。改变的只有揭晓的答案，训练时全对的折线能赢也能输。", "Neither rule was retrained. Only the revealed answer changed. The rule that fit every training point can win or lose."]
+  },
+  "forecast-risk": {
+    "question": ["两种结局各占一半，猜一个不会出现的数能少错吗？", "With two equally likely outcomes, can an impossible guess cost less?"],
+    "frames": [
+      [[50, 1200], "猜 12 页", "Guess 12", "平均损失 4.5", "Mean loss 4.5"],
+      [[50, 1350], "猜 13.5 页", "Guess 13.5", "平均损失 2.25", "Mean loss 2.25"]
+    ],
+    "insight": ["猜 12 有一半机会差 3 页。猜 13.5 每次只差 1.5 页。误差减半，平方代价就只剩四分之一。", "Guessing 12 misses by 3 half the time. Guessing 13.5 always misses by 1.5. Halving the miss quarters its squared cost."]
+  },
+  "information-cost": {
+    "question": ["预测都偏爱球，账单会一样吗？", "Both favor Ball. Will the bills match?"],
+    "frames": [
+      [[50, 0, 0], "球占 50%", "Ball 50%", "多付 0.000", "Extra 0.000"],
+      [[75, 0, 0], "球占 75%", "Ball 75%", "多付 0.208", "Extra 0.208"]
+    ],
+    "insight": ["给球加码，抽中球时的代价降低了。鱼和光分到的概率却都减半，它们涨的代价加起来更多。", "Giving Ball more mass makes that outcome cheaper. Fish and Light each lose half their mass and their added costs more than offset the saving."]
+  },
+  "information-direction": {
+    "question": ["球的概率不动，只把光的份额全给鱼呢？", "Keep Ball fixed and give all of Light’s mass to Fish. Which direction breaks?"],
+    "frames": [
+      [[200, 0, 0], "鱼和光平分", "Fish and Light split", "正向 0.085 比特", "Forward 0.085 bits"],
+      [[200, 1, 0], "不给光留份额", "No mass on Light", "正向 ∞", "Forward ∞"]
+    ],
+    "insight": ["真实分布还能抽中光，预测却说它绝不可能。反过来从预测分布抽，光一次也不会出现，反向仍为有限值。", "The true distribution can still draw Light, which the forecast rules out. In reverse, draws from the forecast never include Light, so the reverse cost stays finite."]
+  },
+  "information-surprise": {
+    "question": ["概率从八分之一再减半，代价也翻倍吗？", "Halve a probability of one eighth. Does the cost double?"],
+    "frames": [
+      [[3, 0, 0], "q = 1/8", "q = 1/8", "3.000 比特", "3.000 bits"],
+      [[4, 0, 0], "q = 1/16", "q = 1/16", "4.000 比特", "4.000 bits"]
+    ],
+    "insight": ["看橙点的高度。概率每减半一次，就多花 1 比特。", "Watch the height of the orange dot. Each halving adds one bit."]
+  },
+  "information-teacher": {
+    "question": ["第一选择一样，教师还能提供什么信息？", "If the first choice agrees, what else can the teacher convey?"],
+    "frames": [
+      [[2, 0, 0], "交换鱼和光", "Swap Fish and Light", "KL = 0.0990", "KL = 0.0990"],
+      [[2, 1, 0], "完全匹配", "Exact match", "KL = 0.0000", "KL = 0.0000"]
+    ],
+    "insight": ["球得到的概率一直是 4/7。交换另外两项后，学生给鱼的概率偏低，负梯度提示要调高它的分数。", "Ball keeps 4/7. Swapping the other two probabilities leaves the student too low on Fish. Its negative gradient calls for a higher score."]
+  },
+  "lora-orbit": {
+    "question": ["同样两列，为什么有时没法把点往左推？", "Two columns in both cases. Why can one pair fail to move the point left?"],
+    "frames": [
+      [[90, 1], "两列独立", "Independent", "误差² = 0", "Error² = 0"],
+      [[90, 2], "两列同向", "Parallel", "误差² = 2", "Error² = 2"]
+    ],
+    "insight": ["第二列原本可以向左。改成和第一列同向，任何线性组合都只能上下走，实际秩降到了 1。", "The second column could point left. Align it with the first and every linear combination is vertical. The rank drops to 1."]
+  },
+  "lora-train": {
+    "question": ["初始修正都是 0，谁能迈出第一步？", "Both start with zero correction. Which one moves on step one?"],
+    "frames": [
+      [[1, 0], "a = 1，b = 0", "a = 1, b = 0", "ab = 0.25", "ab = 0.25"],
+      [[1, 1], "a = b = 0", "a = b = 0", "ab = 0", "ab = 0"]
+    ],
+    "insight": ["更新 b 要乘旧的 a，更新 a 又要乘旧的 b。两者同时为零，连第一步都走不出去。", "Updating b uses the old a, and updating a uses the old b. With both at zero, neither receives a first step."]
+  },
+  "physics-fit": {
+    "question": ["方程右端写成 0.4，增加它的权重能改善远处预测吗？", "With 0.4 on the right of the equation, does a higher penalty improve the far prediction?"],
+    "frames": [
+      [[12, 2, 1, 0], "λ = 0", "λ = 0", "末端误差 −0.362", "End error −0.362"],
+      [[12, 2, 1, 2], "λ = 3", "λ = 3", "末端误差 0.5", "End error 0.5"]
+    ],
+    "insight": ["更新 12 次后，强约束把参数拉向有偏差的方程。末端从偏低变成偏高，误差的绝对值反而更大。", "After 12 updates the stronger penalty pulls toward a misspecified equation. The endpoint goes from too low to too high, with a larger absolute error."]
+  },
+  "physics-grid": {
+    "question": ["轨迹分毫没动，为什么加一个检查点就失分了？", "Why can one extra check expose an error in the same trajectory?"],
+    "frames": [
+      [[8, 1, 1, 1], "5 个等距点", "5 even points", "最大 |r| = 0", "Max |r| = 0"],
+      [[8, 2, 1, 1], "再查 π/8", "Also check π/8", "最大 |r| = 3.15", "Max |r| = 3.15"]
+    ],
+    "insight": ["原来的五个点全在残差的零点。把探针所在的 π/8 也算进去，就发现了两点之间的波谷。", "The original five checks all hit zeros of the residual. Including the probe at π/8 reveals a trough in between."]
+  },
+  "physics-spring": {
+    "question": ["方程残差都是 0，为什么位置还能错？", "If both residuals vanish, how can the positions differ?"],
+    "frames": [
+      [[32, 0, 0], "预测初速度 0", "Predicted initial velocity 0", "位置误差 0", "Position error 0"],
+      [[32, 1, 0], "预测初速度 0.5", "Predicted initial velocity 0.5", "位置误差 0.5", "Position error 0.5"]
+    ],
+    "insight": ["起点位置相同，出发速度不同。两条曲线都符合运动方程，到 π/2 时却相差半格。初始条件也需要检查。", "The curves start at the same position with different velocities. Both obey the equation but differ by half a unit at π/2. Check the initial conditions too."]
+  },
+  "svd-mix": {
+    "question": ["每笔的代价没变，最佳直尺为什么会换方向？", "Why change the ruler when the cost per stroke stays fixed?"],
+    "frames": [
+      [[5], "长轴输入占 5%", "Long inputs 5%", "留短轴，损失 0.45", "Short axis, loss 0.45"],
+      [[50], "长轴输入占 50%", "Long inputs 50%", "留长轴，损失 0.5", "Long axis, loss 0.5"]
+    ],
+    "insight": ["丢一笔长轴的代价是丢一笔短轴的 9 倍。长轴输入很少时，总账仍然可能更便宜。", "Missing a long-axis stroke costs nine times as much. When such strokes are rare, dropping them can still cost less overall."]
+  },
+  "svd-rank": {
+    "question": ["只留一根轴，旋转直尺会少留多少能量？", "How much energy can rotating the single ruler lose?"],
+    "frames": [
+      [[0, 1], "顺着长轴", "Along the long axis", "保留 90%", "Retain 90%"],
+      [[90, 1], "顺着短轴", "Along the short axis", "保留 10%", "Retain 10%"]
+    ],
+    "insight": ["两轴长度是 3 和 1。按平方计，能量分成 9 和 1 两份。转过直角，留下的那份正好对调。", "Lengths 3 and 1 give energies 9 and 1. A right-angle turn switches which share survives."]
+  },
+  "svd-steps": {
+    "question": ["最后一次转动还会把长轴拉长吗？", "Does the last rotation stretch the long axis again?"],
+    "frames": [
+      [[200, 45], "刚做完 Σ", "After Σ", "当前点 (3, 0)", "Point (3, 0)"],
+      [[300, 45], "再乘 U", "Apply U", "(2.12, −2.12)", "(2.12, −2.12)"]
+    ],
+    "insight": ["菱形标记转到了右下方。两轴长度始终是 3 和 1，最后一步只改变朝向。", "The diamond swings down and right. The axis lengths stay at 3 and 1. Only the orientation changes in this step."]
+  }
+}

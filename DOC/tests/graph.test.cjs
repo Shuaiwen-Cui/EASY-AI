@@ -78,7 +78,80 @@ test("draw all stages with nonoverlapping nodes, translated counts and explicit 
       }
     }
     assert.match(frame("send",0,0,1,t).status,/B = 2/);
-    assert.match(frame("read",2,2,1,t).html,/Σ h² ≈ 8.44/);
+    assert.match(frame("read",2,2,1,t).html,/Σ h² = 76\/9 ≈ 8.44/);
     assert.match(frame("walk",3,0,1,t).html,/2 \/ 8 = 25%/);
   }
+});
+
+// Independently enumerate walks. Parse the text a reader can actually copy.
+function signal(k,self=true) {
+  const row=Array(6).fill(0);
+  function go(i,left) {
+    if (!left) { row[i]+=6; return; }
+    if (self) go(i,left-1);
+    go((i+5)%6,left-1);
+    go((i+1)%6,left-1);
+  }
+  go(0,k);
+  return row.map(x=>x/(self ? 3 : 2)**k);
+}
+function number(text) {
+  const [a,b=1]=text.split("/").map(Number);
+  return a/b;
+}
+
+test("every receiver uses exact operands before rounding the displayed mean",()=>{
+  const en=(_,s)=>s;
+  for (const self of [true,false]) for(let k=0;k<=5;k++){
+    const row=signal(k,self),next=signal(k+1,self);
+    for(let i=0;i<6;i++) {
+      const {html,status,values,labels}=frame("send",k,self?0:1,i,en);
+      const [,terms,d]=html.match(/\(([\d./ +]+)\) ÷ ([23])/);
+      const expected=[row[(i+5)%6],...(self?[row[i]]:[]),row[(i+1)%6]];
+      const xs=terms.split(" + ").map(number);
+      assert.deepEqual(xs,expected);
+      close(total(xs)/Number(d),next[i]);
+      assert.equal(Number(values[i]),Number(next[i].toFixed(2)));
+      assert.ok(labels[i].startsWith("ABCDEF"[i]+", Layer "+(k+1)+", "));
+      close(number(labels[i].split(", ").at(-1).split(" ")[0]),next[i]);
+      assert.ok(status.includes("Layer "+(k+1)+" · "+"ABCDEF"[i]+" = "));
+    }
+  }
+  const D=frame("send",2,0,3,en);
+  assert.match(D.html,/\(2\/3 \+ 0 \+ 2\/3\) ÷ 3/);
+  assert.match(D.status,/Layer 3 · D = 4\/9 ≈ 0.44/);
+  assert.equal((2*.67/3).toFixed(2),"0.45");
+});
+
+test("graph energies use exact node values and unequal degrees need a weighted total",()=>{
+  for (let k=0;k<=8;k++) {
+    const {html}=frame("read",k,2,1,x=>x);
+    const values=Array.from(html.matchAll(/Σ h² = ([\d./]+)/g),m=>number(m[1]));
+    assert.equal(values.length,2);
+    close(values[0],total(signal(k).map(x=>x*x)));
+    close(values[1],k ? 12 : 36);
+  }
+  const x=[0,6,0],from=[[0,1],[0,1,2],[1,2]];
+  const y=from.map(row=>total(row.map(i=>x[i]))/row.length);
+  const mass=values=>total(values.map((v,i)=>v*from[i].length));
+  assert.deepEqual(y,[3,2,3]);
+  assert.equal(total(y),8);
+  assert.equal(mass(x),mass(y));
+});
+
+test("return table gives counts, including walks that already returned at step two",()=>{
+  const t=(_,s)=>s;
+  for(let mode=0;mode<3;mode++) for(let step=1;step<=8;step++) {
+    const {html}=frame("walk",step,mode,1,t);
+    assert.match(html,/role="table" aria-label="Walks ending back/);
+    assert.ok(html.includes('role="columnheader" aria-current="step" class="gg-current">'+step+'<') ||
+              html.includes('role="columnheader" aria-current="step" class="gg-hit gg-current">'+step+'<'));
+    const data=Array.from(html.matchAll(/role="cell"[^>]*>(\d+)</g),x=>Number(x[1]));
+    const cases=Array.from({length:8},(_,i)=>returns(mode+3,i+1));
+    assert.deepEqual(data,[0,1].flatMap(j=>cases.map(c=>c[j].count)));
+  }
+  const [two]=returns(3,2),[four]=returns(3,4);
+  assert.equal(two.count**2,4);
+  assert.equal(four.count,6);
+  assert.equal(four.count-two.count**2,2);
 });

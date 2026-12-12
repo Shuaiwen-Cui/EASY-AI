@@ -66,6 +66,8 @@
     };
     const columns = (source) => `<div class="spd-cols">${q.map((_, i) => card(i, source)).join("")}</div>`;
     const ratio = weights.map((v) => v / 10).join(" ∶ ");
+    // The labels on the boxes show unconditional mass. A redraw alone sums to 100%.
+    const onRejection = pool ? show(weights.map((v) => 100 * v / sum(weights))) : "";
     const poolText = !pass ? t("哪些格子可以直接留下？", "Which boxes can stay?")
       : pool === 0 ? t("没有拒绝，不重抽", "No rejection. No redraw.")
       : t("重抽 ", "Redraw ") + pct(pool) + (split ? " → " + ratio : "");
@@ -79,8 +81,8 @@
           : t("实心格可以留下。打叉的概率需要重新分配。", "Keep the solid boxes. Crossed boxes need a new destination.")],
       [poolText,
         pool === 0 ? t("没有退回的格子，跳过这次抽样。", "No boxes were returned. Skip the redraw.")
-        : rule === 0 ? t("数下方各列的空框。只给还缺的字母补足。", "Count the empty outlines below. Only the missing letters get a share.")
-        : t("按目标 4 ∶ 3 ∶ 3 重抽。A 已经够了，却还能分到。", "Drawing at 4 ∶ 3 ∶ 3 gives A another share even though it has enough.")],
+        : t(`已知被拒，抽到 A、B、C 的概率为 ${onRejection}。各乘 ${pct(pool)} 就是下排的增加量。`,
+            `Given rejection, A, B and C have chances ${onRejection}. Multiply each by ${pct(pool)} for the additions below the boxes.`)],
       [exact ? t("三列都对上了", "All three match") : t(`A 多了 ${out[0] - p[0]} 个百分点`, `A · ${out[0] - p[0]} points too high`),
         pool === 0 && !exact ? t("A 已经占满十格，B 和 C 一格都分不到。", "A fills all ten boxes, leaving none for B or C.")
         : pool === 0 ? t("这组数没有重抽。换草稿，再试同一条规则。", "No redraw here. Try the same rule with a different draft.")
@@ -194,7 +196,8 @@
       head = t("每行按 A、B、C 排列", "Columns run A, B, C");
       meter = band([["∅", .25, "letter0"], ["A", .25, "letter1"], ["AB", .25, "letter2"], ["ABC", .25, "letter0"]], null);
       title = t("一次算出四行 p", "One pass, four rows of p");
-      body = t("高亮的是各行要核对的候选。第 4 行留给全过之后。", "Marked scores belong to proposed letters. Save row 4 for a full match.");
+      body = t("等宽的四段列出前缀，宽度不代表概率。第 4 行只在全过后用。",
+        "The four equal sections label prefixes. Their widths do not show probabilities. Use row 4 only if all checks pass.");
     } else if (!end) {
       const { p, q, i, check, pass } = rows[hot];
       const a = Math.min(1, p[i] / q[i]);
@@ -210,8 +213,12 @@
       head = (n === 3 ? t("加抽", "Bonus") : t("补缺", "Gaps")) + " · " + show(weights);
       title = t("抽签 ", "Draw ") + tail + " → " + vocab[index];
       const next = show(dist(output).p);
-      body = t(`本轮到此为止。若继续，给定 ${output} 的下一行 p 为 ${next}。`,
-        `Round over. After ${output}, the next p would be ${next}.`);
+      const action = n === 3
+        ? t(`全过，在 ${word} 后加抽 ${vocab[index]}。`, `All pass. Add ${vocab[index]} after ${word}.`)
+        : t(`按前缀 ${rows[n].prefix || "∅"} 的缺口，补 ${vocab[index]} 换掉 ${word[n]}。`,
+            `Use the gaps for ${rows[n].prefix || "∅"} to replace ${word[n]} with ${vocab[index]}.`);
+      body = action + t(`本轮结束。给定 ${output} 的下一行 p 为 ${next}。`,
+        ` Round over. After ${output}, the next p would be ${next}.`);
     }
     const before = t("前缀", "Prefix"), after = t("核对", "Check");
     const result = t("已输出", "Emitted") + " · " + (committed || "∅");
@@ -244,7 +251,8 @@
     const alpha = rates[a];
     const table = Array.from({ length: 6 }, (_, i) => cost(i, alpha, prices[c], v * 0.2));
     const { tails, mean, draft, verify, time, speed } = table[k];
-    const best = table.reduce((b, x) => x.speed > b.speed + 1e-9 ? x : b);
+    const maxSpeed = Math.max(...table.map((s) => s.speed));
+    const winners = table.filter((s) => Math.abs(s.speed - maxSpeed) < 1e-9).map((s) => s.k);
     const f = (x) => fmt(x, 5);
     const bars = table.map((s, i) => {
       const h = i <= k ? pct(100 * tails[i]) : "0%";
@@ -259,16 +267,20 @@
     const heading = t("至少输出这么多个的概率", "Chance of at least this many tokens");
     const detail = t("等量输出所需时间", "Time for the same mean output");
     const factor = times(speed) + "×";
-    const comparison = speed > 1 + 1e-9 ? t("更快", "Faster") : speed < 1 - 1e-9 ? t("更慢", "Slower") : t("持平", "Tie");
+    const compare = (reference) => speed > reference + 1e-9 ? t("更快", "Faster")
+      : speed < reference - 1e-9 ? t("更慢", "Slower") : t("持平", "Tie");
+    const comparison = t("与逐词相比", "vs baseline") + " · " + compare(1);
     const title = f(mean) + " ÷ " + f(time) + " ≈ " + factor;
-    const gain = k ? t(`第 ${k} 个草稿多换来 ${f(tails[k])} 个词元，多花 ${f(prices[c] + v * 0.2)}。`,
-      `Draft ${k} adds ${f(tails[k])} tokens on average and costs ${f(prices[c] + v * 0.2)} extra.`)
+    const gain = k ? t(`第 ${k} 个草稿平均多换来 ${f(tails[k])} 个词元，多花 ${f(prices[c] + v * 0.2)}。与 k = ${k - 1} 相比，速度${compare(table[k - 1].speed)}。`,
+      `Draft token ${k} adds ${f(tails[k])} tokens on average and costs ${f(prices[c] + v * 0.2)} extra. ${compare(table[k - 1].speed)} vs k = ${k - 1}.`)
       : t("不写草稿，目标模型用 1 个时间单位生成 1 个词元。", "No draft. One target step produces one token in one time unit.");
     const caption = t("同组参数下的速度倍数", "Speed by draft length");
     const comparisons = table.map((s) =>
       `<div class="${k === s.k ? "spd-select" : ""}"><span>${s.k}</span><b>${times(s.speed)}</b></div>`
     ).join("");
-    const peak = t(`0–5 中最快 · k = ${best.k}`, `Best of 0–5 · k = ${best.k}`);
+    const peak = winners.length === 1
+      ? t(`0–5 中最快 · k = ${winners[0]}`, `Best of 0–5 · k = ${winners[0]}`)
+      : t(`0–5 并列最快 · k = ${winners.join("、")}`, `Tied for best · k = ${winners.join(", ")}`);
     const status = speak([heading, tails.map(f).join(", "), plain + " " + f(mean), balance, other + " " + f(time),
       title, comparison, gain, peak]);
     const html = `<div class="spd-cost">

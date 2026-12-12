@@ -11,7 +11,9 @@
   const diagrams = all('article div[id^="figure-"], article [data-reading]');
   check(html.scrollWidth <= html.clientWidth + 1, 'page overflows');
   check(!all('article details:not([open])').length, 'folded explanation');
-  check(!all('article img').some(img => img.loading !== 'lazy' && !img.naturalWidth), 'broken illustration');
+  for (const img of all('article img')) {
+    if (img.loading !== 'lazy') check(img.complete && img.naturalWidth > 0, 'broken illustration '+img.src);
+  }
   for (const url of performance.getEntriesByType("resource").map(r => r.name)) {
     if (/^https?:/.test(url)) check(new URL(url).origin === location.origin, 'external request: '+url);
   }
@@ -536,7 +538,7 @@
       if (diagram.dataset.graph==="send") {
         check(text().includes("B = 2"),"graph synchronous layer");
         pick(".gg-nodepick",3);seek(2);
-        check(text().includes("D ≈ 0.44"),"graph first arrival");
+        check(text().includes("D = 4/9 ≈ 0.44") && text().includes("(2/3 + 0 + 2/3) ÷ 3"),"graph first arrival");
         pick(".gg-mode",1);pick(".gg-nodepick");seek(1);
         check(text().includes("A = 3"),"graph return without self");
       } else if (diagram.dataset.graph==="read") {

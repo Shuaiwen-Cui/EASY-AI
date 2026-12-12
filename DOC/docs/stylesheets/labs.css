@@ -279,7 +279,7 @@ html:has(.ai-viewer[open]) {overflow:hidden;}
   border:1px solid var(--ai-border);
   border-radius:.75rem;
 }
-.frame-pair>strong {font-size:.79rem; line-height:1.48}
+.frame-pair>strong {scroll-margin-top:5.2rem;font-size:.79rem; line-height:1.48}
 .frame-pair .pair-how {color:var(--md-typeset-a-color);font-size:.65rem;font-weight:600}
 .pair-choices {
   grid-column:1/-1;

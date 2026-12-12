@@ -13,7 +13,7 @@ Choose **Reset** to pause at the example in the text. Move one slider and watch 
 
 For a slower read, turn off **Autoplay in this tab**. All diagrams pause and you can play any one of them. Turn it back on and frames you adjusted or opened from a bookmark stay in place. The preference follows you between lessons and languages in this tab. If your browser blocks storage, it applies only to this page. System reduced motion starts each diagram paused.
 
-The numbered lessons pair two frames, **A and B**, below each animation. Read the question, predict what a single change will do, then switch back and forth. Try the [two cutoffs for finding cats](../MACHINE_LEARNING/index.md#figure-classification). Accuracy stays fixed while the cost changes tenfold.
+The opening lesson, numbered lessons, worked examples and research topics all pair two frames, **A and B**, below each animation. Read the question, predict what a single change will do, then switch back and forth. Try the [two cutoffs for finding cats](../MACHINE_LEARNING/index.md#figure-classification). Accuracy stays fixed while the cost changes tenfold. Then try [halving a probability](information.md#figure-information-surprise). How many extra bits does it cost?
 
 Use the **link icon** on a diagram to copy the current frame. Bookmark it to reopen the same input and settings, paused. Try the frame where [a downhill step goes too far](06.md?lab=b06a&x=0&mode=2#figure-b06a).
 

@@ -85,11 +85,56 @@
         if (target && target !== nav.href) nav.href = target;
       }
     }
+    // A pair is legible even with scripting disabled. Enhance the two
+    // readings only when the exact state is accepted by this player.
+    const guide = tools.nextElementSibling;
+    const presets = [];
+    function highlight() {
+      const state = isPaused(root) ? adapter.read().join(".") : "";
+      for (const pick of presets) {
+        pick.setAttribute("aria-pressed", String(pick.dataset.values === state));
+      }
+    }
+    if (guide?.matches(".scene-guide")) {
+      for (const item of guide.querySelectorAll(".pair-option")) {
+        const raw = item.dataset.values.split(".");
+        const values = raw.map(Number);
+        if (!raw.every(x => numberPattern.test(x)) ||
+            !acceptable(adapter, values, adapter.read().length)) continue;
+        const pick = document.createElement("button");
+        pick.className = item.className;
+        pick.dataset.values = item.dataset.values;
+        pick.type = "button";
+        pick.setAttribute("aria-controls",root.id);
+        pick.append(...item.childNodes);
+        item.replaceWith(pick);
+        presets.push(pick);
+        pick.onclick = () => {
+          clear();
+          chosen.add(root);
+          globalThis.EasyMotion?.remember(root);
+          adapter.restore(values.slice());
+          highlight();
+          remember();
+          status.textContent = t("已定格画面 ", "Paused on frame ") + pick.querySelector("i").textContent;
+        };
+      }
+      if (presets.length && !guide.querySelector(".pair-how")) {
+        const hint = document.createElement("span");
+        hint.className = "pair-how";
+        const see = document.createElement("a");
+        see.href = "#" + root.id;
+        see.textContent = t("回看图 ↑", "View figure ↑");
+        hint.append(t("点 A 或 B 定格　", "Select A or B to pause · "), see);
+        guide.querySelector("strong").after(hint);
+      }
+    }
     function sync() {
       chosen.add(root);
       clear();
-      queueMicrotask(remember);
+      queueMicrotask(() => {highlight(); remember();});
     }
+    highlight();
     for (const kind of ["input","change","click","pointerup","keyup"]) root.addEventListener(kind,sync,true);
     if (saved) remember();
     button.onclick = async () => {

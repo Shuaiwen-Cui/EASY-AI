@@ -65,6 +65,24 @@ CHECK = """(async()=>{
       if(newURL && new URL(translation.href).search!==new URL(newURL).search)fail.push("stale translation");
     }
   }
+  const guide=tools.nextElementSibling;
+  if(!guide?.matches(".scene-guide"))return ["missing comparison"];
+  const picks=[...guide.querySelectorAll("button.pair-option")];
+  if(picks.length!==2) return ["expected two working presets"];
+  if(guide.querySelector("a")?.hash!==location.hash)fail.push("figure link");
+  for(const selected of [picks[0],picks[1],picks[0]]) {
+    selected.click();
+    await Promise.resolve();
+    const state=root.id.slice(7)+"."+selected.dataset.values;
+    if(!EasyScenes.isPaused(root) || new URL(link()).searchParams.get("scene")!==state)
+      fail.push("wrong preset "+state);
+    if(location.href!==here || new URL(translation.href).searchParams.get("scene")!==state)
+      fail.push("language preset mismatch");
+    if(picks.some(p=>p.getAttribute("aria-pressed")!==String(p===selected) || p.getAttribute("aria-controls")!==root.id))
+      fail.push("selection");
+    if(/NaN|undefined/.test(root.textContent)||!selected.querySelector("b")?.textContent)fail.push("bad preset readout");
+    if([guide,tools,root,...picks].some(p=>p.scrollWidth>p.clientWidth+2))fail.push("preset overflow");
+  }
   return fail;
 })()"""
 

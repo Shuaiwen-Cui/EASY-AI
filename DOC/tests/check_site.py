@@ -33,6 +33,7 @@ class Page(HTMLParser):
         self.languages = {}
         self.bookmarks = []
         self.pair_frames = []
+        self.pair_scenes = []
         self.signs = []
         self.math = 0
         self.heading = 0
@@ -90,9 +91,13 @@ class Page(HTMLParser):
         if "arithmatex" in classes:
             self.math += 1
         if "pair-option" in classes:
-            self.check(tag == "span" and "data-point" in a and "data-mode" in a,
-                       "static comparison missing a frame")
-            self.pair_frames.append((a.get("data-point"), a.get("data-mode")))
+            if "data-values" in a:
+                self.check(tag == "span" and a["data-values"], "missing scene comparison")
+                self.pair_scenes.append(a["data-values"])
+            else:
+                self.check(tag == "span" and "data-point" in a and "data-mode" in a,
+                           "static comparison missing a frame")
+                self.pair_frames.append((a.get("data-point"), a.get("data-mode")))
         if tag == "div":
             if "data-practice" in a:
                 self.check(self.practice is None, "two chapter exercises on one page")
@@ -156,6 +161,10 @@ class Page(HTMLParser):
             if "scenes.js" in self.scripts and bundle + ".js" in self.scripts:
                 self.check(self.scripts.index("scenes.js") < self.scripts.index(bundle + ".js"),
                            "frame links must load before " + bundle)
+        self.check(len(self.pair_scenes) == 2*len(standalone), "need two static cases per scene")
+        for kind, name in self.demos:
+            if kind not in {"data-ai-demo", "data-reading"}:
+                self.check("compare-"+kind[5:]+"-"+name in self.ids, f"missing scene comparison for {name}")
         self.check(len(self.pair_frames) == 2*len(basics), "need two static cases per lab")
         self.check(all("compare-"+name in self.ids for name in basics), "missing comparison")
         for kind, name in self.demos:
@@ -189,6 +198,7 @@ class Page(HTMLParser):
             self.check(other is not None, "missing translation")
             if other:
                 self.check(self.sections == other.sections, "different section order or shared anchors")
+                self.check(self.pair_scenes == other.pair_scenes, "different comparison scenes")
                 self.check(self.pair_frames == other.pair_frames, "different comparison settings")
                 self.check(self.stops == other.stops, "different lesson shortcuts")
                 self.check(self.practice == other.practice, "different exercise")

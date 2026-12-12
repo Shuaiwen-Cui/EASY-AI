@@ -61,6 +61,29 @@ test("every fitted model matches independent gradient descent and both sets of t
   close(lib.fit(3, 0.25).test / original[2].test, 4);
 });
 
+test("a weak direction and an absent direction give different least-squares limits", () => {
+  for (const h of [1, 1/2, 1/4, 1/16]) {
+    const result = lib.fit(3, h, 1);
+    assert.equal(result.rank, 3);
+    close(result.w[2], 1 / h);
+    close(result.train, 0);
+    close(result.test, 1 / (5 * h * h));
+  }
+  for (const delta of [0, 1]) {
+    const result = lib.fit(3, 0, delta);
+    assert.equal(result.rank, 2);
+    assert.deepEqual(result.w, [2, 1, 0, 0, 0]);
+    close(result.train, delta * delta / 3);
+    close(result.test, 0);
+    for (const p of [3, 4, 5]) {
+      const fit = lib.fit(p, 0, delta);
+      const viaSteps = gradient(p, 0, delta);
+      fit.w.forEach((v, k) => close(v, viaSteps[k]));
+      assert.equal(fit.rank, p === 3 ? 2 : 3);
+    }
+  }
+});
+
 test("each point on the line fits, and every move off the perpendicular costs exactly its squared length", () => {
   for (const delta of [1, 0.5]) {
     const values = range(13).map((k) => lib.onLine(k, delta));
@@ -148,6 +171,17 @@ test("all 68 settings per language plot the fitted quantities and expose a spoke
         assert.equal(faders.length, 5);
         assert.equal((f.art.match(/ddn-set/g) || []).length, x);
         faders.forEach((v, i) => assert.ok(Math.abs(v - 25 * fit.w[i]) < 0.000051));
+        const labels = [...f.art.matchAll(/<\/i><b>([^<]+)<\/b>/g)].map((m) => m[1]);
+        assert.equal(labels.length, 5);
+        const displayed = labels.map((label, i) => {
+          if (i >= x) { assert.equal(label, "–"); return 0; }
+          assert.match(label, /^\d{1,2}(\/\d{1,2})?$/);
+          assert.ok(f.summary.includes("ABCDE"[i] + " " + label));
+          const [num, den = 1] = label.split("/").map(Number);
+          return num / den;
+        });
+        displayed.forEach((w, i) => close(w, fit.w[i]));
+        close(dot(rows(h)[2], displayed), fit.last);
       } else if (kind === "weights") {
         const m = lib.onLine(x, mode ? 0.5 : 1);
         const [point] = points(f.art, "circle", "cursor"), [best] = points(f.art, "circle", "best");
@@ -160,6 +194,14 @@ test("all 68 settings per language plot the fitted quantities and expose a spoke
         assert.equal(f.verdict, "c = " + show(m.c) + " · d = " + show(m.d));
       } else {
         const u = mode ? 3 : 1;
+        const saved = (56 / 81) * (4 + 16 * u * u) / 125;
+        const extra = 16 * x * x / 405;
+        const change = lib.probes(lib.fit(5).w, u, x).test - lib.probes(lib.fit(4).w, u, x).test;
+        close(change, extra - saved);
+        assert.ok(f.verdict.includes(extra > saved ? t("上升", "rises") : t("下降", "falls")));
+        const displayed = [...f.details.matchAll(/<b>([\d.]+)<\/b>/g)].map((m) => m[1]);
+        assert.deepEqual(displayed, [show(saved), show(extra)]);
+        displayed.forEach((v) => assert.ok(f.summary.includes(v)));
         const segments = ["low", "mid", "high"].map((k) => points(f.art, "rect", k));
         for (const [j, p] of [3,4,5].entries()) {
           const expected = lib.probes(lib.fit(p).w, u, x);
@@ -346,7 +388,8 @@ test("chart labels fit from 242 to 960px and bar labels have adequate room on bo
     const room = inner <= 25 * rem ? inner - 0.90 * rem : (inner - (2 * 0.68 + 0.72) * rem) / 1.74;
     const plot = Math.min(room, 17 * rem);
     assert.ok(14 * plot / 246 >= 12.5);
-    assert.ok((plot - 4 * 0.18 * rem) / 5 >= 0.7 * rem * (3 * 0.68 + 0.34));
+    // The longest fader label is 16/33. Allow four tabular digits plus a slash.
+    assert.ok((plot - 4 * 0.18 * rem) / 5 >= 0.7 * rem * (4 * 0.64 + 0.38));
   }
   for (const t of locales) for (const kind of kinds) {
     const o = lib.config(kind, t);
@@ -378,6 +421,10 @@ test("chart labels fit from 242 to 960px and bar labels have adequate room on bo
           assert.equal(overlap.length, 1);
           const [bar] = overlap;
           assert.ok(bar.height >= 20 && bar.y < b.y - b.h && bar.y + bar.height > b.y + b.h);
+          if (bar.class === "ddn-high") {
+            const startHeight = bar.height * sq((state[0] - 1) / state[0]);
+            assert.ok(bar.y + bar.height - startHeight < b.y - b.h);
+          }
         } else assert.equal(overlap.length, 0);
       }
     }

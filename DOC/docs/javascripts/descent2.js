@@ -9,15 +9,29 @@
   const fmt = (x, digits = 3) => String(Number(x.toFixed(digits))).replace("-", "−");
   const distances = [0.5, 0.25, 1];
   const truth = [2, 1, 0, 0, 0];
-  // The first two rows have disjoint support. On the third row use the
-  // shortest vector with the required dot product, padding unused columns.
+  // Fit only the recorded rows. Their supports are disjoint, so each
+  // surviving row contributes one direction. A zero row still incurs loss.
   function fit(p, h = 0.5, delta = 1) {
-    const row = [0, 0, h, 1, 1].map((x, i) => i < p ? x : 0);
-    const power = dot(row, row);
-    const w = truth.map((v, i) => i < p ? v + (power ? delta * row[i] / power : 0) : 0);
-    const last = dot(row, w);
-    const train = (sq(w[0] - 2) + sq(w[1] - 1) + sq(last - delta)) / 3;
-    return { w, last, train, power, p, rank: Math.min(p, 3), test: probes(w).test };
+    const rows = [[1,0,0,0,0], [0,1,0,0,0], [0,0,h,1,1]].map((r) => r.slice(0, p));
+    const readings = [2, 1, delta];
+    const powers = rows.map((r) => dot(r, r));
+    const w = Array(5).fill(0);
+    rows.forEach((r, j) => {
+      if (powers[j]) r.forEach((x, i) => { w[i] += readings[j] * x / powers[j]; });
+    });
+    const fitted = rows.map((r) => dot(r, w));
+    const train = sum(fitted.map((y, i) => sq(y - readings[i]))) / rows.length;
+    const rank = powers.filter((v) => v > 0).length;
+    return { w, last: fitted[2], train, power: powers[2], p, rank, test: probes(w).test };
+  }
+  // All displayed weights have small denominators. Avoid showing a rounded
+  // vector whose dot product seems to contradict the perfect training fit.
+  function weightLabel(w) {
+    for (let den = 1; den <= 40; den++) {
+      const num = Math.round(w * den);
+      if (Math.abs(w * den - num) < 1e-10) return fmt(num) + (den === 1 ? "" : "/" + den);
+    }
+    return "≈" + fmt(w);
   }
   function probes(w, u = 1, v = 1) {
     const errors = [-1, -1, -1, -u, -v].map((x, i) => x * (w[i] - truth[i]));
@@ -64,7 +78,7 @@
     const previous = data[p === 1 ? 4 : p - 2];
     const dials = now.w.map((w, i) => '<span class="' + (i < p ? "ddn-set" : "ddn-off") + '">' +
       letters[i] + '<i><em style="--ddn-prior:' + pos(25 * previous.w[i]) + '%;height:' + pos(25 * w) + '%"></em></i><b>' +
-      (i < p ? fmt(w, 2) : "–") + "</b></span>").join("");
+      (i < p ? weightLabel(w) : "–") + "</b></span>").join("");
     const legend = key(["teal", "□ " + t("训练", "Train")], ["violet", "● " + t("试音", "Test")]);
     const art = legend + plot + '<div class="ddn-caption">' + t("学到的权重", "Fitted weights") +
       '</div><div class="ddn-dials">' + dials + "</div>";
@@ -83,7 +97,7 @@
             : t("训练依旧全对。多个权重分担了第 3 行的偏差，单独试音时影响更小。", "The fit stays exact. Sharing the discrepancy across weights reduces its effect on separate tests.");
     const summary = [title, verdict, t("训练 ", "Train ") + fmt(now.train),
       t("第 3 行预测 ", "Row 3 prediction ") + fmt(now.last), t("秩 ", "Rank ") + now.rank,
-      t("权重 ", "Weights ") + now.w.slice(0, p).map((v, i) => letters[i] + " " + fmt(v)).join(", "), why].join(". ");
+      t("权重 ", "Weights ") + now.w.slice(0, p).map((v, i) => letters[i] + " " + weightLabel(v)).join(", "), why].join(". ");
     return { title, art, details, verdict, why, summary };
   }
 
@@ -141,24 +155,33 @@
         base += amount;
         if (!amount) return "";
         const h = 66 * amount;
+        // The E bar animates from its previous height. Only put white text
+        // inside it when the full label also fits at the start of the tween.
+        const startHeight = j === 2 ? h * sq((v - 1) / v) : h;
         return rect(x - 21, Y(base), 42, h, ["low", "mid", "high"][j]) +
-          (h >= 20 ? label(x, Y(base) + h / 2, letters[2 + j], "ddn-inside") : "");
+          (startHeight >= h / 2 + 9 ? label(x, Y(base) + h / 2, letters[2 + j], "ddn-inside") : "");
       }).join("");
       return body + label(x, Y(test) - 11, fmt(test), "ddn-bold") + label(x, 178, i + 3);
     }).join("");
     const title = t("试音均方误差", "Test mean squared error");
     const art = key(["violet", "C × 1"], ["teal", "D × " + u], ["orange", "E × " + v]) +
       svg(189, grid + '<g style="--ddn-ratio:' + pos(sq((v - 1) / v)) + '">' + bars + "</g>" + label(14, 178, "p"));
-    const verdict = "p = 4 → 5 " + (results[2].test > results[1].test ? t("上升", "rises") : t("下降", "falls"));
-    const numerators = [2, 4 * u, 4 * v];
-    const details = '<b class="ddn-caption">' + t("p = 5 时的预测", "Predictions at p = 5") + "</b>" +
+    const saved = results[1].test - sum(results[2].parts.slice(2, 4));
+    const cost = results[2].parts[4];
+    const verdict = "4 → 5 " + (cost > saved ? t("误差上升", "MSE rises") : t("误差下降", "MSE falls"));
+    const numerators = results[2].errors.slice(2).map((e) => Math.round(-9 * e));
+    const benefit = t("C、D 省下", "Saved on C and D");
+    const extra = t("E 新增", "Cost on E");
+    const details = line(benefit, fmt(saved)) + line(extra, fmt(cost)) +
+      '<b class="ddn-caption">' + t("p = 5 时的预测", "Predictions at p = 5") + "</b>" +
       numerators.map((n, i) => line(letters[2 + i], "−" + n + " / 9")).join("");
-    const why = results[2].test > results[1].test
+    const why = cost > saved
       ? t("E 增加的损失超过 C、D 省下的部分。权重更短，试音却更差。", "The cost on E exceeds the savings on C and D. A shorter weight vector now does worse.")
       : u === 3
         ? t("D 放大后，第四个参数反而有害。第五个参数还能分走一些影响。", "A stronger D makes the fourth parameter hurt. The fifth can still spread some of that effect.")
         : t("加入 E 后，C、D 省下的损失超过 E 带来的损失。再加大 E 试试。", "After adding E, savings on C and D exceed the new cost on E. Try a larger E.");
     const summary = [title, ...results.map((r, i) => "p = " + (3 + i) + ", " + fmt(r.test)),
+      benefit + " " + fmt(saved), extra + " " + fmt(cost),
       t("p = 5 时的预测 ", "Predictions at p = 5 ") + numerators.map((n, i) =>
         letters[2 + i] + " −" + n + "/9").join(", "), verdict, why].join(". ");
     return { title, art, details, verdict, why, summary };

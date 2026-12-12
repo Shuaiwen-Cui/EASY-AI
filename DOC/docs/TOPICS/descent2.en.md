@@ -20,7 +20,7 @@ Call the turns A through E. Forward is positive, backward negative. Only the fir
 
 <div data-descent2="curve">From 1 to 5 weights, training MSE is 2/3, 1/3, 0, 0, 0. Test MSE is 1/5, 0, 4/5, 4/25, 4/45. Correcting the faulty reading makes the last four test errors zero.</div>
 
-Press **Reset**, then **+**. The horizontal axis counts available weights. Lower is better on the vertical axis. Teal squares track training and violet dots track testing. Fainter marks show later fits. The faders below show learned weights. A dash marks a knob still unavailable.
+Press **Reset**, then **+**. The horizontal axis counts available weights. Lower is better on the vertical axis. Teal squares track training and violet dots track testing. Fainter marks show later fits. The faders give exact weights. A dash marks a knob still unavailable. Error readings use up to three decimal places.
 
 - **From 1 to 2.** Adding B lets the program learn $b=1$. It gets the previously missed test on B right. Training row 3 is still wrong, yet all tests pass.
 - **At 3.** C moved just half a step but has to explain a reading of 1, forcing $c=2$. Turn C back one step by itself. The program predicts $-2$, while the pitch stays unchanged. This one mistake raises test error to $4/5$.
@@ -83,7 +83,7 @@ $$
 r=(h,1,1),\quad w=(c,d,e).
 $$
 
-The fitting condition is $r\cdot w=\delta$. Write $q=r\cdot r$. First find a solution along $r$, then try adding a vector $z$.
+The fitting condition is $r\cdot w=\delta$. Write $q=r\cdot r$. For $q>0$, first find a solution along $r$, then try adding a vector $z$.
 
 $$
 \begin{aligned}
@@ -115,6 +115,8 @@ Test error is $4/45$. Replace the faulty reading by equally likely values of $+1
 
 Keeping $w=(2,0,0)$ would also fit every reading, yet test error would stay at $4/5$. **Extra parameters make choices available. The learning algorithm chooses among them.**
 
+**Almost zero versus exactly zero.** Try a setting beyond the controls on paper. Take $p=3,\delta=1$. For $h>0$ we get $c=1/h$, so a smaller turn of C requires a larger weight. At $h=0$ the third row vanishes, rank drops to 2, and no $c$ can fit that reading. The shortest solution picks $c=0$, giving training error $1/3$ and zero test error.
+
 ### How could training lead to this choice?
 
 Use half the sum of squared residuals as the training objective. In full-batch gradient descent from zero, these last weights move only along $r$. Let $s=\delta-r\cdot w$ be the remaining discrepancy and $\eta$ the step size. Then
@@ -136,7 +138,7 @@ Keep the three models fitted to the original readings with $p=3,4,5$. Still turn
 
 <div data-descent2="probes">With D and E both turned back 1 step, the three errors fall from 0.8 to 0.16 and about 0.089. Move D by 3 steps and E by 6. Errors rise from 0.8 to 1.184 and about 1.788 without retraining.</div>
 
-Each bar represents a fixed set of learned weights. From bottom to top, violet, teal and orange show how C, D and E contribute to mean squared error. Only a model using E gets an orange section. The fractions are predictions. Square them and divide by the test count for their contributions to bar height.
+Each bar represents a fixed set of learned weights. From bottom to top, violet, teal and orange show how C, D and E contribute to mean squared error. Only a model using E gets an orange section. The fractions are predictions. Subtract the target of zero from each, square the result and divide by 5 to get that segment’s height.
 
 Press **Reset**. Drag E from 1 to 2 and compare the last two bars. Then set D to 3 and drag E to 6. For the largest model the last three predictions are $-2/9,-12/9,-24/9$, all with target zero. We get
 
@@ -157,6 +159,20 @@ Here $R_4$ uses $c=2/5,d=4/5$. Moving D back three steps multiplies the second s
   <button type="button" data-why="The last bar has already reached about 1.788. One step back it still beats the middle bar in height.">6</button>
   <output aria-live="polite"></output>
 </div>
+
+### Can we predict which bar is taller without trying every turn?
+
+Adding E changes the weights on C and D from $2/5,4/5$ to $2/9,4/9$. Each shrinks to $5/9$ of its previous value, leaving just $25/81$ of its squared cost. Call the savings $S$ and the new orange cost $T$. Then
+
+$$
+\begin{aligned}
+S&=\tfrac{56}{81}R_4,\\
+T&=\tfrac15(4v/9)^2,\\
+R_5-R_4&=T-S.
+\end{aligned}
+$$
+
+The final bar is taller whenever $T>S$. Hold D at 3 steps. The displayed savings stay near 0.819. As E moves from 4 to 5 steps, the orange cost grows from about 0.632 to 0.988, crossing that threshold.
 
 ### Check the arithmetic with fractions
 
