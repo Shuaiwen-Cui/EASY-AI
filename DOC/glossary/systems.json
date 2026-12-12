@@ -733,5 +733,363 @@
       "A wins 78 to 47 overall. Holding group rates fixed with 80% easy questions on both papers, B leads 83% to 78%."
     ],
     "link": "BASICS/36.md#figure-b36"
+  },
+  {
+    "id": "bpe",
+    "zh": "字节对编码",
+    "en": "Byte pair encoding",
+    "aliases": [
+      "BPE",
+      "字节对编码分词"
+    ],
+    "definition": [
+      "训练时反复合并常见的相邻符号对，记下顺序。切分新文本时按学到的顺序合并。",
+      "Training repeatedly merges frequent adjacent symbol pairs. Tokenizing new text follows the learned order of merges."
+    ],
+    "example": [
+      "“猫 + 追”出现 4 次，“小 + 猫”出现 3 次。先合前者，“小猫追”就切成“小”和“猫追”。",
+      "猫 + 追 occurs 4 times and 小 + 猫 occurs 3 times. Merging the former first splits 小猫追 into 小 and 猫追."
+    ],
+    "pitfall": [
+      "新句里“小猫”出现两次也不会改变规则顺序。这个例子从汉字起步，也可以从字节起步。",
+      "Seeing 小猫 twice in a new sentence cannot reorder the rules. This example starts with characters. Other versions start with bytes."
+    ],
+    "link": "BASICS/28.md#figure-b28a"
+  },
+  {
+    "id": "admissible-heuristic",
+    "zh": "可采纳启发式",
+    "en": "Admissible heuristic",
+    "aliases": [
+      "可采纳性",
+      "可采纳估计",
+      "Heuristic admissibility"
+    ],
+    "definition": [
+      "搜索时，每个位置估计的剩余代价都不超过从那里到终点的最低实际代价。",
+      "At every position the estimated cost remaining is at most the cost of the cheapest route to the goal."
+    ],
+    "example": [
+      "A 到终点最低花 3，B 最低花 4。给 A 估 0、给 B 估 4，两处都没有高估。",
+      "The cheapest fares from A and B are 3 and 4. Estimates of 0 and 4 both pass the test."
+    ],
+    "pitfall": [
+      "估计从未偏高，也可能先找到去 A 的昂贵路线。永久关闭 A 会错过后来发现的便宜路线。",
+      "Even safe lower bounds may reveal an expensive route to A first. Closing A permanently can discard a later improvement."
+    ],
+    "link": "BASICS/31.md#figure-b31a"
+  },
+  {
+    "id": "consistent-heuristic",
+    "zh": "一致启发式",
+    "en": "Consistent heuristic",
+    "aliases": [
+      "一致性启发式",
+      "启发式一致性",
+      "Heuristic consistency"
+    ],
+    "definition": [
+      "沿任意一条边走一步，预计剩余代价的降幅都不能超过这一步的实际代价。",
+      "Along every edge the estimated remaining cost can drop by at most the cost of taking that edge."
+    ],
+    "example": [
+      "B 到 A 花 1，估计却从 4 降到 0，降了 4。把 A 的估计改成 3，降幅才缩到 1。",
+      "B to A costs 1, yet the estimate falls from 4 to 0. Raising A’s estimate to 3 reduces the drop to 1."
+    ],
+    "pitfall": [
+      "可采纳性逐点检查，一致性逐边检查。A 和 B 各自都没高估，连起来仍可能不一致。",
+      "Admissibility checks individual states. Consistency checks edges. Two valid lower bounds can disagree across the edge connecting them."
+    ],
+    "link": "BASICS/31.md#figure-b31a"
+  },
+  {
+    "id": "node-reopening",
+    "zh": "节点重开",
+    "en": "Node reopening",
+    "aliases": [
+      "重新打开节点",
+      "Reopening a node"
+    ],
+    "definition": [
+      "搜索找到更便宜的路线通往已处理的节点时，更新它的代价，让它重新排队。",
+      "When a cheaper path reaches a previously expanded node, update its cost and put it back in the queue."
+    ],
+    "example": [
+      "经 B 到 A 只花 2，直达却花 3。重开 A 再向前查，终点的代价才从 6 降到 5。",
+      "Reaching A via B costs 2 instead of 3. Expanding A again lowers the recorded goal cost from 6 to 5."
+    ],
+    "pitfall": [
+      "若 A 还在队里，只需更新它的记录。只有先前已关闭的节点才谈得上重开。",
+      "Updating a waiting candidate is routine. Reopening specifically brings a closed node back into the queue."
+    ],
+    "link": "BASICS/31.md#figure-b31a"
+  },
+  {
+    "id": "state-value",
+    "zh": "状态价值",
+    "en": "State value function",
+    "aliases": [
+      "状态价值函数",
+      "State value",
+      "V(s)"
+    ],
+    "definition": [
+      "从某个状态出发，按给定策略继续行动，预期可以得到的折扣回报。",
+      "The expected discounted return from a given state when subsequent actions follow a specified policy."
+    ],
+    "example": [
+      "坚持走远路，中奖得折算后的 5.12 分，否则得 0。中奖率为 75%，起点价值就是 3.84 分。",
+      "On the long route, a win returns 5.12 after discounting and a loss returns zero. A 75% win chance gives a value of 3.84."
+    ],
+    "pitfall": [
+      "中奖率为 75% 时，图中起点的最优价值是 4。走近路能拿到这 4 分，固定走远路只值 3.84 分。",
+      "At a 75% win chance the diagram gives an optimal starting value of 4. The short route earns 4, while always going long yields 3.84 on average."
+    ],
+    "link": "BASICS/32.md#figure-b32a"
+  },
+  {
+    "id": "td-error",
+    "zh": "时序差分误差",
+    "en": "Temporal-difference error",
+    "aliases": [
+      "TD 误差",
+      "TD error",
+      "时间差分误差"
+    ],
+    "definition": [
+      "一步更新时，把即时奖励加上折扣后的下一步估值，再减去当前估值，得到有方向的误差。",
+      "For a one-step update, add the reward and discounted next estimate, then subtract the current estimate to get a signed error."
+    ],
+    "example": [
+      "Q 学习中，旧值 2，奖励 1，下步最高值 4，折扣 0.9。误差为 1 + 0.9 × 4 − 2 = 2.6。",
+      "Old estimate 2, reward 1, best next estimate 4 and discount 0.9 give a Q-learning error of 1 + 0.9 × 4 − 2 = 2.6."
+    ],
+    "pitfall": [
+      "误差 2.6 不会全加上去。学习率为 0.5 时只加 1.3，新估值为 3.3。",
+      "The error is not necessarily the update. A learning rate of 0.5 adds only 1.3, giving 3.3."
+    ],
+    "link": "BASICS/33.md#figure-b33"
+  },
+  {
+    "id": "group-mean-baseline",
+    "zh": "组内均值基线",
+    "en": "Group mean baseline",
+    "aliases": [
+      "组内平均奖励",
+      "Group average baseline"
+    ],
+    "definition": [
+      "从同一起点试几次，用这组回报的平均数衡量每次表现。每次回报也参与计算自己的参照值。",
+      "Sample several trials from the same start. Compare each return with the group average, which includes that trial’s own return."
+    ],
+    "example": [
+      "两局得 2 分和 6 分，均值是 4。减去均值后两局分别为 −2 和 2，分差仍是 4。",
+      "Two returns of 2 and 6 average to 4. Subtracting 4 yields −2 and 2. The gap remains 4."
+    ],
+    "pitfall": [
+      "每局都影响自己的基线。课中两局独立抽样时，平均梯度从 0.25 缩到 0.125。",
+      "Each trial influences its own baseline. With two independent trials in this example the expected gradient shrinks from 0.25 to 0.125."
+    ],
+    "link": "BASICS/policy.md#figure-policy-group"
+  },
+  {
+    "id": "dpo",
+    "zh": "直接偏好优化",
+    "en": "Direct preference optimization",
+    "aliases": [
+      "DPO",
+      "直接偏好最优化"
+    ],
+    "definition": [
+      "用读者对同一问题两个回答的选择来训练模型。对照固定的参考模型，调整两个回答的相对生成概率。",
+      "Train on a reader’s choice between two answers to one prompt. Adjust their relative generation probabilities against a fixed reference model."
+    ],
+    "example": [
+      "读者选 A。参考模型生成 A 的概率是 B 的 2 倍，训练后变成 4 倍，相对优势翻倍。",
+      "A reader prefers A. The ratio of generation probabilities for A and B doubles from 2 in the reference model to 4 after training."
+    ],
+    "pitfall": [
+      "只比较了 A 和 B，读者从未评价 C。训练后 C 更常出现，仍需另外检查它的质量。",
+      "The reader compared only A and B. If C becomes more frequent, its quality still needs a separate check."
+    ],
+    "link": "TOPICS/dpo.md#figure-dpo-odds"
+  },
+  {
+    "id": "reference-model",
+    "zh": "参考模型",
+    "en": "Reference model",
+    "aliases": [
+      "参考策略",
+      "Reference policy"
+    ],
+    "definition": [
+      "在直接偏好优化中保持固定的模型。对照它为同一回答给出的概率，就能衡量当前模型改变了多少。",
+      "In direct preference optimization a fixed model supplies probabilities for the same answers, providing a comparison point for the model being trained."
+    ],
+    "example": [
+      "当前模型给 A 与 B 的概率比为 4。参考比值为 2 时，变化倍数是 4 ÷ 2 = 2。",
+      "The current A to B probability ratio is 4. With a reference ratio of 2, the change factor is 4 ÷ 2 = 2."
+    ],
+    "pitfall": [
+      "只把参考比值改为 4，变化倍数就回到 1。当前模型生成 A 的概率并没有变。",
+      "Changing only the reference ratio to 4 brings the factor back to 1. The current model still generates A just as often."
+    ],
+    "link": "TOPICS/dpo.md#figure-dpo-odds"
+  },
+  {
+    "id": "preference-loss",
+    "zh": "偏好损失",
+    "en": "Preference loss",
+    "aliases": [
+      "偏好学习损失",
+      "DPO loss"
+    ],
+    "definition": [
+      "直接偏好优化先预测读者会选哪个回答。对实际选择的预测概率取负自然对数，概率越大，损失越小。",
+      "For a recorded choice, DPO takes the negative natural logarithm of its predicted probability. More probability means less loss."
+    ],
+    "example": [
+      "预测读者选 A 的概率从 1/2 升到 2/3，这一对回答的损失就从约 0.6931 降到 0.4055。",
+      "Raising the predicted probability of choosing A from 1/2 to 2/3 lowers this pair’s loss from about 0.6931 to 0.4055."
+    ],
+    "pitfall": [
+      "读者偏好 A 的预测概率是 2/3，模型自己生成 A 的概率却可以只有 4/13。",
+      "The model can predict a 2/3 chance that a reader prefers A while generating A itself with probability only 4/13."
+    ],
+    "link": "TOPICS/dpo.md#derive"
+  },
+  {
+    "id": "likelihood-displacement",
+    "zh": "偏好训练中的概率转移",
+    "en": "Likelihood displacement",
+    "aliases": [
+      "概率转移现象",
+      "似然转移"
+    ],
+    "definition": [
+      "被选回答相对落选回答的优势扩大，两个回答的生成概率却都下降，其他回答分到更多概率。",
+      "The preferred answer gains relative to the rejected answer, yet both become less likely to be generated. Other answers gain probability."
+    ],
+    "example": [
+      "A 从 50% 降到约 30.77%，B 从 25% 降到约 7.69%。A 与 B 的概率比反而从 2 升到 4。",
+      "A falls from 50% to about 30.77% and B from 25% to about 7.69%. Their probability ratio rises from 2 to 4."
+    ],
+    "pitfall": [
+      "如果只允许 A、B 两个回答，概率总和必须为 1。这个现象需要其他回答来接收转移的概率。",
+      "With only two possible answers, their probabilities must sum to 1. Both can fall only if other answers absorb the difference."
+    ],
+    "link": "TOPICS/dpo.md#research"
+  },
+  {
+    "id": "prefix-caching",
+    "zh": "前缀缓存",
+    "en": "Prefix caching",
+    "aliases": [
+      "前缀复用",
+      "Prefix reuse",
+      "Shared prefix cache"
+    ],
+    "definition": [
+      "多条输入从开头起有相同的词元序列，且模型、位置等条件相同时，可以共用这段前文的键和值。",
+      "Inputs with identical starting tokens can share cached keys and values for that prefix when model, positions and other relevant conditions match."
+    ],
+    "example": [
+      "“小猫 / 追 / 球”和“小猫 / 追 / 虫”开头两格相同，每层每个键值头可复用 2 对键值。",
+      "“Cats / chase / balls” and “Cats / chase / bugs” share their first two tokens. Each KV head can reuse 2 pairs per layer."
+    ],
+    "pitfall": [
+      "若首词改成“青蛙”，即使第二个词“追”没变，深层的键值也可能受前文影响，需要重算。",
+      "Changing “Cats” to “Frogs” can also change deeper keys and values for “chase”, even though the second token itself stayed the same."
+    ],
+    "link": "TOPICS/kvcache.md#figure-kvcache-trace"
+  },
+  {
+    "id": "prefill",
+    "zh": "预填充",
+    "en": "Prefill",
+    "aliases": [
+      "提示词预填充",
+      "Prompt prefill"
+    ],
+    "definition": [
+      "生成前先处理已经给出的提示词。使用键值缓存时，这一步会把提示词各位置的键和值存好。",
+      "The model first processes the supplied prompt. With caching enabled, it stores the keys and values for its positions during this step."
+    ],
+    "example": [
+      "把“小猫 / 追”一起送入模型，每层每个键值头先存 2 对。随后送入“球”，只需再写 1 对。",
+      "Processing “Cats / chase” together stores 2 pairs per KV head per layer. Feeding in “balls” then adds just 1 pair."
+    ],
+    "pitfall": [
+      "已经给出的词元可以并行计算。未来要生成的词还没选出，不能在预填充时一并存好。",
+      "Known prompt tokens can be processed in parallel. Future generated tokens have yet to be selected, so their entries cannot be cached in advance."
+    ],
+    "link": "TOPICS/kvcache.md#derive"
+  },
+  {
+    "id": "sparse-routing",
+    "zh": "稀疏路由",
+    "en": "Sparse routing",
+    "aliases": [
+      "稀疏专家路由",
+      "Sparse expert routing"
+    ],
+    "definition": [
+      "混合专家层根据每个词元的路由分数，只让少数专家处理它。不同词元可以走不同分支。",
+      "A mixture-of-experts layer uses routing scores to send each token to a subset of experts. Different tokens may take different branches."
+    ],
+    "example": [
+      "得分为 0.60、0.30、0.20。只在前两名间分配权重，第一名分到 0.60 ÷ 0.90 = 2/3。",
+      "Three scores are 0.60, 0.30 and 0.20. Normalizing only the top two gives the first expert a weight of 0.60 ÷ 0.90 = 2/3."
+    ],
+    "pitfall": [
+      "只选一名专家也未必给它全部权重。若保留原概率 0.6，专家输出 3 只贡献 1.8。",
+      "Selecting one expert need not give it unit weight. Keeping its original probability of 0.6 turns output 3 into a contribution of 1.8."
+    ],
+    "link": "TOPICS/moe.md#figure-moe-mix"
+  },
+  {
+    "id": "expert-capacity",
+    "zh": "专家容量",
+    "en": "Expert capacity",
+    "aliases": [
+      "专家容量上限",
+      "Per-expert capacity"
+    ],
+    "definition": [
+      "在限制名额的混合专家层里，单个专家在一批输入中最多能接收多少个词元。",
+      "In a capacity-limited mixture-of-experts layer, this is the maximum number of tokens one expert can accept from a batch."
+    ],
+    "example": [
+      "三位专家各有 2 个名额，分别收到 4、1、1 个请求。若不改派，会有 2 个请求溢出，另有 2 个空位。",
+      "Three experts have 2 slots each and receive 4, 1 and 1 requests. Without rerouting, 2 requests overflow and 2 slots go unused."
+    ],
+    "pitfall": [
+      "图中溢出的词元只跳过这一层的专家分支。残差路径仍能传递它，序列长度不变。",
+      "Here an overflow token skips the expert branch in this layer. Its residual path remains available and the sequence keeps its length."
+    ],
+    "link": "TOPICS/moe.md#figure-moe-capacity"
+  },
+  {
+    "id": "best-of-n",
+    "zh": "按最高分选答",
+    "en": "Best-of-N",
+    "aliases": [
+      "BoN",
+      "最高分选答",
+      "多候选择优"
+    ],
+    "definition": [
+      "同一道题生成多个候选回答，用评分器逐个打分，再交出得分最高的一个。",
+      "Generate several candidate answers for the same problem, score them with a verifier and submit the highest-scoring one."
+    ],
+    "example": [
+      "前三张卡得 4、8、7 分，答对的第二张胜出。第四张答错却得 9 分，交卷结果就从对变错。",
+      "Scores of 4, 8 and 7 select the correct second card. An incorrect fourth card scoring 9 turns a correct submission into a mistake."
+    ],
+    "pitfall": [
+      "多试一次不会让原有的正确答案消失，但评分器可能被新来的错误答案骗过。",
+      "An additional attempt preserves any correct answers already found. A high-scoring new mistake can still fool the verifier."
+    ],
+    "link": "TOPICS/passk.md#figure-passk-tickets"
   }
 ]

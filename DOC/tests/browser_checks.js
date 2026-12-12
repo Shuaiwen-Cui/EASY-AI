@@ -18,12 +18,23 @@
   const directory=document.querySelector("article .lex-directory");
   if (directory) {
     const entries=all(".lex-entry");
-    check(entries.length>=128 && entries.every(e=>!e.hidden),"incomplete glossary");
+    check(entries.length>=192 && entries.every(e=>!e.hidden),"incomplete glossary");
     check(entries.every(e=>e.querySelector("h3 span[lang]") && e.querySelector(".lex-eg") &&
       e.querySelector(".lex-note") && e.querySelector(".lex-go").hash),"incomplete glossary card");
     const input=document.querySelector("article .lex-search input");
     const search=q=>{input.value=q;input.dispatchEvent(new Event("input",{bubbles:true}))};
     const found=()=>all("article .lex-entry:not([hidden]) h3").map(h=>h.id);
+    const quick=all("article .lex-symbols button");
+    check(quick.length===10,"missing notation controls");
+    for (const [i,id] of ["summation","product-symbol","partial-derivative","gradient","expectation",
+                           "vector-norm","transpose","absolute-value","logarithm","argmax"].entries()) {
+      quick[i].click();
+      check(document.querySelector(".lex-first").hash==="#term-"+id,"notation lookup: "+id);
+    }
+    for(const [query,id] of [["LN","layernorm"],["ln","logarithm"],["\\partial","partial-derivative"]]){
+      search(query);
+      check(document.querySelector(".lex-first").hash==="#term-"+id,"symbol shortcut: "+query);
+    }
     search("g q a");
     check(found()[0]==="term-gqa","missing subword match");
     document.querySelectorAll("article .lex-groups button")[1].click();
@@ -42,7 +53,12 @@
     const hints=all("article .lex-hint");
     check(hints.length<=5 && hints.every(a=>!!a.closest("p") && !a.closest("code,.arithmatex,.ai-quiz")),
           "intrusive glossary links");
-    const actual=hints[0] || launch;
+    const signs=all("article a.lex-sign");
+    check(all(".lex-notation").length<=2 && signs.every(a=>
+      a.closest(".lex-notation")?.previousElementSibling?.matches("div.arithmatex")),
+      "notation hints inside math or too frequent");
+    check(new Set(signs.map(a=>a.hash)).size===signs.length,"repeated symbol");
+    const actual=signs[0] || hints[0] || launch;
     const original=location.href;
     actual.scrollIntoView({block:"center",behavior:"instant"});
     // Browser scroll anchoring can compensate for shifts higher up the
@@ -53,7 +69,7 @@
       await new Promise(r=>setTimeout(r,25));
     const dialog=document.querySelector("dialog.lex-modal");
     check(dialog.open && dialog.querySelector(".lex-entry"),"lookup has no content");
-    if(hints.length)check(dialog.querySelector("h3 a")?.hash===actual.hash,"wrong inline definition");
+    if(actual.hash)check(dialog.querySelector("h3 a")?.hash===actual.hash,"wrong inline definition");
     const input=dialog.querySelector("input");
     input.value="GQA";input.dispatchEvent(new Event("input",{bubbles:true}));
     const jump=dialog.querySelector(".lex-entry .lex-go");

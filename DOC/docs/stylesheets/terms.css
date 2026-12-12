@@ -172,3 +172,24 @@ dialog.lex-modal {
   .lex-entry {break-inside:avoid}
   .md-typeset .lex-hint {text-decoration:none}
 }
+
+.md-typeset .arithmatex:has(+ .lex-notation) {
+  border-bottom-left-radius:0; border-bottom-right-radius:0;
+}
+.md-typeset .lex-notation {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:center;
+  gap:.1rem .55rem; padding:.12rem .32rem .2rem;
+  background:var(--md-code-bg-color); border-radius:0 0 .55rem .55rem;
+  border-top:1px solid var(--ai-border); font-size:.68rem;
+  color:var(--md-default-fg-color--light);
+}
+.lex-sign {display:inline-flex; align-items:center; gap:.28rem; min-height:1.8rem; font-weight:620}
+.lex-sign b {font-size:.87rem; color:var(--md-accent-fg-color); font-weight:650}
+.lex-sign:is(:hover,:focus-visible) {text-decoration:underline}
+.lex-tools .lex-symbols {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.22rem; width:100%;
+  margin:.18rem 0;
+}
+.lex-symbols span {font-size:.7rem; margin-right:.42rem; color:var(--md-default-fg-color--light)}
+.lex-tools .lex-symbols button {padding:.26rem .42rem; min-width:2.02rem; font-size:.85rem;}
+@media print { .md-typeset .lex-notation, .lex-tools .lex-symbols {display:none} }

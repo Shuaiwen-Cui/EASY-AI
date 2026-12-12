@@ -10,7 +10,7 @@ const best=q=>matching(terms,q)[0]?.id;
 
 test("all terms contain a bilingual explanation, example, misconception and deep link",()=>{
   assert.equal(new Set(terms.map(t=>t.id)).size,terms.length);
-  assert.ok(terms.length>=128);
+  assert.ok(terms.length>=192);
   for(const t of terms) {
     assert.ok(t.zh&&t.en);
     assert.match(t.link,/^[\w-]+\/[\w-]+\.md#[a-z0-9-]+$/);
@@ -42,4 +42,16 @@ test("filter by course group and fall back to examples when there is no name mat
   assert.equal(matching(terms,"GQA","intro").length,0);
   assert.ok(matching(terms,"同星期几").some(item=>item.id==="validation-set"));
   assert.deepEqual(matching(terms,"∅unknown-query∅"),[]);
+});
+
+test("math signs, notation and new topics open the intended explanations",()=>{
+  for (const [q,id] of [
+    ["∑","summation"],["\\sum","summation"],["∏","product-symbol"],
+    ["∇","gradient"],["∂","partial-derivative"],["偏导数","partial-derivative"],
+    ["Aᵀ","transpose"],["‖x‖","vector-norm"],["E[X]","expectation"],
+    ["ln","logarithm"],["LN","layernorm"],["ＬＮ","layernorm"],["exp","exponential"],["|x|","absolute-value"],["argmax","argmax"],
+    ["DPO","dpo"],["CLIP","clip"],["GNN","gnn"],["BPE","bpe"],
+    ["责任度","posterior-responsibility"],["对数似然","observed-log-likelihood"],
+    ["似然","likelihood"],["平均处理效应","average-treatment-effect"]
+  ]) assert.equal(best(q),id,q);
 });

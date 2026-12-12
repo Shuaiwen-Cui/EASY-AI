@@ -685,9 +685,7 @@
     "aliases": [
       "GMM",
       "混合高斯",
-      "责任度",
-      "Gaussian mixture",
-      "Responsibility"
+      "Gaussian mixture"
     ],
     "definition": [
       "先按各组占比选一个来源，再从该来源的高斯分布抽样。观察到样本后能反推各来源的概率。",
@@ -774,5 +772,386 @@
       "Keeping the top k singular values minimizes total squared entry error among approximations of rank at most k. Task error may favor other directions."
     ],
     "link": "BASICS/svd.md#figure-svd-steps"
+  },
+  {
+    "id": "potential-outcome",
+    "zh": "潜在结果",
+    "en": "Potential outcome",
+    "aliases": [
+      "潜在结局",
+      "Potential outcomes"
+    ],
+    "definition": [
+      "对同一个人，事先指定一种做法时会得到的结果。每种做法各对应一个潜在结果。",
+      "The result a person would have under a specified action. Each possible action has its own potential outcome."
+    ],
+    "example": [
+      "同一局拼图，按时完成记 1。某位玩家可能看提示得 1，不看得 0。",
+      "Code finishing a puzzle on time as 1. One player might score 1 with a hint and 0 without it."
+    ],
+    "pitfall": [
+      "每人只玩一局就只能看到其中一个结果。另一个未知，不能当成 0。",
+      "Playing once reveals only one outcome. Treating the missing outcome as zero would invent a result."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "counterfactual",
+    "zh": "反事实",
+    "en": "Counterfactual",
+    "aliases": [
+      "反事实结果",
+      "Counterfactual outcome"
+    ],
+    "definition": [
+      "把已经发生的选择换成另一种，问同一个人在那次情境下会怎样。",
+      "What would have happened to the same person on the same occasion under an alternative to their actual choice."
+    ],
+    "example": [
+      "5 人都看了提示，4 人拼完。若当时都不看，能拼完的人数可能是 0 到 5。",
+      "Four of five hint users finished. The same players could have recorded anywhere from 0 to 5 finishes without hints."
+    ],
+    "pitfall": [
+      "让玩家重拼一次会带来记忆，第二局测不到第一局没有发生的那种结果。",
+      "A replay can benefit from memory. It cannot reveal the missing outcome of the first attempt."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "confounder",
+    "zh": "混杂因素",
+    "en": "Confounder",
+    "aliases": [
+      "混杂变量",
+      "混杂",
+      "Confounding variable",
+      "Confounding"
+    ],
+    "definition": [
+      "在选择前就存在，既会影响选择，又会影响结果的因素。它可能使两组原本就难以比较。",
+      "A factor present before a choice that influences both the choice and the outcome. It can make groups difficult to compare."
+    ],
+    "example": [
+      "若难题更容易让人求助又更难拼完，难度会混杂比较。提示组有 80% 拿到难题，另一组仅 20%。",
+      "If difficulty encourages seeking help and impedes finishing, it confounds the comparison. Hard puzzles account for 80% of hint users versus 20% of others."
+    ],
+    "pitfall": [
+      "仅凭两组的比例不同，无法判定谁影响了谁。得先弄清拿题和选择提示的顺序。",
+      "Unequal proportions alone cannot establish what caused what. Check whether difficulty was set before the hint choice."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-mix"
+  },
+  {
+    "id": "conditional-exchangeability",
+    "zh": "条件可交换性",
+    "en": "Conditional exchangeability",
+    "aliases": [
+      "因果可交换性",
+      "条件交换性",
+      "Exchangeability given covariates"
+    ],
+    "definition": [
+      "在相同的事前条件下，各选择组若统一接受某个方案，潜在结果的分布相同。",
+      "Given the same baseline conditions, groups making different choices would have the same outcome distribution under any one common action."
+    ],
+    "example": [
+      "简单题组中，5 人看提示后有 4 人完成。按同率假设，另 20 人若看提示，预计有 16 人完成。",
+      "Four of five easy-puzzle hint users finished. Applying that rate to the other 20 predicts 16 finishes with hints."
+    ],
+    "pitfall": [
+      "这是假设组间可以比较。若熟练程度既影响选择又影响成绩，只按难度分层可能不够。",
+      "This assumption can fail within a difficulty level if prior skill affects both hint choice and performance."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "positivity",
+    "zh": "正值性",
+    "en": "Positivity",
+    "aliases": [
+      "正性条件",
+      "重叠条件",
+      "Treatment overlap",
+      "Positivity assumption"
+    ],
+    "definition": [
+      "在目标人群的每种事前条件下，要比较的每个方案都有大于零的机会出现。",
+      "Every action being compared has a positive probability at each combination of baseline conditions in the target population."
+    ],
+    "example": [
+      "若困难题一律显示提示，拿到困难题后看到空白屏的概率为 0，重叠条件就失效了。",
+      "If all hard puzzles require hints, players with hard puzzles have a 0% chance of seeing a blank screen. Overlap fails."
+    ],
+    "pitfall": [
+      "规则允许但抽到的人少，和规则根本不允许是两回事。小样本的空格需要查明原因。",
+      "An empty sample cell may reflect a rare choice or an impossible one. Check the assignment rules."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "average-treatment-effect",
+    "zh": "平均因果效应",
+    "en": "Average treatment effect",
+    "aliases": [
+      "平均处理效应",
+      "平均干预效应",
+      "ATE",
+      "Average causal effect"
+    ],
+    "definition": [
+      "让同一目标人群全用方案一与全用方案二，两种情形下的平均结果之差。",
+      "The difference in mean outcomes if everyone in the target population received one action versus everyone receiving the alternative."
+    ],
+    "example": [
+      "若同一批 50 人都看提示有 30 人完成，都不看有 20 人完成，平均效应为 20 个百分点。",
+      "Among the same 50 players, 30 finishes with hints versus 20 without would mean an average effect of 20 percentage points."
+    ],
+    "pitfall": [
+      "多完成 10 人是净变化。若有人受益也有人受损，受益人数可能超过 10。",
+      "Ten extra finishes is a net gain. More than ten players could benefit if others were harmed."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "direct-standardization",
+    "zh": "直接标准化",
+    "en": "Direct standardization",
+    "aliases": [
+      "分层标准化",
+      "人群标准化",
+      "Population standardization",
+      "Direct standardisation"
+    ],
+    "definition": [
+      "先计算不同层内的结果，再用同一目标人群的各层占比给每个方案加权。",
+      "Calculate outcomes within strata, then weight each option using the same target population’s proportions across those strata."
+    ],
+    "example": [
+      "难易各半，有提示组取 80% 和 40% 的平均得 60%，无提示组取 60% 和 20% 的平均得 40%。",
+      "With equal difficulty weights, averaging 80% and 40% gives 60% with hints. Averaging 60% and 20% gives 40% without hints."
+    ],
+    "pitfall": [
+      "这里调的是人群构成。平衡难度后，经验等未记录的差异仍可能影响比较。",
+      "This adjusts the population mix. Differences in unrecorded experience can still affect the comparison after balancing difficulty."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-standardize"
+  },
+  {
+    "id": "causal-identification",
+    "zh": "因果可识别性",
+    "en": "Causal identifiability",
+    "aliases": [
+      "因果识别",
+      "效应可识别性",
+      "Causal identification",
+      "Identifiability of causal effects"
+    ],
+    "definition": [
+      "在给定假设下，知道所有可观察量的分布后，能否唯一确定想问的因果效应。",
+      "Whether a specified causal effect is uniquely determined by the observable distribution under the stated assumptions."
+    ],
+    "example": [
+      "同一张拼图计分表，补齐空白后可得 30 人对 20 人完成，也可得 20 人对 30 人，效应方向未定。",
+      "The same records allow 30 versus 20 finishes or 20 versus 30 after filling in missing outcomes. The effect could go either way."
+    ],
+    "pitfall": [
+      "若两种情形给出的观测分布完全相同，再收集同类记录也分不出哪种情形成立。",
+      "Collecting more observations of the same kind cannot distinguish scenarios with identical observable distributions."
+    ],
+    "link": "TOPICS/causal.md#figure-causal-worlds"
+  },
+  {
+    "id": "propensity-score",
+    "zh": "倾向得分",
+    "en": "Propensity score",
+    "aliases": [
+      "倾向评分",
+      "倾向分数",
+      "Treatment propensity"
+    ],
+    "definition": [
+      "在已知选择前的特征后，某人实际接受指定方案的概率。",
+      "The probability of receiving a particular treatment given characteristics measured before treatment selection."
+    ],
+    "example": [
+      "25 人拿到简单题，其中 5 人选择提示。只按难度估计，简单题组的提示倾向得分为 0.2。",
+      "Five of 25 players with easy puzzles chose hints. Using difficulty alone gives an estimated hint propensity of 0.2."
+    ],
+    "pitfall": [
+      "它预测会不会选提示。已选提示的 5 人中有 4 人完成，0.8 描述的是另一件事。",
+      "It predicts hint uptake. The 0.8 finish rate among the five hint users describes a different event."
+    ],
+    "link": "TOPICS/causal.md#research"
+  },
+  {
+    "id": "double-robustness",
+    "zh": "双重稳健性",
+    "en": "Double robustness",
+    "aliases": [
+      "双稳健性",
+      "双重稳健估计",
+      "Doubly robust estimation"
+    ],
+    "definition": [
+      "在满足识别与重叠条件时，结果模型或倾向模型有一个正确，特定校正方法就能恢复总体均值。",
+      "Given identification and overlap, certain corrections recover the population mean if either the outcome model or the propensity model is correct."
+    ],
+    "example": [
+      "25 人里 5 人选提示，4 人完成。倾向得分取 0.2，用误差校正能把完成率估计从 0.5 补到 0.8。",
+      "Five of 25 chose hints and four finished. With propensity 0.2, the residual correction raises the estimated finish rate from 0.5 to 0.8."
+    ],
+    "pitfall": [
+      "修正针对总体平均。有限样本仍有波动，两个模型都拟合准确也无法自动排除隐藏混杂。",
+      "The correction works in expectation. Sampling variation remains, and even two accurate models cannot automatically remove hidden confounding."
+    ],
+    "link": "TOPICS/causal.md#research"
+  },
+  {
+    "id": "sample-exchangeability",
+    "zh": "样本可交换性",
+    "en": "Exchangeability of observations",
+    "aliases": [
+      "可交换性",
+      "Exchangeability",
+      "样本交换性",
+      "可交换样本",
+      "Exchangeable observations",
+      "Exchangeable samples"
+    ],
+    "definition": [
+      "把记录按任意顺序重新排列，整组记录的联合概率分布都保持不变。",
+      "The joint distribution of the observations stays the same under any permutation of their positions."
+    ],
+    "example": [
+      "把误差为 0 至 9 页的十张不同卡片均匀洗牌，每张出现在最后一位的机会都是 1/10。",
+      "Shuffle ten distinct error cards numbered 0 through 9 uniformly. Each has probability 1/10 of being last."
+    ],
+    "pitfall": [
+      "洗牌后的卡片可交换，却不独立。第一张若是 8，最后一张就不可能再是 8。",
+      "The shuffled cards are exchangeable yet dependent. If the first is 8, the last cannot also be 8."
+    ],
+    "link": "TOPICS/conformal.md#derive"
+  },
+  {
+    "id": "error-correlation",
+    "zh": "误差相关系数",
+    "en": "Error correlation",
+    "aliases": [
+      "相关系数",
+      "皮尔逊相关系数",
+      "Pairwise error correlation",
+      "Pearson correlation coefficient"
+    ],
+    "definition": [
+      "两列误差各减去自己的均值，除以各自非零的标准差，再按行相乘取平均，衡量线性关联。",
+      "Center each error series and divide by its nonzero standard deviation. Averaging the paired products measures linear association."
+    ],
+    "example": [
+      "两高两低的 6 张卡中，前两棵树有 2 次同向、4 次反向。误差各为正负 1，相关系数为 −1/3。",
+      "Across six balanced cards, two trees’ unit errors agree twice and disagree four times. Their correlation is −1/3."
+    ],
+    "pitfall": [
+      "独立抽取建树用的随机种子，仍可能让树在同一类难题上一起猜低。",
+      "Even trees grown with independent random seeds can underestimate the same kinds of difficult examples."
+    ],
+    "link": "BASICS/15.md#figure-b15a"
+  },
+  {
+    "id": "random-forest",
+    "zh": "随机森林",
+    "en": "Random forest",
+    "aliases": [
+      "RF",
+      "随机森林回归",
+      "随机森林分类",
+      "Random forest regression",
+      "Random forest classification"
+    ],
+    "definition": [
+      "用随机化的方式训练多棵决策树，再合并预测。常见做法是在每个切分点随机挑选候选特征。",
+      "An ensemble of randomized decision trees that combines predictions, commonly choosing a random subset of candidate features at each split."
+    ],
+    "example": [
+      "若四棵回归树对同一位置分别猜 3、5、5、3，取平均后森林的预测就是 4。",
+      "If four regression trees predict 3, 5, 5 and 3 at one position, the forest averages them to 4."
+    ],
+    "pitfall": [
+      "若每棵都把 4 猜成 3，加再多棵也补不回这 1。随机选特征还可能削弱单棵树。",
+      "If every tree predicts 3 for a target of 4, adding trees preserves the error. Random features can also weaken individual trees."
+    ],
+    "link": "BASICS/15.md#figure-b15a"
+  },
+  {
+    "id": "posterior-responsibility",
+    "zh": "后验责任度",
+    "en": "Posterior responsibility",
+    "aliases": [
+      "成分后验概率",
+      "混合模型责任度",
+      "Component responsibility",
+      "Posterior membership probability",
+      "责任度",
+      "Responsibility"
+    ],
+    "definition": [
+      "在当前混合模型下，看到一个样本之后，判断它来自某个成分的概率。各成分的份额相加为 1。",
+      "The probability under the current mixture model that a given component generated an observed sample. The component shares sum to one."
+    ],
+    "example": [
+      "球落在 1。两组中心从 ±1 移到约 ±0.5077 后，右组的份额从约 0.8808 降至 0.7341。",
+      "For a landing at 1, moving the centers from ±1 to about ±0.5077 lowers the right share from roughly 0.8808 to 0.7341."
+    ],
+    "pitfall": [
+      "两组各占一半只说明来源难分。在两条曲线都很低的地方，份额也可以各为 50%。",
+      "Equal shares indicate ambiguity about origin. Both component curves can be tiny where their shares are 50% each."
+    ],
+    "link": "BASICS/17.md#figure-b17a"
+  },
+  {
+    "id": "observed-log-likelihood",
+    "zh": "观测数据对数似然",
+    "en": "Observed-data log-likelihood",
+    "aliases": [
+      "观测对数似然",
+      "对数似然",
+      "Log-likelihood",
+      "Observed log-likelihood"
+    ],
+    "definition": [
+      "把观测数据固定，比较不同参数赋予它的概率或密度的对数。独立样本的各项对数可以相加。",
+      "With observations fixed, compare parameter settings by the log probability or density they assign to the data. Independent observations contribute additively."
+    ],
+    "example": [
+      "固定三次落点 −1、0、1，第一次移动两组中心后，对数似然从约 −4.3893 升到 −3.8961。",
+      "For landings −1, 0 and 1, the first update of both centers raises log-likelihood from about −4.3893 to −3.8961."
+    ],
+    "pitfall": [
+      "只重算每颗球属于哪组的份额，模型参数没有变化，观测数据的总密度也就不变。",
+      "Recomputing membership shares alone leaves the model parameters and the joint density of the observations unchanged."
+    ],
+    "link": "BASICS/17.md#figure-b17a"
+  },
+  {
+    "id": "hard-assignment",
+    "zh": "硬分配",
+    "en": "Hard assignment",
+    "aliases": [
+      "硬分组",
+      "硬聚类",
+      "Hard clustering"
+    ],
+    "definition": [
+      "每个样本只归到一组。更新各组中心时，它给所选组贡献整份权重，给其他组贡献零。",
+      "Each sample belongs to a single group. It contributes full weight to that center and zero weight to the others."
+    ],
+    "example": [
+      "落点 0 距两个中心一样远。规定平局归左后，它给右组的权重从 0.5 变为 0。",
+      "A landing at 0 is equidistant from the two centers. Breaking ties to the left changes its right weight from 0.5 to 0."
+    ],
+    "pitfall": [
+      "硬分组后距离平方和从约 0.7424 降到 0.5，混合模型的对数似然却从 −3.8961 降到 −4.1393。",
+      "After hard assignment, squared distances sum to 0.5 instead of 0.7424, yet mixture log-likelihood drops from −3.8961 to −4.1393."
+    ],
+    "link": "BASICS/17.md#figure-b17a"
   }
 ]

@@ -720,5 +720,370 @@
       "If each patch keeps only an equally weighted sum, both mirrored roof patches give 1. Later layers cannot recover slope direction from those values."
     ],
     "link": "TOPICS/vision.md#figure-vision-patch"
+  },
+  {
+    "id": "clip",
+    "zh": "图文对比预训练",
+    "en": "Contrastive language–image pre-training",
+    "aliases": [
+      "CLIP",
+      "图文对比学习"
+    ],
+    "definition": [
+      "让图像和文字各自变成向量，训练两套编码器，让原配图文在同批候选里彼此排得更靠前。",
+      "CLIP trains image and text encoders together so that paired items rank higher among candidates from the same batch."
+    ],
+    "example": [
+      "三张图与三句话交叉打分，共 9 格。图文按配对顺序排列时，3 对原配都在对角线上。",
+      "Three images and three captions give 3×3 = 9 scores. With both lists in matching order, the three recorded pairs lie on the diagonal."
+    ],
+    "pitfall": [
+      "若所有向量都指向右，原配余弦都得 1，另外六格也得 1，仍分不出谁配谁。",
+      "If every vector points right, all three recorded pairs score 1. The other six score 1 too, leaving every choice tied."
+    ],
+    "link": "TOPICS/clip.md#figure-clip-pairs"
+  },
+  {
+    "id": "dual-encoder",
+    "zh": "双塔编码器",
+    "en": "Dual encoder",
+    "aliases": [
+      "双塔模型",
+      "双编码器",
+      "Two-tower model"
+    ],
+    "definition": [
+      "两条计算路径分别读入待比较的两项，把它们放进同一个向量空间，再计算相似度。",
+      "Two branches encode the items independently into a shared vector space. A similarity score then compares the two vectors."
+    ],
+    "example": [
+      "蓝方块的向量是 (0.6, 0.8)，对应文字的向量是 (0, 1)。两者点积为 0.8。",
+      "The blue square maps to (0.6, 0.8) and its caption to (0, 1). Their dot product is 0.8."
+    ],
+    "pitfall": [
+      "两边的坐标数相同，只说明能做点积。还得用配对数据学会让相近的方向表达相近的意思。",
+      "Equal numbers of coordinates allow a dot product. Training on pairs teaches the two encoders which directions should align."
+    ],
+    "link": "TOPICS/clip.md#figure-clip-pairs"
+  },
+  {
+    "id": "bidirectional-loss",
+    "zh": "双向对比损失",
+    "en": "Bidirectional contrastive loss",
+    "aliases": [
+      "图文双向损失",
+      "双向交叉熵损失",
+      "Symmetric contrastive loss"
+    ],
+    "definition": [
+      "CLIP 让每张图挑一句话，再让每句话挑一张图。两个方向各算平均交叉熵，再取平均。",
+      "CLIP asks each image to pick a caption and each caption to pick an image. It averages the two mean cross-entropies."
+    ],
+    "example": [
+      "图 A 找句 1 的概率为 4/7，反过来约为 0.4980。两题的损失约为 0.5596 和 0.6971。",
+      "Image A picks caption 1 with probability 4/7. The reverse probability is about 0.4980. Their losses are about 0.5596 and 0.6971."
+    ],
+    "pitfall": [
+      "两次都用 A1 的分数，但一边与其他句子竞争，另一边与其他图竞争，分母可以不同。",
+      "The same A1 score competes with other captions in one direction and other images in the other. The denominators can differ."
+    ],
+    "link": "TOPICS/clip.md#figure-clip-temperature"
+  },
+  {
+    "id": "false-negative-pair",
+    "zh": "假负样本",
+    "en": "False negative pair",
+    "aliases": [
+      "假负配对",
+      "对比学习中的假负例",
+      "False negative in contrastive learning"
+    ],
+    "definition": [
+      "在对比学习里，两项按任务含义本来匹配，却在训练中被当成应当排在后面的竞争者。",
+      "In contrastive learning, two items that match for the task are treated as competitors that should score lower."
+    ],
+    "example": [
+      "绿圆片 A 也符合句 2“圆片”。只认原配时，单独提高 A2 分数会增加损失，斜率约为 0.0922。",
+      "Green disc A fits caption 2, “disc”. With the original labels, raising A2 alone increases loss at a slope of about 0.0922."
+    ],
+    "pitfall": [
+      "这里检查训练时怎样指定负样本。混淆矩阵里的假负例则检查模型有没有漏判正例。",
+      "Here the problem lies in assigning training negatives. A false negative in a confusion matrix is a positive that the classifier missed."
+    ],
+    "link": "TOPICS/clip.md#figure-clip-labels"
+  },
+  {
+    "id": "multi-positive",
+    "zh": "多正例对比学习",
+    "en": "Multi-positive contrastive learning",
+    "aliases": [
+      "多正样本对比学习",
+      "多正例配对",
+      "Multiple positives"
+    ],
+    "definition": [
+      "为一次查询承认多个正确匹配。课中把目标概率均分给这些选项，再对每项的预测计分。",
+      "A query can have several valid matches. The lesson divides target probability equally among them and scores each prediction."
+    ],
+    "example": [
+      "加上 A2 后，句 2 同时接受图 A 和 B，列目标各为 1/2。图 B 仍只认句 2，行目标为 1。",
+      "After accepting A2, caption 2 gives A and B column targets of 1/2 each. Image B still gives caption 2 a row target of 1."
+    ],
+    "pitfall": [
+      "均分只是其中一种规则。若给每对图文单独做二分类，多个配对可以同时得到接近 1 的概率。",
+      "Equal sharing is one choice. With a separate binary decision per pair, several pairs can each receive probabilities close to one."
+    ],
+    "link": "TOPICS/clip.md#research"
+  },
+  {
+    "id": "gnn",
+    "zh": "图神经网络",
+    "en": "Graph neural network",
+    "aliases": [
+      "GNN"
+    ],
+    "definition": [
+      "把节点特征和连边关系一起用于学习。课中的网络在各节点上重复使用同一套邻域更新规则。",
+      "A graph neural network learns from node features and connections. The network here applies the same local update rule at every node."
+    ],
+    "example": [
+      "一个六边形与一对分离的三角形都含 6 个点，每点有 2 位邻居。初值全为 1 时，邻域平均始终得 1。",
+      "In a six-node ring or two disjoint triangles, each node has two neighbors. If all features start at 1, averaging keeps them there."
+    ],
+    "pitfall": [
+      "局部看到的数和邻居数量都一样时，加深这种共享更新网络仍可能分不出两张不同的图。",
+      "Identical neighborhood features and counts can keep these two graphs indistinguishable even after many layers of shared updates."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-read"
+  },
+  {
+    "id": "message-passing",
+    "zh": "消息传递",
+    "en": "Message passing",
+    "aliases": [
+      "图上消息传递",
+      "图消息传递",
+      "Graph message passing"
+    ],
+    "definition": [
+      "节点沿边向邻居提供信息。接收点汇总收到的消息，再结合自己原来的特征算出新特征。",
+      "Nodes send information along edges. Each receiver combines the incoming messages with its previous features to compute new features."
+    ],
+    "example": [
+      "六边形上只有 A 拿 6。每层平均自己和两位邻居，三层后对面的 D 收到 2×6/27 = 4/9。",
+      "On a hexagon with 6 only at A, averaging self and neighbors sends 2×6/27 = 4/9 to the opposite node D in three layers."
+    ],
+    "pitfall": [
+      "同步更新只读上一层。把 B 刚算出的 2 立刻交给 C，会让信息在一层里多走一条边。",
+      "Synchronous updates read only the previous layer. Reusing B’s freshly computed 2 at C lets information travel an extra edge in one layer."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-send"
+  },
+  {
+    "id": "gcn",
+    "zh": "图卷积网络",
+    "en": "Graph convolutional network",
+    "aliases": [
+      "GCN",
+      "图卷积",
+      "Graph convolution"
+    ],
+    "definition": [
+      "本课的图卷积先按连边和两端节点的度给特征加权，再用各点共享的权重混合特征。",
+      "The graph convolution here weights messages using both endpoints’ degrees, then mixes features using weights shared across nodes."
+    ],
+    "example": [
+      "环上每点有两位邻居，加自环后接收 3 项。共享权重为 1，激活保持原值时，B 得 (6+0+0)/3 = 2。",
+      "Each ring node has two neighbors plus itself. With unit weight and identity activation, B receives (6+0+0)/3 = 2."
+    ],
+    "pitfall": [
+      "这里能直接平均，是因为各点的度相同。度不同时，对称归一化通常不会让每一行都加到 1。",
+      "Simple averaging works on this regular ring. With unequal degrees, symmetric normalization generally gives row sums that differ from one."
+    ],
+    "link": "TOPICS/graph.md#derive"
+  },
+  {
+    "id": "self-loop",
+    "zh": "自环",
+    "en": "Self-loop",
+    "aliases": [
+      "图自环",
+      "节点自环",
+      "Self-edge"
+    ],
+    "definition": [
+      "连接一个节点和它自己的边。给每个节点加一条自环，可以把自己的旧特征也算进邻域汇总。",
+      "An edge from a node to itself lets a neighborhood update include the node’s own previous features."
+    ],
+    "example": [
+      "B 手里是 0，邻居拿着 6 和 0。只听邻居时平均得 3，加上自环一起平均得 2。",
+      "B holds 0 and its neighbors hold 6 and 0. Averaging just the neighbors gives 3. Including B through a self-loop gives 2."
+    ],
+    "pitfall": [
+      "自环让自己的数参与计算，不能保证原数保留下来。只要重新求平均，其他邻居的份额也会变。",
+      "A self-loop includes the old value without guaranteeing its preservation. Recomputing the average also changes each neighbor’s share."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-send"
+  },
+  {
+    "id": "graph-readout",
+    "zh": "图级读出",
+    "en": "Graph readout",
+    "aliases": [
+      "整图读出",
+      "全图汇总",
+      "Graph-level pooling"
+    ],
+    "definition": [
+      "把各节点的特征汇总成代表整张图的数或向量。常见做法如求和，结果不受节点排列顺序影响。",
+      "A readout combines node features into a number or vector for the whole graph. Summation is one example independent of node order."
+    ],
+    "example": [
+      "仅 A 拿 6。各点与邻居平均两次后，六边形和两个三角形的总和都是 6，平方和分别为 76/9 和 12。",
+      "Only A starts with 6. After averaging self and neighbors twice, the hexagon and two triangles both total 6. Sums of squares are 76/9 and 12."
+    ],
+    "pitfall": [
+      "读数相同不一定是节点没学到区别。先看汇总前的各点数值，差别可能在求和时才丢掉。",
+      "Identical readouts can hide differences between nodes. Check their values before pooling to see whether summation erased a distinction."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-read"
+  },
+  {
+    "id": "oversmoothing",
+    "zh": "过平滑",
+    "en": "Oversmoothing",
+    "aliases": [
+      "图过平滑",
+      "节点过平滑",
+      "Graph oversmoothing"
+    ],
+    "definition": [
+      "反复混合邻居信息时，不同节点的表示可能越来越像，原本有用的差别也跟着变小。",
+      "Repeated neighborhood mixing can make different nodes’ representations increasingly alike, erasing distinctions that could be useful."
+    ],
+    "example": [
+      "六边形上只有 A 拿 6。每次连自己一起平均，六个数渐渐靠近 1，平方和从 36 逐渐靠近 6。",
+      "Start a hexagon with 6 only at A. Averaging each node with its neighbors brings values toward 1 and their sum of squares from 36 toward 6."
+    ],
+    "pitfall": [
+      "去掉自环，只听两位邻居。若六个点交替拿 1 和 −1，每层只翻转符号，差距并不会缩小。",
+      "Without self-loops, averaging the two neighbors of alternating 1 and −1 values only flips signs on this six-node cycle. The gap persists."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-read"
+  },
+  {
+    "id": "random-walk-encoding",
+    "zh": "随机游走结构编码",
+    "en": "Random walk structural encoding",
+    "aliases": [
+      "RWSE",
+      "RWPE",
+      "随机游走位置编码",
+      "随机游走编码",
+      "Random walk positional encoding"
+    ],
+    "definition": [
+      "从每个节点出发，按规定的概率沿边走。把不同步数后回到原点的概率排成向量，刻画局部结构。",
+      "Start a walk at each node. Its probabilities of returning after different numbers of steps form a vector describing the surrounding graph."
+    ],
+    "example": [
+      "每步等可能向左或向右走。三角形中走 3 步有 2/8 的概率回到原点，六边形中为 0。",
+      "With equal chances of stepping left or right, a three-step return has probability 2/8 on a triangle and 0 on a hexagon."
+    ],
+    "pitfall": [
+      "只看第 4 步，两边都是 6/16。计算这一项时，中途回过原点又离开的走法也要算。",
+      "At four steps both return probabilities are 6/16. Paths ending at the start count even if they visited it earlier."
+    ],
+    "link": "TOPICS/graph.md#figure-graph-walk"
+  },
+  {
+    "id": "adam",
+    "zh": "自适应矩估计",
+    "en": "Adaptive moment estimation",
+    "aliases": [
+      "Adam",
+      "Adam 优化器",
+      "Adam optimizer"
+    ],
+    "definition": [
+      "Adam 分别平均梯度和梯度平方。修正初值影响后，用前者决定方向，用后者的平方根调节步幅。",
+      "Adam averages gradients and their squares separately. After bias correction, the first average sets direction and the square root of the second scales each step."
+    ],
+    "example": [
+      "没有衰减，首步梯度 −0.05，学习率 0.1。修正后的比值接近 −1，参数从 2 升到约 2.1。",
+      "Without decay, a first gradient of −0.05 gives a corrected ratio near −1. At learning rate 0.1, the parameter rises from 2 to about 2.1."
+    ],
+    "pitfall": [
+      "首步也未必走满一个学习率。梯度大小为 10⁻¹⁰，分母另加 10⁻⁸ 时，比值的大小只有 1/101。",
+      "The first move can be small. An initial gradient magnitude of 10⁻¹⁰ and a denominator offset of 10⁻⁸ give a ratio magnitude of 1/101."
+    ],
+    "link": "BASICS/23.md#figure-b23a"
+  },
+  {
+    "id": "adam-bias-correction",
+    "zh": "Adam 偏差修正",
+    "en": "Adam bias correction",
+    "aliases": [
+      "偏差修正",
+      "移动平均偏差修正",
+      "Bias correction in Adam"
+    ],
+    "definition": [
+      "从零开始的指数平均前几步分给观测的权重和不足 1。除以已经分配的权重和，消除初值带来的缩小。",
+      "An exponential average starting at zero initially gives observations total weight below one. Dividing by that accumulated weight removes the initial shrinkage."
+    ],
+    "example": [
+      "第一次输入 0.05，保留系数 0.9。原平均是 0.005，修正后为 0.005/0.1 = 0.05。",
+      "With first input 0.05 and retention 0.9, the initial average is 0.005. Correction gives 0.005/0.1 = 0.05."
+    ],
+    "pitfall": [
+      "修正要看更新次数。第二次的分母是 1−0.9² = 0.19，即使第二次输入为 0 也要计数。",
+      "The divisor at the second update is 1−0.9² = 0.19. An update with a zero input still advances the count."
+    ],
+    "link": "BASICS/23.md#decay-memory"
+  },
+  {
+    "id": "weight-decay",
+    "zh": "权重衰减",
+    "en": "Weight decay",
+    "aliases": [
+      "解耦权重衰减",
+      "Decoupled weight decay"
+    ],
+    "definition": [
+      "在参数更新时按比例缩小原有权重。课中的 AdamW 单独计算这段位移，收缩比例为学习率乘衰减系数。",
+      "Weight decay shrinks an existing weight by a fraction. In this AdamW example the fraction is the learning rate times the decay coefficient."
+    ],
+    "example": [
+      "参数为 2，学习率 0.1，系数 0.05。衰减扣除 0.01，数据项又加约 0.1，结果约为 2.09。",
+      "For weight 2, rate 0.1 and coefficient 0.05, decay subtracts 0.01. A data step of about +0.1 leaves approximately 2.09."
+    ],
+    "pitfall": [
+      "参数仍然可以增大。检查衰减是否起作用，要和同一起点、同一历史下关掉衰减的那一步比较。",
+      "A weight can still increase. Compare one step with and without decay from the same parameter value and optimizer history."
+    ],
+    "link": "BASICS/23.md#penalty"
+  },
+  {
+    "id": "optimizer-state",
+    "zh": "优化器状态",
+    "en": "Optimizer state",
+    "aliases": [
+      "优化器历史",
+      "Optimizer history"
+    ],
+    "definition": [
+      "优化器为后续更新保留的记录。Adam 会为参数保存梯度与梯度平方的移动平均，还记录更新次数。",
+      "The optimizer retains information for future updates. Adam stores moving averages of gradients and squared gradients, along with an update count."
+    ],
+    "example": [
+      "第一次的梯度平均为 −0.005。第二次输入 0，保留九成后为 −0.0045，参数仍能继续增大。",
+      "The first gradient average is −0.005. With zero input next, retaining 90% leaves −0.0045, so the parameter can keep increasing."
+    ],
+    "pitfall": [
+      "只恢复参数会漏掉历史。若下一步没有衰减且梯度为 0，重新初始化的 Adam 会停住，保留状态时却可能继续走。",
+      "Restoring only the weights loses this history. With zero gradient and no decay, a fresh Adam stays still while one with saved state may move."
+    ],
+    "link": "BASICS/23.md#decay-memory"
   }
 ]

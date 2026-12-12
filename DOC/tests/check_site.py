@@ -32,6 +32,7 @@ class Page(HTMLParser):
         self.scripts = []
         self.languages = {}
         self.bookmarks = []
+        self.signs = []
         self.math = 0
         self.heading = 0
         self.sections = []
@@ -56,6 +57,8 @@ class Page(HTMLParser):
             self.article = True
         if tag == "a" and "md-select__link" in classes and a.get("hreflang"):
             self.languages[a["hreflang"]] = urlsplit(urljoin(BASE + self.name, a["href"])).path
+        if self.article and tag == "a" and "lex-sign" in classes:
+            self.signs.append(urlsplit(a["href"]).fragment)
         if self.article and tag == "a" and "lab=" in a.get("href", ""):
             target = urlsplit(urljoin(BASE + self.name, a["href"]))
             query = parse_qs(target.query)
@@ -174,6 +177,7 @@ class Page(HTMLParser):
                 self.check(self.practice == other.practice, "different exercise")
                 self.check(self.demos == other.demos, "different diagrams")
                 self.check(self.bookmarks == other.bookmarks, "different frame bookmarks")
+                self.check(self.signs == other.signs, "different mathematical notation hints")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
                 self.check(self.scripts == other.scripts, "different scripts")
         else:

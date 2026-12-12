@@ -127,6 +127,54 @@ def on_page_markdown(markdown, *, config, **kwargs):
     return markdown.replace(MARKER, "\n".join(parts))
 
 
+# Add unobtrusive help to the first occurrences of unambiguous operators.
+# Match the TeX source only in display math. No modifications inside MathJax.
+SYMBOLS = {
+    "sum": ("summation", "∑", "逐项相加", "Summation"),
+    "prod": ("product-symbol", "∏", "逐项相乘", "Product"),
+    "partial": ("partial-derivative", "∂", "偏导数", "Partial derivative"),
+    "nabla": ("gradient", "∇", "梯度", "Gradient"),
+    "top": ("transpose", "Aᵀ", "转置", "Transpose"),
+    "ln": ("logarithm", "ln", "自然对数", "Natural log"),
+    "log": ("logarithm", "log", "对数", "Logarithm"),
+    "exp": ("exponential", "exp", "指数函数", "Exponential"),
+}
+OPERATOR = re.compile(r"\\([A-Za-z]+)")
+
+
+def explain_symbols(html, target, lang):
+    used = set()
+    label = "读符号" if lang == "zh" else "Notation"
+    slots = 2
+
+    def caption(match):
+        nonlocal slots
+        if not slots:
+            return match[0]
+        items = []
+        for token in OPERATOR.findall(match[1]):
+            if token not in SYMBOLS:
+                continue
+            key, symbol, zh, en = SYMBOLS[token]
+            if key in used:
+                continue
+            used.add(key)
+            text = zh if lang == "zh" else en
+            items.append(
+                f'<a class="lex-sign" href="{target}#term-{key}">'
+                f'<b aria-hidden="true">{symbol}</b> {text}</a>'
+            )
+            if len(items) >= 2:
+                break
+        if not items:
+            return match[0]
+        slots -= 1
+        return (match[0] + f'<span class="lex-notation"><span>{label}</span>'
+                + "".join(items) + "</span>")
+
+    return re.sub(r'<div class="arithmatex">(.*?)</div>', caption, html, flags=re.S)
+
+
 def on_page_content(html, *, page, config, **kwargs):
     # Only regular lesson paragraphs, never a link, title, code block, formula,
     # control or quiz. Limit the number of links to preserve reading flow.
@@ -155,4 +203,5 @@ def on_page_content(html, *, page, config, **kwargs):
             return '<p>' + chunk[:token.start()] + link + chunk[token.end():]
         return match[0]
 
-    return re.sub(r"<p>([^<&]+)", annotate, html)
+    marked = re.sub(r"<p>([^<&]+)", annotate, html)
+    return explain_symbols(marked, target, lang)

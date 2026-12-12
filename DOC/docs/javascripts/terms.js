@@ -2,7 +2,10 @@
 // Reading a lesson never downloads the full glossary until the first lookup.
 (() => {
   function canonical(s) {
-    return s.normalize("NFKC").toLowerCase()
+    // "LN" is the normalization layer. "ln" is the natural logarithm.
+    const text=s.normalize("NFKC");
+    if (/^\s*L[\s.]*N\.?\s*$/.test(text)) return "LN";
+    return text.toLowerCase()
       .replace(/[’']/g,"").replace(/[\s._‐‑‒–—-]+/g,"").trim();
   }
   function rank(item,q) {
@@ -52,7 +55,7 @@
       <label><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
         <input type="search" autocomplete="off" spellcheck="false" maxlength="100"
         aria-label="${tr("按名称、缩写或释义查找","Search names, abbreviations and definitions")}"
-        placeholder="${tr("查概念，如梯度、GQA","Find a term, e.g. GQA")}"></label>
+        placeholder="${tr("查梯度、∂、GQA","Try ∂, gradient, GQA")}"></label>
       <button type="button">${tr("清空","Clear")}</button></div>
       <div class="lex-summary" role="status" aria-live="polite" aria-atomic="true"></div>`;
     return tools;
@@ -83,6 +86,26 @@
       return b;
     });
     tools.querySelector(".lex-search").after(choices);
+    const signs=document.createElement("div");
+    signs.className="lex-symbols";
+    signs.setAttribute("role","group");
+    const caption=document.createElement("span");
+    caption.textContent=tr("常见符号","Notation");
+    signs.setAttribute("aria-label",caption.textContent);
+    signs.append(caption);
+    const quick=["∑","∏","∂","∇","E[X]","‖x‖","Aᵀ","|x|","ln","argmax"];
+    for (const sign of quick) {
+      const button=document.createElement("button");
+      const term=matching(entries,sign)[0];
+      if (!term) continue;
+      button.type="button";
+      button.textContent=sign;
+      button.title=term.title;
+      button.setAttribute("aria-label",sign+" · "+term.title);
+      button.onclick=()=>{group="";input.value=sign;apply()};
+      signs.append(button);
+    }
+    choices.after(signs);
     root.before(tools);
     let matches=[];
     const first=document.createElement("a");
@@ -132,7 +155,7 @@
   if (!launcher||typeof HTMLDialogElement==="undefined"||typeof fetch!=="function") return;
   const url=new URL(launcher.href);
   if (url.origin!==location.origin || !/^https?:$/.test(url.protocol)) return;
-  const links=Array.from(document.querySelectorAll("article a.lex-hint"));
+  const links=Array.from(document.querySelectorAll("article a.lex-hint, article a.lex-sign"));
   let pending,dialog,results,tools,input,entries,related,opener;
   function loadIndex() {
     if(pending) return pending;

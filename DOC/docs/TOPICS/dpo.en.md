@@ -78,8 +78,14 @@ Check against the first figure. A retains $8/13$ of its reference probability, B
 
 For a longer answer, a [causal decoder](../BASICS/decoder.md) scores the supplied response one position at a time. Multiply the conditional probabilities of its tokens to get the sequence probability. In logarithms that means adding terms. If an end token represents completion, include it in the sequence being scored.
 
+Write each conditional probability as $c_j$. If the two steps have probabilities 0.8 and 0.5, their sequence has probability 0.4. The second step already conditions on the first, so the multiplication requires no independence assumption. The two lines below show the product and its natural logarithm.
+
 $$
-\ln p(y)=\sum_j\ln p(y_j\mid y_{<j}).
+\begin{aligned}
+c_j&=p(y_j\mid y_{<j}),\\
+p(y)&=\prod_j c_j,\\
+\ln p(y)&=\sum_j\ln c_j .
+\end{aligned}
 $$
 
 Score the same response under both models. The original DPO objective uses the log probability of the whole sequence. Averaging over tokens can change comparisons between answers of different lengths.
