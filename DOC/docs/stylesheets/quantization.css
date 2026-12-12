@@ -1,0 +1,268 @@
+.ai-act[data-quantization] {
+  --qt-p: var(--a-line, #634acb);
+  --qt-t: var(--a-teal, #067767);
+  --qt-o: var(--a-tan, #ad4609);
+  --qt-grid: var(--a-grid, #d4d7df);
+  --qt-bg: var(--md-default-bg-color, #fff);
+  --qt-soft: var(--md-code-bg-color, #f6f6fa);
+  --qt-edge: var(--ai-border, var(--qt-grid));
+  background: var(--qt-bg);
+  color: var(--md-default-fg-color, #252337);
+  container-type: inline-size;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--qt-edge);
+  border-radius: 0.8rem;
+  overflow: hidden;
+  margin: 0.9rem 0 1.2rem;
+}
+[data-md-color-scheme="slate"] .ai-act[data-quantization] {
+  --qt-p: var(--a-line, #bda9ff);
+  --qt-t: var(--a-teal, #75d9c9);
+  --qt-o: var(--a-tan, #ffb969);
+  --qt-grid: var(--a-grid, #535364);
+  --qt-bg: var(--md-default-bg-color, #1e2129);
+  --qt-soft: var(--md-code-bg-color, #282b38);
+  color: var(--md-default-fg-color, #ececf6);
+}
+.ai-act[data-quantization] .qt-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  gap: 0.6rem;
+  background: linear-gradient(115deg, var(--ai-soft, var(--qt-soft)), var(--qt-soft));
+}
+.ai-act[data-quantization] .qt-header label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.ai-act[data-quantization] .qt-header b {
+  min-width: 3.4rem;
+  white-space: nowrap;
+}
+.ai-act[data-quantization] input {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--qt-p);
+}
+.ai-act[data-quantization] button,
+.ai-act[data-quantization] select {
+  appearance: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border-radius: 0.4rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.42rem;
+  border: 1px solid var(--md-default-fg-color--lighter, var(--qt-edge));
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  background: var(--qt-bg);
+}
+.ai-act[data-quantization] .qt-play {
+  min-width: 4.2rem;
+  font-weight: 650;
+  color: white;
+  background: #5840be;
+}
+.ai-act[data-quantization] .qt-play::before {
+  content: "";
+  width: 0;
+  border-block: 0.25rem solid transparent;
+  border-left: 0.4rem solid;
+}
+.ai-act[data-quantization] .qt-play[data-playing="true"]::before {
+  border: 0;
+  width: 0.38rem;
+  height: 0.5rem;
+  border-inline: 0.12rem solid;
+}
+.ai-act[data-quantization] :is(button, input, select):focus-visible {
+  outline: 2px solid var(--qt-p);
+  outline-offset: 2px;
+}
+.ai-act[data-quantization] button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--qt-p);
+}
+.ai-act[data-quantization] button[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--qt-p);
+  background: color-mix(in srgb, var(--qt-p) 9%, transparent);
+}
+.ai-act[data-quantization] :is(.qt-controls, .qt-key, .qt-group, .qt-controls label, .qt-line) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.ai-act[data-quantization] .qt-controls {
+  padding: 0.42rem;
+  gap: 0.38rem 0.55rem;
+  border-bottom: 1px solid var(--qt-edge);
+  font-size: 0.68rem;
+}
+.ai-act[data-quantization] .qt-group button {
+  font-weight: 700;
+}
+.ai-act[data-quantization] .qt-key {
+  gap: 0.5rem;
+  font-size: 0.69rem;
+  padding-top: 0.43rem;
+  font-weight: 600;
+}
+.ai-act[data-quantization] .qt-line {
+  justify-content: space-between;
+  padding: 0.42rem 0.7rem 0.13rem;
+  font-size: 0.7rem;
+}
+.ai-act[data-quantization] svg {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+.ai-act[data-quantization] svg text {
+  fill: currentColor;
+  opacity: 1;
+}
+.ai-act[data-quantization] :is(.qt-readings, .qt-chain, .qt-terms) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  border-top: 1px solid var(--qt-edge);
+  font-size: 0.65rem;
+}
+.ai-act[data-quantization] .qt-chain {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: none;
+}
+.ai-act[data-quantization] :is(.qt-readings, .qt-chain) > div {
+  position: relative;
+  padding: 0.44rem 0.1rem;
+}
+.ai-act[data-quantization] :is(.qt-readings, .qt-chain) b {
+  display: block;
+  font-size: 0.88rem;
+}
+.ai-act[data-quantization] .qt-chain > div:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -10%);
+  opacity: 0.6;
+}
+.ai-act[data-quantization] .qt-terms {
+  margin: 0.26rem 0.6rem;
+  grid-template-columns: 0.43fr 1.42fr 0.9fr 1.42fr;
+  font-size: 0.7rem;
+}
+.ai-act[data-quantization] .qt-terms span {
+  padding: 0.25rem 0.08rem;
+  border-bottom: 1px solid var(--qt-grid);
+}
+.ai-act[data-quantization] .qt-terms span:nth-child(-n + 4) {
+  background: var(--qt-soft);
+  font-weight: 600;
+}
+.ai-act[data-quantization] .qt-terms span:nth-child(4n + 2) {
+  color: var(--qt-p);
+}
+.ai-act[data-quantization] .qt-terms span:nth-child(4n + 4) {
+  color: var(--qt-t);
+}
+.ai-act[data-quantization] .qt-note {
+  background: var(--qt-soft);
+  text-align: center;
+  padding: 0.38rem 0.46rem;
+}
+@container (max-width: 410px) {
+  .ai-act[data-quantization] .qt-header {
+    padding: 0.42rem;
+    gap: 0.42rem;
+  }
+  .ai-act[data-quantization] .qt-header label {
+    display: grid;
+    gap: 0;
+    line-height: 1.2;
+  }
+  .ai-act[data-quantization] input {
+    height: 1.4rem;
+  }
+  .ai-act[data-quantization] .qt-header b {
+    font-size: 0.67rem;
+  }
+  .ai-act[data-quantization] .qt-play {
+    min-width: 3.65rem;
+  }
+  .ai-act[data-quantization] .qt-group {
+    gap: 0.22rem;
+  }
+  .ai-act[data-quantization] .qt-controls {
+    gap: 0.38rem;
+  }
+  .ai-act[data-quantization] :is(.qt-key, .qt-readings, .qt-chain, .qt-terms, .qt-controls) {
+    font-size: 0.62rem;
+  }
+  .ai-act[data-quantization] .qt-terms {
+    width: 100%;
+    margin-inline: 0;
+    white-space: nowrap;
+    font-size: clamp(11px, 4.2cqw, 13px);
+    grid-template-columns: 0.31fr 1.45fr 0.72fr 1.49fr;
+  }
+  .ai-act[data-quantization] .qt-line {
+    font-size: 0.66rem;
+    padding-inline: 0.46rem;
+  }
+  .ai-act[data-quantization] :is(.qt-readings, .qt-chain) b {
+    font-size: 0.76rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ai-act[data-quantization].qt-live .qt-levels {
+    transform-origin: center 114px;
+    animation: qt-expand 0.24s ease-out both;
+  }
+  .ai-act[data-quantization].qt-live .qt-arrival {
+    animation: qt-step 0.22s ease-out calc(var(--qt-order) * 0.13s) both;
+  }
+}
+@media (pointer: coarse) {
+  .ai-act[data-quantization] :is(button, input, select) {
+    min-height: 44px;
+  }
+}
+@media print {
+  .ai-act[data-quantization] :is(.qt-play, [data-reset], .qt-header input) {
+    display: none;
+  }
+}
+@keyframes qt-expand {
+  from {
+    transform: scaleY(var(--qt-ratio, 1));
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes qt-step {
+  from {
+    opacity: 0.3;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

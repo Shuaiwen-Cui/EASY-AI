@@ -7,6 +7,12 @@ hide:
 
 选一个让你好奇的问题。可以先看图猜结果，也可以直接跳到推导，或对照原论文检验一个具体结论。每篇都附能在本地运行的小例子。
 
+<div class="study-jumps" markdown>
+
+[共形预测](#conformal) [LoRA](#lora) [分块注意力](#attention) [激活函数](#activations) [检索与引用](#rag) [扩散模型](#diffusion) [低比特量化](#quantization)
+
+</div>
+
 <div class="study-topic" markdown>
 
 ![](../static/images/topics/conformal.svg)
@@ -68,6 +74,54 @@ hide:
 [看动画 →](activations.md#intuition) [零点有没有导数？](activations.md#derive) [小输出可以删吗？](activations.md#research)
 
 回顾基础　[20 · 激活函数](../DEEP_LEARNING/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rag.svg)
+
+<span class="study-label">05　检索增强生成 · RAG</span>
+
+## [找到了资料，为什么还会答错？](rag.md) { #rag }
+
+从五张通知里找两条事实，追踪它们有没有出现在最终回答和引用里。
+
+[看动画 →](rag.md#intuition) [找全了就够吗？](rag.md#derive) [原始 RAG 怎么算？](rag.md#research)
+
+回顾基础　[11 · 召回与精确率](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/diffusion.svg)
+
+<span class="study-label">06　生成模型 · 扩散</span>
+
+## [给数据加噪之后，怎样走回去？](diffusion.md) { #diffusion }
+
+从两个位置出发，看它们逐渐混成一团。倒放时，对比选平均位置和随机抽样。
+
+[看动画 →](diffusion.md#intuition) [怎样反推上一步？](diffusion.md#derive) [方差有什么用？](diffusion.md#research)
+
+回顾基础　[17 · 高斯混合](../BASICS/17.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/quantization.svg)
+
+<span class="study-label">07　模型压缩 · 低比特量化</span>
+
+## [一声鼓点，为什么能让四个轻音消失？](quantization.md) { #quantization }
+
+给声音分配有限的刻度，再看同样的取整误差经过一层网络后是放大还是抵消。
+
+[看动画 →](quantization.md#intuition) [一层会错多少？](quantization.md#derive) [怎样选缩放倍数？](quantization.md#research)
+
+回顾基础　[04 · 向量与点积](../FOUNDATIONS/index.md)
 
 </div>
 

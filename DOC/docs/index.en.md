@@ -41,11 +41,11 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
 [Follow a question](#paths)
-[Deep dives →](TOPICS/index.md)
+[From basics to papers](#bridges)
 
 </div>
 
-[Predict a sixth reading session](BASICS/first-model.md) or [derive the best prediction](BASICS/first-model.md#derive). Ready for papers? Try [prediction intervals](TOPICS/conformal.md), [LoRA](TOPICS/lora.md) or [blockwise attention](TOPICS/attention.md). Below are the **36 foundation lessons in 12 chapters**.
+New to AI? [Predict session six](BASICS/first-model.md). Curious about the math? [Derive the best prediction](BASICS/first-model.md#derive). Ready to dig deeper? [Follow a question to a paper](#bridges). The **36 foundation lessons** span 12 chapters.
 
 ### 01　From examples to predictions { #part-1 }
 
@@ -302,46 +302,92 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 </div>
 
-## Questions for further study
+## From first principles to papers { #bridges }
 
-Find full tutorials in [Deep dives](TOPICS/index.md). For these open-ended questions, follow the chapter links to explore the underlying ideas.
+Pick a question to open its animation. Each row links to a foundation lesson, the key derivation and an experiment to check against a paper.
 
-<div class="atlas-future" markdown>
+<div class="atlas-bridges" markdown>
 
-**Small language models**　[B08](#b08) · [B10](#b10)<br>
-Follow a token across layers. Which cached states can be shared?
+<div class="atlas-bridge" markdown>
 
-**Adaptation and alignment**　[B10](#b10) · [B11](#b11)<br>
-Vary the update rank. Track parameter count and held-out error.
+![](static/images/topics/prediction.svg)
 
-**Retrieval-augmented generation**　[B02](#b02) · [B04](#b04) · [B10](#b10)<br>
-Follow evidence from a document chunk to a citation. Where can it disappear?
+[**Why can a perfect fit miss the next point?**](BASICS/first-model.md#intuition)
 
-**Agents**　[B10](#b10) · [B12](#b12)<br>
-Time out a tool call. How does the agent retry, reroute or stop?
-
-**Vision and multimodality**　[B09](#b09) · [B10](#b10)<br>
-Hide an image patch. Which text scores move most?
-
-**Diffusion and flow matching**　[B02](#b02) · [B08](#b08)<br>
-Fix initial noise and change the number of sampling steps.
-
-**Recommendation and search**　[B04](#b04) · [B05](#b05) · [B12](#b12)<br>
-Follow a candidate through retrieval, ranking and reranking.
-
-**Embodied AI**　[B09](#b09) · [B11](#b11)<br>
-Perturb a single observation. Does the error compound in a closed loop?
-
-**ML systems**　[B08](#b08) · [B10](#b10) · [B12](#b12)<br>
-Extend the context. Compare cache use, queueing and time to first token.
-
-**Time series and anomaly detection**　[B01](#b01) · [B04](#b04) · [B09](#b09)<br>
-How much can neighboring windows of daily reading data overlap?
-
-**Edge AI and TinyML**　[B08](#b08) · [B12](#b12)<br>
-Slide the quantization range to trade clipping against rounding error.
-
-**Scientific ML**　[B02](#b02) · [B07](#b07) · [B09](#b09)<br>
-Adjust the physics penalty and compare data error with physical residuals.
+[Define the task](BASICS/01.md) → [Find the optimum](BASICS/first-model.md#derive) → [Retest on new data](BASICS/first-model.md#research)
 
 </div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/conformal.svg)
+
+[**Can we put a range around a prediction?**](TOPICS/conformal.md#intuition)
+
+[Count outcomes](BASICS/05.md) → [Rank errors](TOPICS/conformal.md#derive) → [Test for shifts](TOPICS/conformal.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/activations.svg)
+
+[**Both give 50% zeros. What changes?**](TOPICS/activations.md#intuition)
+
+[Read a slope](DEEP_LEARNING/index.md) → [Derive gate gradients](TOPICS/activations.md#derive) → [Test sparsity](TOPICS/activations.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/lora.svg)
+
+[**Which directions can a small update learn?**](TOPICS/lora.md#intuition)
+
+[Matrix rank](BASICS/18.md) → [Derive one step](TOPICS/lora.md#derive) → [Compare ranks](TOPICS/lora.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/attention.svg)
+
+[**Can we compute attention in blocks?**](TOPICS/attention.md#intuition)
+
+[Compute a row](LLM/index.md) → [Merge blocks](TOPICS/attention.md#derive) → [Check memory I/O](TOPICS/attention.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rag.svg)
+
+[**Right sources, wrong answer. Why?**](TOPICS/rag.md#intuition)
+
+[Precision and recall](BASICS/11.md) → [Trace claims](TOPICS/rag.md#derive) → [Read the RAG paper](TOPICS/rag.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/diffusion.svg)
+
+[**How can noise turn into two distinct peaks?**](TOPICS/diffusion.md#intuition)
+
+[Separate two groups](BASICS/17.md) → [Reverse a step](TOPICS/diffusion.md#derive) → [Vary reverse variance](TOPICS/diffusion.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/quantization.svg)
+
+[**Which errors grow when we use fewer bits?**](TOPICS/quantization.md#intuition)
+
+[Dot products](FOUNDATIONS/index.md) → [Split output error](TOPICS/quantization.md#derive) → [Check scaling](TOPICS/quantization.md#research)
+
+</div>
+
+</div>
+
+[Back to the map ↑](#map)　[Browse all deep dives →](TOPICS/index.md)

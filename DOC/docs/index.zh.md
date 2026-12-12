@@ -41,11 +41,11 @@ title: EASY-AI · 用动画理解人工智能
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
 [按问题串读](#paths)
-[专题篇 →](TOPICS/index.md)
+[从基础到论文](#bridges)
 
 </div>
 
-先读[序章](BASICS/first-model.md)，猜第六次能读几页。想知道为什么选平均值，可以[一起推导](BASICS/first-model.md#derive)。准备好读论文了？从[预测区间](TOPICS/conformal.md)、[LoRA](TOPICS/lora.md) 或[分块注意力](TOPICS/attention.md)开始。下面是基础篇的 **12 章 36 讲**。
+初次接触 AI，可以先[猜第六次读几页](BASICS/first-model.md)。想弄懂计算过程，可以[推导最佳预测](BASICS/first-model.md#derive)。已有基础，就[从一个问题走到论文](#bridges)。下面是基础篇的 **12 章 36 讲**。
 
 ### 01　从样本到预测 { #part-1 }
 
@@ -302,46 +302,92 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-## 接下来还能探索什么？
+## 从基础读到论文 { #bridges }
 
-从[专题篇](TOPICS/index.md)进入完整讲解。下面这些延伸问题可以先从标出的基础章节开始思考。
+选一个问题看动画。每行下面的三个入口，依次通向需要用到的基础知识、关键推导和论文中的实验。
 
-<div class="atlas-future" markdown>
+<div class="atlas-bridges" markdown>
 
-**小语言模型**　[B08](#b08) · [B10](#b10)<br>
-跟踪一个词元走过多层网络，看共享键值头会节省哪些缓存。
+<div class="atlas-bridge" markdown>
 
-**微调与对齐**　[B10](#b10) · [B11](#b11)<br>
-改变低秩矩阵的秩，在同一验证集上比较参数量和误差。
+![](static/images/topics/prediction.svg)
 
-**检索增强生成**　[B02](#b02) · [B04](#b04) · [B10](#b10)<br>
-从文档切块到答案引用，在哪一步丢失了关键证据？
+[**为什么练习题全对，下一题却猜错了？**](BASICS/first-model.md#intuition)
 
-**智能体**　[B10](#b10) · [B12](#b12)<br>
-让一个工具超时，看智能体怎样重试、改道或停止。
-
-**视觉与多模态**　[B09](#b09) · [B10](#b10)<br>
-遮住一块图像，哪些候选文本的匹配分数变化最大？
-
-**扩散与流匹配**　[B02](#b02) · [B08](#b08)<br>
-固定初始噪声，改变采样步数，轨迹和结果如何变化？
-
-**推荐与搜索**　[B04](#b04) · [B05](#b05) · [B12](#b12)<br>
-从召回、排序到重排，追踪一条候选在哪一轮被淘汰。
-
-**具身智能**　[B09](#b09) · [B11](#b11)<br>
-把一步观测误差加入模拟轨迹，看闭环偏差是否累积。
-
-**训练与推理系统**　[B08](#b08) · [B10](#b10) · [B12](#b12)<br>
-增加上下文长度，观察缓存、排队和首词元延迟。
-
-**时间序列与异常检测**　[B01](#b01) · [B04](#b04) · [B09](#b09)<br>
-把每天读的页数分成相邻的两组，测试数据与训练数据重合了多少？
-
-**端侧 AI 与 TinyML**　[B08](#b08) · [B12](#b12)<br>
-拖动量化范围，让截断和舍入两种误差此消彼长。
-
-**科学机器学习**　[B02](#b02) · [B07](#b07) · [B09](#b09)<br>
-改变物理约束的权重，拟合误差和物理残差怎样变化？
+[定义任务](BASICS/01.md) → [求最佳猜测](BASICS/first-model.md#derive) → [换一批数据](BASICS/first-model.md#research)
 
 </div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/conformal.svg)
+
+[**怎样给不确定的答案画一个范围？**](TOPICS/conformal.md#intuition)
+
+[条件概率](BASICS/05.md) → [排误差的名次](TOPICS/conformal.md#derive) → [检验分布变化](TOPICS/conformal.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/activations.svg)
+
+[**两个函数都有一半的零，区别在哪？**](TOPICS/activations.md#intuition)
+
+[看切线](DEEP_LEARNING/index.md) → [推导门控梯度](TOPICS/activations.md#derive) → [检验稀疏性](TOPICS/activations.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/lora.svg)
+
+[**只调几个参数，能学到哪些新方向？**](TOPICS/lora.md#intuition)
+
+[矩阵与秩](BASICS/18.md) → [算第一次更新](TOPICS/lora.md#derive) → [对照不同秩](TOPICS/lora.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/attention.svg)
+
+[**注意力表太长，一块一块算行吗？**](TOPICS/attention.md#intuition)
+
+[手算一行](LLM/index.md) → [合并两块](TOPICS/attention.md#derive) → [核对访存量](TOPICS/attention.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rag.svg)
+
+[**资料找齐了，为什么回答依然不可靠？**](TOPICS/rag.md#intuition)
+
+[精确率与召回率](BASICS/11.md) → [核对每条引用](TOPICS/rag.md#derive) → [读 RAG 原文](TOPICS/rag.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/diffusion.svg)
+
+[**一团噪声怎样生成两个不同的峰？**](TOPICS/diffusion.md#intuition)
+
+[区分两组样本](BASICS/17.md) → [反推上一步](TOPICS/diffusion.md#derive) → [改变反向方差](TOPICS/diffusion.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/quantization.svg)
+
+[**少用几位数，哪些误差会被放大？**](TOPICS/quantization.md#intuition)
+
+[向量点积](FOUNDATIONS/index.md) → [分解输出误差](TOPICS/quantization.md#derive) → [验证通道缩放](TOPICS/quantization.md#research)
+
+</div>
+
+</div>
+
+[回到学习地图 ↑](#map)　[浏览专题篇 →](TOPICS/index.md)

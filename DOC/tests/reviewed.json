@@ -175,8 +175,20 @@
     "sha256": "d24fec88b6b758fcd1189d68f4cace2c46951afb68048a258206f2b9323b6c13",
     "stdout": "repeat (16, 16, 16, 0)\nholiday (8, 13, 15, 5)"
   },
+  "TOPICS/diffusion:1": {
+    "sha256": "886eabc2d0a22eb8ff91d7b3debc6ffe61de7113fba899431e6c0764502ad7ce",
+    "stdout": "(0.75, 0.5)\n0.506 [1.0, 0.113]"
+  },
   "TOPICS/lora:1": {
     "sha256": "48e84f401de51158a8c9b913487cf12375b49fd674f9fd25d827e5e53e69a3f4",
     "stdout": "[(1, 0), (1, 1)] 0.5\n[(1, -1), (1, 1)] 0.0\n[(1, 0), (1, 2)] 1.0\n0.9973 4e-06\n0.0 0.5\n0.9973 4e-06\n0.9382 0.00191"
+  },
+  "TOPICS/quantization:1": {
+    "sha256": "91d8177f049ac93b42776aeabd00e4f4e569ce2894c1cc34e4c3a24b9a7d2676",
+    "stdout": "1.5 0.0 2.25\n3 0.1875 1.1667\n6 0.4375 0.3889\n1 -1.5 0.0\n2 2.5 1.0\n4 0.5 0.5\n18 0.0 0.0\n24 1.5 1.5"
+  },
+  "TOPICS/rag:1": {
+    "sha256": "6793176b307627ca099381575a6810c70a157bce0be3c1899d3cf0eaabe8b68d",
+    "stdout": "ABD BA 1 1\nABDC AB 2 1\nABDC BC 2 2\nABDC ABDC 2 2"
   }
 }

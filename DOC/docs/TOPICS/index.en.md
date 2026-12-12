@@ -7,6 +7,12 @@ hide:
 
 Start with a question. Make a prediction in the diagram, jump to the derivation or test a claim from the original paper. Each topic includes a small example you can run locally.
 
+<div class="study-jumps" markdown>
+
+[Conformal prediction](#conformal) [LoRA](#lora) [Block attention](#attention) [Activations](#activations) [Retrieval & citations](#rag) [Diffusion](#diffusion) [Quantization](#quantization)
+
+</div>
+
 <div class="study-topic" markdown>
 
 ![](../static/images/topics/conformal.svg)
@@ -68,6 +74,54 @@ Follow one probe from input to output. Why might the same 128 zeros have very di
 [Explore →](activations.md#intuition) [What happens at zero?](activations.md#derive) [Can we drop tiny outputs?](activations.md#research)
 
 Review　[20 · Activations](../DEEP_LEARNING/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rag.svg)
+
+<span class="study-label">05　Retrieval · RAG</span>
+
+## [Why can RAG find the right sources and still get the answer wrong?](rag.md) { #rag }
+
+Find two facts in five notices. Track them into the final answer and check what each citation actually supports.
+
+[Explore →](rag.md#intuition) [Is recall enough?](rag.md#derive) [How did the original RAG work?](rag.md#research)
+
+Review　[11 · Recall and precision](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/diffusion.svg)
+
+<span class="study-label">06　Generation · Diffusion</span>
+
+## [How do we reverse the noise?](diffusion.md) { #diffusion }
+
+Watch two peaks blur into one. Step backward using a mean or a random draw and compare the outcomes.
+
+[Explore →](diffusion.md#intuition) [Reverse one step](diffusion.md#derive) [Why learn the variance?](diffusion.md#research)
+
+Review　[17 · Gaussian mixtures](../BASICS/17.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/quantization.svg)
+
+<span class="study-label">07　Compression · Quantization</span>
+
+## [Why can one drumbeat silence four quiet notes?](quantization.md) { #quantization }
+
+Give a sound a limited set of levels. Follow rounding errors through one layer to see whether they grow or cancel.
+
+[Explore →](quantization.md#intuition) [Measure layer error](quantization.md#derive) [Choose the scale](quantization.md#research)
+
+Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
 
 </div>
 

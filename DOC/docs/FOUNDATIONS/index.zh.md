@@ -57,3 +57,5 @@ for angle in (60, 90, 120):
 如果把每个非零候选都缩放到单位长度，再用固定的非零向量比较，两种排名便会一致。因为余弦公式里，所有候选的分母都相同。
 
 [把点积用到注意力中 →](../LLM/index.md) · [第 07 讲 · 比较两条直线](../EXPERIMENTS/two-lines.md) · [线性代数图解](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
+
+**专题延伸**　[两个向量做点积时，哪一项的舍入误差影响最大？](../TOPICS/quantization.md)
