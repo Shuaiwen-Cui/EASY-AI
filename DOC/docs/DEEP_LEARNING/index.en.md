@@ -1,0 +1,102 @@
+# How do activations change gradients?
+
+Does zero output imply zero gradient? Stop at **0** and compare Tanh, ReLU and SiLU. The height of the purple point gives the output. The slope of the orange tangent tells you how sensitive that output is to the input.
+
+<div data-ai-demo="activation" data-autoplay="true"></div>
+
+## 1. Separate height from slope
+
+Choose **0**. All three functions output zero. A small increase in the input produces almost the same increase in Tanh, but only half as much in SiLU. ReLU behaves differently on either side of the point.
+
+| Function | Output $f(x)$ | Local derivative $f'(x)$ | Slope at 0 |
+| --- | --- | --- | --- |
+| Sigmoid | $s=1/(1+e^{-x})$ | $s(1-s)$ | $1/4$ |
+| Tanh | $t=\tanh x$ | $1-t^2$ | $1$ |
+| ReLU | $\max(0,x)$ | 0 to the left, 1 to the right | Undefined |
+| SiLU | $x\,s$ | $s+x\,s(1-s)$ | $1/2$ |
+
+Why add a nonlinearity? Two affine layers collapse into one because $W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)$. Inserting ReLU between them allows different inputs to activate different units, so the slope can change across input regions.
+
+## 2. How can the gradient change sign?
+
+Let $a=f(x)$ and let $L$ be the loss. The upstream gradient $g=\partial L/\partial a$ tells us how sensitive the loss is to the output. A change to the input first changes the output, which changes the loss. Multiply the two rates of change.
+
+$$
+\Delta a \approx f'(x)\Delta x
+\quad\Longrightarrow\quad
+\frac{\partial L}{\partial x}=g\, f'(x)
+$$
+
+Choose **−2** and set the upstream gradient to **−2**. Now $s\approx0.1192$. The product rule for SiLU gives one term from changing $x$ and another from changing $s$.
+
+$$
+f'(-2)\approx 0.1192 - 2\times 0.1192 \times 0.8808 \approx -0.0908
+$$
+
+Increasing the input slightly reduces the SiLU output here. With a negative upstream gradient, that reduction raises the loss. The input gradient is positive, about **+0.182**. ReLU is flat at the same input, so this path passes back zero.
+
+<div class="ai-quiz" role="group" aria-label="Check your understanding">
+  <strong>Try a new point. What does SiLU pass back at x = 0 with g = −2?</strong>
+  <button type="button" data-why="That is the output. Multiply by the local slope instead.">0</button>
+  <button type="button" data-why="The slope is 1/2, so the product is −1." data-correct="true">−1</button>
+  <button type="button" data-why="At zero the slope is positive, preserving the negative sign of g.">+1</button>
+  <output aria-live="polite"></output>
+</div>
+
+## 3. What happens to a batch?
+
+All four functions see **the same 256 inputs**. Predict what happens to the number of exact zeros in ReLU as the mean moves from 0 to −2.
+
+<div data-ai-demo="distribution" data-autoplay="true"></div>
+
+Follow the orange group. In the input bar it marks nonpositive inputs. ReLU maps that entire group to zero, so the orange part of its histogram counts the same samples. At mean 0 the bin $[0,0.125)$ contains 141 outputs. The 128 exact zeros are orange and the remaining 13 small positive outputs are purple.
+
+The horizontal axis shows output values. Each vertical scale runs from zero to the peak count labeled on that row. Read the counts when comparing rows. **Zeros** counts exact zeros. **Flat** counts points with $|f'(x)|<0.05$, a cutoff chosen for this experiment.
+
+We pair 128 fixed normal draws with their negatives, rescale to a population standard deviation of one and then shift the mean. At mean 0, ReLU gives exactly 128 zeros. At −2, that count grows to 248. Sigmoid still gives no exact zeros, yet 52 points have a small slope.
+
+??? question "Does one zero ReLU output imply a dead neuron?"
+    A negative input gives zero even if other examples activate the unit. Track the same neuron across batches and training steps, checking both activations and parameter gradients. These histograms cover only one batch.
+
+## 4. Check the arithmetic independently
+
+Move the input by $h$ on either side and divide the output difference by $2h$. This central difference should approximate the tangent slope at this smooth point.
+
+```python
+import numpy as np
+
+def silu(x):
+    return x / (1 + np.exp(-x))
+
+x, h, g = -2.0, 1e-5, -2.0
+p = 1 / (1 + np.exp(-x))
+slope = p * (1 + x * (1 - p))
+numeric = (silu(x + h) - silu(x - h)) / (2 * h)
+assert np.isclose(numeric, slope)
+print(round(slope, 4), round(g * slope, 4))
+```
+
+Expect `-0.0908 0.1816`. Try smaller values of `h` and watch for cancellation. Check the same result with automatic differentiation in PyTorch.
+
+```python
+import torch
+
+x = torch.tensor(-2.0, requires_grad=True)
+y = torch.nn.functional.silu(x)
+y.backward(torch.tensor(-2.0))
+print(round(x.grad.item(), 4))
+```
+
+??? warning "Central differences give 0.5 at the ReLU corner. Is that the derivative?"
+    The symmetric difference averages the left and right behavior. The two one-sided limits are 0 and 1, so there is no unique derivative.
+
+## One-minute interview practice
+
+Do two sigmoid layers always shrink a gradient to at most 1/16?
+
+??? question "Explain it first, then check"
+    Draw the full path. For $a=\sigma(x)$ and $y=\sigma(wa+b)$ we get $dy/dx=y(1-y)\,w\,a(1-a)$. Each sigmoid derivative is bounded by $1/4$, so the full bound is $|w|/16$. Set $x=0,w=16,b=-8$. Both sigmoids receive zero and the full derivative is exactly 1.
+
+[Next experiment · How does a weight get its gradient? →](backprop.md)
+
+For more detail see [Dive into Deep Learning on activations](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) and the [SiLU paper](https://arxiv.org/abs/1702.03118).

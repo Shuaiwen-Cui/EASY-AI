@@ -1,0 +1,528 @@
+// Tiny, deterministic datasets tie the pictures to the worked examples.
+function introLabs({ tr: t, fmt: f }, model = EasyAI) {
+  const V = "var(--a-line)",
+    O = "var(--a-tan)",
+    T = "var(--a-teal)",
+    R = "var(--a-red)",
+    G = "var(--a-grid)",
+    K = "currentColor",
+    B = "var(--md-default-bg-color)";
+  const range = (n) => Array.from({ length: n }, (_, i) => i),
+    sum = (a) => a.reduce((s, x) => s + x, 0);
+  const svg = (w, h, label, body) =>
+    `<svg role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+  const line = (x, y, u, v, c = G, s = 1, d = "none") =>
+    `<line x1="${x}" x2="${u}" y1="${y}" y2="${v}" stroke="${c}" stroke-width="${s}" stroke-dasharray="${d}"/>`;
+  const dot = (x, y, c = V, r = 5) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${B}" stroke-width="1.5"/>`;
+  const rect = (x, y, w, h, c, r = 2, opacity = 1) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}" opacity="${opacity}"/>`;
+  const txt = (x, y, label, at = "middle", c = K, bold = false) =>
+    `<text x="${x}" y="${y}" text-anchor="${at}" style="fill:${c};opacity:1;font-weight:${bold ? 700 : 400}">${label}</text>`;
+  const poly = (pts, c, s = 2.3) =>
+    `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linejoin="round"/>`;
+  const stats = (...pairs) =>
+    '<div class="readings">' + pairs.map(([l, n]) => `<div>${l}<b>${n}</b></div>`).join("") + "</div>";
+  const note = (s) => `<div class="step-note">${s}</div>`;
+  const taskValues = [2, 3, 2, 5, 7, 8, 4, 3, 6, 9];
+  const b01 = {
+    options: {
+      label: "t",
+      min: 3,
+      max: 9,
+      initial: 4,
+      step: 1,
+      seconds: 2,
+      choice: t("任务", "Task"),
+      choices: [
+        [t("回归", "Regression"), 0],
+        [t("分类", "Classification"), 1],
+        [t("聚类", "Clustering"), 2],
+        [t("决策", "Decision"), 3],
+      ],
+    },
+    draw(k, mode, w) {
+      const X = (i) => 25 + ((w - 48) * (i - 1)) / 9,
+        Y = (y) => 209 - 17 * y;
+      const xs = taskValues.slice(k - 3, k),
+        last = xs[2],
+        next = taskValues[k],
+        cut = X(k + 0.5);
+      const p = Number(last >= 6),
+        actual = Number(next >= 6);
+      let g =
+        rect(X(k - 2) - 10, 36, cut - X(k - 2) + 10, 173, V, 3, 0.09) +
+        rect(cut, 36, w - cut - 5, 173, O, 3, 0.05);
+      for (const v of [0, 3, 6, 9]) g += line(20, Y(v), w - 10, Y(v)) + txt(13, Y(v) + 4, v, "end");
+      g +=
+        line(cut, 35, cut, 213, O, 1.6, "4 3") +
+        txt(18, 21, t("紫色 · 最近三次", "Recent inputs"), "start", V, true) +
+        txt(w - 13, 21, t("橙色 · 下一次", "Next reading"), "end", O, true);
+      if (mode === 1 || mode === 3) g += line(20, Y(6), w - 10, Y(6), T, 1.7, "5 3");
+      g += poly(
+        taskValues.slice(0, k).map((v, i) => [X(i + 1), Y(v)]),
+        V
+      );
+      taskValues.forEach((v, i) => {
+        g +=
+          txt(X(i + 1), 227, i + 1) +
+          dot(X(i + 1), Y(v), i === k ? O : i >= k - 3 && i < k ? V : "var(--a-faint)", i === k ? 6 : 4.5);
+        if (i >= k - 3 && i <= k) g += txt(X(i + 1), Y(v) - 11, v, "middle", i === k ? O : V, true);
+      });
+      const mean = sum(xs) / 3,
+        group = mean > 5 ? t("高", "High") : t("低", "Low");
+      const results = [
+        [
+          t("预测值", "Prediction"),
+          last,
+          t("实际值", "Actual"),
+          next,
+          t("沿用上次读数。绝对误差", "Carry the last reading forward. Absolute error") +
+            " = " +
+            Math.abs(next - last),
+        ],
+        [
+          t("预测类别", "Predicted"),
+          p,
+          t("实际类别", "Actual"),
+          actual,
+          t("绿线为阈值 6。等于阈值也算高振动。", "The teal line marks 6. A tie counts as high."),
+        ],
+        [
+          t("窗口均值", "Mean"),
+          f(mean, 2),
+          t("最近的簇", "Cluster"),
+          group,
+          t(
+            "比较均值到两个中心的距离，相等时归低组。",
+            "Distance to each center. Ties go to the low group."
+          ) +
+            "　3 → " +
+            f(Math.abs(mean - 3), 2) +
+            "　7 → " +
+            f(Math.abs(mean - 7), 2),
+        ],
+        [
+          t("行动", "Action"),
+          p ? t("检查", "Inspect") : t("等待", "Wait"),
+          t("事后代价", "Cost"),
+          p ? 1 : actual * 5,
+          t(
+            "检查花 1，等待遇到高振动花 5，其他情况为 0。",
+            "Inspection costs 1. Waiting costs 5 for high vibration and 0 otherwise."
+          ),
+        ],
+      ][mode];
+      return (
+        svg(w, 237, t("输入窗口和留作核对的下一次读数", "Input window and held-out reading"), g) +
+        stats(["X", "[" + xs.join(", ") + "]"], results.slice(0, 2), results.slice(2, 4)) +
+        note(results[4])
+      );
+    },
+  };
+  function matrix(w, rows, blocks, indices) {
+    const pad = 14,
+      gap = 24,
+      cell = Math.min(56, (w - pad * 2 - gap * (blocks.length - 1)) / sum(blocks.map((a) => a[1][0].length)));
+    const width = cell * sum(blocks.map((a) => a[1][0].length)) + gap * (blocks.length - 1);
+    let x = (w - width) / 2,
+      out = "";
+    blocks.forEach(([label, mat, c, op], i) => {
+      const cx = x + (mat[0].length * cell) / 2;
+      out += txt(cx, 19, label, "middle", c, true);
+      const y = 36 + (rows - mat.length) * 21;
+      mat.forEach((r, j) =>
+        r.forEach((n, k) => {
+          const a = x + k * cell,
+            b = y + j * 42,
+            selected = indices[i](j, k);
+          out +=
+            rect(a + 1, b + 1, cell - 2, 39, c, 4, selected ? 0.25 : 0.05) +
+            txt(a + cell / 2, b + 25, n, "middle", selected ? c : K, selected);
+          if (selected) out += rect(a + 2, b + 37, cell - 4, 3, c);
+        })
+      );
+      x += mat[0].length * cell + gap;
+      if (op) out += txt(x - gap / 2, 41 + rows * 21, op);
+    });
+    return svg(w, 44 + rows * 42, blocks.map(([l]) => l).join(" "), out);
+  }
+  const b02 = {
+    options: {
+      label: t("格", "Cell"),
+      min: 1,
+      max: 6,
+      step: 1,
+      initial: 1,
+      seconds: 1.3,
+      choice: t("偏移量", "Offsets"),
+      choices: [
+        [t("每列 · (3,)", "Column · (3,)"), 0],
+        [t("每行 · (2,1)", "Row · (2,1)"), 1],
+      ],
+    },
+    draw(n, byRow, w) {
+      const a = [
+          [1, 2, 3],
+          [4, 5, 6],
+        ],
+        b = byRow ? [[10], [20]] : [[10, 20, 30]];
+      const i = Math.floor((n - 1) / 3),
+        j = (n - 1) % 3;
+      const d = (r, k) => (byRow ? b[r][0] : b[0][k]),
+        c = a.map((row, r) => row.map((x, k) => x + d(r, k)));
+      const focus = (r, k) => r === i && k === j;
+      return (
+        matrix(
+          w,
+          2,
+          [
+            ["X", a, V, "+"],
+            ["b", b, O, "="],
+            ["Y", c, T],
+          ],
+          [focus, (r, k) => (byRow ? i === r : j === k), focus]
+        ) +
+        note(
+          `Y[${i}, ${j}] = X[${i}, ${j}] + b[${byRow ? i + ", 0" : j}] = <b>${a[i][j]} + ${d(i, j)} = ${c[i][j]}</b>`
+        ) +
+        stats(
+          [t("输入形状", "Input"), "(2, 3)"],
+          [t("补齐后", "Aligned"), byRow ? "(2, 1)" : "(1, 3)"],
+          [t("输出形状", "Output"), "(2, 3)"]
+        )
+      );
+    },
+  };
+  const b03 = {
+    options: {
+      label: t("测试值", "Test x"),
+      min: 8,
+      max: 20,
+      step: 1,
+      initial: 8,
+      speed: 2.2,
+      stops: [8, 12, 20],
+    },
+    draw(x, _, w) {
+      const a = [2, 4, 6],
+        b = [...a, x],
+        X = (v) => 22 + ((w - 44) * v) / 22;
+      const track = (data, y, label, c) => {
+        const mu = sum(data) / data.length,
+          sd = Math.sqrt(sum(data.map((v) => (v - mu) ** 2)) / data.length);
+        return (
+          txt(16, y - 36, label, "start", c, true) +
+          txt(w - 16, y - 36, "μ = " + f(mu, 2), "end", c, true) +
+          rect(X(mu - sd), y - 12, 2 * (X(sd) - X(0)), 24, c, 3, 0.13) +
+          line(X(0), y, X(22), y, K) +
+          a.map((v) => dot(X(v), y, V, 5) + txt(X(v), y + 24, v)).join("") +
+          dot(X(x), y, O, 6) +
+          txt(X(x), y + 24, x, "middle", O, true) +
+          line(X(mu), y - 21, X(mu), y + 10, c, 2.5) +
+          txt(w - 16, y + 45, "z(4) = " + f((4 - mu) / sd, 3), "end", c, true)
+        );
+      };
+      return (
+        svg(
+          w,
+          235,
+          t("测试值对训练均值的影响", "How the test value affects the training mean"),
+          track(a, 56, t("只用训练集", "Train only"), T) +
+            line(12, 116, w - 12, 116) +
+            track(b, 175, t("提前看了测试集", "Train + test"), R)
+        ) +
+        note(
+          t(
+            "橙点是测试值。竖线表示均值，色带向两侧各延伸一个标准差。",
+            "Orange is the held-out value. The band extends one standard deviation on either side of the mean."
+          )
+        )
+      );
+    },
+  };
+  const b04 = {
+    options: { label: t("输出", "Output"), min: 1, max: 4, step: 1, initial: 1, seconds: 1.6 },
+    draw(n, _, w) {
+      const i = Math.floor((n - 1) / 2),
+        j = (n - 1) % 2;
+      const a = [
+          [2, 1],
+          [1, 3],
+        ],
+        b = [
+          [1, 2],
+          [4, 0],
+        ],
+        c = a.map((row) => [0, 1].map((k) => row[0] * b[0][k] + row[1] * b[1][k]));
+      return (
+        matrix(
+          w,
+          2,
+          [
+            ["X", a, V, "×"],
+            ["W", b, O, "="],
+            ["Y", c, T],
+          ],
+          [(r, k) => r === i, (r, k) => k === j, (r, k) => r === i && k === j]
+        ) + note(`Y[${i}, ${j}] = ${a[i][0]} × ${b[0][j]} + ${a[i][1]} × ${b[1][j]} = <b>${c[i][j]}</b>`)
+      );
+    },
+  };
+
+  const b05 = {
+    options: {
+      label: t("异常率", "Prior"),
+      min: 1,
+      max: 50,
+      initial: 10,
+      step: 1,
+      speed: 7,
+      stops: [1, 10, 50],
+      display: (x) => x + "%",
+      choice: t("误报率", "False alarm rate"),
+      choices: [
+        ["10%", 10],
+        ["1%", 1],
+      ],
+    },
+    draw(p, q, w) {
+      const total = 10000,
+        pos = 100 * p,
+        neg = total - pos,
+        tp = 90 * p,
+        fp = (100 - p) * q,
+        fraction = tp / (tp + fp);
+      const bar = (x, y, L, v) => rect(x, y, L, 19, O) + rect(x, y, L * v, 19, T);
+      const m = w / 2,
+        L = w - 44;
+      let g = txt(m, 20, t("10 000 条记录", "10,000 records"), "middle", K, true) + bar(22, 32, L, p / 100);
+      [
+        [pos, tp, T, t("异常", "Anomalies"), 90],
+        [neg, fp, O, t("正常", "Normal"), q],
+      ].forEach(([n, hit, c, title, rate], i) => {
+        const x = w * (i ? 0.75 : 0.25),
+          a = 22 + L * (i ? (1 + p / 100) / 2 : p / 200);
+        g +=
+          line(a, 51, x, 80, c, 1.5) +
+          txt(x, 96, title + " · " + n, "middle", c, true) +
+          line(x, 102, x, 137, c, 2) +
+          rect(x - 26, 109, 52, 20, B) +
+          txt(x, 123, "× " + rate + "%", "middle", c) +
+          txt(x, 153, t("报警 ", "Alerts ") + hit, "middle", c, true) +
+          line(x, 161, 22 + L * (i ? (1 + fraction) / 2 : fraction / 2), 191, c, 1.5);
+      });
+      g +=
+        bar(22, 191, L, fraction) +
+        txt(
+          m,
+          235,
+          t("只看报警", "Among alerts") + "   " + tp + " / " + (tp + fp) + " = " + f(100 * fraction, 1) + "%",
+          "middle",
+          T,
+          true
+        );
+      return (
+        svg(w, 248, t("从总人群筛出报警样本", "Conditioning on alerts"), g) +
+        note(
+          t(
+            "上条代表所有记录，下条只代表报警。两条各占 100%。",
+            "The top bar includes everyone. The bottom bar rescales only the alerts to 100%."
+          )
+        )
+      );
+    },
+  };
+  const b06 = {
+    options: {
+      label: "h",
+      min: 1,
+      max: 100,
+      initial: 100,
+      step: 1,
+      speed: 25,
+      stops: [1, 10, 50, 100],
+      display: (x) => f(x / 100, 2),
+      choice: t("曲线", "Function"),
+      choices: [
+        ["x²", 0],
+        ["|x|", 1],
+      ],
+    },
+    draw(k, corner, w) {
+      const h = k / 100,
+        a = corner ? 0 : 1,
+        F = (x) => (corner ? Math.abs(x) : x * x);
+      const left = (F(a) - F(a - h)) / h,
+        right = (F(a + h) - F(a)) / h;
+      const X = (x) => w / 2 + ((w - 58) * (x - a)) / 2.2,
+        Y = (y) => 192 - y * (corner ? 130 : 38);
+      let g = "";
+      for (const i of range(corner ? 2 : 5)) g += line(23, Y(i), w - 13, Y(i)) + txt(15, Y(i) + 4, i);
+      for (const i of [a - 1, a, a + 1]) g += txt(X(i), 214, i) + line(X(i), 24, X(i), 193);
+      g += poly(
+        range(201).map((i) => [X(a - 1 + i / 100), Y(F(a - 1 + i / 100))]),
+        V,
+        3
+      );
+      for (const [dir, m, c] of [
+        [-1, left, T],
+        [1, right, O],
+      ]) {
+        const u = a + dir * h,
+          v = a + dir;
+        g +=
+          line(X(a), Y(F(a)), X(v), Y(F(a) + dir * m), c, 2.5, "6 3") +
+          line(X(a), Y(F(a)), X(u), Y(F(a)), c) +
+          line(X(u), Y(F(a)), X(u), Y(F(u)), c) +
+          dot(X(u), Y(F(u)), c, 6);
+      }
+      g +=
+        dot(X(a), Y(F(a)), K, 4) +
+        txt(12, 17, t("左割线", "Left secant"), "start", T, true) +
+        txt(w - 12, 17, t("右割线", "Right secant"), "end", O, true);
+      return (
+        svg(w, 225, t("比较左右差商", "Left and right difference quotients"), g) +
+        stats(
+          [t("左斜率", "Left"), f(left, 2)],
+          [t("右斜率", "Right"), f(right, 2)],
+          [t("两者相差", "Gap"), f(right - left, 2)]
+        ) +
+        note(
+          t("右侧", "Right") + "　(" + f(F(a + h), 4) + " − " + F(a) + ") / " + f(h, 2) + " = " + f(right, 2)
+        )
+      );
+    },
+  };
+  const b07 = {
+    options: { label: "y₅", min: 0, max: 14, initial: 11, step: 0.1, speed: 2, stops: [5, 7, 11] },
+    draw(y, _, w) {
+      const pts = model.regression(y).points,
+        ym = sum(pts) / 6,
+        m = sum(pts.map((v, i) => v * (i - 2.5))) / 17.5,
+        c = ym - 3.5 * m;
+      const X = (v) => 24 + ((w - 48) * v) / 7,
+        Y = (v) => 188 - v * 11;
+      let g = "";
+      for (let i = 0; i <= 14; i += 2) g += line(22, Y(i), w - 12, Y(i)) + txt(12, Y(i) + 4, i);
+      for (let i = 1; i <= 6; i++) g += txt(X(i), 206, i);
+      g +=
+        line(X(0.6), Y(1.2), X(6.6), Y(13.2), T, 1.6, "5 3") +
+        line(X(0.6), Y(m * 0.6 + c), X(6.6), Y(m * 6.6 + c), V, 2.5);
+      const residuals = pts.map((v, i) => v - ((i + 1) * m + c));
+      pts.forEach((v, i) => {
+        g +=
+          line(X(i + 1), Y(v), X(i + 1), Y(v - residuals[i]), O, 2.5) + dot(X(i + 1), Y(v), i === 4 ? O : K);
+      });
+      return (
+        svg(w, 216, t("每次都重新求最小二乘直线", "Refit by least squares"), g) +
+        stats(
+          [t("斜率", "Slope"), f(m)],
+          [t("截距", "Intercept"), f(c)],
+          ["MSE", f(sum(residuals.map((d) => d * d)) / 6)]
+        ) +
+        note("ŷ = " + f(m) + "x " + (c < 0 ? "− " : "+ ") + f(Math.abs(c)))
+      );
+    },
+  };
+  const b09 = {
+    options: {
+      label: "z₁",
+      min: -4,
+      max: 5,
+      step: 0.1,
+      initial: 2,
+      speed: 1.3,
+      stops: [-2, 1, 2, 4],
+      choice: t("整体平移", "Shift"),
+      choices: [
+        ["0", 0],
+        ["+1000", 1000],
+        ["−1000", -1000],
+      ],
+    },
+    draw(z, offset, w) {
+      const logits = [z, 1, 0].map((x) => x + offset),
+        m = Math.max(...logits),
+        e = logits.map((x) => Math.exp(x - m)),
+        p = e.map((x) => x / sum(e));
+      let g =
+        txt(16, 23, t("分数", "Score"), "start", K, true) +
+        txt(w * 0.35, 23, t("减最大值", "Shifted"), "middle", K, true) +
+        txt(w * 0.73, 23, t("归一化概率", "Probability"), "middle", K, true);
+      p.forEach((v, i) => {
+        const a = 48 + i * 44,
+          c = i ? V : T,
+          b = w * 0.49,
+          L = w * 0.51 - 61;
+        g +=
+          txt(12, a + 4, "ABC"[i] + "  " + f(logits[i], 1), "start", c, true) +
+          txt(w * 0.35, a + 4, f(logits[i] - m, 1)) +
+          rect(b, a - 10, L, 20, G) +
+          rect(b, a - 10, L * v, 20, c) +
+          txt(w - 8, a + 4, f(v * 100, 1) + "%", "end", c, true);
+      });
+      return (
+        svg(w, 163, t("三类得分到概率，真实类别为 A", "Scores to probabilities. Target is A."), g) +
+        stats(
+          [t("真类概率", "P(A)"), f(p[0], 4)],
+          [t("交叉熵", "Loss"), f(-Math.log(p[0]))],
+          ["∂L/∂z₁", f(p[0] - 1)]
+        ) +
+        note("P(A) = " + f(e[0], 4) + " / (" + e.map((x) => f(x, 4)).join(" + ") + ")")
+      );
+    },
+  };
+  const b29 = {
+    options: {
+      label: t("查询位置", "Query"),
+      min: 1,
+      max: 4,
+      step: 1,
+      initial: 3,
+      seconds: 2,
+      choice: t("掩码", "Mask"),
+      choices: [
+        [t("开启", "On"), true],
+        [t("关闭", "Off"), false],
+      ],
+    },
+    draw(k, mask, w) {
+      const words = t(["小猫", "正在", "追", "球"], ["Cat", "is", "chasing", "ball"]),
+        s = Math.min(48, (w - 105) / 4),
+        x0 = (w - 4 * s + 55) / 2;
+      let g = "";
+      const keys = model.attention(true, 9).keys;
+      const rows = keys.map((q, i) => {
+        const e = keys.map(([u, v], j) => (mask && j > i ? 0 : Math.exp((q[0] * u + q[1] * v) / Math.SQRT2)));
+        return e.map((v) => v / sum(e));
+      });
+      words.forEach((word, i) => {
+        const x = x0 + s * i,
+          y = 40 + s * i;
+        g += txt(x + s / 2, 25, word) + txt(x0 - 9, y + s / 2 + 4, word, "end", i === k - 1 ? T : K, true);
+        rows[i].forEach((p, j) => {
+          const u = x0 + j * s,
+            c = i === k - 1 ? T : V;
+          g +=
+            rect(u + 1, y + 1, s - 2, s - 2, p ? c : G, 3, p ? 0.08 + 0.42 * p : 0.55) +
+            txt(u + s / 2, y + s / 2 + 4, p ? f(p, 2) : "×", "middle", K, i === k - 1);
+        });
+      });
+      return (
+        svg(w, 52 + s * 4, t("行是查询，列是键", "Rows are queries, columns are keys"), g) +
+        note(
+          "Q" +
+            k +
+            " = (" +
+            keys[k - 1].join(", ") +
+            ")　 →　[" +
+            rows[k - 1].map((v) => f(v)).join(", ") +
+            "]"
+        )
+      );
+    },
+  };
+  return { b01, b02, b03, b04, b05, b06, b07, b09, b29 };
+}
+if (typeof module !== "undefined") module.exports = introLabs;

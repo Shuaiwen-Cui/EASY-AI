@@ -1,0 +1,608 @@
+// Paired diagrams for lessons 11–18. Both panels are recomputed from the same frame.
+function classicalLabs({ tr, fmt }) {
+  const purple = "var(--a-line)",
+    teal = "var(--a-teal)",
+    amber = "var(--a-tan)",
+    grid = "var(--a-grid)",
+    ink = "currentColor",
+    bg = "var(--md-default-bg-color)";
+  const seq = (n) => Array.from({ length: n }, (_, i) => i),
+    sum = (a) => a.reduce((x, y) => x + y, 0),
+    mean = (a) => sum(a) / a.length;
+  const pct = (p) => (p == null ? "—" : fmt(p * 100, 1) + "%");
+  function line(x, y, X, Y, c = grid, w = 1, dash = false) {
+    return (
+      '<line x1="' +
+      x +
+      '" y1="' +
+      y +
+      '" x2="' +
+      X +
+      '" y2="' +
+      Y +
+      '" stroke="' +
+      c +
+      '" stroke-width="' +
+      w +
+      '" ' +
+      (dash ? 'stroke-dasharray="4 3"' : "") +
+      "/>"
+    );
+  }
+  function box(x, y, w, h, c, opacity = 1) {
+    return (
+      '<rect x="' +
+      x +
+      '" y="' +
+      y +
+      '" width="' +
+      w +
+      '" height="' +
+      h +
+      '" fill="' +
+      c +
+      '" opacity="' +
+      opacity +
+      '" rx="1.5"/>'
+    );
+  }
+  function dot(x, y, c, r = 4, stroke = bg) {
+    return (
+      '<circle cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="' +
+      r +
+      '" fill="' +
+      c +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.5"/>'
+    );
+  }
+  function label(x, y, v, anchor = "middle") {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + v + "</text>";
+  }
+  function path(a, c, width = 2) {
+    return (
+      '<polyline points="' +
+      a.map((p) => p.join(",")).join(" ") +
+      '" fill="none" stroke="' +
+      c +
+      '" stroke-width="' +
+      width +
+      '" stroke-linejoin="round"/>'
+    );
+  }
+  function panel(title, drawing, h = 185) {
+    return (
+      '<div style="flex:1 1 250px;min-width:0;max-width:390px;text-align:center"><strong>' +
+      title +
+      '</strong><svg role="img" aria-label="' +
+      title +
+      '" viewBox="0 0 300 ' +
+      h +
+      '">' +
+      drawing +
+      "</svg></div>"
+    );
+  }
+  function pair(first, second, caption, ...readings) {
+    return (
+      '<div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:.6rem .3rem 0;gap:.3rem">' +
+      first +
+      second +
+      '</div><div class="step-note" style="margin:.35rem .65rem .6rem">' +
+      caption +
+      '</div><div class="readings">' +
+      readings.map(([l, v]) => "<div>" + l + "<b>" + v + "</b></div>").join("") +
+      "</div>"
+    );
+  }
+  const step = (label, min, max, initial, seconds = 1.65) => ({ label, min, max, initial, seconds, step: 1 });
+  const slide = (label, min, max, initial, step, speed, stops) => ({
+    label,
+    min,
+    max,
+    initial,
+    step,
+    speed,
+    stops,
+  });
+  const b11 = {
+    options: {
+      ...slide(tr("阈值", "Cutoff"), 0, 100, 85, 1, 10, [20, 40, 75, 85, 95]),
+      display: (t) => fmt(t / 100, 2),
+      choice: tr("正常样本数", "Negatives"),
+      choices: [
+        ["98", 1],
+        ["980", 10],
+      ],
+    },
+    draw(t, mult) {
+      // Same ranks as lesson 10. Replicate every negative, preserving its score.
+      function point(s) {
+        const tp = +(s <= 90) + +(s <= 40);
+        const fp = mult * (+(s <= 80) + +(s <= 60) + 4 * Math.max(0, 25 - Math.max(s, 1)));
+        return { tp, fp, f: fp / (98 * mult), r: tp / 2, p: tp + fp ? tp / (tp + fp) : null };
+      }
+      const now = point(t),
+        all = [100, 90, 80, 60, 40, ...seq(24).map((i) => 24 - i)].map(point);
+      function chart(pr) {
+        const X = (x) => 32 + x * 246,
+          Y = (y) => 145 - 128 * y;
+        let g =
+          label(30, 11, pr ? tr("精确率", "Precision") : tr("召回率", "Recall"), "start") +
+          label(155, 181, pr ? tr("召回率", "Recall") : tr("误报率", "False positive rate"));
+        for (const u of [0, 0.5, 1])
+          g +=
+            line(X(u), Y(0), X(u), Y(1)) +
+            line(X(0), Y(u), X(1), Y(u)) +
+            label(X(u), 163, u) +
+            label(24, Y(u) + 4, u, "end");
+        const coords = (o) => (pr ? [X(o.r), Y(o.p)] : [X(o.f), Y(o.r)]);
+        if (!pr) g += line(X(0), Y(0), X(1), Y(1), ink, 1, true) + path(all.map(coords), purple);
+        g += all
+          .filter((o) => !pr || o.p !== null)
+          .map((o) => dot(...coords(o), purple, 3))
+          .join("");
+        if (!pr || now.p !== null) {
+          const [x, y] = coords(now);
+          g +=
+            line(x, Y(0), x, y, amber, 1, true) + line(X(0), y, x, y, amber, 1, true) + dot(x, y, amber, 6);
+        } else g += label(152, 44, tr("零报警，精确率未定义", "No alerts · undefined precision"));
+        return panel(pr ? "PR" : "ROC", g);
+      }
+      return pair(
+        chart(false),
+        chart(true),
+        tr("检出 ", "Hits ") +
+          now.tp +
+          " / 2　·　" +
+          tr("误报 ", "False alarms ") +
+          now.fp +
+          " / " +
+          98 * mult,
+        ["FPR", pct(now.f)],
+        [tr("召回率", "Recall"), pct(now.r)],
+        [tr("精确率", "Precision"), pct(now.p)],
+      );
+    },
+  };
+  const b12 = {
+    options: { ...slide("λ", 0, 4, 0, 0.01, 0.7, [0, 0.67, 1, 4]), display: (x) => fmt(x, 2) },
+    draw(lambda) {
+      const a = 1 / (1 + lambda),
+        bias = (1 - a) ** 2,
+        variance = (2 * a * a) / 3;
+      const X = (x) => 150 + 112 * x,
+        Y = (y) => 90 - 36 * y;
+      let g =
+        line(X(-1), Y(0), X(1), Y(0)) +
+        line(X(0), Y(-2), X(0), Y(2)) +
+        label(277, 94, "x") +
+        label(158, 13, "y") +
+        label(X(-1), 107, -1) +
+        label(X(1), 107, 1);
+      for (const v of [-2, -1, 1, 2]) g += label(18, Y(v) + 4, v) + line(30, Y(v), 269, Y(v));
+      for (const s of [0, 1, 2]) {
+        g += line(X(-1), Y(-a * s), X(1), Y(a * s), purple, 2.4);
+        for (const sign of [-1, 1]) g += dot(X(sign), Y(s * sign), bg, 4, purple);
+      }
+      g += line(X(-1), Y(-1), X(1), Y(1), teal, 2, true) + line(X(1), Y(0), X(1), Y(2 * a), amber, 2);
+      for (const s of [0, 1, 2]) g += dot(X(1), Y(s * a), amber, 4.5);
+      const xx = (v) => 31 + v * 60,
+        yy = (y) => 146 - y * 180;
+      let h = "";
+      for (const i of [0, 0.2, 0.4, 0.6]) h += line(30, yy(i), 271, yy(i)) + label(25, yy(i) + 4, i, "end");
+      for (let i = 0; i <= 4; i++) h += label(xx(i), 164, i);
+      h += label(285, 164, "λ") + line(xx(lambda), 14, xx(lambda), 146, ink, 1, true);
+      const curves = [
+        (v) => (v / (1 + v)) ** 2,
+        (v) => 2 / (3 * (1 + v) ** 2),
+        (v) => (v * v + 2 / 3) / (1 + v) ** 2,
+      ];
+      curves.forEach((f, i) => {
+        const c = [teal, purple, amber][i];
+        h +=
+          path(
+            seq(101).map((j) => [xx(j / 25), yy(f(j / 25))]),
+            c,
+          ) + dot(xx(lambda), yy(f(lambda)), c, 5);
+      });
+      return pair(
+        panel(tr("三次训练 · 同一条真值虚线", "Three fits · dashed truth"), g),
+        panel(tr("固定 x = 1 的预测误差", "Prediction error at x = 1"), h),
+        tr(
+          "青色为偏差²，紫色为方差，橙色为两者之和。",
+          "Teal shows bias², violet variance, orange their sum.",
+        ),
+        [tr("偏差²", "Bias²"), fmt(bias)],
+        [tr("方差", "Variance"), fmt(variance)],
+        [tr("总和", "Sum"), fmt(bias + variance)],
+      );
+    },
+  };
+  const b13 = {
+    options: {
+      ...slide("q", 0, 10, 4.5, 0.1, 1.4, [3, 4, 4.5, 5, 7]),
+      choice: tr("K 与最近的 B", "K and first B"),
+      choices: [
+        ["K=3 · B=6", [3, 6]],
+        ["K=1 · B=6", [1, 6]],
+        ["K=3 · B=4", [3, 4]],
+      ],
+    },
+    draw(q, [k, b]) {
+      const x = [0, 1, 2, b, 9, 10],
+        X = (v) => 24 + 25 * v;
+      const order = seq(6)
+        .sort((i, j) => Math.abs(q - x[i]) - Math.abs(q - x[j]) || i - j)
+        .slice(0, k);
+      const votes = order.filter((i) => i < 3).length;
+      const cut = (2 + b) / 2;
+      function plot(svm) {
+        const boundary = svm || k === 1 ? cut : 5;
+        let g =
+          box(X(0), 104, X(boundary) - 24, 21, purple, 0.16) +
+          box(X(boundary), 104, 274 - X(boundary), 21, teal, 0.16);
+        if (svm) {
+          g += box(X(2), 34, X(b) - X(2), 91, amber, 0.13);
+          for (const v of [2, b]) g += line(X(v), 34, X(v), 125, amber, 1.5, true);
+        } else for (const i of order) g += line(X(q), 38, X(x[i]), 80, i < 3 ? purple : teal, 2);
+        g +=
+          label(X(q), 20, "q") +
+          line(X(boundary), 43, X(boundary), 126, ink, 1.5, true) +
+          dot(X(q), 36, amber, 6);
+        for (const i of seq(6)) {
+          const color = i < 3 ? purple : teal;
+          if ((svm ? [2, 3] : order).includes(i)) g += dot(X(x[i]), 80, bg, 10, color);
+          g +=
+            dot(X(x[i]), 80, color, 6) + label(X(x[i]), 148, x[i]) + label(X(x[i]), 119, i < 3 ? "A" : "B");
+        }
+        g += label(150, 175, tr("分界 ", "Boundary ") + boundary);
+        return panel(svm ? "SVM" : tr("KNN · A 得票 ", "KNN · A votes ") + votes + "/" + k, g);
+      }
+      return pair(
+        plot(false),
+        plot(true),
+        tr(
+          "紫圆为 A，青圆为 B。虚线标出分界。",
+          "Violet is A, teal is B. The dashed center marks the boundary.",
+        ),
+        ["KNN", votes * 2 > k ? "A" : "B"],
+        ["SVM", q === cut ? tr("边界", "Tie") : q < cut ? "A" : "B"],
+        [tr("单侧间隔", "Margin"), fmt((b - 2) / 2, 1)],
+      );
+    },
+  };
+  const b14 = {
+    options: {
+      ...step(tr("左侧数量", "Left size"), 1, 7, 1),
+      choice: tr("不纯度", "Impurity"),
+      choices: [
+        ["Gini", false],
+        [tr("熵", "Entropy"), true],
+      ],
+    },
+    draw(n, entropy) {
+      const data = [0, 0, 0, 1, 0, 1, 1, 1];
+      const impurity = (a) => {
+        const p = mean(a);
+        return entropy ? -sum([p, 1 - p].map((q) => (q ? q * Math.log2(q) : 0))) : 2 * p * (1 - p);
+      };
+      function gain(i) {
+        return impurity(data) - (i * impurity(data.slice(0, i)) + (8 - i) * impurity(data.slice(i))) / 8;
+      }
+      const X = (i) => 27 + 35 * i;
+      let g = label(150, 15, "x ≤ " + (n + 0.5) + " ?") + line(X(n - 0.5), 23, X(n - 0.5), 72, amber, 2.5);
+      data.forEach((v, i) => {
+        g += dot(X(i), 38, v ? teal : purple, 8) + label(X(i), 65, i + 1);
+      });
+      [data.slice(0, n), data.slice(n)].forEach((child, i) => {
+        const x = 75 + i * 150,
+          start = i ? n : 0;
+        g +=
+          line(X(start), 74, X(start + child.length - 1), 74, ink, 1.3) +
+          line(X(start + (child.length - 1) / 2), 74, x, 102, ink, 1.3);
+        child.forEach((v, j) => {
+          g += dot(x + (j - (child.length - 1) / 2) * 18, 114, v ? teal : purple, 7);
+        });
+        g += label(x, 143, child.length + "/8") + label(x, 164, "I = " + fmt(impurity(child)));
+      });
+      let h = line(20, 145, 281, 145, ink);
+      for (let i = 1; i <= 7; i++) {
+        const y = 145 - (120 * gain(i)) / (entropy ? 0.6 : 0.35),
+          x = i * 38;
+        h +=
+          box(x - 13, y, 26, 145 - y, i === n ? amber : purple) +
+          label(x, 164, i + 0.5) +
+          label(x, y - 6, fmt(gain(i), 2));
+      }
+      return pair(
+        panel(tr("按特征值分成两组", "Split by feature value"), g),
+        panel(tr("各切分点带来的下降量", "Impurity reduction by cut"), h),
+        tr("子节点按样本数加权，再与父节点比较。", "Weight child impurities by their sample counts."),
+        [tr("父节点", "Parent"), fmt(impurity(data))],
+        [tr("加权平均", "Weighted"), fmt(impurity(data) - gain(n))],
+        [tr("下降量", "Gain"), fmt(gain(n))],
+      );
+    },
+  };
+  const b15 = {
+    options: {
+      ...step(tr("树数", "Trees"), 1, 5, 1, 2),
+      choice: tr("提升步长", "Boost rate"),
+      choices: [
+        ["0.5", 0.5],
+        ["1", 1],
+        ["0.1", 0.1],
+      ],
+    },
+    draw(n, eta) {
+      const targets = [0, 0, 2, 4],
+        ids = seq(4);
+      function stump(y, bag) {
+        let best = Infinity,
+          result;
+        for (const k of [1, 2, 3]) {
+          const l = bag.filter((i) => i < k),
+            r = bag.filter((i) => i >= k);
+          if (!l.length || !r.length || !bag.includes(k - 1)) continue;
+          const cut = (Math.max(...l) + Math.min(...r)) / 2;
+          const a = mean(l.map((i) => y[i])),
+            b = mean(r.map((i) => y[i]));
+          const f = ids.map((i) => (i <= cut ? a : b)),
+            error = sum(bag.map((i) => (f[i] - y[i]) ** 2));
+          if (error < best) {
+            best = error;
+            result = f;
+          }
+        }
+        return result;
+      }
+      const bags = [
+        [0, 0, 2, 3],
+        [0, 1, 1, 2],
+        [0, 1, 3, 3],
+        [1, 2, 2, 3],
+        [0, 0, 1, 3],
+      ];
+      let bag = ids.map(() => 0),
+        boost = ids.map(() => 0),
+        last,
+        increment,
+        base;
+      for (let i = 0; i < n; i++) {
+        last = stump(targets, bags[i]);
+        bag = ids.map((j) => (bag[j] * i + last[j]) / (i + 1));
+        base = boost;
+        increment = stump(
+          targets.map((y, j) => y - base[j]),
+          ids,
+        );
+        boost = base.map((y, j) => y + eta * increment[j]);
+      }
+      function plot(pred, isBoost) {
+        const X = (i) => 52 + i * 70,
+          Y = (y) => 136 - 27 * y;
+        let g = "";
+        for (const y of [0, 2, 4]) g += line(22, Y(y), 285, Y(y)) + label(17, Y(y) + 4, y, "end");
+        for (const i of ids) {
+          const x = X(i),
+            truth = Y(targets[i]),
+            val = Y(pred[i]);
+          g += line(x, truth, x, val, amber, 3) + dot(x, truth, bg, 6, ink) + dot(x, val, purple, 4);
+          const highest = Math.min(truth, val, Y(isBoost ? base[i] : last[i]));
+          g += label(x, highest - 11, fmt(pred[i], 2));
+          g += label(x, 166, i + 1);
+          if (isBoost) {
+            g += line(x - 11, Y(base[i]), x - 11, val, teal, 2) + dot(x - 11, Y(base[i]), teal, 3);
+          } else g += line(x - 19, Y(last[i]), x + 19, Y(last[i]), teal, 2);
+        }
+        return panel(
+          isBoost
+            ? tr("提升 · 前一步到当前", "Boost · previous to current")
+            : tr("装袋 · 新树与平均", "Bagging · new tree and mean"),
+          g,
+        );
+      }
+      const mse = (f) => fmt(mean(f.map((v, i) => (v - targets[i]) ** 2)));
+      return pair(
+        plot(bag, false),
+        plot(boost, true),
+        tr("本轮抽到的行号 ", "This bootstrap sample ") +
+          bags[n - 1].map((i) => i + 1).join(" · ") +
+          "　|　" +
+          tr("残差树预测 ", "Residual tree ") +
+          increment.map((x) => fmt(x, 2)).join(" / "),
+        ["Bagging MSE", mse(bag)],
+        ["Boosting MSE", mse(boost)],
+      );
+    },
+  };
+  const b16 = {
+    options: {
+      ...step(tr("步骤", "Step"), 0, 3, 0, 2),
+      choice: tr("初始中心", "Initial centers"),
+      choices: [
+        ["(0,0) · (6,0)", false],
+        ["(0,0) · (0,2)", true],
+      ],
+    },
+    draw(k, bad) {
+      const data = [
+          [0, 0],
+          [0, 2],
+          [6, 0],
+          [6, 2],
+        ],
+        initial = [data[0], data[bad ? 1 : 2]];
+      const dist = ([x, y], [a, b]) => (x - a) ** 2 + (y - b) ** 2;
+      const assign = (centers) => data.map((p) => +(dist(p, centers[1]) < dist(p, centers[0])));
+      const before = assign(initial);
+      const updated = [0, 1].map((j) =>
+        [0, 1].map((d) => mean(data.filter((_, i) => before[i] === j).map((p) => p[d]))),
+      );
+      const centers = k < 2 ? initial : updated,
+        group = k < 3 ? before : assign(updated);
+      const cost = data.map((p, i) => dist(p, centers[group[i]]));
+      const X = (x) => 36 + 38 * x,
+        Y = (y) => 128 - 38 * y,
+        cols = [purple, teal];
+      let g = line(X(0), Y(0), X(6), Y(0)) + line(X(0), Y(0), X(0), Y(2));
+      for (const x of [0, 3, 6]) g += label(X(x), 155, x);
+      for (const y of [0, 1, 2]) g += label(12, Y(y) + 4, y);
+      if (k) g += bad ? line(24, Y(1), 276, Y(1), ink, 1, true) : line(X(3), 34, X(3), 143, ink, 1, true);
+      let h = line(30, 142, 280, 142, ink);
+      data.forEach(([x, y], i) => {
+        const j = group[i],
+          c = cols[j],
+          [a, b] = centers[j],
+          tx = 48 + 67 * i;
+        if (k) g += line(X(x), Y(y), X(a), Y(b), c, 2);
+        g += dot(X(x), Y(y), k ? c : ink, 5) + label(X(x), Y(y) - 17, "ABCD"[i]);
+        h += label(tx, 161, "ABCD"[i]);
+        if (k)
+          h +=
+            box(tx - 15, 142 - 3.2 * cost[i], 30, 3.2 * cost[i], c) + label(tx, 134 - 3.2 * cost[i], cost[i]);
+      });
+      if (!k) h += label(150, 87, tr("先猜哪两点会分到一起", "Predict the two pairs first"));
+      centers.forEach(([x, y], j) => {
+        const [a, b] = initial[j];
+        if (k >= 2) g += line(X(a), Y(b), X(x), Y(y), amber, 1.6, true) + dot(X(a), Y(b), bg, 2, amber);
+        g += dot(X(x), Y(y), "none", 10, cols[j]);
+      });
+      const phase = tr(
+        ["放置中心", "分配到最近中心", "中心移到均值", "重新分配，分组不变"],
+        ["Place centers", "Assign to nearest center", "Move centers to means", "Reassign · no changes"],
+      )[k];
+      return pair(
+        panel(phase, g),
+        panel(tr("各点到中心的距离²", "Squared distance per point"), h),
+        tr(
+          [
+            "大圈是初始中心。每个点离哪个圈更近？",
+            "黑色虚线上的点到两中心等距。",
+            "橙色虚线标出中心的移动。",
+            "分组不再变化。切换初始中心，比较最后的 SSE。",
+          ],
+          [
+            "Which ring is closer to each point?",
+            "Points on the dashed bisector are equidistant from both centers.",
+            "Orange dashes trace the center updates.",
+            "Assignments have settled. Switch starts and compare the final SSE.",
+          ],
+        )[k],
+        [tr("紫色中心", "Violet"), "(" + centers[0] + ")"],
+        [tr("青色中心", "Teal"), "(" + centers[1] + ")"],
+        ["SSE", k ? sum(cost) : "—"],
+      );
+    },
+  };
+  const b17 = {
+    options: {
+      ...slide("x", -3, 3, 0, 0.1, 1, [-1, 0, 1]),
+      choice: tr("中心 ±a", "Means ±a"),
+      choices: [
+        ["±1", 1],
+        ["±2", 2],
+        ["±0.5", 0.5],
+      ],
+    },
+    draw(x, a) {
+      const density = (v, m) => (0.5 * Math.exp(-((v - m) ** 2) / 2)) / Math.sqrt(2 * Math.PI);
+      const right = (v) => 1 / (1 + Math.exp(-2 * a * v));
+      const X = (v) => 23 + 42 * (v + 3),
+        Y = (y) => 143 - 565 * y;
+      let g = line(16, 143, 282, 143);
+      for (const s of [-1, 1]) {
+        const c = s === 1 ? teal : purple;
+        g += path(
+          seq(121).map((i) => [23 + 2.1 * i, Y(density(i / 20 - 3, s * a))]),
+          c,
+        );
+        g += dot(X(s * a), 143, c);
+      }
+      const p = right(x);
+      let h =
+        line(X(-3), 143, X(3), 143) + line(X(-3), 83, X(3), 83, grid, 1, true) + line(X(-3), 23, X(3), 23);
+      h +=
+        path(
+          seq(121).map((i) => [23 + 2.1 * i, 143 - 120 * right(i / 20 - 3)]),
+          teal,
+        ) +
+        label(17, 27, "1") +
+        label(12, 87, "½");
+      for (const t of [-3, -2, -1, 0, 1, 2, 3]) {
+        g += label(X(t), 162, t);
+        h += label(X(t), 162, t);
+      }
+      const guide = line(X(x), 17, X(x), 143, amber, 1.7, true);
+      g += guide + dot(X(x), Y(density(x, -a)), purple, 5) + dot(X(x), Y(density(x, a)), teal, 5);
+      h += guide + dot(X(x), 143 - p * 120, amber, 5);
+      return pair(
+        panel(tr("两条加权密度曲线", "Weighted densities"), g),
+        panel(tr("属于右组的概率", "Right membership"), h),
+        tr("用青色曲线的高度除以两个高度之和。", "Divide the teal height by the sum of both heights."),
+        [tr("左组密度 × ½", "Left × ½"), fmt(density(x, -a), 4)],
+        [tr("右组密度 × ½", "Right × ½"), fmt(density(x, a), 4)],
+        [tr("右组责任度", "Right share"), p < 0.0005 ? "&lt; 0.05%" : p > 0.9995 ? "&gt; 99.95%" : pct(p)],
+      );
+    },
+  };
+  const b18 = {
+    options: { ...slide("θ", 0, 180, 0, 1, 22, [0, 45, 90, 135]), display: (x) => x + "°" },
+    draw(angle) {
+      const t = (angle * Math.PI) / 180,
+        c = Math.cos(t),
+        s = Math.sin(t),
+        data = [
+          [2, 2],
+          [-2, -2],
+          [-1, 1],
+          [1, -1],
+        ];
+      const X = (x) => 150 + x * 33,
+        Y = (y) => 112 - y * 33;
+      let g = line(X(-3), 112, X(3), 112) + line(150, Y(-3), 150, Y(3));
+      for (const v of [-2, 2]) g += label(X(v), 127, v) + label(139, Y(v) + 4, v, "end");
+      g += line(X(-3 * c), Y(-3 * s), X(3 * c), Y(3 * s), purple, 2);
+      const scores = data.map(([x, y]) => c * x + s * y);
+      data.forEach(([x, y], i) => {
+        const u = X(scores[i] * c),
+          v = Y(scores[i] * s);
+        g += line(X(x), Y(y), u, v, amber, 2, true) + dot(X(x), Y(y), bg, 7, ink) + dot(u, v, purple);
+      });
+      const V = mean(scores.map((z) => z * z));
+      const xx = (a) => 30 + a * 1.36,
+        yy = (y) => 185 - 37 * y;
+      let h = "";
+      for (const v of [0, 1, 2, 3, 4]) h += line(xx(0), yy(v), xx(180), yy(v)) + label(19, yy(v) + 4, v);
+      for (const a of [0, 45, 90, 135, 180]) h += label(xx(a), 205, a + "°");
+      h += line(xx(angle), 24, xx(angle), 185, ink, 1, true);
+      for (const sign of [1, -1]) {
+        const color = sign === 1 ? purple : amber;
+        h +=
+          path(
+            seq(181).map((a) => [xx(a), yy(2.5 + 1.5 * sign * Math.sin((a * Math.PI) / 90))]),
+            color,
+          ) + dot(xx(angle), yy(sign === 1 ? V : 5 - V), color, 5);
+      }
+      return pair(
+        panel(tr("原始点与一维重建", "Points and reconstructions"), g, 226),
+        panel(tr("保留的方差与重建误差", "Variance and reconstruction error"), h, 226),
+        tr(
+          "紫点是投影。橙色虚线越短，重建越准。",
+          "Violet marks projections. Shorter orange segments mean less error.",
+        ),
+        [tr("保留方差", "Variance"), fmt(V, 2)],
+        [tr("均方距离", "Mean squared distance"), fmt(5 - V, 2)],
+        [tr("保留比例", "Retained"), pct(V / 5)],
+      );
+    },
+  };
+  return { b11, b12, b13, b14, b15, b16, b17, b18 };
+}
+if (typeof module !== "undefined") module.exports = classicalLabs;

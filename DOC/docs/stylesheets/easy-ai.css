@@ -1,0 +1,86 @@
+/* Keep the Material reading layout and use local fonts in both languages. */
+:root {
+  --md-text-font: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-code-font: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.md-typeset { font-size: .82rem; line-height: 1.8; }
+.md-typeset h1 { color: var(--md-default-fg-color); font-weight: 700; letter-spacing: -.025em; }
+.md-typeset h2 { font-weight: 650; padding-bottom: .3em; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset pre { line-height: 1.6; }
+.md-typeset .admonition, .md-typeset details { border-radius: .5rem; font-size: .76rem; }
+.md-typeset .ai-plot { display: block; max-width: min(100%, 24rem); margin: 1rem auto; }
+
+/* The home page reuses the plot from the first experiment. */
+.ai-intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 1rem 0;
+}
+.md-typeset .ai-intro h1 { font-size: 2.65rem; margin: 0; }
+.md-typeset .ai-intro p { font-size: .94rem; }
+.md-typeset .ai-intro img { display: block; width: 100%; }
+.md-typeset .ai-intro .md-button {
+  font-size: .76rem;
+  padding: .52em 1.15em;
+  border-radius: .35rem;
+  margin: .4rem .4rem 0 0;
+}
+.md-typeset .grid.ai-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.md-typeset .grid.cards.ai-topics > ul > li { position: relative; border-radius: .55rem; padding: 1rem 1.2rem; }
+.md-typeset .ai-topics .twemoji { color: var(--md-typeset-a-color); font-size: 1.05rem; margin-right: .25rem; }
+.md-typeset .ai-topics a::after { content: ""; position: absolute; inset: 0; }
+.md-typeset .ai-topics p + p { margin-top: .4em; font-size: .78rem; }
+.md-typeset .ai-paths > p {
+  padding: .18rem .8rem;
+  margin: .85rem 0;
+  border-left: .15rem solid var(--md-typeset-a-color);
+}
+.md-typeset .ai-paths a { display: inline-block; padding: .08rem 0; font-size: .76rem; }
+@media (max-width: 46em) {
+  .ai-intro, .md-typeset .grid.ai-topics { grid-template-columns: 1fr; gap: .5rem; }
+  .ai-intro { padding: 0; }
+  .md-typeset .ai-intro h1 { font-size: 2rem; }
+  .md-typeset .ai-intro img { max-width: 17rem; margin: auto; }
+}
+/* Chapter directory. Each block keeps the three lessons together. */
+.md-typeset .ai-book {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.6rem;
+  margin:1em 0 2em;
+}
+.md-typeset .ai-chapter {
+  border:1px solid var(--md-default-fg-color--lightest);
+  border-radius:.55rem;
+  overflow:hidden;
+  background:var(--md-default-bg-color);
+}
+.md-typeset .ai-chapter p { margin:0; }
+.md-typeset .ai-chapter p:first-child {
+  display:flex; align-items:center; justify-content:center;
+  padding:.6rem;
+  background:color-mix(in srgb,var(--md-typeset-a-color) 5%,var(--md-default-bg-color));
+}
+.md-typeset .ai-chapter img { width:100%; max-height:3.8rem; }
+.md-typeset .ai-chapter strong { display:block; padding:.6rem .6rem .4rem; line-height:1.42; font-size:.78rem; }
+.md-typeset .ai-chapter a {
+  display:block;
+  padding:.42rem .6rem;
+  line-height:1.5;
+  font-size:.73rem;
+  border-top:1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .ai-chapter a:hover,.md-typeset .ai-chapter a:focus-visible {
+  background:var(--md-code-bg-color);
+}
+.md-typeset .lesson-path { font-size:.7rem; color:var(--md-default-fg-color--light); margin:0 0 .6rem; }
+.md-typeset .lesson-path a { font-weight:600; }
+.md-typeset .lesson-path + h1 { margin-bottom:.55em; font-size:1.7rem; }
+@media(max-width:43em) {
+  .md-typeset .ai-book { grid-template-columns:1fr; }
+  .md-typeset .ai-chapter a { padding:.54rem .85rem; font-size:.82rem; }
+  .md-typeset .ai-chapter strong { font-size:.9rem; }
+  .md-typeset .lesson-path + h1 { font-size:1.35rem; }
+}

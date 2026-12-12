@@ -1,0 +1,235 @@
+site_name: EASY-AI
+site_description: Interactive AI lessons with animated models, testable predictions and Python experiments.
+site_author: Shuaiwen Cui
+dev_addr: 127.0.0.1:9510
+site_url: !ENV [EASY_AI_SITE_URL, "http://127.0.0.1:9510/"]
+repo_name: Shuaiwen-Cui/EASY-AI
+repo_url: https://github.com/Shuaiwen-Cui/EASY-AI
+edit_uri: edit/main/DOC/docs/
+copyright: Copyright &copy; 2026 Shuaiwen Cui
+
+theme:
+  name: material
+  language: en
+  font: false
+  icon:
+    logo: material/brain
+  features:
+    - content.action.edit
+    - content.action.view
+    - content.code.annotate
+    - content.code.copy
+    - content.code.select
+    - content.tooltips
+    - navigation.footer
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme)"
+      scheme: slate
+      primary: black
+      accent: deep purple
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: deep purple
+      toggle:
+        icon: material/weather-night
+        name: Switch to system preference
+
+plugins:
+  - search:
+      # Keep Material's trailing wildcard attached to each Han character.
+      lang: [en]
+      separator: '[\s\u200b\-_,:!=\[\]()"`/，。？！、；：]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])|(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])(?!\*)'
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: false
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 用交互动画、反例和 Python 实验理解人工智能原理。
+          nav_translations:
+            Home: 首页
+            Learning Map: 学习地图
+            Foundations: 基础篇
+            Lesson index: 全部 36 讲
+            Lab index: 实验目录
+            Experiments: 实验记录
+            Overlapping Windows: 时间窗重合
+            "B01 · Data and tasks": "B01 · 数据与任务"
+            "01 · Problem definition": "01 · 任务定义"
+            "02 · Tensors and broadcasting": "02 · 张量与广播"
+            "03 · Splitting data": "03 · 数据划分"
+            "B02 · Mathematical tools": "B02 · 数学直觉"
+            "04 · Vector projection": "04 · 向量与投影"
+            "05 · Bayes' rule": "05 · 概率与贝叶斯"
+            "06 · Derivatives": "06 · 导数与梯度"
+            "B03 · Regression and optimization": "B03 · 回归与优化"
+            "07 · Regression losses": "07 · 误差与回归"
+            "08 · Gradient descent": "08 · 梯度下降"
+            "09 · Classification losses": "09 · 分类与交叉熵"
+            "B04 · Evaluation and generalization": "B04 · 评估与泛化"
+            "10 · Confusion matrix": "10 · 混淆矩阵"
+            "11 · ROC, PR and calibration": "11 · ROC、PR 与校准"
+            "12 · Generalization": "12 · 泛化与正则化"
+            "B05 · Classical supervised learning": "B05 · 经典监督学习"
+            "13 · KNN and SVM": "13 · KNN 与 SVM"
+            "14 · Trees": "14 · 决策树"
+            "15 · Ensembles": "15 · 集成学习"
+            "B06 · Unsupervised learning": "B06 · 无监督学习"
+            "16 · K-means": "16 · K-means"
+            "17 · Mixtures and EM": "17 · 高斯混合与 EM"
+            "18 · PCA and SVD": "18 · PCA 与 SVD"
+            "B07 · Neural networks": "B07 · 神经网络"
+            "19 · Perceptrons and XOR": "19 · 感知机与 XOR"
+            "20 · Activations": "20 · 激活函数"
+            "21 · Backpropagation": "21 · 反向传播"
+            "B08 · Training and debugging": "B08 · 训练与调试"
+            "22 · Training loops": "22 · 训练循环"
+            "23 · Optimizers": "23 · 优化器"
+            "24 · Training stability": "24 · 训练稳定性"
+            "B09 · Images and sequences": "B09 · 图像与序列"
+            "25 · Convolution": "25 · 卷积与感受野"
+            "26 · CNNs and residual blocks": "26 · CNN 与残差块"
+            "27 · Recurrent networks": "27 · RNN、LSTM 与 GRU"
+            "B10 · Transformers and language models": "B10 · Transformer 与语言模型"
+            "28 · Tokens and embeddings": "28 · 分词与嵌入"
+            "29 · Causal attention": "29 · 注意力与因果掩码"
+            "30 · Sampling": "30 · 语言建模与采样"
+            "B11 · Search and reinforcement learning": "B11 · 搜索与强化学习"
+            "31 · BFS and A*": "31 · BFS 与 A*"
+            "32 · Values and returns": "32 · 价值与回报"
+            "33 · Exploration": "33 · 探索与策略"
+            "B12 · Engineering and experimentation": "B12 · 工程与实验设计"
+            "34 · Features in time": "34 · 特征与时间"
+            "35 · Inference services": "35 · 推理服务"
+            "36 · Online evaluation": "36 · 线上评估"
+
+extra:
+  generator: false
+
+extra_css:
+  - stylesheets/easy-ai.css
+  - stylesheets/labs.css
+extra_javascript:
+  - javascripts/mathjax.js
+  - javascripts/models.js
+  - javascripts/activation.js
+  - javascripts/diagrams.js
+  - javascripts/intro.js
+  - javascripts/classical.js
+  - javascripts/neural.js
+  - javascripts/systems.js
+  - javascripts/labs.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+# Use paths without the language suffix here and in Markdown links.
+nav:
+  - Home: index.md
+  - Foundations:
+      - Lesson index: BASICS/index.md
+      - "B01 · Data and tasks":
+          - "01 · Problem definition": BASICS/01.md
+          - "02 · Tensors and broadcasting": BASICS/02.md
+          - "03 · Splitting data": BASICS/03.md
+      - "B02 · Mathematical tools":
+          - "04 · Vector projection": FOUNDATIONS/index.md
+          - "05 · Bayes' rule": BASICS/05.md
+          - "06 · Derivatives": BASICS/06.md
+      - "B03 · Regression and optimization":
+          - "07 · Regression losses": EXPERIMENTS/two-lines.md
+          - "08 · Gradient descent": MACHINE_LEARNING/descent.md
+          - "09 · Classification losses": BASICS/09.md
+      - "B04 · Evaluation and generalization":
+          - "10 · Confusion matrix": MACHINE_LEARNING/index.md
+          - "11 · ROC, PR and calibration": BASICS/11.md
+          - "12 · Generalization": BASICS/12.md
+      - "B05 · Classical supervised learning":
+          - "13 · KNN and SVM": BASICS/13.md
+          - "14 · Trees": BASICS/14.md
+          - "15 · Ensembles": BASICS/15.md
+      - "B06 · Unsupervised learning":
+          - "16 · K-means": BASICS/16.md
+          - "17 · Mixtures and EM": BASICS/17.md
+          - "18 · PCA and SVD": BASICS/18.md
+      - "B07 · Neural networks":
+          - "19 · Perceptrons and XOR": BASICS/19.md
+          - "20 · Activations": DEEP_LEARNING/index.md
+          - "21 · Backpropagation": DEEP_LEARNING/backprop.md
+      - "B08 · Training and debugging":
+          - "22 · Training loops": BASICS/22.md
+          - "23 · Optimizers": BASICS/23.md
+          - "24 · Training stability": BASICS/24.md
+      - "B09 · Images and sequences":
+          - "25 · Convolution": BASICS/25.md
+          - "26 · CNNs and residual blocks": BASICS/26.md
+          - "27 · Recurrent networks": BASICS/27.md
+      - "B10 · Transformers and language models":
+          - "28 · Tokens and embeddings": BASICS/28.md
+          - "29 · Causal attention": LLM/index.md
+          - "30 · Sampling": BASICS/30.md
+      - "B11 · Search and reinforcement learning":
+          - "31 · BFS and A*": BASICS/31.md
+          - "32 · Values and returns": BASICS/32.md
+          - "33 · Exploration": BASICS/33.md
+      - "B12 · Engineering and experimentation":
+          - "34 · Features in time": BASICS/34.md
+          - "35 · Inference services": BASICS/35.md
+          - "36 · Online evaluation": BASICS/36.md
+  - Learning Map: MAP/index.md
+  - Experiments:
+      - Lab index: EXPERIMENTS/index.md
+      - Overlapping Windows: EXPERIMENTS/windows.md
