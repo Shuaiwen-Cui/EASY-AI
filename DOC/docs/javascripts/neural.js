@@ -158,7 +158,58 @@ const NeuralMath = (() => {
     }
     return path;
   }
-  return { xor, training, rateAt, optimize, loss, norm, conv, filterProbe, filterStep, pool, memory };
+  // A controlled scalar LSTM. Only the second forget gate can depend on h1.
+  // For a perturbation right after the first write, keep the reference fixed.
+  function memoryTrial(mode, delta = 0) {
+    const candidate = mode === "cancel" ? -0.4 : mode === "replace" ? -0.8 : 0;
+    const gain = mode === "feedback" ? -16 : 0;
+    const gate = mode === "quiet" ? 0.02 : 0.9;
+    const reference = 0.5 * Math.tanh(0.75 * 0.8);
+    function tick(old, f, g, o, shift = 0) {
+      const i = 0.75;
+      const kept = f * old;
+      const write = i * g;
+      const c = kept + write + shift;
+      return { old, f, i, g, o, kept, write, c, h: o * Math.tanh(c) };
+    }
+    const first = tick(0, 0.5, 0.8, 0.5, delta);
+    const f2 = 1 / (1 + Math.exp(-gain * (first.h - reference)));
+    const second = tick(first.c, f2, candidate, 0.02);
+    const third = tick(second.c, 0.8, 0, gate);
+    // Total derivatives with respect to the perturbed c1. h1 must also change.
+    const dh1 = first.o * (1 - Math.tanh(first.c) ** 2);
+    const df2 = f2 * (1 - f2) * gain * dh1;
+    const direct = third.f * f2;
+    const viaGate = third.f * first.c * df2;
+    const dc3 = direct + viaGate;
+    const readSlope = third.o * (1 - Math.tanh(third.c) ** 2);
+    return {
+      steps: [first, second, third],
+      gain,
+      reference,
+      dh1,
+      df2,
+      direct,
+      viaGate,
+      dc3,
+      readSlope,
+      dh3: readSlope * dc3,
+    };
+  }
+  return {
+    xor,
+    training,
+    rateAt,
+    optimize,
+    loss,
+    norm,
+    conv,
+    filterProbe,
+    filterStep,
+    pool,
+    memory,
+    memoryTrial,
+  };
 })();
 if (typeof module !== "undefined") module.exports = { ...NeuralMath, neuralLabs };
 
@@ -762,6 +813,240 @@ function neuralLabs({ tr, fmt }) {
       note(k === 0 ? "c₀ = 1" : `c${k} = ${f} × ${fmt(path[k - 1][1], 4)} ≈ ${fmt(end[1], 4)}`)
     );
   }
+  function memoryCell(k, mode, width) {
+    const trial = NeuralMath.memoryTrial(mode);
+    const { steps, direct, viaGate, dc3, dh3, readSlope, df2 } = trial;
+    const checking = k >= 10,
+      full = k === 11;
+    const index = Math.max(0, Math.min(2, Math.floor((k - 1) / 3)));
+    const stage = k - 3 * index;
+    const row = steps[index],
+      t = index + 1;
+    const sub = "₀₁₂₃";
+    const number = (x, digits = 4) => String(+x.toFixed(digits)).replace("-", "−");
+    const product = (x, y) => number(x) + "×" + (y < 0 ? "(" + number(y) + ")" : number(y));
+    const tokens = [tr("毛线球", "Yarn"), tr("桌脚", "Table"), tr("它", "It")];
+    const w = Math.max(232, width),
+      span = Math.min(w - 12, 582);
+    const mid = w / 2,
+      left = mid - span / 2,
+      col = span / 3;
+    const feedback = mode === "feedback";
+    // Compare interventions at the same perturbation. Step 10 holds f2 fixed.
+    const probe = checking ? NeuralMath.memoryTrial(feedback && !full ? "keep" : mode, 0.1) : null;
+    const current = checking
+      ? full
+        ? tr("合并两条路", "Combine paths")
+        : tr("只沿直通路", "Direct path only")
+      : [tr("初始", "Start"), tr("保留", "Keep"), tr("写入", "Write"), tr("读取", "Read")][stage];
+    const title = checking ? current + " · c₁ → c₃" : "t = " + t + " · " + tokens[index] + " · " + current;
+    const summary = [title];
+    let g = "";
+    // Paired bars share a signed scale. Values are revealed only after their operation.
+    const zero = 88,
+      barWidth = Math.min(23, col * 0.19);
+    function bar(x, v, c) {
+      const end = zero - 86 * v;
+      return (
+        rect(x - barWidth / 2, Math.min(zero, end), barWidth, Math.abs(end - zero), c, 0.7) +
+        line(x - barWidth / 2, end, x + barWidth / 2, end, c, 1.8)
+      );
+    }
+    steps.forEach(({ c, h }, j) => {
+      const x = left + (j + 0.5) * col,
+        now = !checking && index === j;
+      const saved = k >= 3 * j + 2,
+        read = k >= 3 * j + 3;
+      const name = j + 1 + " · " + tokens[j];
+      const memoryText = "c " + (saved ? number(c) : "·"),
+        readText = "h " + (read ? number(h) : "·");
+      summary.push(name + ", " + memoryText + ", " + readText);
+      g += rect(
+        x - col / 2 + 2,
+        5,
+        col - 4,
+        154,
+        now ? violet : ink,
+        now ? 0.055 : 0.018,
+        now ? violet : grid
+      );
+      g += text(x, 21, name, now ? violet : ink);
+      g += line(x - col / 2 + 7, zero, x + col / 2 - 7, zero, ink, 1);
+      if (saved) g += bar(x - barWidth * 0.72, c, violet);
+      if (read) g += bar(x + barWidth * 0.72, h, teal);
+      if (probe) {
+        const shifted = probe.steps[j].c;
+        const mark = zero - 86 * shifted;
+        g +=
+          line(x - barWidth * 1.38, mark, x - barWidth * 0.06, mark, bg, 4) +
+          line(x - barWidth * 1.38, mark, x - barWidth * 0.06, mark, orange, 2.5);
+        summary.push(tr("试改后 c ", "Perturbed c ") + number(shifted));
+      }
+      g += text(x, 134, memoryText, violet) + text(x, 151, readText, teal);
+    });
+
+    // A pair of incoming paths and their sum, first for values, then for sensitivities.
+    const cardWidth = span / 2 - 9,
+      offset = span / 4;
+    const rail = (x, y, size, p, color) =>
+      rect(x, y, size, 4, color, 0.14) + rect(x, y, size * p, 4, color, 0.9);
+    const cards = checking
+      ? [
+          [tr("直通", "Direct"), product(steps[2].f, steps[1].f), "= " + number(direct), violet, null],
+          [
+            tr("经门 f₂", "Via f₂"),
+            full ? product(steps[2].f * steps[0].c, df2) : "h₁ → f₂",
+            full ? (feedback ? "≈ " : "= ") + number(viaGate) : "?",
+            orange,
+            null,
+          ],
+        ]
+      : [
+          [
+            tr("保留 f", "Keep f"),
+            product(row.f, row.old),
+            stage >= 1 ? "= " + number(row.kept) : "?",
+            violet,
+            row.f,
+          ],
+          [
+            tr("写入 i", "Write i"),
+            product(row.i, row.g),
+            stage >= 2 ? "= " + number(row.write) : "?",
+            orange,
+            row.i,
+          ],
+        ];
+    cards.forEach(([label, op, value, color, level], j) => {
+      const x = mid + (j ? offset : -offset),
+        at = x - cardWidth / 2;
+      const active = checking ? full || !j : stage === j + 1;
+      const arrived = checking ? full || !j : stage >= j + 1;
+      const dest = mid + (j ? 1 : -1) * Math.min(60, offset * 0.68);
+      summary.push(label + " " + op + " " + value);
+      g += rect(at, 171, cardWidth, 72, color, active ? 0.125 : 0.043, active ? color : grid);
+      g += text(x, 188, label, color) + text(x, 207, op) + text(x, 226, value, arrived ? color : ink);
+      if (level != null) g += rail(at + 7, 234, cardWidth - 14, level, color);
+      const c = arrived ? color : grid;
+      g += `<path d="M ${x} 244 C ${x} 254 ${dest} 252 ${dest} 263 M ${dest - 3.5} 258 L ${dest} 264 L ${dest + 3.5} 258" stroke="${c}" stroke-width="1.9" fill="none"/>`;
+    });
+    g += text(mid, 254, "+", ink);
+    const cell = checking
+      ? "dc₃/dc₁ " + (full ? "≈ " + number(dc3) : "= ?")
+      : "c" + sub[t] + " = " + (stage >= 2 ? number(row.c) : "?");
+    const read = checking
+      ? "dh₃/dc₁ " + (full ? "≈ " + number(dh3) : "= ?")
+      : "h" + sub[t] + " " + (stage >= 3 ? "≈ " + number(row.h) : "= ?");
+    const formula = checking
+      ? "o₃ × (1 − tanh²(c₃)) × dc₃/dc₁"
+      : "o × tanh(c)" + (stage >= 2 ? " ≈ " + product(row.o, Math.tanh(row.c)) : "");
+    const bw = Math.min(282, span - 12),
+      on = checking ? full : stage === 3;
+    g +=
+      rect(mid - bw / 2, 267, bw, 28, violet, 0.07, stage === 2 || full ? violet : grid) +
+      text(mid, 285, cell, violet);
+    g +=
+      line(mid, 295, mid, 310, on ? teal : grid, 2) +
+      line(mid - 4, 305, mid, 311, on ? teal : grid, 2) +
+      line(mid + 4, 305, mid, 311, on ? teal : grid, 2);
+    g +=
+      rect(mid - bw / 2, 314, bw, 56, teal, on ? 0.115 : 0.04, on ? teal : grid) +
+      text(mid, 331, formula) +
+      text(mid, 352, read, teal);
+    if (!checking) g += rail(mid - bw / 2 + 7, 361, bw - 14, row.o, teal);
+    summary.push(cell, formula, read);
+
+    const values = checking
+      ? [
+          [tr("直通", "Direct"), number(direct), violet],
+          ["df₂/dc₁", full ? number(df2) : "?", orange],
+          ["dh₃/dc₃", number(readSlope), teal],
+        ]
+      : [
+          ["f · " + tr("保留", "Keep"), number(row.f), violet],
+          ["i · " + tr("写入", "Write"), number(row.i), orange],
+          ["o · " + tr("读取", "Read"), number(row.o), teal],
+        ];
+    const last = {
+      keep: tr(
+        "线索仍在。打开输出门，h₃ 升至约 0.212。",
+        "The clue survives. A wider output gate raises h₃ to about 0.212."
+      ),
+      quiet: tr(
+        "c₃ 仍是 0.24。输出门只放过 2%，h₃ 很小。",
+        "The cell still holds 0.24. The output gate passes only 2%, keeping h₃ tiny."
+      ),
+      cancel: tr(
+        "输出门开到 90%，读到的仍是 0。先看上一步的相消。",
+        "Even a 90% output gate reads zero. Look back at the cancellation."
+      ),
+      replace: tr(
+        "读到负值。旧线索仍贡献 +0.24，干扰贡献 −0.48。",
+        "The readout is negative. The old clue contributes +0.24 and interference contributes −0.48."
+      ),
+      feedback: tr(
+        "前向值和正常读取相同。让 c₁ 略增，f₂ 会怎样变？",
+        "The values match the Read trial. What happens to f₂ if c₁ grows slightly?"
+      ),
+    }[mode];
+    const notes = [
+      tr(
+        "从 c₀ = 0 开始。每个词先保留旧值，再写入，最后读取。",
+        "Start at c₀ = 0. At each word, keep part of the old value, write and read."
+      ),
+      tr("初始记忆为空。即使保留一半，仍是 0。", "There is no old content. Keeping half still gives zero."),
+      tr("候选为 0.8，输入门允许写入其中的 75%。", "The input gate writes 75% of the candidate 0.8."),
+      tr(
+        "记忆是 0.6。先经过 tanh，再让输出门放过一半。",
+        "The cell holds 0.6. Apply tanh, then pass half through the output gate."
+      ),
+      feedback
+        ? tr(
+            "h₁ 正好等于参照值，遗忘门仍为 0.5。",
+            "Here h₁ equals the reference, so the forget gate still gives 0.5."
+          )
+        : tr(
+            "先留下 0.6 的一半。输入门还没写入。",
+            "First keep half of 0.6. The new write is still pending."
+          ),
+      row.g < 0
+        ? tr("负写入与刚留下的 +0.3 相加。", "Add a negative write to the retained +0.3.")
+        : tr(
+            "候选为 0，即便输入门打开也没有新内容。",
+            "A zero candidate writes nothing, even with the input gate open."
+          ),
+      tr(
+        "输出门只放过 2%。比较上面的 c 和 h。",
+        "Only 2% passes through the output gate. Compare c and h above."
+      ),
+      tr("把上一步的记忆乘以 0.8，使用的是 c₂。", "Keep 80% of the previous cell value c₂."),
+      tr(
+        "没有新写入。现在试试切换实验，再看 c₃。",
+        "No new write. Switch trials and check c₃ before reading it."
+      ),
+      last,
+      tr(
+        "只沿 c₁ → c₂ → c₃，乘两个遗忘门。暂时不让门跟着变。",
+        "Follow c₁ → c₂ → c₃ alone. Multiply the two forget gates while holding them fixed."
+      ),
+      feedback
+        ? tr(
+            "c₁ 增加还会压低 f₂。两路相加，完整斜率翻成负值。",
+            "A larger c₁ also lowers f₂. Adding both paths makes the total slope negative."
+          )
+        : tr(
+            "门固定，经门的贡献为 0。换到“门有反馈”对照。",
+            "Fixed gates give no extra contribution. Compare with Feedback."
+          ),
+    ];
+    const compare = probe
+      ? tr("橙线标出 c₁ 改为 0.7 后的结果，c₃", "Orange marks start at c₁ = 0.7. Then c₃") +
+        (full && feedback ? " ≈ " : " = ") +
+        number(probe.steps[2].c) +
+        tr("。", ". ")
+      : "";
+    return note(title) + svg(w, 380, summary.join(". "), g) + readings(values) + note(compare + notes[k]);
+  }
   return {
     b19: {
       options: {
@@ -906,6 +1191,26 @@ function neuralLabs({ tr, fmt }) {
         1.05
       ),
       draw: memory,
+    },
+    b27a: {
+      options: {
+        ...seq(
+          11,
+          tr("实验", "Trial"),
+          [
+            [tr("正常读取", "Read"), "keep"],
+            [tr("压低输出", "Quiet"), "quiet"],
+            [tr("恰好抵消", "Cancel"), "cancel"],
+            [tr("反向覆盖", "Replace"), "replace"],
+            [tr("门有反馈", "Feedback"), "feedback"],
+          ],
+          "k",
+          0,
+          2.2
+        ),
+        stops: [3, 6, 9, 11],
+      },
+      draw: memoryCell,
     },
   };
 }

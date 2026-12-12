@@ -636,6 +636,91 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
+  // Vary one step along a fixed direction. The slider never compounds updates.
+  function stableStep(z,y,eta) {
+    function score(raw) {
+      const m=Math.max(...raw);
+      const shifted=raw.map(x=>x-m);
+      const den=shifted.reduce((s,x)=>s+Math.exp(x),0);
+      const p=shifted.map(x=>Math.exp(x)/den);
+      const loss=Math.log(den)-shifted.reduce((s,x,i)=>s+x*y[i],0);
+      return {p,loss};
+    }
+    const before=score(z), g=before.p.map((p,i)=>p-y[i]);
+    const next=z.map((x,i)=>x-eta*g[i]);
+    const after=score(next);
+    return {z,y,g,next,before,after};
+  }
+  const photoCases = [
+    [[2, 1, 0], [1, 0, 0], 0, 0.42],
+    [[0, 4, 1], [1, 0, 0], 0, 4.2],
+    [[2, 1, 0], [0.5, 0.25, 0.25], 1.03, 1.22],
+  ];
+  const b09a = {
+    options: {
+      label: "η", min: 0, max: 8, step: 0.1, initial: 1,
+      speed: 0.75, stops: [0, 1, 2, 3.7, 8],
+      choice: t("起点", "Case"),
+      choices: [
+        [t("猜对了", "Correct"), 0],
+        [t("高分猜错", "Confident error"), 1],
+        [t("四张同图", "Four labels"), 2],
+      ],
+    },
+    step: stableStep,
+    scenarios: photoCases,
+    draw(eta, mode, w) {
+      const [z, y, low, high] = photoCases[mode];
+      const {g, next, before, after} = stableStep(z, y, eta);
+      const pct = v => v < 0.00005 ? "&lt;0.01%" : f(100 * v, 2) + "%";
+      const colors = [T, V, O], xs = [14, 0.2*w, 0.39*w, 0.635*w, 0.88*w];
+      let out = ["", "z", "y", "p − y", "z′"].map(
+        (h,i) => txt(xs[i], 17, h, "middle", K, true)
+      ).join("");
+      z.forEach((v,i)=>{
+        const Y = 42 + i*26, id = "ABC"[i], c = colors[i];
+        if (i === 2) out += rect(0,Y-17,w,24,c,4,0.1);
+        out += [id, v, y[i], f(g[i]), f(next[i])].map(
+          (h,j) => txt(xs[j], Y, h, "middle", j === 0 || j === 4 ? c : K, j === 0 || j === 4)
+        ).join("");
+      });
+      out += line(4,110,w-4,110) +
+        txt(6,130,t("上条为原概率，下条为更新后", "Upper bar before, lower after"), "start", K, true);
+      const a = 26, len = w - 168;
+      before.p.forEach((p,i)=>{
+        const Y=153+i*34, c=colors[i], q=after.p[i];
+        out += txt(13,Y+4,"ABC"[i],"middle",c,true) +
+          rect(a,Y-9,len,7,G) + rect(a,Y-9,len*p,7,c,2,0.45) +
+          rect(a,Y+1,len,9,G) + rect(a,Y+1,len*q,9,c) +
+          txt(w-83,Y+4,pct(p),"end") + txt(w-66,Y+4,"→") +
+          txt(w-3,Y+4,pct(q),"end",c,true);
+      });
+      const X = e => 44 + (w-59)*e/8, Y = l => 354 - (l-low)*78/(high-low);
+      const loss = after.loss, x = X(eta);
+      out += txt(6,260,t("一步后的交叉熵", "Loss after one step"),"start",K,true) +
+        txt(w-5,260,"η = " + f(eta,1),"end",V,true);
+      for (const level of [low, high]) {
+        out += txt(36,Y(level)+4,f(level,2),"end") + line(44,Y(level),w-15,Y(level));
+      }
+      for (const e of [0,2,4,6,8]) out += txt(X(e),372,e);
+      out += line(44,Y(before.loss),w-15,Y(before.loss),O,1.6,"5 4") +
+        poly(range(81).map(i=>[X(i/10),Y(stableStep(z,y,i/10).after.loss)]),V) +
+        line(x,276,x,354,T,1.3,"3 3") + dot(x,Y(loss),T,5.5);
+      const message = mode === 0 ?
+        t("A 得分升高，B、C 得分降低。看 A 的概率逐渐逼近 1。", "A gains score while B and C lose it. Watch P(A) approach one.") :
+        mode === 1 ?
+          after.p[2] > before.p[2] ?
+            t("C 的分数降低，概率却上升。对照 B 的降幅。", "C lost score but gained probability. Compare B’s drop.") :
+            t("停在 η = 1，再看 η = 8 时 A 占了多少。", "Pause at η = 1, then check A’s share at η = 8.") :
+          loss > before.loss ?
+            t("实线超过虚线，步长太大使这四张图的平均损失升高。", "The line is above the dashes. Overshooting raised the mean loss.") :
+            t("A 的目标份额是 50%。找出曲线最低点，再把 η 移到 8。", "A’s target is 50%. Find the low point, then move η to 8.");
+      return svg(w,382,t("三类分数的同步更新和不同步长对应的损失","Three scores updated together and loss at each step size"),out) +
+        stats([t("原损失", "Initial"),f(before.loss,4)],
+          [t("新损失", "New loss"),f(loss,4)],
+          ["P′(C)",pct(after.p[2])]) + note(message);
+    },
+  };
   const b29 = {
     options: {
       label: t("查询位置", "Query"),
@@ -688,6 +773,6 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
-  return { b01, b01a, b02, b03, b04, b05, b05a, b06, b06a, b07, b09, b29 };
+  return { b01, b01a, b02, b03, b04, b05, b05a, b06, b06a, b07, b09, b09a, b29 };
 }
 if (typeof module !== "undefined") module.exports = introLabs;

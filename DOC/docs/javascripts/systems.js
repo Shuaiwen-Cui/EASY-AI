@@ -86,6 +86,242 @@ function systemsLabs({ tr, fmt }) {
     );
   }
 
+  // A teaching BPE over the three BMP characters 小, 猫, 追. Rows are separate
+  // chunks. A rule joins whole tokens, never a substring of an earlier merge.
+  function bpeMerge(parts, [left, right]) {
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i] === left && parts[i + 1] === right) {
+        out.push(left + right);
+        i++;
+      } else out.push(parts[i]);
+    }
+    return out;
+  }
+
+  function bpeRound(rows) {
+    const counts = new Map();
+    for (const { parts, copies } of rows) {
+      for (let i = 1; i < parts.length; i++) {
+        const pair = [parts[i - 1], parts[i]];
+        const key = pair.join(" + ");
+        if (!counts.has(key)) counts.set(key, { pair, key, count: 0 });
+        counts.get(key).count += copies;
+      }
+    }
+    const entries = [...counts.values()];
+    // Keep the first maximum in row order, then left to right within the row.
+    const best = entries.reduce((a, b) => (b.count > a.count ? b : a));
+    return { rows, entries, best };
+  }
+
+  function bpeExperiment(weights) {
+    const [a, c] = weights.split(",").map(Number);
+    const rounds = [
+      bpeRound(
+        ["小猫", "小猫追", "猫追"].map((word, i) => ({
+          parts: [...word],
+          copies: [a, 1, c][i],
+        }))
+      ),
+    ];
+    const test = "小猫追小猫";
+    const inputs = [[...test]];
+    const vocab = [...new Set(rounds[0].rows.flatMap((row) => row.parts))];
+    const rules = [];
+    for (let i = 0; i < 2; i++) {
+      const { rows, best } = rounds[i];
+      const rule = best.pair;
+      rules.push(rule);
+      vocab.push(rule.join(""));
+      rounds.push(bpeRound(rows.map(({ parts, copies }) => ({ parts: bpeMerge(parts, rule), copies }))));
+    }
+    for (const rule of rules) inputs.push(bpeMerge(inputs[inputs.length - 1], rule));
+    // A deliberately different tokenizer, using the very same five strings.
+    const longest = [];
+    const sorted = [...vocab].sort((u, v) => v.length - u.length);
+    for (let i = 0; i < test.length; ) {
+      const part = sorted.find((token) => test.startsWith(token, i));
+      longest.push(part);
+      i += part.length;
+    }
+    return { rounds, rules, inputs, longest, initialSize: vocab.length - rules.length };
+  }
+
+  function bpe(k, weights, w) {
+    const { rounds, rules, inputs, longest, initialSize } = bpeExperiment(weights);
+    const learned = Math.min(2, Math.floor(k / 2));
+    const applied = Math.max(0, k - 5);
+    const { rows, entries, best } = rounds[learned];
+    const input = inputs[applied];
+    const colors = [purple, teal];
+    const pending = k === 1 || k === 3;
+    const total = rows.reduce((sum, row) => sum + row.copies * row.parts.length, 0);
+    const phase = tr(
+      ["选第 1 对", "重新计数", "选第 2 对", "训练完成"],
+      ["Pick pair 1", "Recount", "Pick pair 2", "Training done"]
+    )[Math.min(k, 4) - 1];
+    let g =
+      text(9, 17, phase, ink, "start", true) +
+      text(w - 9, 17, tr(`训练集 · ${total} 词元`, `Train · ${total} tokens`), ink, "end");
+
+    // Width tracks character spans. In a merged tile the internal boundary disappears.
+    function strip(parts, y, start, dx, offset, focus, joined) {
+      let cursor = offset;
+      for (const part of parts) {
+        const x = start + cursor * dx;
+        const size = part.length * dx;
+        const rank = rules.findIndex((rule) => rule.join("") === part);
+        const color = rank < 0 ? ink : colors[rank];
+        const strong = part === joined;
+        g += rect(x + 2, y, size - 4, 24, rank < 0 ? grid : color, rank < 0 ? 0.8 : strong ? 0.24 : 0.12, 5);
+        g += text(x + size / 2, y + 16, part, ink, "middle", strong);
+        cursor += part.length;
+      }
+      if (focus == null) return;
+      const [left, right] = rules[focus];
+      let i = offset;
+      parts.forEach((part, j) => {
+        if (part === left && parts[j + 1] === right) {
+          const x = start + i * dx,
+            end = x + (left.length + right.length) * dx;
+          const color = colors[focus];
+          g +=
+            line(x + 4, y + 26, end - 4, y + 26, color, false, 2.4) +
+            dot(x + 4, y + 26, 2.2, color) +
+            dot(end - 4, y + 26, 2.2, color);
+        }
+        i += part.length;
+      });
+    }
+
+    rows.forEach(({ parts, copies }, j) => {
+      const y = 25 + j * 31;
+      g += text(10, y + 16, "ABC"[j] + " × " + copies, ink, "start", true);
+      strip(
+        parts,
+        y,
+        57,
+        (w - 64) / 3,
+        j === 2 ? 1 : 0,
+        pending ? learned : null,
+        k === 2 || k === 4 ? rules[learned - 1].join("") : ""
+      );
+    });
+
+    g +=
+      text(9, 133, tr("当前相邻对", "Adjacent pair"), ink, "start", true) +
+      text(w - 9, 133, tr("次数", "Count"), ink, "end", true);
+    entries.forEach((entry, j) => {
+      const y = 141 + j * 23,
+        width = w - 117;
+      const active = pending && entry === best;
+      const color = active ? colors[learned] : ink;
+      g +=
+        text(10, y + 13, entry.key, color, "start", active) +
+        rect(81, y + 2, width, 12, grid) +
+        rect(81, y + 2, (width * entry.count) / 4, 12, color, active ? 0.92 : 0.43) +
+        text(w - 11, y + 13, entry.count, color, "end", active);
+    });
+    if (learned === 2) g += text(w / 2, 178, tr("训练上限 · 2 轮", "Training stops after 2 rounds."));
+    for (let i = 0; i < 2; i++) {
+      const span = (w - 38) / 2,
+        x = i === 0 ? 8 : w - 8 - span;
+      const show = i < learned || (i === learned && pending);
+      const focus = k <= 4 ? Math.floor((k - 1) / 2) === i : (k === 7 ? 1 : 0) === i;
+      const color = show ? colors[i] : ink;
+      g +=
+        rect(x, 190, span, 29, show ? color : grid, show ? (focus ? 0.2 : 0.09) : 0.65, 6) +
+        text(x + span / 2, 209, `${i + 1} · ${show ? rules[i].join(" + ") : "…"}`, ink, "middle", show);
+      if (focus) g += line(x + 6, 219, x + span - 6, 219, color, false, 2.4);
+    }
+    g += text(w / 2, 209, "→", ink, "middle", true) + line(8, 230, w - 8, 230);
+    g +=
+      text(9, 249, tr("新句", "New text"), ink, "start", true) +
+      text(w - 9, 249, tr(`已用 ${applied}/2 条`, `Applied ${applied}/2`), ink, "end");
+    const dx = (w - 14) / 5;
+    strip(input, 257, 7, dx, 0, k === 5 ? 0 : k === 6 ? 1 : null, applied ? rules[applied - 1].join("") : "");
+    g +=
+      text(9, 304, tr("最长优先", "Longest first"), ink, "start", true) +
+      text(w - 9, 304, tr("从左到右", "Left to right"), ink, "end");
+    if (learned === 2) strip(longest, 312, 7, dx, 0, null, "");
+    else
+      g +=
+        rect(9, 312, w - 18, 24, grid, 0.6, 5) +
+        text(w / 2, 328, tr("等词表建好再比较", "Wait for the full vocabulary"));
+    // A dot under each first boundary lets readers compare the two splits.
+    if (k === 7) {
+      g += dot(7 + dx * input[0].length, 286, 3.4, amber);
+      g += dot(7 + dx * longest[0].length, 341, 3.4, amber);
+    }
+    const first = rules[0].join(""),
+      second = rules[1].join("");
+    const tied = rounds[0].entries.every((e) => e.count === rounds[0].best.count);
+    const inTest = inputs[0].filter(
+      (part, i) => part === rules[0][0] && inputs[0][i + 1] === rules[0][1]
+    ).length;
+    const notes = [
+      tied
+        ? tr(
+            "两对各出现 3 次。按本例约定，先看到 A 行的“小 + 猫”，它先合并。",
+            "Both pairs occur 3 times. Our tie rule picks 小 + 猫 because row A comes first."
+          )
+        : tr(
+            `紫线连接第 1 轮胜出的相邻对。每行要按左边的份数计数，合计 ${rounds[0].best.count} 次。`,
+            `Purple joins the winning pair. Count every copy of each row to get ${rounds[0].best.count} matches.`
+          ),
+      tr(
+        `B 行的“猫”已并入“${first}”。原来的另一对少了 1 次，现在只剩 ${rounds[1].best.count} 次。`,
+        `Row B now contains ${first}. Its 猫 cannot enter the other pair, so that count falls by one to ${rounds[1].best.count}.`
+      ),
+      tr(
+        `青线标出第 2 轮胜出的“${second}”。B 行的新组合只出现 1 次。`,
+        `Teal marks the second winner, ${second}. The new pair in row B occurs only once.`
+      ),
+      tr(
+        `保留 3 个单字，再加入“${first}”和“${second}”。下方用这 5 项从左取最长，供稍后比较。`,
+        `Keep the 3 characters and add ${first} and ${second}. The bottom row takes the longest match from the left using these 5 entries.`
+      ),
+      tr(
+        `换到新句。先找规则 1 的“${first}”，共 ${inTest} 处。无需在新句上重新排规则。`,
+        `Read the new text using rule 1 first. It matches ${first} at ${inTest} ${inTest === 1 ? "site" : "sites"}. Keep the learned order.`
+      ),
+      inputs[1].length === inputs[2].length
+        ? tr(
+            "两处“小猫”已合并。第 2 条需要独立的“猫”和“追”，找不到就跳过。",
+            "Both copies of 小猫 have merged. Rule 2 needs separate 猫 and 追 tokens. There is no match."
+          )
+        : tr(
+            "紫色词元已合并。青线只连着句尾的一处“小 + 猫”。",
+            "The purple merge is complete. Only the final 小 + 猫 remains on the teal line."
+          ),
+      input.join("|") === longest.join("|")
+        ? tr(
+            "橙点对齐，这次两种切法相同。保持第 7 步，换成 2 · 3 比较边界。",
+            "The orange dots line up. The splits agree. Stay on step 7 and switch to 2 · 3 to compare."
+          )
+        : tr(
+            "两行各有 3 个词元。橙点标出第一道分界，上面在“小”后，下面在“小猫”后。",
+            "Both give 3 tokens. Orange dots mark the first boundary, after 小 above and 小猫 below."
+          ),
+    ];
+    const label = [
+      phase,
+      ...rows.map(({ parts, copies }, j) => "ABC"[j] + " × " + copies + " · " + parts.join(" / ")),
+      ...entries.map((e) => e.key + " × " + e.count),
+      ...rules
+        .slice(0, learned + Number(pending))
+        .map((rule, i) => tr("规则 ", "Rule ") + (i + 1) + " · " + rule.join(" + ")),
+      tr("新句 ", "New text ") + input.join(" / "),
+      ...(learned === 2 ? [tr("最长优先 ", "Longest first ") + longest.join(" / ")] : []),
+    ].join(". ");
+    return plot(w, 346, label, '<g style="font-size:13px">' + g + "</g>", notes[k - 1], [
+      [tr("训练词元数", "Train tokens"), total],
+      [tr("词表大小", "Vocabulary"), initialSize + learned],
+      [tr("新句词元数", "Text tokens"), input.length],
+    ]);
+  }
+
   function sample(t, u, w) {
     const names = tr(["球", "鱼", "光"], ["ball", "fish", "light"]),
       colors = [purple, teal, amber];
@@ -628,6 +864,19 @@ function systemsLabs({ tr, fmt }) {
         ],
       },
       draw: tokens,
+    },
+    b28a: {
+      options: {
+        ...steps(1, 7, 3.35),
+        label: index,
+        choice: tr("份数 A · C", "Copies A · C"),
+        choices: [
+          ["2 · 3", "2,3"],
+          ["2 · 2", "2,2"],
+          ["3 · 2", "3,2"],
+        ],
+      },
+      draw: bpe,
     },
     b30: {
       options: {

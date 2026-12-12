@@ -15,7 +15,7 @@ function readings(...args) {
 test("systems diagrams have finite geometry throughout the controls in both languages", () => {
   for (const tr of [(zh) => zh, (_, en) => en]) {
     const labs = systemsLabs({ tr, fmt });
-    assert.equal(Object.keys(labs).length, 9);
+    assert.equal(Object.keys(labs).length, 10);
     for (const { options: o, draw } of Object.values(labs)) {
       for (const [, c] of o.choices) {
         const steps = Math.round((o.max - o.min) / o.step);

@@ -746,6 +746,195 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
+  // One E frame and one M frame share the same frozen weights. The trace is
+  // rebuilt from the initial centers so seeking and frame links are exact.
+  const emBalls = [-1, 0, 1];
+  function emExperiment(frame, mode = 0) {
+    const sigma = mode >= 2 ? 0.5 : 1;
+    const density = (x, m) =>
+      (0.5 * Math.exp(-0.5 * ((x - m) / sigma) ** 2)) / (sigma * Math.sqrt(2 * Math.PI));
+    const mixture = (x, centers) => density(x, centers[0]) + density(x, centers[1]);
+    const likelihood = (centers) => sum(emBalls.map((x) => Math.log(mixture(x, centers))));
+    let centers = mode === 3 ? [0, 0] : [-1, 1];
+    const round = Math.ceil(frame / 2);
+    const update = frame % 2 === 0;
+    for (let i = 1; i <= round; i++) {
+      const before = centers;
+      const hard = mode === 1 && i > 1;
+      const shares = emBalls.map((x) => density(x, before[1]) / mixture(x, before));
+      // Compare the two heights directly. Break a tie at zero towards the left.
+      const weights = hard
+        ? emBalls.map((x) => Number(density(x, before[1]) > density(x, before[0])))
+        : shares;
+      const left = hard
+        ? weights.map((w) => 1 - w)
+        : emBalls.map((x) => density(x, before[0]) / mixture(x, before));
+      // Add the two outer masses first on both sides. This keeps the symmetric
+      // case exactly tied at zero under floating-point arithmetic.
+      const average = (w) => sum(emBalls.map((x, k) => x * w[k])) / (w[0] + w[2] + w[1]);
+      const next = [average(left), average(weights)];
+      if (i < round || update) centers = next;
+      if (i === round)
+        return {
+          round,
+          update,
+          hard,
+          sigma,
+          before,
+          centers,
+          next,
+          shares,
+          weights,
+          previous: likelihood(before),
+          logL: likelihood(centers),
+          density: (x) => mixture(x, centers),
+          priorDensity: (x) => mixture(x, before),
+        };
+    }
+  }
+
+  const b17a = {
+    options: {
+      ...step(tr("步骤", "Step"), 1, 7, 1, 3.2),
+      choice: tr("方案", "Run"),
+      choices: [
+        ["EM · σ = 1", 0],
+        [tr("第 2 轮起硬分组", "Hard from round 2"), 1],
+        [tr("σ = 0.5 · 分开", "σ = 0.5 · apart"), 2],
+        [tr("σ = 0.5 · 重合", "σ = 0.5 · tied"), 3],
+      ],
+    },
+    experiment: emExperiment,
+    draw(frame, mode) {
+      const m = emExperiment(frame, mode);
+      const { round, update, hard, weights, centers } = m;
+      const format = (x) => fmt(x, 4);
+      const term = emBalls.map((x, i) => x * weights[i]);
+      const W = weights[0] + weights[2] + weights[1],
+        S = sum(term);
+      const state = update ? "M" : hard ? tr("硬分组", "Hard") : "E";
+      const phase = tr("第 " + round + " 轮 · ", "Round " + round + " · ") + state;
+      const font = '<g style="font-size:15.5px">';
+      const alt = (title, body, description) =>
+        panel(title, body, 218).replace(
+          'aria-label="' + title + '"',
+          'aria-label="' + title + ". " + description + '"',
+        );
+      let shares =
+        font +
+        label(16, 21, "x") +
+        label(93, 21, tr("左 | 右", "L | R")) +
+        label(190, 21, "w") +
+        label(260, 21, "wx");
+      for (const i of seq(3)) {
+        const y = 48 + i * 36,
+          split = 35 + 116 * (1 - weights[i]);
+        // Use a true zero-width segment for a zero weight. The labels retain
+        // fractions of a pixel for very confident but still soft memberships.
+        shares +=
+          label(16, y + 5, ["−1", "0", "1"][i]) +
+          box(35, y - 8, split - 35, 16, purple) +
+          box(split, y - 8, 151 - split, 16, teal) +
+          label(190, y + 5, format(weights[i])) +
+          label(260, y + 5, format(term[i]));
+      }
+      shares +=
+        line(8, 144, 292, 144, grid, 1.6) +
+        label(93, 166, tr("合计", "Total")) +
+        label(190, 166, format(W)) +
+        label(260, 166, format(S)) +
+        box(7, 180, 286, 33, teal, 0.08) +
+        label(
+          150,
+          202,
+          update
+            ? "μR = " + format(centers[1])
+            : "μR ← " + format(S) + " ÷ " + format(W),
+        ) +
+        "</g>";
+      const shareAlt =
+        tr("落点 −1、0、1 的右组权重 ", "Right weights at −1, 0 and 1 are ") +
+        weights.map(format).join(", ") +
+        tr("。权重之和 ", ". Sum ") +
+        format(W) +
+        tr("，乘积之和 ", ", weighted sum ") +
+        format(S);
+      // The line shows the sum of the two component densities, never a class
+      // probability. A common 0–0.8 scale keeps all four settings comparable.
+      const X = (x) => 157 + 59 * x,
+        Y = (v) => 148 - 155 * v;
+      const curve = (f) =>
+        seq(121).map((j) => {
+          const x = (j - 60) / 30;
+          return [X(x), Y(f(x))];
+        });
+      let graph = font;
+      for (const v of [0, 0.4, 0.8]) {
+        graph += line(X(-2), Y(v), X(2), Y(v), grid, 1.2) + label(32, Y(v) + 5, String(v), "end");
+      }
+      if (update)
+        graph += '<g opacity=".62" stroke-dasharray="4 4">' + path(curve(m.priorDensity), ink, 1.6) + "</g>";
+      graph += path(curve(m.density), amber, 2.7);
+      graph += label(19, 175, "x") + label(7, 204, "p(x)", "start");
+      emBalls.forEach((x, i) => {
+        const d = m.density(x);
+        graph +=
+          line(X(x), Y(0), X(x), Y(d), amber, 1.4, true) +
+          dot(X(x), Y(d), amber, 4.5) +
+          label(X(x), 175, ["−1", "0", "1"][i]) +
+          label(X(x), 204, fmt(d));
+      });
+      graph +=
+        dot(X(centers[0]), 148, bg, 7, purple) + box(X(centers[1]) - 4.8, 143.2, 9.6, 9.6, teal) + "</g>";
+      const curveAlt =
+        tr("落点 −1、0、1 处的密度 ", "Densities at −1, 0 and 1 are ") +
+        emBalls.map((x) => fmt(m.density(x))).join(", ");
+      let note;
+      if (hard)
+        note = update
+          ? tr("按硬分组更新。原先的对数似然为 ", "Update from hard labels. Previous log likelihood ") +
+            format(m.previous) +
+            tr("。比较新值。", ". Compare it with the new value.")
+          : tr(
+              "硬分组。票只给更近的一组，距离相同就给左组。",
+              "Hard assignment. The nearer group gets the entire vote. Ties go left.",
+            );
+      else if (mode === 3)
+        note = update
+          ? tr(
+              "两组用相同的权重求均值，都得到 0。两条总密度曲线重合。",
+              "Both groups use the same weights and get mean 0. The density curves coincide.",
+            )
+          : tr(
+              "两个中心重合。每个落点右组都分到一半。",
+              "Both centers coincide. Every landing gives the right group half.",
+            );
+      else if (update)
+        note = tr(
+          "M 步沿用刚才的份额，移动两个中心。灰色虚线为移动前的总密度。",
+          "M keeps the last weights and moves both centers. Gray dashes show the previous density.",
+        );
+      else
+        note =
+          round === 1
+            ? tr(
+                "E 步先固定中心。青色长度是右组的份额 w，最后一列是 w 乘以落点。",
+                "E holds the centers fixed. Teal gives the right share w. The last column multiplies w by the landing position.",
+              )
+            : tr(
+                "E 步重新分配份额。中心没动，总密度和对数似然也没变。",
+                "E recomputes the shares. With centers fixed, the density and log likelihood stay unchanged.",
+              );
+      return pair(
+        alt(phase + tr(" · 右组权重", " · Right weights"), shares, shareAlt),
+        alt(tr("总密度 · ", "Density · ") + "σ = " + m.sigma, graph, curveAlt),
+        note,
+        [tr("○ 左中心", "○ Left"), format(centers[0])],
+        [tr("■ 右中心", "■ Right"), format(centers[1])],
+        [tr("对数似然", "Log L"), format(m.logL)],
+      );
+    },
+  };
   const b18 = {
     options: { ...slide("θ", 0, 180, 0, 1, 22, [0, 45, 90, 135]), display: (x) => x + "°" },
     draw(angle) {
@@ -797,6 +986,6 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
-  return { b11, b12, b13, b13a, b14, b15, b16, b17, b18 };
+  return { b11, b12, b13, b13a, b14, b15, b16, b17, b17a, b18 };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;
