@@ -2,9 +2,6 @@
 
 import re
 
-# Each independent animation ships only on pages containing its own markup.
-INTERACTIVES = ("forecast", "conformal", "lora", "streaming")
-
 STOPS = (
     ("intuition", "看图找规律", "Explore"),
     ("derive", "动手推导", "Derive"),
@@ -22,13 +19,19 @@ def lesson_bundle(number):
     return "systems"
 
 
-def page_assets(html):
+def page_assets(html, extra):
     """Return the ordered CSS and JS dependencies of an already rendered article."""
     styles, scripts = [], []
     demos = re.findall(r'data-ai-demo="([a-z0-9]+)"', html)
     reading = "data-reading" in html
+    components = {
+        key: dependency for key, dependency in extra["course_components"].items()
+        if re.search(rf'\bdata-{re.escape(key)}(?=[\s=>])', html)
+    }
     if "arithmatex" in html:
         scripts.append("mathjax")
+        if extra.get("math_bundle"):
+            scripts.append(extra["math_bundle"])
     if reading:
         styles.append("atlas")
     if "study-" in html:
@@ -36,7 +39,7 @@ def page_assets(html):
     if demos or 'class="ai-quiz"' in html:
         styles.append("labs")
         scripts.append("questions")
-    if demos or reading or "data-forecast" in html:
+    if demos or reading or "models" in components.values():
         scripts.append("models")
     if demos:
         if "activation" in demos:
@@ -51,10 +54,8 @@ def page_assets(html):
         scripts.append("labs")
     if reading:
         scripts.append("reading")
-    for key in INTERACTIVES:
-        if re.search(rf'\bdata-{key}(?=[\s=>])', html):
-            styles.append(key)
-            scripts.append(key)
+    styles.extend(components)
+    scripts.extend(components)
     return styles, scripts
 
 
@@ -73,8 +74,8 @@ def on_page_content(html, *, config, **kwargs):
     return html.replace(marker, rail + marker, 1)
 
 
-def on_page_context(context, *, page, **kwargs):
-    styles, scripts = page_assets(page.content or "")
+def on_page_context(context, *, page, config, **kwargs):
+    styles, scripts = page_assets(page.content or "", config["extra"])
     context["lesson_styles"] = [f"stylesheets/{name}.css" for name in styles]
     context["lesson_scripts"] = [f"javascripts/{name}.js" for name in scripts]
     return context

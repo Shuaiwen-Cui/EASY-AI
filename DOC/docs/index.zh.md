@@ -292,7 +292,7 @@ title: EASY-AI · 用动画理解人工智能
 <div class="atlas-routes" markdown>
 
 **模型还在犯错，参数为什么不动了？**<br>
-[比较误差](EXPERIMENTS/two-lines.md) → [寻找下降方向](MACHINE_LEARNING/descent.md) → [看激活函数的斜率](DEEP_LEARNING/index.md) → [追踪反向传播](DEEP_LEARNING/backprop.md)
+[比较误差](EXPERIMENTS/two-lines.md) → [寻找下降方向](MACHINE_LEARNING/descent.md) → [看激活函数的斜率](DEEP_LEARNING/index.md) → [追踪反向传播](DEEP_LEARNING/backprop.md) → [八种激活函数图鉴](TOPICS/activations.md)
 
 **为什么一个字接着一个字，就能写成一句话？**<br>
 [向量的方向](FOUNDATIONS/index.md) → [文字变成向量](BASICS/28.md) → [哪些词彼此可见](LLM/index.md) → [从概率里选下一个词](BASICS/30.md)

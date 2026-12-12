@@ -63,7 +63,7 @@ class Page(HTMLParser):
         if tag == "div":
             for name, value in attrs:
                 if name in ("data-ai-demo", "data-reading", "data-forecast", "data-conformal",
-                            "data-streaming", "data-lora"):
+                            "data-streaming", "data-lora", "data-gallery"):
                     self.demos.append((name, value))
         if "ai-quiz" in classes:
             self.quizzes.append([])

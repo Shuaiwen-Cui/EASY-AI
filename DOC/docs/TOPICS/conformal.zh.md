@@ -64,12 +64,14 @@ $$
 
 ### 用十次枚举，找出少算一位的代价
 
-不用模拟成千上万次。以下代码穷举十种可能。把最后的同分改回 8，最后一个断言就会失败。
+不用模拟成千上万次。以下代码穷举十种可能。`target` 用 1 到 100 的整数表示百分数，80% 就填 80。目标若填 0，算出的排名也是 0，直接取第 `k-1` 项会让 Python 用负下标读到最后的无穷大。这里在取值前先排除这种输入。
 
 ```python
 from math import inf
 
 def radius(scores, target):
+    if type(target) is not int or not 1 <= target <= 100:
+        raise ValueError("Use an integer percentage from 1 to 100")
     k = ((len(scores) + 1) * target + 99) // 100
     return (sorted(scores) + [inf])[k - 1]
 
@@ -85,13 +87,24 @@ def covered(cards, target, naive=False):
     return hits
 
 scores = list(range(10))
-assert radius(scores[:8] + [9], 80) == 7
-assert radius(scores[:8] + [9], 95) == inf
-assert covered(scores, 75) == 8
-assert covered(scores, 75, naive=True) == 7
+known = scores[:8] + [9]
+assert radius(known, 1) == 0
+assert radius(known, 80) == 7
+assert radius(known, 90) == 9
+assert radius(known, 91) == radius(known, 100) == inf
+corrected = covered(scores, 75)
+naive = covered(scores, 75, naive=True)
+print("75%", corrected, naive)
+assert (corrected, naive) == (8, 7)
+
+before = covered(scores, 80)
 scores[8] = 7
-assert covered(scores, 80) == 9
+after = covered(scores, 80)
+print("80%", before, after)
+assert (before, after) == (8, 9)
 ```
+
+第一行 `75% 8 7` 比较修正排名和直接取百分位的覆盖次数。第二行 `80% 8 9` 比较无同分和两个 7 的情况。把 `scores[8] = 7` 改回 8，第二行的两个数字就都变成 8，最后一个断言会提醒你，同分带来的那一次额外覆盖消失了。
 
 ### 整体有八成，为什么周末可能一次都猜不中？
 
@@ -153,7 +166,7 @@ $$
 
 ### 自己改一次假期
 
-这段 Python 用整数百分点更新，先预测再把当天误差放进窗口。返回值依次是三种方法盖住的天数和自适应区间无上限的天数。把第二组的增量从 8 改为 0，看看哪几个数字会驳倒原先的预期。
+这段 Python 用整数百分点更新，先预测再把当天误差放进窗口。输出的四个数依次是固定、滚动、自适应三种方法盖住的天数和自适应区间无上限的天数。
 
 ```python
 from math import inf
@@ -176,9 +189,15 @@ def replay(extra):
     assert a == 20 + 2 * 20 - 10 * (20 - adaptive)
     return fixed, rolling, adaptive, unbounded
 
-assert replay(0) == (16, 16, 16, 0)
-assert replay(8) == (8, 13, 15, 5)
+repeat = replay(0)
+holiday = replay(8)
+print("repeat", repeat)
+print("holiday", holiday)
+assert repeat == (16, 16, 16, 0)
+assert holiday == (8, 13, 15, 5)
 ```
+
+对照图中第 20 天的读数。原样重复时应看到 `(16, 16, 16, 0)`，放假时是 `(8, 13, 15, 5)`。试着在末尾另加一行 `print(replay(4))`，看看每天只多读四页时，哪种方法的结果变化最大。
 
 ### 如果我最关心周末呢？
 

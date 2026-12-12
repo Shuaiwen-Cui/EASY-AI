@@ -55,4 +55,20 @@ Review　[29 · Attention](../LLM/index.md)
 
 </div>
 
+<div class="study-topic" markdown>
+
+![](../static/images/topics/activations.svg)
+
+<span class="study-label">04　Activations · Sparsity</span>
+
+## [Eight activations, one batch of numbers](activations.md) { #activations }
+
+Follow one probe from input to output. Why might the same 128 zeros have very different implications for computation?
+
+[Explore →](activations.md#intuition) [What happens at zero?](activations.md#derive) [Can we drop tiny outputs?](activations.md#research)
+
+Review　[20 · Activations](../DEEP_LEARNING/index.md)
+
+</div>
+
 New to models? Begin with [five dots and a sixth prediction](../BASICS/first-model.md) or use the [learning map](../index.md#map).

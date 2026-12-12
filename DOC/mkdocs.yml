@@ -86,6 +86,7 @@ plugins:
             Prediction intervals: 预测区间
             Low-rank adaptation: LoRA 低秩微调
             Blockwise attention: 分块注意力
+            Activation atlas: 激活函数图鉴
             "B01 · Data and tasks": "B01 · 数据与任务"
             "01 · Problem definition": "01 · 任务定义"
             "02 · Tensors and broadcasting": "02 · 张量与广播"
@@ -137,6 +138,13 @@ plugins:
 
 extra:
   generator: false
+  # A component only loads on pages with its corresponding data-* marker.
+  course_components:
+    forecast: models
+    conformal: standalone
+    lora: standalone
+    streaming: standalone
+    gallery: models
 
 extra_css:
   - stylesheets/easy-ai.css
@@ -230,3 +238,4 @@ nav:
       - Prediction intervals: TOPICS/conformal.md
       - Low-rank adaptation: TOPICS/lora.md
       - Blockwise attention: TOPICS/attention.md
+      - Activation atlas: TOPICS/activations.md

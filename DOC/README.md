@@ -40,7 +40,7 @@
 
 参考[序章](docs/BASICS/first-model.zh.md)的三个二级标题，保留同名锚点 `#intuition`、`#derive` 和 `#research`。[构建钩子](course.py)会自动加入页内跳转。让同一算例从直觉延续到推导，再用一个能复现的小对照说明原论文结论的适用范围。注明数据来自演示还是论文，直接链接原文对应章节。
 
-独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [course.py](course.py) 的 `INTERACTIVES`，添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供三个入口，相关基础讲末尾也应给出一条具体的追问。
+独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供三个入口，相关基础讲末尾也应给出一条具体的追问。修改 Python 构建钩子后需重启本地预览。
 
 ## 检查构建
 
@@ -49,7 +49,10 @@
 ```bash
 python -m mkdocs build --strict --config-file DOC/mkdocs.yml
 python DOC/tests/check_site.py
+python -I -B DOC/tests/check_examples.py --stdlib-only
 ```
+
+在已安装 NumPy 和 PyTorch 的环境中，去掉 `--stdlib-only` 可验证全部中英文 Python 示例。脚本会先比对两版源码和 [reviewed.json](tests/reviewed.json) 的 SHA-256，再检查断言和输出。新增或改写代码时先检查其行为、用另一种方法核对结果，再更新摘要和预期输出。只在受信任的仓库中运行示例。
 
 若修改了动画计算，在装有 Node.js 的环境中运行 `node --test DOC/tests/*.test.cjs`。再打开中英文页面检查自动播放、暂停、跳到关键帧、选择答案和重新播放。用正文手算值对照图表和 Python 输出。
 

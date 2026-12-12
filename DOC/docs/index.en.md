@@ -292,7 +292,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 <div class="atlas-routes" markdown>
 
 **Why can a weight stay still while a model keeps making mistakes?**<br>
-[Compare losses](EXPERIMENTS/two-lines.md) → [Find a downhill step](MACHINE_LEARNING/descent.md) → [Check the slope](DEEP_LEARNING/index.md) → [Trace a gradient](DEEP_LEARNING/backprop.md)
+[Compare losses](EXPERIMENTS/two-lines.md) → [Find a downhill step](MACHINE_LEARNING/descent.md) → [Check the slope](DEEP_LEARNING/index.md) → [Trace a gradient](DEEP_LEARNING/backprop.md) → [Compare eight activations](TOPICS/activations.md)
 
 **How can choosing one token at a time produce a sentence?**<br>
 [Compare vectors](FOUNDATIONS/index.md) → [Represent text](BASICS/28.md) → [Limit what a token sees](LLM/index.md) → [Sample the next token](BASICS/30.md)

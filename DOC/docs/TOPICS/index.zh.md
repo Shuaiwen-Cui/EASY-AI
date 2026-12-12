@@ -55,4 +55,20 @@ hide:
 
 </div>
 
+<div class="study-topic" markdown>
+
+![](../static/images/topics/activations.svg)
+
+<span class="study-label">04　激活函数 · 稀疏性</span>
+
+## [八种激活函数，怎样改变同一批数？](activations.md) { #activations }
+
+沿着一枚探针，从输入走到输出。看同样的 128 个零，为什么对计算量的影响可能完全不同。
+
+[看动画 →](activations.md#intuition) [零点有没有导数？](activations.md#derive) [小输出可以删吗？](activations.md#research)
+
+回顾基础　[20 · 激活函数](../DEEP_LEARNING/index.md)
+
+</div>
+
 第一次接触模型？先从[五个点和第六次预测](../BASICS/first-model.md)开始，或回到[首页学习地图](../index.md#map)。

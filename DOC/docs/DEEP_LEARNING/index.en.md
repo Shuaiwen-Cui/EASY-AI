@@ -66,6 +66,8 @@ We pair 128 fixed normal draws with their negatives, rescale to a population sta
 !!! question "Does one zero ReLU output imply a dead neuron?"
     A negative input gives zero even if other examples activate the unit. Track the same neuron across batches and training steps, checking both activations and parameter gradients. These histograms cover only one batch.
 
+**Compare side by side**　[Send the same 256 inputs through eight activations](../TOPICS/activations.md) and check what ReLU², GELU and SwiGLU do to the outputs.
+
 ## 4. Check the arithmetic independently
 
 Move the input by $h$ on either side and divide the output difference by $2h$. This central difference should approximate the tangent slope at this smooth point.

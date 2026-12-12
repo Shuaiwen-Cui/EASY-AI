@@ -76,8 +76,9 @@ const EasyAI = (() => {
     return z.map((x) => x / scale);
   }
   const base = sample();
+  const inputBatch = (mu = 0) => base.map((z) => z + mu);
   function distribution(mu) {
-    const inputs = base.map((z) => z + mu);
+    const inputs = inputBatch(mu);
     const groups = activations.map(([name, f, df]) => {
       const ys = inputs.map(f);
       const bins = Array(56).fill(0);
@@ -127,6 +128,7 @@ const EasyAI = (() => {
     regression,
     descent,
     classification,
+    inputBatch,
     distribution,
     chain,
     attention,

@@ -64,12 +64,14 @@ The extra person in the denominator is the new reader. Set the target to **75%**
 
 ### Count the cost of skipping the extra position
 
-Ten draws are enough to check every possibility. Change the tied score back to 8 and the final assertion will fail.
+Ten draws are enough to check every possibility. Enter `target` as an integer percentage from 1 to 100, so 80% becomes 80. Entering zero would give rank zero and Python would read index `k-1` as the last item, infinity. The code rejects this input before indexing.
 
 ```python
 from math import inf
 
 def radius(scores, target):
+    if type(target) is not int or not 1 <= target <= 100:
+        raise ValueError("Use an integer percentage from 1 to 100")
     k = ((len(scores) + 1) * target + 99) // 100
     return (sorted(scores) + [inf])[k - 1]
 
@@ -85,13 +87,24 @@ def covered(cards, target, naive=False):
     return hits
 
 scores = list(range(10))
-assert radius(scores[:8] + [9], 80) == 7
-assert radius(scores[:8] + [9], 95) == inf
-assert covered(scores, 75) == 8
-assert covered(scores, 75, naive=True) == 7
+known = scores[:8] + [9]
+assert radius(known, 1) == 0
+assert radius(known, 80) == 7
+assert radius(known, 90) == 9
+assert radius(known, 91) == radius(known, 100) == inf
+corrected = covered(scores, 75)
+naive = covered(scores, 75, naive=True)
+print("75%", corrected, naive)
+assert (corrected, naive) == (8, 7)
+
+before = covered(scores, 80)
 scores[8] = 7
-assert covered(scores, 80) == 9
+after = covered(scores, 80)
+print("80%", before, after)
+assert (before, after) == (8, 9)
 ```
+
+The first line, `75% 8 7`, counts successes with the corrected and ordinary ranks. The second, `80% 8 9`, compares distinct scores with the two 7s. Change `scores[8] = 7` back to 8. The second line will show two 8s and the last assertion will flag the loss of that extra success.
 
 ### How could we get 80% overall and miss every weekend?
 
@@ -153,7 +166,7 @@ This is the feedback principle of [Gibbs and Candès, Adaptive Conformal Inferen
 
 ### Change the holiday
 
-This Python example updates in integer percentage points. It predicts before adding today's error to the window. The return values count days covered by each method, then days with unbounded adaptive intervals. Change the extra eight pages in the second check to zero. Which numbers contradict the original expectation?
+This Python example updates in integer percentage points. It predicts before adding today's error to the window. The four numbers count days covered by the fixed, rolling and adaptive methods, then days with unbounded adaptive intervals.
 
 ```python
 from math import inf
@@ -176,9 +189,15 @@ def replay(extra):
     assert a == 20 + 2 * 20 - 10 * (20 - adaptive)
     return fixed, rolling, adaptive, unbounded
 
-assert replay(0) == (16, 16, 16, 0)
-assert replay(8) == (8, 13, 15, 5)
+repeat = replay(0)
+holiday = replay(8)
+print("repeat", repeat)
+print("holiday", holiday)
+assert repeat == (16, 16, 16, 0)
+assert holiday == (8, 13, 15, 5)
 ```
+
+Compare the results with the display on day 20. A repeat gives `(16, 16, 16, 0)` and the holiday gives `(8, 13, 15, 5)`. Add `print(replay(4))` at the end. Which method changes most when you read just four extra pages a day?
 
 ### What if weekends matter most?
 
