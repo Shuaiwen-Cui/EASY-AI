@@ -21,6 +21,8 @@ hide:
 
 **长序列与生成** [旋转位置编码](#rope) [选择性状态空间模型](#ssm) [约束解码](#constrained) [推测解码](#speculative)
 
+**模型怎样学到规律** [主动学习](#acquire) [自监督学习](#selfsupervised) [双下降](#descent2) [模型缩放定律](#scaling)
+
 </div>
 
 ## 学习与生成 { #area-learn }
@@ -400,6 +402,72 @@ hide:
 [看动画 →](speculative.md#intuition) [计算拒绝后的分布](speculative.md#derive) [估算加速比](speculative.md#research)
 
 回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+
+</div>
+
+## 模型怎样学到规律 { #area-learning }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/acquire.svg)
+
+<span class="study-label">24　主动学习</span>
+
+### [只准测一次，应该挑最拿不准的那一档吗？](acquire.md) { #acquire }
+
+一盏灯有七档亮度。把一次测试花在不同档位，比较获得的信息量和将来能少犯多少错。
+
+[看动画 →](acquire.md#intuition) [算还会错几次](acquire.md#derive) [校正抽样偏差](acquire.md#research)
+
+回顾基础　[信息熵](../BASICS/information.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/selfsupervised.svg)
+
+<span class="study-label">25　自监督学习</span>
+
+### [两种视图的表示完全一致，模型就学会了吗？](selfsupervised.md) { #selfsupervised }
+
+把同一张图换两种颜色，观察四张图怎样挤成一个点。再找一组损失全为零、仍分不清图片的表示。
+
+[看动画 →](selfsupervised.md#intuition) [防止表示坍塌](selfsupervised.md#derive) [检验特征冗余](selfsupervised.md#research)
+
+回顾基础　[18 · 主成分分析](../BASICS/18.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/descent2.svg)
+
+<span class="study-label">26　双下降</span>
+
+### [训练误差归零后，再加参数会怎样？](descent2.md) { #descent2 }
+
+用五个旋钮拟合三条校音记录。先找到误差峰值，再换一组试音题，让曲线右半段改变方向。
+
+[看动画 →](descent2.md#intuition) [寻找最小范数解](descent2.md#derive) [改变试音范围](descent2.md#research)
+
+回顾基础　[低秩近似](../BASICS/svd.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/scaling.svg)
+
+<span class="study-label">27　模型缩放定律</span>
+
+### [训练预算不变，模型越大越好吗？](scaling.md) { #scaling }
+
+让参数和训练词元共用一笔算力预算。比较论文系数不同精度下的最优点，再把生成成本算进来。
+
+[看动画 →](scaling.md#intuition) [分配训练算力](scaling.md#derive) [比较推理成本](scaling.md#research)
+
+回顾基础　[微型解码器](../BASICS/decoder.md)
 
 </div>
 

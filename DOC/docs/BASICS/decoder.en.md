@@ -192,3 +192,5 @@ The first line gives 0.5732, 0.5564 and −0.416. The next lines train with and 
 [Review masking in lesson 29](../LLM/index.md) · [Sample in lesson 30](30.md) · [Compare blockwise attention](../TOPICS/attention.md)
 
 **Deep dive**　[Which numbers can we reuse from the first two rows when we get to “ball”?](../TOPICS/kvcache.md)
+
+**Another question**　[Does a bigger model win on a fixed training budget?](../TOPICS/scaling.md)

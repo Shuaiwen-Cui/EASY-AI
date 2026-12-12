@@ -93,6 +93,11 @@ plugins:
             Efficient computation: 计算与效率
             Modeling and applications: 建模与应用
             Long sequences and generation: 长序列与生成
+            How models learn: 模型怎样学到规律
+            Active learning: 主动学习
+            Self-supervised learning: 自监督学习
+            Double descent: 双下降
+            Scaling laws: 模型缩放定律
             Rotary position embeddings: 旋转位置编码
             Selective state space models: 选择性状态空间模型
             Constrained decoding: 约束解码
@@ -207,6 +212,10 @@ extra:
     ssm: standalone
     constrained: standalone
     speculative: standalone
+    acquire: standalone
+    selfsupervised: standalone
+    descent2: standalone
+    scaling: standalone
     matrices: standalone
     information: standalone
     svd: standalone
@@ -354,3 +363,8 @@ nav:
           - Selective state space models: TOPICS/ssm.md
           - Constrained decoding: TOPICS/constrained.md
           - Speculative decoding: TOPICS/speculative.md
+      - How models learn:
+          - Active learning: TOPICS/acquire.md
+          - Self-supervised learning: TOPICS/selfsupervised.md
+          - Double descent: TOPICS/descent2.md
+          - Scaling laws: TOPICS/scaling.md

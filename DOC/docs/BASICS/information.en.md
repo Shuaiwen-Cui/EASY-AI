@@ -291,3 +291,5 @@ for T in [1, 2, 8]:
 ```
 
 Try replacing `[log(4), fish, log(2)]` with `[log(4), log(2) + fish, 0]` and `[log(4), 0, log(2)]` with `[log(4), log(2), 0]`. Gradients should now be zero at all three temperatures. Or choose **Exact match** in the diagram and watch which still changes, the cross-entropy or the gradient.
+
+**Another question**　[With one test, should you pick the most uncertain setting?](../TOPICS/acquire.md)

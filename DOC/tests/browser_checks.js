@@ -173,6 +173,82 @@
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
     }
+    if (diagram.dataset.acquire || diagram.dataset.selfsupervised || diagram.dataset.descent2 || diagram.dataset.scaling) {
+      const seek=x=>{
+        const input=diagram.querySelector("input");
+        input.value=x;input.dispatchEvent(new Event("input",{bubbles:true}));
+      };
+      const press=(s,i=0)=>diagram.querySelectorAll(s)[i].click();
+      const shows=(s,v)=>diagram.querySelector(s).textContent.includes(v);
+      if (diagram.dataset.acquire) {
+        const values=()=>Array.from(diagram.querySelectorAll(".aq-stats b"),el=>el.textContent).join(" ");
+        press(".aq-reset");
+        if (diagram.dataset.acquire==="ask") {
+          seek(3);
+          check(values()==="5 3 3" && shows(".aq-status","[5, 5]"),"three binary tests");
+          press(".aq-cut",0);
+          check(values()==="0 1 3","in order wins for the lowest cut");
+        } else if (diagram.dataset.acquire==="risk") {
+          check(values()==="34/128 26/128 8","first test at the entropy maximum");
+          check(Array.from(diagram.querySelectorAll(".aq-twins span")).every(el=>
+            Math.abs(el.getBoundingClientRect().top-diagram.querySelector(".aq-twins span").getBoundingClientRect().top)<2),"broken query labels");
+          seek(6);
+          check(values()==="34/128 10/128 24","prefer frequent settings");
+          press(".aq-mode",0);
+          check(values()==="16/56 10/56 6","usage changes the evaluation denominator");
+        } else {
+          check(values()==="42.86% 28.57% 28.57%","inverse probability correction");
+          press(".aq-mode",3);press(".aq-cut",0);
+          check(values().startsWith("50%") && values().endsWith("14.29%"),"missing support, different ground truth");
+        }
+        press(".aq-reset");
+      }
+      if (diagram.dataset.descent2) {
+        const word=s=>shows(".ddn-reader",s);
+        press(".ddn-reset");
+        if (diagram.dataset.descent2==="curve") {
+          press(".ddn-pick1",1);seek(3);
+          check(word("3.2"),"amplification at interpolation");
+        } else if (diagram.dataset.descent2==="weights") {
+          seek(8);check(word("0.4") && word("0.8") && word("0.16"),"shortest exact fit");
+        } else {
+          press(".ddn-pick0",1);seek(6);
+          check(word("1.184") && word("1.788"),"new test points flip the slope");
+        }
+        press(".ddn-reset");
+      }
+      if (diagram.dataset.selfsupervised) {
+        const state=n=>press('[data-ssl-key="mode"][data-ssl-value="'+n+'"]');
+        const word=s=>shows(".ssl-live",s);
+        press('[data-ssl-action="reset"]');
+        if (diagram.dataset.selfsupervised==="views") {
+          state(1);seek(5);
+          check(word("I = 0") && word("(0, 0)"),"same code for every view");
+        } else if (diagram.dataset.selfsupervised==="spread") {
+          state(2);seek(5);check(word("0.495"),"one dimension's variance is too small");
+        } else {
+          state(1);seek(4);
+          check(word("C = 0") && word("1.414"),"nonlinear dependence at zero covariance");
+        }
+        press('[data-ssl-action="reset"]');
+      }
+      if (diagram.dataset.scaling) {
+        const state=n=>press('[data-scl="'+n+'"]');
+        const word=s=>shows("[role=status]",s);
+        state("reset");
+        if (diagram.dataset.scaling==="tokens") {
+          state("0-1");seek(3);
+          check(word("0.288") && word("BAB"),"greedy continuation and teacher forcing differ");
+        } else if (diagram.dataset.scaling==="budget") {
+          state("0-1");state("1-1");seek(3);
+          check(word("1.5841") && word("50.502"),"unrounded compute minimum");
+        } else {
+          state("0-0");state("1-1");seek(28);
+          check(word("25.87"),"training and inference costs combined");
+        }
+        state("reset");
+      }
+    }
     if (diagram.dataset.rope) {
       const press=(name,i=0)=>diagram.querySelectorAll(".rp-"+name)[i].click();
       const values=()=>Array.from(diagram.querySelectorAll(".rp-outputs strong"),el=>el.textContent).join(" ");

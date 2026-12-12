@@ -686,4 +686,50 @@ Pick a question to open its animation. Use the links below each question to revi
 
 </div>
 
+### How models learn { #bridge-learning }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/acquire.svg)
+
+[**With one test, should you pick the most uncertain setting?**](TOPICS/acquire.md#intuition)
+
+[Entropy](BASICS/information.md) → [Count the errors left](TOPICS/acquire.md#derive) → [Correct selection bias](TOPICS/acquire.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/selfsupervised.svg)
+
+[**If two views match perfectly, has the model learned anything?**](TOPICS/selfsupervised.md#intuition)
+
+[Principal components](BASICS/18.md) → [Prevent collapse](TOPICS/selfsupervised.md#derive) → [Test redundancy](TOPICS/selfsupervised.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/descent2.svg)
+
+[**What happens if we add parameters after a perfect fit?**](TOPICS/descent2.md#intuition)
+
+[Low-rank approximation](BASICS/svd.md) → [Find the minimum norm](TOPICS/descent2.md#derive) → [Change the test range](TOPICS/descent2.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/scaling.svg)
+
+[**Does a bigger model win on a fixed training budget?**](TOPICS/scaling.md#intuition)
+
+[Tiny decoder](BASICS/decoder.md) → [Allocate training compute](TOPICS/scaling.md#derive) → [Count inference costs](TOPICS/scaling.md#research)
+
+</div>
+
+</div>
+
 [Back to the map ↑](#map)　[Browse all deep dives →](TOPICS/index.md)

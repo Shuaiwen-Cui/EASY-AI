@@ -285,3 +285,5 @@ assert shifted[0][1] > 0 and after < before
 The last three numbers should be `-0.0756`, `0.64153` and `0.64079`. Change the angle to negative 0.01. Predict the direction of change for A2 and for the loss, then reverse both comparisons in the final assertion to check.
 
 [How images are encoded](vision.md) · [Review cross-entropy](../BASICS/information.md) · [Retrieve text by vector](rag.md)
+
+**Another question**　[If two views match perfectly, has the model learned anything?](selfsupervised.md)

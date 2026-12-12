@@ -686,4 +686,50 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+### 模型怎样学到规律 { #bridge-learning }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/acquire.svg)
+
+[**只准测一次，应该挑最拿不准的那一档吗？**](TOPICS/acquire.md#intuition)
+
+[信息熵](BASICS/information.md) → [算还会错几次](TOPICS/acquire.md#derive) → [校正抽样偏差](TOPICS/acquire.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/selfsupervised.svg)
+
+[**两种视图的表示完全一致，模型就学会了吗？**](TOPICS/selfsupervised.md#intuition)
+
+[主成分分析](BASICS/18.md) → [防止表示坍塌](TOPICS/selfsupervised.md#derive) → [检验特征冗余](TOPICS/selfsupervised.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/descent2.svg)
+
+[**训练误差归零后，再加参数会怎样？**](TOPICS/descent2.md#intuition)
+
+[低秩近似](BASICS/svd.md) → [寻找最小范数解](TOPICS/descent2.md#derive) → [改变试音范围](TOPICS/descent2.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/scaling.svg)
+
+[**训练预算不变，模型越大越好吗？**](TOPICS/scaling.md#intuition)
+
+[微型解码器](BASICS/decoder.md) → [分配训练算力](TOPICS/scaling.md#derive) → [比较推理成本](TOPICS/scaling.md#research)
+
+</div>
+
+</div>
+
 [回到学习地图 ↑](#map)　[浏览专题篇 →](TOPICS/index.md)

@@ -21,6 +21,8 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 **Long sequences and generation** [Rotary position embeddings](#rope) [Selective state space models](#ssm) [Constrained decoding](#constrained) [Speculative decoding](#speculative)
 
+**How models learn** [Active learning](#acquire) [Self-supervised learning](#selfsupervised) [Double descent](#descent2) [Scaling laws](#scaling)
+
 </div>
 
 ## Learning and generation { #area-learn }
@@ -400,6 +402,72 @@ Split two models’ probabilities into ten pieces and recover the missing mass. 
 [Explore →](speculative.md#intuition) [Derive the correction](speculative.md#derive) [Estimate the speedup](speculative.md#research)
 
 Review　[30 · Language modeling](../BASICS/30.md)
+
+</div>
+
+## How models learn { #area-learning }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/acquire.svg)
+
+<span class="study-label">24　Active learning</span>
+
+### [With one test, should you pick the most uncertain setting?](acquire.md) { #acquire }
+
+A lamp has seven settings. Spend one test at different settings and compare information gained with mistakes prevented.
+
+[Explore →](acquire.md#intuition) [Count the errors left](acquire.md#derive) [Correct selection bias](acquire.md#research)
+
+Review　[Entropy](../BASICS/information.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/selfsupervised.svg)
+
+<span class="study-label">25　Self-supervised learning</span>
+
+### [If two views match perfectly, has the model learned anything?](selfsupervised.md) { #selfsupervised }
+
+Tint the same picture two ways. Watch four images collapse into a single point, then find a zero-loss representation that still confuses two images.
+
+[Explore →](selfsupervised.md#intuition) [Prevent collapse](selfsupervised.md#derive) [Test redundancy](selfsupervised.md#research)
+
+Review　[18 · Principal components](../BASICS/18.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/descent2.svg)
+
+<span class="study-label">26　Double descent</span>
+
+### [What happens if we add parameters after a perfect fit?](descent2.md) { #descent2 }
+
+Fit three tuning records with five knobs. Locate the error peak, then change the test sounds and reverse the last part of the curve.
+
+[Explore →](descent2.md#intuition) [Find the minimum norm](descent2.md#derive) [Change the test range](descent2.md#research)
+
+Review　[Low-rank approximation](../BASICS/svd.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/scaling.svg)
+
+<span class="study-label">27　Scaling laws</span>
+
+### [Does a bigger model win on a fixed training budget?](scaling.md) { #scaling }
+
+Divide compute between parameters and training tokens. Compare optima under different coefficient precision, then include generation costs.
+
+[Explore →](scaling.md#intuition) [Allocate training compute](scaling.md#derive) [Count inference costs](scaling.md#research)
+
+Review　[Tiny decoder](../BASICS/decoder.md)
 
 </div>
 

@@ -1,0 +1,197 @@
+[data-descent2] {
+  --ddn-a: #6251ba;
+  --ddn-b: #05776c;
+  --ddn-c: #a44a0d;
+  --ddn-tile: #eeeff6;
+  --ddn-muted: #626879;
+  --ddn-paper: #fff;
+  container-type: inline-size;
+  max-width: 35rem;
+  margin: 1rem auto 1.5rem;
+  border-radius: .85rem;
+  border: 1px solid var(--ai-border);
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  box-shadow: var(--ai-shadow);
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.45;
+  overflow: hidden;
+}
+[data-md-color-scheme="slate"] [data-descent2] {
+  --ddn-a: #cabaff;
+  --ddn-b: #74e0d2;
+  --ddn-c: #ffb47e;
+  --ddn-tile: #363c53;
+  --ddn-muted: #b2bada;
+  --ddn-paper: #181e32;
+}
+.ddn-head, .ddn-head > div, .ddn-controls, .ddn-tools, .ddn-tools label {
+  display: flex;
+  gap: .32rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ddn-head {
+  justify-content: space-between;
+  padding: .47rem .58rem;
+  background: linear-gradient(115deg,var(--ai-soft),var(--md-code-bg-color));
+}
+.ddn-head strong { font-size: .84rem }
+[data-descent2] button {
+  font-size: .71rem;
+  font-weight: 640;
+  line-height: 1.25;
+  cursor: pointer;
+  min-height: 2rem;
+  padding: .15rem .44rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-typeset-a-color);
+  border: 1px solid var(--ai-border);
+  border-radius: .4rem;
+}
+[data-descent2] button[aria-pressed="true"], [data-descent2] .ddn-play {
+  background: var(--ddn-a);
+  color: var(--ddn-paper);
+  border-color: transparent;
+}
+[data-descent2] .ddn-play { min-width: 3.1rem }
+[data-descent2] button:hover { border-color: var(--ddn-a) }
+[data-descent2] button[aria-disabled="true"] { opacity: .55; cursor: default }
+[data-descent2] :focus-visible { outline: 2px solid var(--ddn-a); outline-offset: 2px }
+.ddn-controls { margin: .45rem .4rem }
+.ddn-controls span { font-size: .7rem; font-weight: 600 }
+.ddn-tools { padding: 0 .62rem .53rem; flex-wrap: nowrap }
+.ddn-tools label { flex: 1; min-width: 0; font-size: .72rem; font-weight: 650 }
+.ddn-tools input {
+  flex: 1; min-width: 3rem; width: 0; height: 1.65rem; cursor: ew-resize;
+  accent-color: var(--ddn-a);
+}
+[data-descent2] .ddn-tools button { min-width: 2rem; padding: .12rem; font-size: 1rem }
+.ddn-layout {
+  border-top: 1px solid var(--ai-border);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.74fr);
+  align-items: center;
+  gap: .72rem;
+  padding: .68rem;
+}
+.ddn-title { display: block; margin-bottom: .42rem; font-size: .78rem }
+.ddn-side { min-width: 0 }
+.ddn-verdict {
+  color: var(--ddn-a);
+  background: var(--ddn-tile);
+  border-radius: .45rem;
+  padding: .28rem;
+  font-size: .9rem;
+  font-weight: 720;
+}
+.ddn-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .18rem .35rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.ddn-line { border-bottom: 1px solid var(--ai-border); padding: .3rem .2rem }
+.ddn-note {
+  margin-top: .48rem;
+  text-align: start;
+  font-size: .73rem;
+  line-height: 1.5;
+  min-height: 6em;
+}
+.ddn-art { max-width: 17rem; margin-inline: auto }
+.ddn-key {
+  display: flex;
+  gap: .28rem .85rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: .72rem;
+}
+.ddn-teal { color: var(--ddn-b) }
+.ddn-violet { color: var(--ddn-a) }
+.ddn-orange { color: var(--ddn-c) }
+.ddn-art svg { display: block; width: 100%; height: auto; margin: .1rem auto }
+.ddn-art svg text { font: 500 14px var(--md-text-font-family, sans-serif); fill: currentColor }
+.ddn-art text.ddn-bold { font-weight: 740 }
+.ddn-art text.ddn-inside { fill: var(--ddn-paper); font-weight: 740 }
+.ddn-grid, .ddn-axis { stroke: currentColor; stroke-opacity: .16 }
+.ddn-axis { stroke-opacity: .55; stroke-width: 1.2 }
+.ddn-focus { fill: var(--ddn-c); fill-opacity: .13 }
+.ddn-later { opacity: .38 }
+.ddn-risk, .ddn-train, .ddn-allowed, .ddn-short, .ddn-radius {
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ddn-risk, .ddn-allowed { stroke: var(--ddn-a) }
+.ddn-train, .ddn-short, .ddn-angle { stroke: var(--ddn-b) }
+.ddn-angle { stroke-width: 1.4 }
+.ddn-train { stroke-dasharray: 4 4 }
+.ddn-square { fill: none; stroke: var(--ddn-b); stroke-width: 1.9 }
+.ddn-test, .ddn-low { fill: var(--ddn-a) }
+.ddn-guide { stroke: var(--ddn-c); stroke-dasharray: 2 2; stroke-width: 1.35 }
+.ddn-radius { stroke: var(--ddn-c); stroke-width: 3 }
+.ddn-best, .ddn-mid { fill: var(--ddn-b) }
+.ddn-origin { fill: currentColor }
+.ddn-cursor { fill: none; stroke: var(--ddn-c); stroke-width: 2.3 }
+.ddn-high { fill: var(--ddn-c) }
+.ddn-caption { display: block; font-size: .71rem; font-weight: 650; margin-top: .25rem }
+.ddn-dials {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: .18rem;
+  align-items: stretch;
+  font-size: .71rem;
+  margin-top: .26rem;
+}
+.ddn-dials span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: .14rem;
+  align-items: center;
+  border-radius: .34rem;
+  padding: .15rem 0;
+  font-weight: 620;
+}
+.ddn-set { background: var(--ddn-tile) }
+.ddn-off { color: var(--ddn-muted) }
+.ddn-dials i {
+  height: 2rem;
+  background: var(--md-default-bg-color);
+  width: .5rem;
+  border-radius: .18rem;
+  display: flex;
+  align-items: flex-end;
+}
+.ddn-dials em { background: var(--ddn-a); width: 100%; border-radius: .18rem }
+.ddn-dials .ddn-off i { background: var(--ddn-tile) }
+.ddn-dials b { font-size: .7rem }
+.ddn-formula { font-weight: 620; border-radius: .35rem; background: var(--ddn-tile); padding: .32rem .16rem }
+.ddn-reader { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+@container (max-width: 25rem) {
+  .ddn-layout { grid-template-columns: minmax(0,1fr); padding: .57rem .45rem; gap: .48rem }
+  .ddn-note { min-height: 4.5em }
+  .ddn-head { justify-content: center }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ddn-running .ddn-active > *, .ddn-running .ddn-cursor {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ddn-pop .55s ease-out;
+  }
+  .ddn-running .ddn-dials em { animation: ddn-adjust .56s ease-out both }
+  .ddn-running .ddn-high {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: ddn-turn .52s ease-out both;
+  }
+}
+@keyframes ddn-pop { from { transform: scale(1.15) } }
+@keyframes ddn-adjust { from { height: var(--ddn-prior) } }
+@keyframes ddn-turn { from { transform: scaleY(var(--ddn-ratio)) } }

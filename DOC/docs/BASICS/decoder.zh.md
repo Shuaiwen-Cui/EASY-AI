@@ -192,3 +192,5 @@ for peek in (False, True):
 [回到第 29 讲看掩码](../LLM/index.md) · [去第 30 讲试试抽样](30.md) · [比较分块注意力](../TOPICS/attention.md)
 
 **专题延伸**　[接着读到“球”时，哪些数可以从前两行直接拿来用？](../TOPICS/kvcache.md)
+
+**接着想一想**　[训练预算不变，模型越大越好吗？](../TOPICS/scaling.md)
