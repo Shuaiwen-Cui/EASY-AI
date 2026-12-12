@@ -1085,5 +1085,365 @@
       "Restoring only the weights loses this history. With zero gradient and no decay, a fresh Adam stays still while one with saved state may move."
     ],
     "link": "BASICS/23.md#decay-memory"
+  },
+  {
+    "id": "ssm",
+    "zh": "状态空间模型",
+    "en": "State space model",
+    "aliases": [
+      "SSM"
+    ],
+    "definition": [
+      "用一组状态概括过去。每一步根据旧状态和当前输入更新，再按读出规则产生输出。",
+      "A state summarizes the past. Each step uses the previous state and current input to update the state and produce an output."
+    ],
+    "example": [
+      "灯从 0 开始，每次把旧亮度与指令取平均。先收到 8，再收到 2，亮度从 4 变成 3。",
+      "Starting at 0, the lamp averages its brightness with each command. Commands 8 then 2 give brightness 4 then 3."
+    ],
+    "pitfall": [
+      "从 0 开始，依次输入 8、0 或 0、4 都得到 2。只存亮度，无法反查第一条指令。",
+      "Starting at 0, both 8 then 0 and 0 then 4 end at 2. Brightness alone cannot recover the first command."
+    ],
+    "link": "TOPICS/ssm.md#figure-ssm-tape"
+  },
+  {
+    "id": "selective-ssm",
+    "zh": "选择性状态空间模型",
+    "en": "Selective state space model",
+    "aliases": [
+      "S6",
+      "选择性 SSM",
+      "Selective SSM"
+    ],
+    "definition": [
+      "让输入参与决定状态怎样保留、写入和读出。同样间隔的两条消息，影响力可以不同。",
+      "Inputs can influence how the model retains, writes and reads state. Messages at the same lag can carry different weights."
+    ],
+    "example": [
+      "小灯遇到空拍就跳过。原来亮度为 4，空拍后仍是 4，真正收到 0 却会变成 2。",
+      "Starting at brightness 4, the lamp skips a blank and stays at 4. A real 0, though, dims it to 2."
+    ],
+    "pitfall": [
+      "小灯的开关由人指定。Mamba 里的 S6 会从输入算出多组控制量，远比单个开关丰富。",
+      "The lamp uses a hand-set switch. Mamba’s S6 derives several controls from its input, going beyond a single switch."
+    ],
+    "link": "TOPICS/ssm.md#research"
+  },
+  {
+    "id": "causal-convolution",
+    "zh": "因果卷积",
+    "en": "Causal convolution",
+    "aliases": [
+      "因果卷积层",
+      "时间因果卷积"
+    ],
+    "definition": [
+      "每个输出只用当前及过去的输入。把同一组权重沿时间移动，权重按相隔的步数排列。",
+      "Each output uses present and past inputs only. The same weights slide along the sequence, indexed by lag."
+    ],
+    "example": [
+      "初值为 0，每拍取新旧均值。输入 8、0、2、0 后，最后的亮度是 8/16 + 2/4 = 1。",
+      "Start at 0 and average each command with the old state. Inputs 8, 0, 2, 0 give 8/16 + 2/4 = 1 at the end."
+    ],
+    "pitfall": [
+      "跳过空拍仍不会偷看未来，但同隔一拍的系数可能分别为 1/2、1/4，一条固定核就不够了。",
+      "Skipping blanks still respects causality. If one-beat weights include both 1/2 and 1/4, a single fixed kernel cannot represent them."
+    ],
+    "link": "TOPICS/ssm.md#figure-ssm-kernel"
+  },
+  {
+    "id": "prefix-scan",
+    "zh": "前缀扫描",
+    "en": "Prefix scan",
+    "aliases": [
+      "并行前缀扫描",
+      "并行扫描",
+      "Parallel scan",
+      "Associative scan"
+    ],
+    "definition": [
+      "按顺序累积，给出从开头到每个位置的结果。若合并运算满足结合律，可以分段并行计算。",
+      "A scan accumulates results from the start through every position. Associative operations let us process blocks in parallel."
+    ],
+    "example": [
+      "左段传来 4。右段从 0 试算得 1、0.5，分别加上传入值的一半和四分之一，得到 3、1.5。",
+      "The left block sends 4. Starting from 0, the right produces 1 and 0.5. Adding half and a quarter of the carry gives 3 and 1.5."
+    ],
+    "pitfall": [
+      "能改括号，未必能换顺序。从 0 开始，先左后右得到 1.5，先右后左得到 4.25。",
+      "Regrouping preserves order. From 0 the two blocks give 1.5 in the original order and 4.25 in reverse."
+    ],
+    "link": "TOPICS/ssm.md#figure-ssm-scan"
+  },
+  {
+    "id": "flow-matching",
+    "zh": "流匹配",
+    "en": "Flow matching",
+    "aliases": [
+      "流匹配训练"
+    ],
+    "definition": [
+      "训练模型按时刻和位置预测移动速度。生成时沿学到的速度移动样本，让起始分布逐渐靠近目标分布。",
+      "A model learns velocities from time and position. Following them during generation moves samples from a starting distribution toward a target distribution."
+    ],
+    "example": [
+      "同一时刻、同一位置，两条等权训练记录的速度为 6 和 −2。按平方误差训练，最优回答是 2。",
+      "Two equally weighted records at the same time and place give velocities 6 and −2. Squared error favors their average, 2."
+    ],
+    "pitfall": [
+      "即使回答最优，两条记录的速度仍各差 4，平均平方误差是 16。损失未必能降到 0。",
+      "Even the best answer misses each velocity by 4. Mean squared error is 16, so perfect optimization need not bring loss to 0."
+    ],
+    "link": "TOPICS/flow.md#figure-flow-meet"
+  },
+  {
+    "id": "velocity-field",
+    "zh": "速度场",
+    "en": "Velocity field",
+    "aliases": [
+      "流匹配速度场"
+    ],
+    "definition": [
+      "给每个时刻、每个位置指定一个速度。沿轨迹移动时，要在新时刻和新位置重新读速度。",
+      "A velocity field assigns a velocity to each time and position. A moving point consults the field again as it travels."
+    ],
+    "example": [
+      "独立配对的例子中，从 1 出发的点在起点、半程和终点的速度依次是 1、2 和 3。",
+      "With independent pairing, a point starting at 1 has velocity 1 initially, 2 halfway through and 3 at the end."
+    ],
+    "pitfall": [
+      "训练时每对样本可以走直线，学到的速度却会沿途变化，生成轨迹因而可能弯曲。",
+      "Each training pair can follow a straight path while the learned velocity varies along a generated trajectory, making it curve."
+    ],
+    "link": "TOPICS/flow.md#figure-flow-field"
+  },
+  {
+    "id": "euler-method",
+    "zh": "显式欧拉法",
+    "en": "Explicit Euler method",
+    "aliases": [
+      "欧拉法",
+      "Euler method",
+      "Forward Euler"
+    ],
+    "definition": [
+      "用每步起点的速度乘以步长，再加到当前位置，近似算出下一位置。",
+      "Multiply the velocity at the start of a step by its duration and add the result to the current position."
+    ],
+    "example": [
+      "独立配对时从 1 出发，初速度为 1。取步长 1，一步走到 2，精确轨迹却到达 3。",
+      "With independent pairing the point at 1 starts with velocity 1. A step of size 1 reaches 2 while the exact trajectory reaches 3."
+    ],
+    "pitfall": [
+      "起点速度可以完全正确。这一步仍把所有起点都送到 2，中心没错，分布宽度却缩成了 0。",
+      "Even exact initial velocities send every point to 2 in this single step. The mean is correct but the spread collapses to 0."
+    ],
+    "link": "TOPICS/flow.md#figure-flow-solve"
+  },
+  {
+    "id": "ctc",
+    "zh": "连接时序分类",
+    "en": "Connectionist temporal classification",
+    "aliases": [
+      "CTC",
+      "联结时序分类"
+    ],
+    "definition": [
+      "只有符号顺序、没有逐帧标注时，把所有能读成目标序列的路径概率相加，用这个概率训练模型。",
+      "Given ordered labels without frame timings, CTC trains on the summed probability of all frame paths yielding the target sequence."
+    ],
+    "example": [
+      "3 帧里有 6 条路径读成 A。把它们的概率相加得到 0.342，超过读成 AA 的 0.18。",
+      "Across 3 frames, 6 paths read as A. Their probabilities sum to 0.342, beating the 0.18 for AA."
+    ],
+    "pitfall": [
+      "只挑每帧概率最高的符号会得到 A·A，转写为 AA。概率最大的一条路径可能输给多条路径的总和。",
+      "Taking each frame’s favorite gives A·A, which reads as AA. Several weaker paths can jointly outweigh the strongest path."
+    ],
+    "link": "BASICS/ctc.md#figure-ctc-decode"
+  },
+  {
+    "id": "ctc-blank",
+    "zh": "CTC 空白符",
+    "en": "CTC blank",
+    "aliases": [
+      "CTC 空白标签",
+      "CTC blank symbol"
+    ],
+    "definition": [
+      "允许一帧不写出新符号的特殊标签。先合并相邻重复标签，再去掉空白，就能读出转写。",
+      "A special label lets a frame emit no transcription symbol. Merge adjacent repeated labels first, then remove blanks."
+    ],
+    "example": [
+      "A·A 用 3 帧写出 AA。若把中间的空白也换成 A，连续的 AAA 只会写成 1 个 A。",
+      "A·A uses 3 frames to write AA. Replacing the blank with A leaves AAA, which collapses to just 1 A."
+    ],
+    "pitfall": [
+      "空白不要求录音静音。先删空白再合并，会把原本隔开的两声鼓误读成一声。",
+      "A blank need not mean silence. Removing blanks before merging can turn two separate drumbeats into one."
+    ],
+    "link": "BASICS/ctc.md#figure-ctc-collapse"
+  },
+  {
+    "id": "ctc-forward",
+    "zh": "CTC 前向变量",
+    "en": "CTC forward variable",
+    "aliases": [
+      "CTC 前向概率",
+      "CTC forward probability"
+    ],
+    "definition": [
+      "固定目标序列，在某一帧把到达同一个目标进度格的所有合法前缀路径的概率加起来。",
+      "For a fixed transcript and frame, sum the probabilities of all valid path prefixes that reach the same alignment state."
+    ],
+    "example": [
+      "目标 A 的第 3 帧，A 格从两格接收概率，得到 (0.18 + 0.15) × 0.6 = 0.198。",
+      "For target A, the A state in frame 3 combines two predecessor states, giving (0.18 + 0.15) × 0.6 = 0.198."
+    ],
+    "pitfall": [
+      "只加读完目标的末帧格子。A 共 0.198 + 0.144 = 0.342，排除全空白的 0.045。",
+      "Only completed states count at the final frame. For A, add 0.198 + 0.144 = 0.342 and exclude the all-blank 0.045."
+    ],
+    "link": "BASICS/ctc.md#figure-ctc-forward"
+  },
+  {
+    "id": "rmsnorm",
+    "zh": "均方根归一化",
+    "en": "Root mean square layer normalization",
+    "aliases": [
+      "RMSNorm",
+      "均方根层归一化"
+    ],
+    "definition": [
+      "用一组特征的平方均值加上小常数后开方，拿它作除数。还可以逐项乘可学习的缩放系数。",
+      "Divide each feature by the square root of the group’s mean square plus a small constant. A learned per-feature gain can follow."
+    ],
+    "example": [
+      "输入 (1, 3)，平方均值为 5。小常数取 0.00001、缩放取 1，第一项约为 0.4472。",
+      "For (1, 3) the mean square is 5. With stabilizer 0.00001 and gain 1, the first output is about 0.4472."
+    ],
+    "pitfall": [
+      "它保留共同偏移的影响。给两项都加 4，第一项变成约 0.8220。层归一化减掉均值，就不会这样变。",
+      "Adding 4 to both inputs changes the first output to about 0.8220. Layer normalization subtracts the mean and removes the common shift."
+    ],
+    "link": "BASICS/norms.md#figure-norms-geometry"
+  },
+  {
+    "id": "batchnorm-running-stats",
+    "zh": "批归一化的运行统计量",
+    "en": "Batch normalization running statistics",
+    "aliases": [
+      "BN 运行统计量",
+      "Running statistics in BatchNorm"
+    ],
+    "definition": [
+      "启用统计缓存时，批归一化逐批更新均值和方差的记录，评估时从记录读取这两个量。",
+      "With tracking enabled, batch normalization updates stored means and variances during training and reads these values during evaluation."
+    ],
+    "example": [
+      "均值缓存从 0 开始，每批新均值占一半。先见到 4，缓存变成 2，再见到 1，缓存变成 1.5。",
+      "Starting at 0, give each incoming batch mean half the weight. A batch mean of 4 yields 2, then a mean of 1 yields 1.5."
+    ],
+    "pitfall": [
+      "交换两批的顺序，保存的均值会变成 2.25。这样的移动平均通常不等于合并全部样本后直接求平均。",
+      "Reversing the batches gives 2.25. This moving average generally differs from the mean of all the samples pooled together."
+    ],
+    "link": "BASICS/norms.md#figure-norms-running"
+  },
+  {
+    "id": "forward-mode-ad",
+    "zh": "前向模式自动微分",
+    "en": "Forward-mode automatic differentiation",
+    "aliases": [
+      "JVP",
+      "前向模式",
+      "Forward-mode AD",
+      "雅可比向量积",
+      "Jacobian–vector product"
+    ],
+    "definition": [
+      "给输入指定变化速度。按求值顺序同时传递数值和变化率，得到各输出沿这一方向的瞬时变化率。",
+      "Specify input velocities. Propagate both values and rates in evaluation order to obtain each output’s instantaneous rate in that direction."
+    ],
+    "example": [
+      "两个输入的速度是 (1, −1)。第一项输出的偏导为 (21, 16)，它的变化率就是 21 − 16 = 5。",
+      "With input velocities (1, −1) and first-row partial derivatives (21, 16), the first output changes at rate 21 − 16 = 5."
+    ],
+    "pitfall": [
+      "变化率 5 只描述当前瞬间。沿这个方向走完一个单位时间，非线性输出未必恰好增加 5。",
+      "A rate of 5 describes this instant. A nonlinear output need not increase by exactly 5 over a whole time unit."
+    ],
+    "link": "BASICS/autodiff.md#figure-autodiff-products"
+  },
+  {
+    "id": "reverse-mode-ad",
+    "zh": "反向模式自动微分",
+    "en": "Reverse-mode automatic differentiation",
+    "aliases": [
+      "VJP",
+      "反向模式",
+      "Reverse-mode AD",
+      "向量雅可比积",
+      "Vector–Jacobian product"
+    ],
+    "definition": [
+      "从各输出的权重出发，逆着求值顺序累加各条路径的贡献，得到加权输出和对各输入的梯度。",
+      "Start with output weights and accumulate contributions in reverse evaluation order to get the gradient of the weighted output sum."
+    ],
+    "example": [
+      "输出权重 (1, −2, 3) 与第一列 (21, 3, 1) 点乘，得 21 − 6 + 3 = 18。",
+      "Output weights (1, −2, 3) dotted with the first column (21, 3, 1) give the first input gradient 21 − 6 + 3 = 18."
+    ],
+    "pitfall": [
+      "两输入、三输出时，传回去的起始权重有三项，结果有两项。写成列向量时要用雅可比矩阵的转置。",
+      "With two inputs and three outputs, three starting weights give two derivatives. The column-vector form uses the transposed Jacobian."
+    ],
+    "link": "BASICS/autodiff.md#derive"
+  },
+  {
+    "id": "cross-correlation",
+    "zh": "卷积层中的互相关",
+    "en": "Cross-correlation in convolutional layers",
+    "aliases": [
+      "互相关",
+      "Cross-correlation"
+    ],
+    "definition": [
+      "保持核的朝向，在输入上逐格滑过。每次把对应位置的数相乘再相加，写成一个输出。",
+      "Slide the kernel across the input without flipping it. Sum the products of corresponding entries to form each output."
+    ],
+    "example": [
+      "三行窗口都是 (0, 0, 1)，每行核是 (−1, 0, 1)。每行贡献 1，三行相加得到 3。",
+      "Each of three rows (0, 0, 1) meets the kernel row (−1, 0, 1). Each contributes 1 for a total of 3."
+    ],
+    "pitfall": [
+      "数学卷积会先翻转核。对这块窗口，翻转后得到 −3，同一条边的响应符号就反了。",
+      "Mathematical convolution flips the kernel. On this patch that gives −3, reversing the sign of the edge response."
+    ],
+    "link": "BASICS/25.md#figure-b25"
+  },
+  {
+    "id": "weight-sharing",
+    "zh": "权重共享",
+    "en": "Weight sharing",
+    "aliases": [
+      "共享权重",
+      "卷积权重共享",
+      "Shared weights"
+    ],
+    "definition": [
+      "在多个位置复用同一份可训练参数。反向传播时，所有用到它的位置都会向它贡献梯度。",
+      "Several positions use the same trainable parameter. Backpropagation adds the gradient contributions from every use."
+    ],
+    "example": [
+      "三个窗口共用核的右端权重。损失按位置求和，各处贡献 −1、−1、0，这个权重的梯度是 −2。",
+      "Three windows share the kernel’s rightmost weight. For a summed loss, contributions −1, −1 and 0 give a gradient of −2."
+    ],
+    "pitfall": [
+      "第三个窗口贡献 0，也会受其他窗口影响。学习率取 1/4，整组权重更新后，它的预测从 0 升到 0.75。",
+      "The third window contributes 0 but still shares the update. At learning rate 1/4, changing the whole kernel raises its prediction from 0 to 0.75."
+    ],
+    "link": "BASICS/25.md#figure-b25a"
   }
 ]

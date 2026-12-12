@@ -18,16 +18,17 @@
   const directory=document.querySelector("article .lex-directory");
   if (directory) {
     const entries=all(".lex-entry");
-    check(entries.length>=192 && entries.every(e=>!e.hidden),"incomplete glossary");
+    check(entries.length>=256 && entries.every(e=>!e.hidden),"incomplete glossary");
     check(entries.every(e=>e.querySelector("h3 span[lang]") && e.querySelector(".lex-eg") &&
       e.querySelector(".lex-note") && e.querySelector(".lex-go").hash),"incomplete glossary card");
     const input=document.querySelector("article .lex-search input");
     const search=q=>{input.value=q;input.dispatchEvent(new Event("input",{bubbles:true}))};
     const found=()=>all("article .lex-entry:not([hidden]) h3").map(h=>h.id);
     const quick=all("article .lex-symbols button");
-    check(quick.length===10,"missing notation controls");
+    check(quick.length===14,"missing notation controls");
     for (const [i,id] of ["summation","product-symbol","partial-derivative","gradient","expectation",
-                           "vector-norm","transpose","absolute-value","logarithm","argmax"].entries()) {
+                           "vector-norm","transpose","absolute-value","logarithm","argmax",
+                             "combinations","density","cdf","frobenius"].entries()) {
       quick[i].click();
       check(document.querySelector(".lex-first").hash==="#term-"+id,"notation lookup: "+id);
     }

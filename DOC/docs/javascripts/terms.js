@@ -5,6 +5,10 @@
     // "LN" is the normalization layer. "ln" is the natural logarithm.
     const text=s.normalize("NFKC");
     if (/^\s*L[\s.]*N\.?\s*$/.test(text)) return "LN";
+    // In the normal distribution, Φ is cumulative area and φ is density.
+    // Keep the distinction in both Unicode and TeX queries.
+    if (/^(?:Φ|\\Phi)(?:\(x\))?$/.test(text.replace(/\s/g,""))) return "Φ";
+    if (/^(?:φ|\\phi)(?:\(x\))?$/.test(text.replace(/\s/g,""))) return "φ";
     return text.toLowerCase()
       .replace(/[’']/g,"").replace(/[\s._‐‑‒–—-]+/g,"").trim();
   }
@@ -93,7 +97,7 @@
     caption.textContent=tr("常见符号","Notation");
     signs.setAttribute("aria-label",caption.textContent);
     signs.append(caption);
-    const quick=["∑","∏","∂","∇","E[X]","‖x‖","Aᵀ","|x|","ln","argmax"];
+    const quick=["∑","∏","∂","∇","E[X]","‖x‖","Aᵀ","|x|","ln","argmax","C(n,k)","φ(x)","Φ(x)","‖A‖F"];
     for (const sign of quick) {
       const button=document.createElement("button");
       const term=matching(entries,sign)[0];

@@ -10,7 +10,7 @@ const best=q=>matching(terms,q)[0]?.id;
 
 test("all terms contain a bilingual explanation, example, misconception and deep link",()=>{
   assert.equal(new Set(terms.map(t=>t.id)).size,terms.length);
-  assert.ok(terms.length>=192);
+  assert.ok(terms.length>=256);
   for(const t of terms) {
     assert.ok(t.zh&&t.en);
     assert.match(t.link,/^[\w-]+\/[\w-]+\.md#[a-z0-9-]+$/);
@@ -54,4 +54,16 @@ test("math signs, notation and new topics open the intended explanations",()=>{
     ["责任度","posterior-responsibility"],["对数似然","observed-log-likelihood"],
     ["似然","likelihood"],["平均处理效应","average-treatment-effect"]
   ]) assert.equal(best(q),id,q);
+});
+
+test("the glossary distinguishes density, cumulative area and matrix notation in each language",()=>{
+  for (const [q,id] of [
+    ["Φ(x)","cdf"],["φ(x)","density"],["\\Phi","cdf"],["\\phi","density"],
+    ["φ ( x )","density"],["Φ","cdf"],["C(n,k)","combinations"],["\\binom","combinations"],
+    ["‖A‖F","frobenius"],["p95","quantile"],["P 值","p-value"],["协方差矩阵","covariance-matrix"],
+    ["JVP","forward-mode-ad"],["VJP","reverse-mode-ad"],["CTC","ctc"],["RMSNorm","rmsnorm"],
+    ["AP","average-precision"],["ECE","ece"],["ROC-AUC","roc-auc"],
+    ["RoPE","rope"],["MQA","mqa"],["NDCG","ndcg"],["推测解码","speculative-decoding"]
+  ]) assert.equal(best(q),id,q);
+  for(const g of groups)assert.ok(terms.filter(x=>x.group===g).length>=64);
 });

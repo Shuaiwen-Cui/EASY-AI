@@ -1091,5 +1091,358 @@
       "An additional attempt preserves any correct answers already found. A high-scoring new mistake can still fool the verifier."
     ],
     "link": "TOPICS/passk.md#figure-passk-tickets"
+  },
+  {
+    "id": "rope",
+    "zh": "旋转位置编码",
+    "en": "Rotary position embedding",
+    "aliases": [
+      "RoPE",
+      "旋转位置嵌入",
+      "Rotary positional embedding"
+    ],
+    "definition": [
+      "按位置旋转查询和键的成对分量，让它们的点积同时反映内容和相对位置。",
+      "Rotate pairs of query and key coordinates by position so their dot product reflects both content and relative position."
+    ],
+    "example": [
+      "两针起初同向，每格转 45°。位置从 0、2 一起移到 3、5，夹角仍为 90°，点积仍为 0。",
+      "Start with parallel hands turning 45° per step. Moving positions 0 and 2 to 3 and 5 preserves the 90° angle and zero dot product."
+    ],
+    "pitfall": [
+      "一起改编号不会增加竞争者。真在句首插入一个词，同分的两项可能从各占一半变成各占三分之一。",
+      "Renumbering adds no competitors. Inserting a third equally scored token can cut each original weight from one half to one third."
+    ],
+    "link": "TOPICS/rope.md#figure-rope-turn"
+  },
+  {
+    "id": "position-interpolation",
+    "zh": "位置插值",
+    "en": "Position interpolation",
+    "aliases": [
+      "位置插值扩窗"
+    ],
+    "definition": [
+      "按比例压缩位置编号，让更长的输入也能用原先范围内的位置计算旋转角度。",
+      "Scale position indices down so a longer input uses rotation angles within the original position range."
+    ],
+    "example": [
+      "图里把最大间隔从 8 扩到 32。每个位置除以 4，间隔 32 就按原来的 8 计算。",
+      "The example extends the largest gap from 8 to 32. Dividing positions by 4 maps a gap of 32 back to 8."
+    ],
+    "pitfall": [
+      "近处也被压缩。图里相邻位置的分数从 0.4619 升到 0.9595，更接近重合时的 1。",
+      "Nearby positions get compressed too. The adjacent score rises from 0.4619 to 0.9595, closer to the score of 1 at zero distance."
+    ],
+    "link": "TOPICS/rope.md#figure-rope-extend"
+  },
+  {
+    "id": "effective-context-length",
+    "zh": "有效上下文长度",
+    "en": "Effective context length",
+    "aliases": [
+      "有效上下文",
+      "Effective context window"
+    ],
+    "definition": [
+      "在指定任务和达标规则下，模型还能可靠利用多远的信息。课中要求从近到远的测点连续达标。",
+      "How far back a model can use information under a particular task and criterion. This test requires every nearer distance to pass too."
+    ],
+    "example": [
+      "距离 256、512、768、1024 各试十次，对 9、2、1、8 次。要求每处至少对两次，有效长度为 512。",
+      "At distances 256, 512, 768 and 1024, scores are 9, 2, 1 and 8 out of ten. Requiring two successes per distance gives 512."
+    ],
+    "pitfall": [
+      "能输入 1024 个词元不保证能用好它们。最远一处答得好，也补不上中间一次未达标。",
+      "Fitting 1024 tokens says little about retrieval. A strong result at the farthest distance cannot erase a failed intermediate test."
+    ],
+    "link": "TOPICS/rope.md#research"
+  },
+  {
+    "id": "attention-score",
+    "zh": "注意力分数",
+    "en": "Attention score",
+    "aliases": [
+      "注意力得分",
+      "Attention logit"
+    ],
+    "definition": [
+      "查询与某个键匹配的程度。缩放点积注意力把两者的点积除以键维数的平方根。",
+      "A score measures how well a query matches a key. Scaled dot-product attention divides their dot product by the square root of the key dimension."
+    ],
+    "example": [
+      "查询和键都是 (1, 1)，点积是 2。键有两维，缩放后的分数为 2 ÷ √2，约 1.414。",
+      "A query and key both equal to (1, 1) give dot product 2. With two dimensions the score is 2 ÷ √2, about 1.414."
+    ],
+    "pitfall": [
+      "分数可以大于 1。第四个词的点积最高，却在未来，被遮住后分到的权重为 0。",
+      "Scores can exceed 1. The fourth token has the largest dot product, yet masking this future position gives it weight 0."
+    ],
+    "link": "LLM/index.md#figure-attention"
+  },
+  {
+    "id": "attention-weight",
+    "zh": "注意力权重",
+    "en": "Attention weight",
+    "aliases": [
+      "注意力概率",
+      "Attention weights"
+    ],
+    "definition": [
+      "固定一个查询，把可见位置的分数经 softmax 换成总和为 1 的份额，再用各份额乘对应的值。",
+      "For one query, softmax turns visible scores into shares summing to 1. Each share multiplies the corresponding value."
+    ],
+    "example": [
+      "第二个位置的权重约为 0.074，值却是 0，给这一行输出带来的直接贡献为 0。",
+      "Position two has weight about 0.074 but value 0. Its direct contribution to the output is 0."
+    ],
+    "pitfall": [
+      "值为零的词仍占一份权重。删掉这个词，其他词要重新分配这份机会。",
+      "A zero value still takes a share of attention. Removing its token redistributes that share among the others."
+    ],
+    "link": "LLM/index.md#figure-attention"
+  },
+  {
+    "id": "mqa",
+    "zh": "多查询注意力",
+    "en": "Multi-query attention",
+    "aliases": [
+      "MQA"
+    ],
+    "definition": [
+      "同一层里的多个查询头共用一套键和值。各个头仍用自己的查询来计算权重。",
+      "All query heads in a layer share one set of keys and values. Each head still computes weights with its own query."
+    ],
+    "example": [
+      "图中保留 8 个查询头，把 8 套键值减到 1 套，1024 个位置的缓存从 32 降到 4 MiB。",
+      "In this example, 8 query heads share 1 set of keys and values. The cache for 1024 positions shrinks from 32 to 4 MiB."
+    ],
+    "pitfall": [
+      "缓存缩小八倍，打分数量却没变。每头看 1024 个位置，8 个头仍要算 8192 个分数。",
+      "An eightfold cache reduction leaves the score count unchanged. With 1024 visible positions, 8 heads still compute 8192 scores per new row."
+    ],
+    "link": "TOPICS/kvcache.md#figure-kvcache-heads"
+  },
+  {
+    "id": "constrained-decoding",
+    "zh": "约束解码",
+    "en": "Constrained decoding",
+    "aliases": [
+      "语法约束解码",
+      "Grammar-constrained decoding"
+    ],
+    "definition": [
+      "生成时按规则限制下一步能选的词元。课中只放行接上后还能用现有词表写成合格卡片的选项。",
+      "Restrict the next token during generation. Here each choice must leave a way to finish a valid card with the available tokens."
+    ],
+    "example": [
+      "已有「[C」，接「AT]」正好写完猫卡。接「AT]?」会多出问号，整个候选词元都要挡掉。",
+      "After “[C”, “AT]” completes a valid card. The extra question mark in “AT]?” rules out that entire token."
+    ],
+    "pitfall": [
+      "开头符合格式也会走进死路。若没有以右括号开头的词元，先写到「[CAT」就无法收尾。",
+      "A matching prefix can still be a dead end. Without a token starting with a closing bracket, “[CAT” cannot be completed."
+    ],
+    "link": "TOPICS/constrained.md#figure-constrained-token"
+  },
+  {
+    "id": "eos",
+    "zh": "结束词元",
+    "en": "End-of-sequence token",
+    "aliases": [
+      "EOS",
+      "结束信号",
+      "序列结束标记"
+    ],
+    "definition": [
+      "模型用一个专门的词元表示生成到这里结束。卡片例子里，这个信号本身不印在卡面上。",
+      "A special token signals the end of generation. In the card example, the signal itself leaves no mark on the card."
+    ],
+    "example": [
+      "写到「[CAT]」已有成品，可以发 EOS，也可以先多写一个感叹号，再发 EOS。",
+      "After “[CAT]” the card is complete. It can end with EOS immediately or add an exclamation mark before EOS."
+    ],
+    "pitfall": [
+      "「[C」还匹配两种成品，此时却不能结束。长度上限若太短，仍可能截出半张卡。",
+      "Two valid cards still begin with “[C”, but stopping there is invalid. A tight length limit can truncate the card."
+    ],
+    "link": "TOPICS/constrained.md#figure-constrained-prefix"
+  },
+  {
+    "id": "local-renormalization",
+    "zh": "局部再归一化",
+    "en": "Local renormalization",
+    "aliases": [
+      "局部重新归一化",
+      "掩码后再归一化"
+    ],
+    "definition": [
+      "把当前一步不允许的选项概率清零。若剩余概率之和大于 0，就各自除以这个总和，让整行加到 1。",
+      "Zero forbidden probabilities at this step. If the remaining sum is positive, divide each probability by it so the row totals 1."
+    ],
+    "example": [
+      "猫分支里，合格结尾原占 10%。屏蔽其余 90% 后，合格结尾的概率变成 0.1 ÷ 0.1 = 1。",
+      "On the cat branch, the valid ending has 10% probability. Blocking the other 90% raises its probability to 0.1 ÷ 0.1 = 1."
+    ],
+    "pitfall": [
+      "逐步屏蔽保留了最初 60% 的猫。若整张写完再筛，30 份合格机会中猫只占 6 份，即 20%。",
+      "Local masking keeps the initial 60% cat share. Filtering completed cards instead gives cats 6 of 30 valid chances, or 20%."
+    ],
+    "link": "TOPICS/constrained.md#figure-constrained-mass"
+  },
+  {
+    "id": "speculative-decoding",
+    "zh": "推测解码",
+    "en": "Speculative decoding",
+    "aliases": [
+      "推测式解码",
+      "投机解码"
+    ],
+    "definition": [
+      "让较快的模型先试写几个词元，再由目标模型并行检查这些位置，按顺序保留连续通过的部分。",
+      "A faster model drafts several tokens. The target checks positions in parallel and keeps consecutive matches from the start."
+    ],
+    "example": [
+      "草稿 ABC 中 A 通过，B 被拒绝，补抽到 C，本轮交付 AC。原稿的第三位 C 随前缀 AB 一起作废。",
+      "In draft ABC, accept A, reject B and draw C as its replacement. Emit AC. The original third C depended on the discarded prefix AB."
+    ],
+    "pitfall": [
+      "全过且还有生成空间时，目标模型能加抽一个。若草稿和验证花时太久，整轮仍可能更慢。",
+      "With room left, a full match earns one more target draw. Drafting and verification costs can still make speculation slower."
+    ],
+    "link": "TOPICS/speculative.md#figure-speculative-block"
+  },
+  {
+    "id": "draft-acceptance",
+    "zh": "草稿接受率",
+    "en": "Draft acceptance rate",
+    "aliases": [
+      "草稿词元接受率",
+      "Draft token acceptance rate"
+    ],
+    "definition": [
+      "给定前缀，按草稿分布提议的下一个词元能直接通过的概率。逐词取两种分布的较小份额，再求和。",
+      "Given a prefix, this is the chance a draft proposal passes directly. Sum the smaller of the draft and target probabilities for each token."
+    ],
+    "example": [
+      "草稿给 A、B、C 依次分 6、2、2 格，目标要 4、3、3 格。重合 8 格，接受率为 80%。",
+      "Draft shares for A, B and C are 6, 2 and 2 boxes. The target needs 4, 3 and 3. Eight overlapping boxes give 80% acceptance."
+    ],
+    "pitfall": [
+      "已知草稿抽到 A 时，接受概率只有 4/6。总接受率还包括抽到 B 或 C 就直接通过的机会。",
+      "Given a proposal of A, acceptance is only 4/6. Overall acceptance also counts proposals of B or C, which always pass here."
+    ],
+    "link": "TOPICS/speculative.md#figure-speculative-mass"
+  },
+  {
+    "id": "residual-resampling",
+    "zh": "残差重采样",
+    "en": "Residual resampling",
+    "aliases": [
+      "按缺口重抽",
+      "残差分布重采样"
+    ],
+    "definition": [
+      "推测解码拒绝一个候选后，只按目标比草稿多出的概率份额重新抽样，缺口越大越容易抽到。",
+      "After rejecting a proposal in speculative decoding, redraw in proportion to the positive gaps where target probabilities exceed draft probabilities."
+    ],
+    "example": [
+      "十格里 A 已留够四格，B、C 各缺一格。已知发生拒绝，补抽只在 B、C 之间进行，各有 50% 的机会。",
+      "A already has four of ten boxes. B and C lack one each. Given rejection, each has a 50% chance on the redraw."
+    ],
+    "pitfall": [
+      "若把退回的 20% 直接按目标重抽，A 又能分到 20% × 40%，总概率会从 40% 涨到 48%。",
+      "Redrawing the rejected 20% from the full target gives A another 20% × 40%, lifting its probability from 40% to 48%."
+    ],
+    "link": "TOPICS/speculative.md#figure-speculative-mass"
+  },
+  {
+    "id": "tool-calling",
+    "zh": "工具调用",
+    "en": "Tool calling",
+    "aliases": [
+      "Tool call"
+    ],
+    "definition": [
+      "把要做的事和所需参数交给程序执行。助手根据程序实际返回的结果，决定下一步做什么。",
+      "An assistant sends a specific request and arguments to a program, then uses the returned result to choose its next action."
+    ],
+    "example": [
+      "借阅记录返回 A 版、已读 72 页。拿 A 查到全书 120 页，再交给减法工具算出还剩 48 页。",
+      "A loan lookup returns edition A and 72 pages read. Looking up A gives 120 pages, so subtraction returns 48 remaining."
+    ],
+    "pitfall": [
+      "若误查 B 版的 144 页，减法能算对却答错。把 72 加回去验算，也查不出书号错了。",
+      "Using edition B’s 144 pages gives a wrong answer despite correct subtraction. Adding back 72 cannot catch the wrong book ID."
+    ],
+    "link": "TOPICS/agents.md#figure-agents-trace"
+  },
+  {
+    "id": "candidate-generation",
+    "zh": "候选召回",
+    "en": "Candidate generation",
+    "aliases": [
+      "候选生成",
+      "推荐召回",
+      "Candidate retrieval"
+    ],
+    "definition": [
+      "推荐系统先从全部物品里挑出一批候选，再交给排序器决定这些候选的展示顺序。",
+      "A recommender first selects a shortlist from the full collection. A ranker then orders the items on that shortlist."
+    ],
+    "example": [
+      "书 F 是第 6 本被找回的。只留 5 本时它没资格参排，留 6 本时它能排到第 5。",
+      "Book F is retrieved sixth. A shortlist of 5 excludes it, while a shortlist of 6 lets it rank fifth."
+    ],
+    "pitfall": [
+      "扩大候选池未必保住原来的名次。第 7 本 E 比 F 高 10 分，反而把 F 挤出前五。",
+      "A larger shortlist can change the outcome. The seventh candidate E outscores F by 10 points and pushes it out of the top five."
+    ],
+    "link": "TOPICS/ranking.md#figure-ranking-pool"
+  },
+  {
+    "id": "ndcg",
+    "zh": "归一化折损累计增益",
+    "en": "Normalized discounted cumulative gain",
+    "aliases": [
+      "nDCG",
+      "nDCG@5",
+      "归一化折损累积增益"
+    ],
+    "definition": [
+      "先把相关等级换成增益，名次越靠后权重越低。实际榜单的加权总分除以同一范围内的理想总分。",
+      "Convert relevance grades to gains and discount later positions. Divide the ranked list’s weighted total by the ideal total for the same evaluation set."
+    ],
+    "example": [
+      "用指数增益，最想读的 F 排第 3 时，前五总分约 9.210，理想总分约 11.210，比值约 0.822。",
+      "With exponential gains and favorite book F third, the top five score about 9.210 against an ideal 11.210, giving about 0.822."
+    ],
+    "pitfall": [
+      "同一书单改用线性增益就得到 0.918。比较分数时，要先确认增益规则和评估范围都相同。",
+      "The same list scores 0.918 with linear gains. Check the gain rule and evaluation set before comparing scores."
+    ],
+    "link": "TOPICS/ranking.md#figure-ranking-discount"
+  },
+  {
+    "id": "mmr",
+    "zh": "最大边际相关性",
+    "en": "Maximal marginal relevance",
+    "aliases": [
+      "MMR",
+      "最大边际相关度"
+    ],
+    "definition": [
+      "逐个挑选结果。每轮给相关的候选加分，按它与已选结果中最相似一项的相似程度扣分。",
+      "Select results one at a time. Reward relevance and penalize each candidate according to its greatest similarity to any selected item."
+    ],
+    "example": [
+      "已选天文书 A，取 λ = 0.75。同主题 B 得 0.4625 分，新主题 F 得 0.525 分，接着选 F。",
+      "After astronomy book A, set λ = 0.75. Book F covers a new topic and scores 0.525, beating B’s 0.4625."
+    ],
+    "pitfall": [
+      "这里同主题相似度为 1。已有三本同主题书，最大相似度仍为 1，重复惩罚不会累加三次。",
+      "Same-topic similarity is 1 here. Even with three matching books already selected, the maximum stays 1 and the penalty applies only once."
+    ],
+    "link": "TOPICS/ranking.md#figure-ranking-mmr"
   }
 ]

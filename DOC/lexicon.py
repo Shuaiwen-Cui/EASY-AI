@@ -130,6 +130,7 @@ def on_page_markdown(markdown, *, config, **kwargs):
 # Add unobtrusive help to the first occurrences of unambiguous operators.
 # Match the TeX source only in display math. No modifications inside MathJax.
 SYMBOLS = {
+    "binom": ("combinations", "C(n,k)", "组合数", "Combinations"),
     "sum": ("summation", "∑", "逐项相加", "Summation"),
     "prod": ("product-symbol", "∏", "逐项相乘", "Product"),
     "partial": ("partial-derivative", "∂", "偏导数", "Partial derivative"),

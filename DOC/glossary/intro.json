@@ -965,9 +965,7 @@
     "aliases": [
       "Jacobian",
       "导数矩阵",
-      "雅各比矩阵",
-      "JVP",
-      "VJP"
+      "雅各比矩阵"
     ],
     "definition": [
       "将每个输出对每个输入的偏导排成表。这里每行对应一个输出，每列对应一个输入。",
@@ -1130,5 +1128,391 @@
       "Without self-loops the diagonal is zero. Adding the identity lets a node also read its own value during propagation."
     ],
     "link": "TOPICS/graph.md#figure-graph-send"
+  },
+  {
+    "id": "radian",
+    "zh": "弧度",
+    "en": "Radian",
+    "aliases": [
+      "弧度制",
+      "rad",
+      "radians",
+      "π rad"
+    ],
+    "definition": [
+      "把圆弧长度除以半径，得到圆心角的弧度数。一整圈是 2π 弧度。",
+      "Divide arc length by radius to measure the central angle in radians. One full turn is 2π radians."
+    ],
+    "example": [
+      "转 45° 是八分之一圈，等于 π/4 弧度。两针起初同向，若只让其中一根走两格，它们会相差 π/2 弧度，正好垂直。",
+      "A 45° step is one eighth of a turn, or π/4 radians. Moving one of two aligned hands by two steps makes them perpendicular."
+    ],
+    "pitfall": [
+      "Python 的 math.cos 接收弧度。算 90° 的余弦时要传入 π/2，直接传 90 会算出另一个角。",
+      "Python’s math.cos expects radians. Use π/2 for the cosine of 90°. Passing 90 asks about a different angle."
+    ],
+    "link": "TOPICS/rope.md#figure-rope-turn"
+  },
+  {
+    "id": "identity-matrix",
+    "zh": "单位矩阵",
+    "en": "Identity matrix",
+    "aliases": [
+      "恒等矩阵",
+      "identity operator",
+      "Iₙ"
+    ],
+    "definition": [
+      "一个方阵，从左上到右下的主对角线上都是 1，其余位置都是 0。乘在尺寸合适的矩阵旁，原矩阵保持不变。",
+      "A square matrix with ones down the main diagonal and zeros elsewhere. Multiplying a matrix by an identity of the right size leaves it unchanged."
+    ],
+    "example": [
+      "图里 A 点记着 6，相邻两点都记着 0。把单位矩阵加到邻接矩阵后，求和多出 A 自己的 6，三个数的平均值为 2。",
+      "Node A holds 6 and both neighbors hold 0. Add the identity to the adjacency matrix to include A’s own 6 in the sum. The three values average to 2."
+    ],
+    "pitfall": [
+      "右乘单位矩阵会保留原矩阵。加上它则会让每个对角元增加 1。",
+      "Multiplication by the identity preserves a matrix. Adding it increases every diagonal entry by 1."
+    ],
+    "link": "TOPICS/graph.md#derive"
+  },
+  {
+    "id": "diagonal-matrix",
+    "zh": "对角矩阵",
+    "en": "Diagonal matrix",
+    "aliases": [
+      "对角阵",
+      "diag",
+      "diag(a,b)"
+    ],
+    "definition": [
+      "主对角线以外全为零的矩阵。用方形对角矩阵左乘列向量，各坐标会按各自的对角元缩放。",
+      "A matrix with zeros everywhere off its main diagonal. A square diagonal matrix scales each coordinate of a column vector by the corresponding diagonal entry."
+    ],
+    "example": [
+      "用对角元 4、1、1 分别缩放三个权重，(0.25, 1.5, 3) 变为 (1, 1.5, 3)。",
+      "With diagonal entries 4, 1 and 1 the weight coordinates (0.25, 1.5, 3) become (1, 1.5, 3)."
+    ],
+    "pitfall": [
+      "要保持点积，还得让对应输入反向缩放。第一路权重乘 4，输入就从 8 除到 2。若某个对角元为零，这一步无法用倒数撤销。",
+      "Preserving the dot product also requires inverse scaling of the input. Multiplying the first weight by 4 sends its input from 8 to 2. A zero diagonal entry prevents this inverse."
+    ],
+    "link": "TOPICS/quantization.md#derive"
+  },
+  {
+    "id": "frobenius",
+    "zh": "Frobenius 范数",
+    "en": "Frobenius norm",
+    "aliases": [
+      "弗罗贝尼乌斯范数",
+      "F 范数",
+      "‖A‖F",
+      "||A||_F"
+    ],
+    "definition": [
+      "把实矩阵每个格子的数平方、相加，再开平方。可以把它看成把整张表摊成一根长向量后量长度。",
+      "Square every entry of a real matrix, add, then take the square root. Imagine measuring the length of a vector made by flattening the whole table."
+    ],
+    "example": [
+      "若只剩两处误差 3 和 −4，误差矩阵的范数是 √(9 + 16) = 5。范数平方是 25。",
+      "If the only nonzero errors are 3 and −4, the error matrix has norm √(9 + 16) = 5. Its squared norm is 25."
+    ],
+    "pitfall": [
+      "这个平方和给每格相同的权重。若某个输入方向出现得更多，最佳近似还可能取决于输入分布。",
+      "The squared norm weights entries equally. If some input directions occur more often, the best approximation for the outputs can depend on the input distribution."
+    ],
+    "link": "BASICS/svd.md#derive"
+  },
+  {
+    "id": "covariance",
+    "zh": "协方差",
+    "en": "Covariance",
+    "aliases": [
+      "共变异数",
+      "Cov(X,Y)",
+      "Cov"
+    ],
+    "definition": [
+      "把两个量分别减去各自的均值，取偏差乘积的期望。正值表示两者同向偏离的乘积占了上风。",
+      "Subtract each variable’s mean and take the expected product of the deviations. A positive result means products from deviations in the same direction outweigh the others."
+    ],
+    "example": [
+      "两对数 (1, 2)、(3, 6) 各出现一半，均值为 2 和 4。两个偏差乘积分别是 (−1)(−2) 和 1 × 2，协方差为 2。",
+      "Take (1, 2) and (3, 6) with equal probability. The means are 2 and 4. Products of deviations are (−1)(−2) and 1 × 2, so covariance is 2."
+    ],
+    "pitfall": [
+      "把第一个量的单位从米改成厘米，协方差也会放大 100 倍。若两者标准差都为正，可除以标准差的乘积来比较线性联系的强弱。",
+      "Changing the first variable from meters to centimeters multiplies covariance by 100. To compare linear association across units, divide by the product of the standard deviations when both are positive."
+    ],
+    "link": "BASICS/18.md#figure-b18"
+  },
+  {
+    "id": "covariance-matrix",
+    "zh": "协方差矩阵",
+    "en": "Covariance matrix",
+    "aliases": [
+      "协方差阵",
+      "variance-covariance matrix"
+    ],
+    "definition": [
+      "每行每列对应一个特征。第 i 行第 j 列记录特征 i 与 j 的协方差。对角线上是各特征自己的方差。",
+      "Each row and column corresponds to a feature. Entry (i, j) is the covariance between features i and j. The diagonal holds the individual variances."
+    ],
+    "example": [
+      "图中两个方向各自的方差都是 2.5，交叉项为 1.5。转到 45° 方向，沿这条单位轴量到的方差变成 4。",
+      "Each original axis in the figure has variance 2.5. With cross terms of 1.5, the variance along the unit axis at 45° is 4."
+    ],
+    "pitfall": [
+      "用 XᵀX/n 描述这批样本的协方差时，先按列减去均值。否则原点离整团样本有多远也会影响结果。",
+      "To describe the empirical covariance by XᵀX/n, first center each column. Otherwise the location of the cloud relative to the origin also affects the result."
+    ],
+    "link": "BASICS/18.md#figure-b18"
+  },
+  {
+    "id": "conditional-mean",
+    "zh": "条件期望",
+    "en": "Conditional expectation",
+    "aliases": [
+      "条件均值",
+      "条件平均",
+      "conditional mean",
+      "E[Y|X]"
+    ],
+    "definition": [
+      "利用已知线索来预测一个量，对符合这些线索的各种可能按条件概率取平均。换一组线索，答案也可以跟着变。",
+      "Predict a quantity using the available clues by averaging possible values under their conditional probabilities. Different clues can give different predictions."
+    ],
+    "example": [
+      "已知半程时位置为 1。两条路线等可能，速度分别为 6 和 −2，给定这条线索的平均速度就是 2。",
+      "Halfway through, the position is 1. Two routes are equally likely with velocities 6 and −2. The mean velocity given that clue is 2."
+    ],
+    "pitfall": [
+      "速度 2 可能在记录里一次都没出现。它使平均平方误差最小，出现次数最多的速度未必有这个性质。",
+      "A speed of 2 might never appear in the records. It minimizes expected squared error. A most frequent value may fail to do so."
+    ],
+    "link": "TOPICS/flow.md#figure-flow-meet"
+  },
+  {
+    "id": "posterior",
+    "zh": "后验概率",
+    "en": "Posterior probability",
+    "aliases": [
+      "后验分布",
+      "posterior distribution",
+      "posterior"
+    ],
+    "definition": [
+      "看到证据后，对某种可能性重新分配的概率。既要看原本的可能性，也要看各种解释与证据相符的程度。",
+      "The probability assigned to a possibility after observing evidence. It depends on both its initial probability and how well each explanation fits the observation."
+    ],
+    "example": [
+      "左右垫原本各占一半。若观测点在右垫来源下的密度是左垫来源的 3 倍，那么右垫的后验概率是 3/4。",
+      "The two cushions are equally likely at first. If the observation is three times as dense under the right cushion, its posterior probability is 3/4."
+    ],
+    "pitfall": [
+      "同样的证据，若右垫最初只占 1/4，更新后两边就会各占一半。只读密度比会漏掉这个起点。",
+      "With the same evidence and only 1/4 prior probability on the right, the two sides end up tied. The density ratio alone misses the starting odds."
+    ],
+    "link": "TOPICS/diffusion.md#figure-diffusion-posterior"
+  },
+  {
+    "id": "density",
+    "zh": "概率密度",
+    "en": "Probability density",
+    "aliases": [
+      "密度函数",
+      "概率密度函数",
+      "probability density function",
+      "PDF of a distribution",
+      "φ(x)",
+      "\\phi",
+      "φ"
+    ],
+    "definition": [
+      "把连续分布画成曲线，曲线在一段区间上与横轴围出的面积是落进这段区间的概率。曲线的高度叫密度。",
+      "For a continuous distribution with a density, the area under the curve over an interval gives the probability of landing inside it. The curve’s height is the density."
+    ],
+    "example": [
+      "在 0 到 0.5 之间均匀取点，密度是 2。落在 0.1 到 0.2 之间的概率是 2 × 0.1 = 0.2。",
+      "Sample uniformly from 0 to 0.5. The density is 2. The probability of landing between 0.1 and 0.2 is 2 × 0.1 = 0.2."
+    ],
+    "pitfall": [
+      "密度能超过 1，全图面积仍为 1。标准正态分布里，小写 φ(x) 是密度，大写 Φ(x) 才是左侧累计面积。",
+      "Density can exceed 1, with total area still 1. For the standard normal, lowercase φ(x) is density and uppercase Φ(x) is the cumulative area to the left."
+    ],
+    "link": "TOPICS/diffusion.md#figure-diffusion-forward"
+  },
+  {
+    "id": "normal-distribution",
+    "zh": "正态分布",
+    "en": "Normal distribution",
+    "aliases": [
+      "高斯分布",
+      "Gaussian distribution",
+      "standard normal",
+      "标准正态分布",
+      "N(0,1)"
+    ],
+    "definition": [
+      "一族关于均值左右对称、密度呈钟形的连续分布。均值决定中心，正的标准差决定横向尺度。",
+      "A family of continuous distributions with bell-shaped densities symmetric about their mean. The mean sets the center and a positive standard deviation sets the horizontal scale."
+    ],
+    "example": [
+      "标准正态噪声 Z 的均值为 0，标准差为 1。把它改成 2Z + 3，中心就移到 3，标准差变成 2。",
+      "Standard normal noise Z has mean 0 and standard deviation 1. Transform it to 2Z + 3 and the center moves to 3 while the standard deviation becomes 2."
+    ],
+    "pitfall": [
+      "把来自两个不同中心的正态样本混到一起，可能会看到两个峰。每一组都呈钟形，合起来却未必是正态分布。",
+      "Pooling normal samples with different centers can produce two peaks. Each group can be bell-shaped while the mixture fails to be normal."
+    ],
+    "link": "TOPICS/diffusion.md#figure-diffusion-forward"
+  },
+  {
+    "id": "cdf",
+    "zh": "累积分布函数",
+    "en": "Cumulative distribution function",
+    "aliases": [
+      "分布函数",
+      "累积概率",
+      "CDF",
+      "F(x)",
+      "Φ(x)",
+      "\\Phi",
+      "Φ"
+    ],
+    "definition": [
+      "在数轴上放一条分界线，统计随机值落在它左边或正好落在线上的概率。写成 F(x) = P(X ≤ x)。",
+      "Place a boundary on the number line. F(x) = P(X ≤ x) counts probability to the left of the boundary and at the boundary itself."
+    ],
+    "example": [
+      "在 GELU 中，Φ 表示标准正态分布的累积分布函数。Φ(0) = 0.5，Φ(−2) 约为 0.0228。",
+      "In GELU, Φ is the standard normal cumulative distribution function. Φ(0) = 0.5 and Φ(−2) is about 0.0228."
+    ],
+    "pitfall": [
+      "往右移动分界线，已经计入的点仍在里面，所以累计概率不会下降。密度在过了峰顶后却可以下降。",
+      "Moving the boundary right retains all earlier values, so cumulative probability cannot fall. Density can fall after a peak."
+    ],
+    "link": "TOPICS/activations.md#derive"
+  },
+  {
+    "id": "quantile",
+    "zh": "分位数",
+    "en": "Quantile",
+    "aliases": [
+      "百分位数",
+      "百分位",
+      "percentile",
+      "p95",
+      "p99",
+      "第 95 百分位"
+    ],
+    "definition": [
+      "把数从小到大排好，按指定比例找一道界线。一种常用的经验定义是取累计比例第一次达到目标的观测值。",
+      "Sort the observations and find a cutoff at the requested fraction. One empirical convention uses the first observed value whose cumulative fraction reaches the target."
+    ],
+    "example": [
+      "若五次请求的延迟为 1、2、3、4、20 秒，用这个定义，第 80 百分位是 4 秒，第 95 百分位是 20 秒。",
+      "For latencies of 1, 2, 3, 4 and 20 seconds, this rule gives 4 seconds at the 80th percentile and 20 seconds at the 95th."
+    ],
+    "pitfall": [
+      "样本很少时，高分位数可能直接取到最大值。工具也可能在相邻读数间插值。报告时要带上样本量和算法。",
+      "A high empirical quantile can equal the maximum in a small sample. Tools may also interpolate between observations. Report the sample size and convention."
+    ],
+    "link": "BASICS/35.md#figure-b35a"
+  },
+  {
+    "id": "combinations",
+    "zh": "组合数",
+    "en": "Binomial coefficient",
+    "aliases": [
+      "组合计数",
+      "n 选 k",
+      "n choose k",
+      "C(n,k)",
+      "\\binom"
+    ],
+    "definition": [
+      "从 n 个不同对象里挑出 k 个，不重复也不区分拿取顺序。不同选法的总数记作 C(n,k)。",
+      "Choose k distinct objects from n, without repeating an object or distinguishing the order of selection. C(n,k) counts the possible subsets."
+    ],
+    "example": [
+      "从 6 张编号卡里选 2 张，先后取有 6 × 5 种方案。同一对被数了两遍，所以有 15 种组合。",
+      "Draw two of six numbered cards. There are 6 × 5 ordered draws. Each pair appears twice, giving 15 combinations."
+    ],
+    "pitfall": [
+      "两张卡即使写着同一个答案，也可能来自两次不同的尝试。先决定数的是卡片，还是不同的答案。",
+      "Two cards with the same answer can represent different attempts. Decide whether you are counting cards or distinct answers."
+    ],
+    "link": "TOPICS/passk.md#figure-passk-pool"
+  },
+  {
+    "id": "replacement",
+    "zh": "有放回抽样",
+    "en": "Sampling with replacement",
+    "aliases": [
+      "放回抽样",
+      "抽后放回",
+      "draws with replacement"
+    ],
+    "definition": [
+      "每次抽完都把对象放回去。下一次仍然可以抽到它。各次独立均匀抽取时，每一抽的概率都相同。",
+      "Return the object after every draw so it can be picked again. Under independent uniform draws each object has the same probability on every draw."
+    ],
+    "example": [
+      "有 4 行数据，独立均匀地抽四次，每次放回。第 4 行一次都没出现的概率是 (3/4)⁴ = 81/256。",
+      "Draw independently and uniformly four times with replacement from four rows. The chance that row 4 never appears is (3/4)⁴ = 81/256."
+    ],
+    "pitfall": [
+      "抽了四次并不保证见到四行不同的数据。有的样本会出现多次，有的可能一次也没参与这棵树的训练。",
+      "Four draws can include fewer than four distinct rows. One observation can train a tree several times while another never enters its sample."
+    ],
+    "link": "BASICS/15.md#figure-b15"
+  },
+  {
+    "id": "randomization-test",
+    "zh": "随机化检验",
+    "en": "Randomization test",
+    "aliases": [
+      "随机分配检验",
+      "Fisher randomization test",
+      "FRT"
+    ],
+    "definition": [
+      "按实验原先的随机分配规则重做分组，在待检验的假设下算每种结果有多极端，再和实际观察比较。",
+      "Repeat assignments according to the original randomization rule. Under the hypothesis being tested, compare the observed statistic with those from possible assignments."
+    ],
+    "example": [
+      "假设版本对每个人的每一道题都无影响。6 人中选 3 人看 B 有 20 种等可能分法，可以逐个计算分差。",
+      "Assume the version changes no response for any person. Choosing three of six people for B gives 20 equally likely assignments. Compute the score gap for each."
+    ],
+    "pitfall": [
+      "如果按人抽签，一个人的两道题必须一起移动。拆成两行各自抽签，会把实验中不可能出现的分组算进去。",
+      "If people were randomized, each person’s two answers must move together. Assigning rows separately counts groupings that could never occur."
+    ],
+    "link": "BASICS/36.md#randomization"
+  },
+  {
+    "id": "p-value",
+    "zh": "p 值",
+    "en": "p-value",
+    "aliases": [
+      "p值",
+      "显著性概率",
+      "双侧 p 值",
+      "two-sided p-value"
+    ],
+    "definition": [
+      "假设待检验的说法成立，按指定规则重复实验，出现至少像观测结果这么极端的检验统计量的概率。",
+      "Assume the hypothesis under test holds. Under the specified procedure, the p-value is the probability of a test statistic at least as extreme as the observed one."
+    ],
+    "example": [
+      "若按两组分差的绝对值计，20 种等可能分法中有 2 种达到实测差距，且没有更大的，双侧 p 值就是 2/20 = 0.1。",
+      "Measure the absolute gap. If two of 20 equally likely assignments match the observed gap and none exceed it, the two-sided p-value is 2/20 = 0.1."
+    ],
+    "pitfall": [
+      "0.1 表示在假设成立时看到这么大差距的机会。单凭这个值，无法求出假设成立的概率。",
+      "The 0.1 describes extreme gaps under the hypothesis. That number alone cannot give the probability that the hypothesis holds."
+    ],
+    "link": "BASICS/36.md#figure-b36a"
   }
 ]
