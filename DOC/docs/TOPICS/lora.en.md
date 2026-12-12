@@ -186,6 +186,18 @@ Expect 0.5, 0 and 1 as the three mean errors. Starting from $(1,0)$ gives $ab\ap
 
 With fixed nonzero scaling, the model can always leave an extra column at zero and keep the previous solution. Its range of possible solutions can only grow or stay the same. Whether training finds a better one and whether it works on unseen inputs are separate questions. Raising $r$ while fixing $\alpha$ also changes $s$ and can affect the very first update.
 
+In [Table 5 on page 10 of the LoRA paper](https://arxiv.org/pdf/2106.09685#page=10), the authors allocate about 18 million trainable parameters across attention matrices. Adapting just the query matrix $W_q$ at rank 8 gives 70.4% validation accuracy on WikiSQL. Splitting the budget between queries and the value matrix $W_v$ at rank 4 each gives 73.7%. Both the choice of matrices and the rank changed.
+
+Now check Table 6 on the same page. Adapting queries alone at rank 4 gives 70.5%. Adapting queries and values gives 73.7% at rank 4 and 73.8% at rank 8.
+
+<div class="ai-quiz" role="group" aria-label="Holding budget or rank fixed">
+  <strong>Which pair tests raising the rank per branch from 4 to 8 while keeping the adapted matrices fixed?</strong>
+  <button type="button" data-why="The gap is 3.3 percentage points at a fixed budget. Only the second configuration adapts the value matrix, so the allocation also changed.">70.4% and 73.7% in Table 5</button>
+  <button type="button" data-correct="true" data-why="Read along one row from rank 4 to 8. Accuracy rises by 0.1 percentage points while the parameter count doubles. The reported variation across seeds is about 0.5 points. Replicate before treating the small gap as reliable.">73.7% and 73.8% for queries and values in Table 6</button>
+  <button type="button" data-why="These entries share the rank-4 column. They vary which matrices receive a branch.">70.5% for queries and 73.7% for queries plus values in Table 6</button>
+  <output aria-live="polite"></output>
+</div>
+
 [A 2026 theoretical preprint by Zindari and colleagues](https://arxiv.org/abs/2605.19018) examines a simplified linear regression setting. When the difference between tasks lies mainly in a few directions, limiting rank can reduce generalization error under certain conditions. Those assumptions about data and models do not prescribe a single rank for every language model.
 
 What stays intact after adaptation? [Shuttleworth et al. at NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/hash/ff541950d1e885af90f523571564a401-Abstract-Conference.html) studied singular directions of the full weights after fine-tuning. On the models they tested, weakening certain newly prominent directions improved the fit to the pretraining distribution with only a small decline in downstream performance. Those directions belong to the **merged matrix**. They need not coincide with individual columns of $B$.

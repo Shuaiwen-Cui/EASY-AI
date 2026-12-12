@@ -222,9 +222,9 @@ test("the editions agree on headings, scene order, display equations, papers, fe
       [...page.matchAll(/<div data-dpo="(\w+)">[^<]+<\/div>/g)].map((m) => m[1]),
       ["odds", "trajectory", "calibrate"]
     );
-    assert.equal(page.match(/data-correct="true"/g).length, 2);
-    assert.equal(page.match(/data-why="/g).length, 6);
-    assert.equal(page.match(/<output aria-live="polite"><\/output>/g).length, 2);
+    assert.equal(page.match(/data-correct="true"/g).length, 3);
+    assert.equal(page.match(/data-why="/g).length, 9);
+    assert.equal(page.match(/<output aria-live="polite"><\/output>/g).length, 3);
     assert.equal(page.match(/\x60\x60\x60python/g).length, 1);
   }
   for (const pat of [

@@ -225,6 +225,16 @@ Check [Section 6, Table 4](https://arxiv.org/pdf/2405.10286#page=8). The authors
 
 Subtracting 18.6 from 32.9 changes both caption count and the correction rule. We cannot attribute that entire gap to correcting negatives. B1 also illustrates the risk of accepting an example whose shape matches but whose color is wrong.
 
+Table 4 has one more pair of rows. With 1 extra caption per image, accuracy was 23.3% before correction and 26.8% after.
+
+<div class="ai-quiz" role="group" aria-label="Separate the highest accuracy from the largest gain">
+  <strong>Hold the extra caption count fixed for each comparison. Which group gained the most percentage points in top-1 accuracy after correcting negatives?</strong>
+  <button type="button" data-why="32.9% is the highest final accuracy. This group also starts high, giving a gain of 32.9 − 31.1 = 1.8 percentage points.">5 extra captions</button>
+  <button type="button" data-correct="true" data-why="26.8 − 23.3 = 3.5 percentage points. In order of increasing caption count the gains are 2.7, 3.5 and 1.8 points. They rise and then fall.">1 extra caption</button>
+  <button type="button" data-why="This group starts lowest and gains 21.3 − 18.6 = 2.7 percentage points. Compare that gain with the one for 1 extra caption.">0 extra captions</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Check three claims with the standard library
 
 The first six lines print B’s raw vector, b, the row probability for B2 and the mean loss. The next three print the number of added pairs and the A2 and B1 slopes. A central difference checks A2. Python counts from zero, so A2 is $(0,1)$. The final line tests rotating caption 2.

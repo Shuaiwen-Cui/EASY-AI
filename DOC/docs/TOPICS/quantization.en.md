@@ -222,6 +222,16 @@ $$
 - **AWQ focuses on weight quantization.** [Lin et al., Section 3.2, Equations (2)–(5) and Table 2](https://arxiv.org/html/2306.00978v3#S3.SS2) use input activations to protect important weight channels. They estimate the mean absolute activation of each channel on calibration data and raise those means to a shared power to generate candidate scales. They search for a setting that keeps layer outputs close. Table 2 also shows how further scaling can affect other weights in the same group. Our second plot adjusts one channel by hand using this lesson's level and rounding conventions. Its numbers belong to the teaching example.
 - **SmoothQuant considers both activations and weights.** [Xiao et al., Section 4, Figures 4–5 and Equations (3)–(4)](https://arxiv.org/pdf/2211.10438#page=4) observe persistent large values in some input channels. They move part of the quantization difficulty to the weights through channel scaling to allow eight-bit quantization on both sides. They write $XW$ because their input examples are rows. The scales use maximum absolute calibration activations and corresponding weight magnitudes, whereas AWQ uses average activation magnitudes.
 
+Return to AWQ Table 2. The authors scale 1% of the channels in OPT-6.7B, chosen for their importance, by a factor of $s$. Going from $s=2$ to $s=4$ raises the mean ratio of new to old step sizes across groups from 1.038 to 1.213. Wiki-2 perplexity rises from 11.92 to 12.36. For a scaled channel, divide the ratio by $s$ to express the step in the original weight units.
+
+<div class="ai-quiz" role="group" aria-label="Step size for important channels and whole-model perplexity">
+  <strong>Compare only these two factors. Which one gives the smaller mean step ratio in the original units, and which gives the lower model perplexity?</strong>
+  <button type="button" data-why="Comparing 1.038 with 1.213 directly skips the rescaling. For weights multiplied by 4, divide the step by 4 to recover the original units.">2 for both</button>
+  <button type="button" data-why="Scaling by 4 gives a finer average step for the important channels, but other weights share the group step. Perplexity is 12.36, higher than 11.92.">4 for both</button>
+  <button type="button" data-correct="true" data-why="1.038 ÷ 2 = 0.519 and 1.213 ÷ 4 ≈ 0.303. The important channels get a finer step, yet the whole model has lower perplexity at a scale of 2.">4 for step ratio, 2 for perplexity</button>
+  <output aria-live="polite"></output>
+</div>
+
 When both sides are quantized, even an exact first weight can multiply a value that has rounded to zero. Take $s=18$ in the second plot. The input $(8,1,1)$ becomes $(4/9,1,1)$. Suppose we also record all inputs using a step of 1. Channel 1 becomes zero and we lose 2 from the output. This constructed comparison shows why changing which quantities we quantize calls for another look at the scale.
 
 ### An experiment to take further

@@ -134,6 +134,16 @@ Divide both by $100(1+8+4+2+1)=1600$. Each is exactly $-0.3125$. Different contr
 
 Open [Appendix D.4, Table 8](https://arxiv.org/pdf/2010.11929#page=17). Keep the ViT-B/16 ImageNet five-shot linear evaluation and compare only the default input column. The reported values are 0.61382 without positions, 0.64206 with 1D and 0.64001 with 2D position embeddings. The first two differ by **2.824 percentage points**. A 1D table can give every location a distinct ID. These results do not establish a general advantage for 2D embeddings. Our 23/24 counts distinct scores and cannot be read as classification accuracy.
 
+Now read the **Every Layer** column of Table 8. With separate position embeddings added at each layer, the 1D and 2D scores are 0.63964 and 0.64046 respectively.
+
+<div class="ai-quiz" role="group" aria-label="Compare position embeddings within each column">
+  <strong>Subtract 1D accuracy from 2D accuracy within each column. What are the differences in percentage points for the default input and Every Layer columns, in that order?</strong>
+  <button type="button" data-why="This subtracts 2D from 1D. In the default column the 2D score of 0.64001 is below the 1D score of 0.64206, so the first difference is negative.">+0.205 and −0.082</button>
+  <button type="button" data-why="The second difference uses 0.64046 − 0.64206 across columns. In Every Layer the 1D reference also changes, to 0.63964.">−0.205 and −0.160</button>
+  <button type="button" data-correct="true" data-why="The differences are −0.00205 and +0.00082. Multiply by 100 for percentage points. 1D leads slightly in the default column, while 2D leads slightly with separate embeddings per layer.">−0.205 and +0.082</button>
+  <output aria-live="polite"></output>
+</div>
+
 **What does halving the patch size cost?** A square image of side $H$ is cut into non-overlapping squares of side $P$, assuming exact divisibility. Including CLS gives $T=(H/P)^2+1$ tokens. A 224-pixel image with 16-pixel patches gives 197 tokens. Reducing the patch size to 8 or doubling image width and height to 448 both give 785. A full score matrix for one head grows from 38,809 to 616,225 entries. The two changes have different implications for image detail and projection dimensions. See [blockwise attention](attention.md) to explore why storing the whole matrix can be avoided.
 
 ### Reproduce the census with the standard library

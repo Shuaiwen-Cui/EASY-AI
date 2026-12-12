@@ -233,7 +233,7 @@ test("both lesson editions keep the same scenes, formulas, paper comparison and 
       [...text.matchAll(/data-kvcache="(\w+)"/g)].map((m) => m[1]),
       ["trace", "heads", "pool"]
     );
-    assert.equal(text.match(/data-correct="true"/g).length, 2);
+    assert.equal(text.match(/data-correct="true"/g).length, 3);
     assert.match(text, /aclanthology.org\/2023.emnlp-main.298.pdf#page=3/);
   }
   const python = (t) => t.match(/\x60{3}python\n([\s\S]*?)\x60{3}/)[1];

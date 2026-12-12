@@ -138,6 +138,16 @@ $$
 
 **搬运量和峰值空间是两个问题。** GPU 的大容量显存 HBM 与容量较小的片上存储 SRAM 之间传输数据需要时间。同一块空间能重复使用很多次，每次读写都算搬运。FlashAttention 通过分块和融合运算，避免把中间整表反复写回、读出。在原论文的两级存储模型里，若 SRAM 能放 $M$ 个数，$d\le M\le Nd$，标准前向实现和分块前向实现的 HBM 访问量分别是 $\Theta(Nd+N^2)$ 和 $\Theta(N^2d^2/M)$。当 $M$ 相比 $d^2$ 足够大时，重读部分输入能换来更少的总搬运。[Dao 等，FlashAttention 定理 2](https://arxiv.org/pdf/2205.14135#page=6)
 
+看[原论文图 2 左图](https://arxiv.org/pdf/2205.14135#page=6)。作者在 A100 上测了序列长度为 1024 时注意力的前向和反向计算。把标准实现换成 FlashAttention，HBM 读写总量从 40.3 GB 降到 4.4 GB，合计耗时从 41.7 ms 降到 7.3 ms。
+
+<div class="ai-quiz" role="group" aria-label="从注意力计时推算整步加速比">
+  <strong>假设一次训练更新里，除了图中测的注意力计算，其他操作还要固定花 30 ms，各段耗时不重叠。整步的加速比约是多少？</strong>
+  <button type="button" data-correct="true" data-why="整步从 41.7 + 30 = 71.7 ms 缩短到 7.3 + 30 = 37.3 ms。用原耗时除以新耗时，得到约 1.92。">1.9 倍</button>
+  <button type="button" data-why="41.7 ÷ 7.3 只比较了注意力这部分。两边都加上没有变快的 30 ms，整步的加速比会更小。">5.7 倍</button>
+  <button type="button" data-why="40.3 ÷ 4.4 比较的是显存读写量。图里连注意力本身的耗时也没有按同一比例缩短。">9.2 倍</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 用纯 Python 检验一个论文命题
 
 [FlashAttention 定理 1](https://arxiv.org/pdf/2205.14135#page=5)说明分块算法可得到完整的 softmax 注意力结果，主要计算量为 $O(N^2d)$，输入和输出之外的额外显存为 $O(N)$。下面只检验结果等价这一点，取一行已缩放并施加掩码的分数。原论文算法 1 在每轮更新已归一化的输出。本实验把分子留到最后再除，这种写法可以对照 [FlashAttention-2 的前向算法 1](https://arxiv.org/pdf/2307.08691#page=6)。

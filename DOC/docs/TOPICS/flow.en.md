@@ -259,4 +259,19 @@ Use aligned pairs as a control. Pairing each starting point with the endpoint of
 
 Finally check the boundary. Setting $\rho=-1$ makes the variance vanish halfway through, leaving a zero denominator. That returns us to the difficulty in the first picture. The code deliberately avoids this singularity.
 
+Look for the cost of sampling in [Lipman et al., Flow Matching, Table 1 and Section 6.1](https://arxiv.org/html/2210.02747v2#S6.T1). Compare two flow matching runs on CIFAR-10. Given the same error tolerances, the adaptive solver chooses how often to evaluate the velocity field. NFE reports the average number of calls. FID measures the gap between feature distributions of generated and real images. Lower is better.
+
+| Training path | NFE | FID |
+| --- | ---: | ---: |
+| Diffusion | 183 | 8.06 |
+| Optimal transport (OT) | 142 | 6.35 |
+
+<div class="ai-quiz" role="group" aria-label="Distinguish function evaluations from elapsed time">
+  <strong>Using the diffusion path as the reference, which comparison follows directly from these rows?</strong>
+  <button type="button" data-why="The table counts function calls. To compare elapsed time, measure both runs on the same hardware with the same batch size, including time per call and other operations.">OT cuts mean sampling time by about 22.4%</button>
+  <button type="button" data-correct="true" data-why="The mean falls by 183 − 142 = 41 calls. With the original 183 calls as the denominator, 41 ÷ 183 is about 22.4%. FID falls by 8.06 − 6.35 = 1.71.">OT averages about 22.4% fewer calls and scores 1.71 lower on FID</button>
+  <button type="button" data-why="Both runs used the same tolerances. Diffusion averaged 183 calls, and the 142 for OT is also an average. To compare at a fixed budget, give both methods the same call limit and measure again.">With both limited to 142 calls, OT scores 1.71 lower on FID</button>
+  <output aria-live="polite"></output>
+</div>
+
 [Derivatives and tangents](../BASICS/06.md) · [Decomposing errors](../BASICS/12.md) · [Reverse sampling in diffusion](diffusion.md)

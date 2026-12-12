@@ -208,6 +208,9 @@ class Page(HTMLParser):
             bank = ("intro", "classical", "neural", "systems")[(self.practice-1)//3]
             self.check(f"practice/{bank}.js" in self.scripts, "wrong chapter case bank")
             self.check("practice" in self.ids and "#practice" in self.links, "no exercise shortcut")
+        if "TOPICS/" in self.name and not self.name.endswith("TOPICS/index.html"):
+            self.check(len(self.quizzes) >= 3 and "quiz-3" in self.ids,
+                       "include an independent research check")
         if basics or standalone:
             self.check(len(self.quizzes) >= 2, "add a second check that changes one assumption")
         for answers in self.quizzes:

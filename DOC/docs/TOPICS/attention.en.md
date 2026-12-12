@@ -138,6 +138,16 @@ At $N=4096$, just one table at 2 bytes per entry takes **32 MiB**. The 8 KiB in 
 
 **Peak space and total traffic answer different questions.** Moving data between a GPU's large high-bandwidth memory (HBM) and smaller on-chip memory (SRAM) takes time. A buffer can be reused repeatedly, with every read and write adding to traffic. FlashAttention tiles and fuses operations to avoid writing and rereading entire intermediate tables. In the paper's two-level model, SRAM holds $M$ numbers with $d\le M\le Nd$. Standard and tiled attention make $\Theta(Nd+N^2)$ and $\Theta(N^2d^2/M)$ HBM accesses respectively in the forward pass. With $M$ sufficiently large compared with $d^2$, rereading some inputs can still reduce total traffic. [Dao et al., FlashAttention, Theorem 2](https://arxiv.org/pdf/2205.14135#page=6)
 
+In [Figure 2, left panel](https://arxiv.org/pdf/2205.14135#page=6), the authors timed the forward and backward passes of attention on an A100 at sequence length 1024. Switching from standard attention to FlashAttention cut HBM traffic from 40.3 GB to 4.4 GB and combined runtime from 41.7 ms to 7.3 ms.
+
+<div class="ai-quiz" role="group" aria-label="From attention timing to a full training step">
+  <strong>Suppose the rest of a training step takes a fixed 30 ms, with no overlap with the attention work in the figure. What is the approximate speedup for the whole step?</strong>
+  <button type="button" data-correct="true" data-why="The step shrinks from 41.7 + 30 = 71.7 ms to 7.3 + 30 = 37.3 ms. Dividing the old time by the new one gives about 1.92.">1.9×</button>
+  <button type="button" data-why="41.7 ÷ 7.3 compares attention alone. Adding the unchanged 30 ms to both times reduces the speedup for the full step.">5.7×</button>
+  <button type="button" data-why="40.3 ÷ 4.4 compares HBM traffic. Even the runtime of attention alone fell by a different factor in this figure.">9.2×</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Test a claim from the paper in plain Python
 
 [FlashAttention, Theorem 1](https://arxiv.org/pdf/2205.14135#page=5) states that the tiled algorithm returns the full softmax attention result with $O(N^2d)$ arithmetic and $O(N)$ extra memory beyond its inputs and output. We'll check only the equality of results for one row of scaled and masked scores. The original Algorithm 1 updates a normalized output in each iteration. Our experiment keeps the numerator until the end, as in [the forward pass of FlashAttention-2, Algorithm 1](https://arxiv.org/pdf/2307.08691#page=6).

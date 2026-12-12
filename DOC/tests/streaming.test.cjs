@@ -117,7 +117,7 @@ test("bilingual articles exercise the same two scenes and reproducible Python ex
     );
     const keys = source.match(/<div class="ai-quiz"[\s\S]+?<\/div>/g)
       .map(group => group.match(/<button[^>]*>/g).map(b => b.includes('data-correct="true"')));
-    assert.deepEqual(keys, [[false, true, false], [false, false, true]]);
+    assert.deepEqual(keys, [[false, true, false], [false, false, true], [true, false, false]]);
     const python = source.match(/```python\r?\n([\s\S]+?)```/);
     assert.ok(python && python[1].includes("assert isclose"));
     return python[1];

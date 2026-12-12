@@ -197,6 +197,16 @@ During training, [Algorithm 1 of Wang and colleagues](https://arxiv.org/pdf/2408
 
 Measure balance and model quality separately. [Wang and colleagues’ Table 3](https://arxiv.org/pdf/2408.15664#page=7) compares updating by the sign of load error with updating by its magnitude and sign, both at rate 0.001. The latter reduced global maximum relative overload from 0.044 to 0.036 while validation perplexity went from 9.50 to 9.51. This small comparison does not establish significance. It illustrates why improving balance alone cannot guarantee better predictions.
 
+Table 3 includes another run that uses both the magnitude and sign of the error, with an update rate of 0.0001. Its global maximum relative overload is 0.040 and its validation perplexity is 9.51.
+
+<div class="ai-quiz" role="group" aria-label="Changing the update rate versus changing the rule">
+  <strong>Keep the rule that uses both magnitude and sign. When the rate rises from 0.0001 to 0.001, by what percentage does global maximum relative overload fall from its starting value?</strong>
+  <button type="button" data-correct="true" data-why="Under the same rule the metric falls from 0.040 to 0.036. (0.040 − 0.036) ÷ 0.040 = 10%. Both rows report validation perplexity of 9.51 at the precision shown.">10.0%</button>
+  <button type="button" data-why="0.004 ÷ 0.036 uses the final value. It measures the increase needed to go from 0.036 back to 0.040.">11.1%</button>
+  <button type="button" data-why="(0.044 − 0.036) ÷ 0.044 compares two different rules at rate 0.001. Here only the rate should change.">18.2%</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### If 37 billion parameters are active, why does communication matter?
 
 [DeepSeek-V3 §4.2](https://arxiv.org/pdf/2412.19437#page=22) reports 671 billion total parameters and 37 billion active per token. The first three layers use dense feed-forward networks. Subsequent MoE layers each run one shared expert plus eight of 256 routed experts. **8/256 measures the selection fraction among routed experts in one layer. 37/671 measures parameter use across the whole model.**

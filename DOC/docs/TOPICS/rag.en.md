@@ -241,6 +241,16 @@ assert isclose(4 * (seq - tok), (a[0] - a[1]) * (b[0] - b[1]))
 
 In [Section 3.3 and Figure 3 of ALCE](https://aclanthology.org/2023.emnlp-main.398.pdf#page=4), Gao and colleagues use a natural language inference model to check whether the passages cited for a statement jointly support it. They also evaluate irrelevant citations separately. Our experiment uses manually assigned fields and a denominator of two required facts. ALCE averages citation recall over generated statements. The 1/2 here cannot be reported directly as the paper's metric.
 
+On page 4, look at Figure 3. Of the 3 statements, only statement 2 lacks support. Citation precision counts each use of a source. Of 6 citations, 4 score 1 point each. Statement 3 cites passages 2, 4 and 5. Passage 2 alone cannot support the claim, and passages 4 and 5 together still support it after removal. So this use of passage 2 scores 0.
+
+<div class="ai-quiz" role="group" aria-label="Count statements and citations separately">
+  <strong>In statement 3, remove only the citation to passage 2. Hold other citation scores fixed. What are the new citation recall and precision, in that order?</strong>
+  <button type="button" data-why="The same two statements still have support. But there is 1 fewer citation, so precision can no longer use 6 as its denominator.">2/3 and 4/6</button>
+  <button type="button" data-why="Removing an irrelevant citation can improve precision. Statement 2 still lacks evidence, so recall cannot reach 3/3.">3/3 and 4/5</button>
+  <button type="button" data-correct="true" data-why="Statements 1 and 3 still have support, giving 2/3. A citation scoring 0 disappeared, so the total stays at 4 while the citation count drops to 5.">2/3 and 4/5</button>
+  <output aria-live="polite"></output>
+</div>
+
 **A question to investigate.** When C goes missing, did the retriever miss a synonym or did the reader ignore available evidence? Replace “pack” with “bring” in C and change `11100` to `11101` in the code. Keep the original assertions at first and see which one fails. At $K=3$, can C now enter the pool? Then hold the passage set fixed, vary only its order and record answers, citations and abstentions for each field.
 
 With a real [language model](../BASICS/30.md), repeat both comparisons on new questions that played no role in rule design. Keep the prompt, model version and generation settings fixed. Have people independently check whether the cited material supports the entire statement. Changing only retrieval or only passage order at a time helps identify where a fix is needed.

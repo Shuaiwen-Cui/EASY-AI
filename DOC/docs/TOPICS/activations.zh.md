@@ -120,6 +120,16 @@ $$
 
 [Shazeer 的表 1](https://arxiv.org/pdf/2002.05202#page=2)将中间宽度从 3072 调到 2048。在 C4 文本补全任务训练 524,288 步后，ReLU 与 SwiGLU 的留出集对数困惑度分别为 1.677 和 1.636，越小越好。表中较短训练的括号给出多次运行的波动，长训练列没有这项信息。这组结果支持特定训练条件下的比较。若要研究速度，另需在同一设备和批量下测量延迟。
 
+再看表 1 的 524,288 步这一列。普通前馈层用 Swish 时的读数为 1.683。[式 3](https://arxiv.org/pdf/2002.05202#page=1)里的 Swish 取系数 1，正好就是本页的 SiLU。
+
+<div class="ai-quiz" role="group" aria-label="分清替换激活和加入门控">
+  <strong>两种前馈层都用两张权重表，中间宽度都是 3072。只把 ReLU 换成 SiLU，留出集对数困惑度变了多少？用新值减旧值。</strong>
+  <button type="button" data-correct="true" data-why="1.683 − 1.677 = +0.006。这次读数略高。引入另一条投影并缩窄中间层后，才是表中的 SwiGLU。">+0.006</button>
+  <button type="button" data-why="1.636 − 1.677 比较的是 SwiGLU 和 ReLU。SwiGLU 还多了一路相乘的投影，不能把这 0.041 全归给激活曲线。">−0.041</button>
+  <button type="button" data-why="1.636 − 1.683 比较的是 SwiGLU 和 Swish。题目要求从 ReLU 那一行的 1.677 出发。">−0.047</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 用标准库复算，换一个假设
 
 下方用 Python 的余误差函数计算正态累积概率，用中心差分独立检验小斜率。输出依次为名称、均值、总体标准差、零值数、小输出数和小斜率数。固定种子和样本顺序可以逐项核对动画。

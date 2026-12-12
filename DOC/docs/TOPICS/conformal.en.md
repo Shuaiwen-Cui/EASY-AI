@@ -183,6 +183,16 @@ The adjustment is allowed to go briefly out of bounds. We accept every count for
 
 This is the feedback principle of [Gibbs and Candès, Adaptive Conformal Inference, Section 4.1, Proposition 4.1](https://proceedings.neurips.cc/paper_files/paper/2021/file/0d441de75945e5acbc865406fc9a2559-Paper.pdf#page=6), illustrated with a nine-day window. A good long-run average permits a streak of misses at the start of a holiday. It gives no 80% guarantee for tomorrow alone.
 
+Use the initial value and step size from the plot to check page 6, Equation (5). The adjustment stays between −0.1 and 1.1. The endpoint farther from the initial 0.2 is 1.1, so the numerator in our formula has magnitude at most 0.9. The miss rate over the first $T$ days therefore differs from the target of 20% by at most $0.9/(0.1T)=9/T$. Coverage differs from 80% by the same amount.
+
+<div class="ai-quiz" role="group" aria-label="Read the cumulative coverage bound">
+  <strong>Suppose we keep predicting for 300 days with the same rule. What does the bound in Equation (5) guarantee?</strong>
+  <button type="button" data-why="The equation bounds a cumulative rate. Even with the total in range, the distribution of errors could change the next day.">The hit probability on day 301 is between 77% and 83%</button>
+  <button type="button" data-correct="true" data-why="9 ÷ 300 = 0.03, allowing 3 percentage points either way. Then 300 × 0.77 = 231 and 300 × 0.83 = 249.">The first 300 days include 231 to 249 hits</button>
+  <button type="button" data-why="For the first 30 days, 9 ÷ 30 = 0.30. Even 50% coverage falls within this bound. Later hits can make up for earlier misses.">Each 30-day block includes at least 23 hits</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Change the holiday
 
 This Python example updates in integer percentage points. It predicts before adding today's error to the window. The four numbers count days covered by the fixed, rolling and adaptive methods, then days with unbounded adaptive intervals.

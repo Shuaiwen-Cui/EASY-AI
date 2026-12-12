@@ -177,6 +177,16 @@ Read [GraphGPS, Appendix B and Table B.1](https://arxiv.org/pdf/2205.12454#page=
 
 The means differ by 0.043. The lower error came with slightly fewer parameters. This comparison supports the encoding choice in that configuration. For another dataset or walk length, compare repeated runs with a fixed split and training budget. Here we reproduced only the return probabilities on cycles.
 
+Another row of Table B.1 keeps GINE for local messages and the 20-step encoding, but removes the Transformer that supplies global attention. It reports an error of $0.070\pm0.004$ with 257,317 parameters.
+
+<div class="ai-quiz" role="group" aria-label="Compare two rows with and without global attention">
+  <strong>Keep GINE and the 20-step encoding fixed. How much do the parameter count and mean test error change when global attention is removed? Use the displayed values, new minus old.</strong>
+  <button type="button" data-correct="true" data-why="257,317 − 423,717 = −166,400. Both means display as 0.070. The table gives no paired differences for individual seeds.">−166,400 and 0.000</button>
+  <button type="button" data-why="0.004 − 0.002 compares the numbers after ±, which describe variation. Read the means before ±.">−166,400 and +0.002</button>
+  <button type="button" data-why="The row with 423,873 parameters and error 0.113 has no structural encoding. Starting there changes both the encoding and global attention.">−166,556 and −0.043</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Check two independent algorithms
 
 The animation passes counts to adjacent nodes. The Python below enumerates every sequence of left and right moves. Use fractions to check the readouts at layers 0, 1 and 2 first, then find the earliest difference. Change the last 5 to 6 and predict the first column with two extra returns.

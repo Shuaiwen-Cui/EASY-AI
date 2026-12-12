@@ -252,6 +252,18 @@ $$
 
 Press **Min**. At $a=4$, $w^*\approx0.6569$ and the minimum loss is about 0.4525. Both squared errors cannot vanish together because the fixed difference $\ln 2$ falls short of the target difference of 1. Set **A/B to 2** and the minimum moves to $w=1$. Each minimum is restricted to its own curve. We did not optimize over every possible response distribution.
 
+### Which baseline belongs in the denominator?
+
+Read the IFEval column of [Table 2 on page 8 of the Cal-DPO paper](https://arxiv.org/pdf/2412.14516v1#page=8). Higher scores indicate better instruction following. DPO scores 10.49. The strongest alternative to Cal-DPO in this column is CPO at 13.32. Cal-DPO scores 21.72. This measures performance across instructions. The chart above tracks the probability of generating one particular title.
+
+<div class="ai-quiz" role="group" aria-label="Point changes and relative improvements">
+  <strong>Relative to the strongest other method in this column, how much does Cal-DPO improve?</strong>
+  <button type="button" data-why="21.72 − 13.32 = 8.40 gives the point difference. Divide that difference by the baseline of 13.32 to get the relative gain.">About 8.4%</button>
+  <button type="button" data-why="A baseline of 10.49 compares against DPO. Look for the higher alternative score of 13.32 in this particular column.">About 107.1%</button>
+  <button type="button" data-correct="true" data-why="(21.72 − 13.32) ÷ 13.32 ≈ 0.631. This ratio depends on the task and baseline. It does not tell us how much more likely a particular answer was to be chosen.">About 63.1%</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Verify the gradient and both curves with the standard library
 
 The first experiment fixes the current model and varies the reference. The second checks the analytic gradient independently with small perturbations on both sides. The last predicts the excess over the minimum using $2s^2$ and compares it with the actual loss difference.

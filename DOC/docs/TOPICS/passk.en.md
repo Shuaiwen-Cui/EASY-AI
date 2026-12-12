@@ -266,4 +266,19 @@ Suppose you expect that increasing the budget from 4 to 16 always helps. First f
   <output aria-live="polite"></output>
 </div>
 
+In [DeepSeek-R1, version 2, page 61, Table 15](https://arxiv.org/pdf/2501.12948v2#page=61), compare AIME 2024 scores for two DeepSeek-R1-Distill-Qwen models. The left score estimates single-attempt accuracy. The right score measures accuracy after a vote among 64 answers per problem.
+
+| Model | pass@1 | cons@64 |
+| --- | ---: | ---: |
+| 7B | 55.5% | 83.3% |
+| 14B | 69.7% | 80.0% |
+
+<div class="ai-quiz" role="group" aria-label="Compare two ways to submit answers in one table">
+  <strong>Which interpretation of these measured differences matches the column headings?</strong>
+  <button type="button" data-correct="true" data-why="Compute 7B minus 14B in each column. A single attempt gives 55.5 − 69.7 = −14.2. Voting gives 83.3 − 80.0 = 3.3. The leader in this table changes with the submission rule.">7B trails by 14.2 percentage points on one try and leads by 3.3 points after voting</button>
+  <button type="button" data-why="The 3.3 points measure a difference in voting accuracy. Computing pass@64 also requires counting problems with a correct candidate that lost the vote. These columns omit those counts.">7B’s pass@64 exceeds 14B’s by 3.3 percentage points</button>
+  <button type="button" data-why="7B gained 83.3 − 55.5 = 27.8 percentage points. 14B gained 80.0 − 69.7 = 10.3 points. The difference between those gains is 17.5 points.">7B gains 17.5 percentage points by voting instead of taking one try</button>
+  <output aria-live="polite"></output>
+</div>
+
 All numbers in the three animations come from the cards and probabilities we chose for this lesson. They show how a failure can happen. To find out whether a particular model suffers from it, look for batches where **a correct answer was available and the system submitted a wrong one**.

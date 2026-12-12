@@ -266,4 +266,19 @@ assert fresh(16)[0] > fresh(4)[0]
   <output aria-live="polite"></output>
 </div>
 
+拿 [DeepSeek-R1 第 2 版第 61 页表 15](https://arxiv.org/pdf/2501.12948v2#page=61) 试一试。只看 AIME 2024 上两款 DeepSeek-R1-Distill-Qwen 模型。左边的分数估计单次答对率，右边的分数按每题 64 个答案投票后计分。
+
+| 模型 | pass@1 | cons@64 |
+| --- | ---: | ---: |
+| 7B | 55.5% | 83.3% |
+| 14B | 69.7% | 80.0% |
+
+<div class="ai-quiz" role="group" aria-label="比较同一张表里的两种答题方式">
+  <strong>只看表中这次测得的分数，哪一种差值解释符合表头？</strong>
+  <button type="button" data-correct="true" data-why="两列都用 7B 减 14B。单次为 55.5 − 69.7 = −14.2，投票为 83.3 − 80.0 = 3.3。换一种交卷方式，表中的领先者就换了。">7B 单次落后 14.2 个百分点，投票后领先 3.3 个百分点</button>
+  <button type="button" data-why="3.3 是投票选对率的差。要算 pass@64，还要找出哪些题有正确候选却没投赢。表中这两列没有给出这些题的数量。">7B 的 pass@64 比 14B 高 3.3 个百分点</button>
+  <button type="button" data-why="7B 自己提高了 83.3 − 55.5 = 27.8 个百分点。14B 提高了 80.0 − 69.7 = 10.3 个百分点。17.5 是两种增幅之差。">7B 改用投票后，得分比单次高出 17.5 个百分点</button>
+  <output aria-live="polite"></output>
+</div>
+
 三张图的数字都来自本课自设的卡片和概率。它们能证明一种失败方式确实可能发生。要知道具体模型是否会遇到它，最有用的证据是找出同一批候选中**原本有正确答案，最后却选错**的那些题。

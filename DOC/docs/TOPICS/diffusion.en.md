@@ -253,4 +253,14 @@ Using just $1/3$ understates the uncertainty. Even a Gaussian with matching mean
 
 Now read [Table 2 of the same paper](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=5). Fix 500,000 training iterations, 4,000 diffusion steps and the cosine schedule on CIFAR-10. Compare the $L_{\rm simple}$ and $L_{\rm hybrid}$ rows. Switching to the hybrid objective and learned variance reduces negative log-likelihood from 3.26 to 3.17 bits per dimension, while FID rises from 3.05 to 3.19. The first measures the probability assigned to real data. The second compares feature distributions of generated and real images. Both favor lower values. Which outcome matters for your comparison?
 
+Complete the comparison in Table 2 with the linear schedule at the same training and diffusion step counts. From linear to cosine, FID goes from 2.90 to 3.05 for the simple objective and from 3.07 to 3.19 for the hybrid one. Hold the objective fixed before subtracting.
+
+<div class="ai-quiz" role="group" aria-label="Separating objective and noise schedule">
+  <strong>Changing only the schedule, what are the FID changes for the simple and hybrid objectives, respectively?</strong>
+  <button type="button" data-correct="true" data-why="3.05 − 2.90 = 0.15 and 3.19 − 3.07 = 0.12. Both go up. These reported values alone cannot establish how stable the gap of 0.03 is.">Increases of 0.15 and 0.12</button>
+  <button type="button" data-why="Subtracting 2.90 from 3.07 and 3.05 from 3.19 holds the schedule fixed. You changed the objective and variance treatment. Pair the values for the same objective.">Increases of 0.17 and 0.14</button>
+  <button type="button" data-why="Both 3.19 − 2.90 and 3.05 − 3.07 cross between objectives. The endpoints change both factors, so the difference mixes their effects.">An increase of 0.29 and a decrease of 0.02</button>
+  <output aria-live="polite"></output>
+</div>
+
 **Another question**　[Why do straight training lines produce curved paths?](flow.md)

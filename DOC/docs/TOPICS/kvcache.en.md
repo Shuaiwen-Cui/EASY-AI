@@ -191,6 +191,16 @@ Return to [Table 1 and the timing protocol in Section 3.1](https://aclanthology.
 
 The paper averages different metrics for summarization, translation and question answering. A score of 47.1 does not mean 47.1% of answers were correct. The GQA-8 and MQA models received additional training equal to 5% of the original pretraining steps. GQA-8 here means eight groups. Our second diagram fixes eight query heads in total.
 
+Look at two summarization columns in Table 1. On PubMed and MultiNews respectively, MHA-XXL scored 47.5 and 46.9 on ROUGE-1, while GQA-8-XXL scored 47.7 and 47.2. Higher scores are better on both.
+
+<div class="ai-quiz" role="group" aria-label="Recomputing the average for your tasks">
+  <strong>Suppose you only need these two summarization tasks and weight them equally. Using the displayed scores, how does the mean change when you switch from MHA-XXL to GQA-8-XXL?</strong>
+  <button type="button" data-why="47.1 − 47.2 uses the overall average across tasks. Both of the selected columns show gains.">Down 0.10 points</button>
+  <button type="button" data-correct="true" data-why="The gains are 0.2 and 0.3 points. The equal-weight mean is (0.2 + 0.3) ÷ 2 = 0.25, moving in the opposite direction from the overall average.">Up 0.25 points</button>
+  <button type="button" data-why="0.2 + 0.3 adds the two gains. Each carries half the weight, so divide the sum by 2.">Up 0.50 points</button>
+  <output aria-live="polite"></output>
+</div>
+
 The authors timed eight TPUs using the largest batch size that fit up to 32 per TPU, optimizing parallelization separately for each model. The reported seconds do not give single-token latency, and the diagram’s byte ratios cannot predict a speedup on their own.
 
 **What could you test next?** Fix the inputs and compare per-layer outputs from cached and full-prefix computation. Separately vary the head grouping and record task scores before and after continued training. To investigate speed, hold hardware, batch size, numerical precision and input and output lengths fixed. Time prompt prefill and incremental decoding separately. As the sequence grows, how much does a smaller KV footprint reduce the wait per step?

@@ -120,6 +120,16 @@ A standard feed-forward layer has two weight matrices. Ignoring biases, input an
 
 [Shazeer's table 1](https://arxiv.org/pdf/2002.05202#page=2) reduces hidden width from 3072 to 2048. After 524,288 training steps on a C4 span-filling task, held-out log-perplexities were 1.677 for ReLU and 1.636 for SwiGLU. Lower is better. The shorter runs have parenthesized estimates of variation. The long-run column lacks this information. This comparison concerns quality under a specific training recipe. To study speed, measure latency on the same device with the same batch size.
 
+In the same 524,288-step column of Table 1, the ordinary feed-forward layer with Swish scores 1.683. [Equation 3](https://arxiv.org/pdf/2002.05202#page=1) sets the Swish coefficient to 1, giving the SiLU used here.
+
+<div class="ai-quiz" role="group" aria-label="Separate changing the activation from adding a gate">
+  <strong>Keep the feed-forward layer at two weight matrices and a hidden width of 3072. Replace ReLU with SiLU. How much does held-out log-perplexity change? Subtract the old value from the new one.</strong>
+  <button type="button" data-correct="true" data-why="1.683 − 1.677 = +0.006. The reported value is slightly higher. The SwiGLU row adds a second input projection and narrows the hidden layer.">+0.006</button>
+  <button type="button" data-why="1.636 − 1.677 compares SwiGLU with ReLU. SwiGLU also multiplies by a second projection. The 0.041 gap cannot isolate the effect of SiLU.">−0.041</button>
+  <button type="button" data-why="1.636 − 1.683 compares SwiGLU with Swish. The starting value here is 1.677 in the ReLU row.">−0.047</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Reproduce the numbers and change one assumption
 
 Python's complementary error function evaluates the normal CDF below. Central differences independently check the small-slope count. Each row gives name, mean, population standard deviation, exact zeros, small outputs and small slopes. The seed and order match the animation.
