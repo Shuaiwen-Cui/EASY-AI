@@ -1121,6 +1121,264 @@ function systemsLabs({ tr, fmt }) {
       ]
     );
   }
+  // A fixed two-token continuation. Prefix pruning happens before any
+  // conditional rows are expanded. The final audit has its own candidate set.
+  function beamDiagram(k, rule, w) {
+    const verbs = tr(["追", "看", "拍"], ["chase", "watch", "tap"]);
+    const objects = tr(["球", "鱼", "光"], ["balls", "fish", "light"]);
+    const prior = [0.4, 0.35, 0.25];
+    const next = [
+      [0.45, 0.3, 0.25],
+      [0.08, 0.6, 0.32],
+      [0.9, 0.06, 0.04],
+    ];
+    const width = rule === "greedy" ? 1 : rule === "beam" ? 2 : Infinity;
+    const all = verbs.map((name, i) => ({ i, name, p: prior[i], score: Math.log(prior[i]) }));
+    const rank = (a, b) => b.score - a.score;
+    const kept = all.slice().sort(rank).slice(0, width);
+    const retains = (i) => kept.some((v) => v.i === i);
+    const expand = (list) =>
+      list.flatMap((v) =>
+        objects.map((word, j) => {
+          const q = next[v.i][j];
+          const pair = { i: v.i, j, name: v.name + tr("", " ") + word, q };
+          if (k < 3) return pair;
+          return { ...pair, p: v.p * q, score: v.score + Math.log(q) };
+        })
+      );
+    const expanded = k >= 2 ? expand(kept) : [];
+    const ranked = k >= 3 ? expanded.slice().sort(rank) : [];
+    const finalists = ranked.slice(0, width);
+    const chosen = finalists[0];
+    const audit = k === 5;
+    const shown = audit ? expand(all) : expanded;
+    const levels = [
+      tr("动词概率", "Verb probabilities"),
+      tr("保留前缀", "Keep prefixes"),
+      tr("给定动词的后续概率", "Next given verb"),
+      tr("候选整句的概率", "Joint probabilities"),
+      tr("返回概率最大的候选", "Search result"),
+      tr("事后核对全部 9 句", "Check all 9 pairs"),
+    ];
+    const red = "var(--a-red)";
+    const split = w >= 540;
+    const left = split ? Math.floor(w / 2) : w;
+    const x0 = split ? left + 4 : 0;
+    const top = split ? 0 : 211;
+    const right = w - x0;
+    const labelX = Math.min(58, left * 0.16);
+    const firstW = labelX * 2 - 8;
+    const x1 = 2 * labelX + 13;
+    const cell = (left - x1 - 4) / 3;
+    const x = (j) => x1 + cell * (j + 0.5);
+    const y = (i) => 66 + i * 47;
+    const say = [];
+    let body =
+      `<g style="font-size:13px">` +
+      text(left / 2, 17, levels[k], ink, "middle", true) +
+      text(labelX, 39, tr("动词", "Verb"), ink, "middle", true);
+    objects.forEach((s, j) => (body += text(x(j), 39, s, ink, "middle", true)));
+    for (const v of all) {
+      const cy = y(v.i);
+      const pruned = k > 0 && !retains(v.i);
+      const c = pruned ? red : k === 0 ? ink : purple;
+      const info = [v.name, fmt(v.p, 2)];
+      body +=
+        rect(4, cy - 19, firstW, 40, c, pruned ? 0.055 : 0.11, 6) +
+        text(labelX, cy - 2, v.name, c, "middle", true) +
+        text(labelX, cy + 14, fmt(v.p, 2), ink) +
+        text(2 * labelX + 4, cy + 5, pruned ? "×" : "→", c, "middle", true);
+      if (pruned) info.push(tr("已剪枝", "pruned"));
+      for (const [j, word] of objects.entries()) {
+        const pair = shown.find((r) => r.i === v.i && r.j === j);
+        const selected = k >= 4 && chosen.i === v.i && chosen.j === j;
+        const tint = pruned ? red : selected ? teal : purple;
+        const label = pair ? (k === 2 ? fmt(pair.q, 2) : fmt(pair.p, 3)) : pruned ? "×" : "…";
+        const xx = x(j) - cell / 2 + 2;
+        body += rect(xx, cy - 18, cell - 4, 38, tint, pair ? (selected ? 0.17 : 0.075) : 0.045, 5);
+        if (selected || (pruned && audit)) {
+          body += `<rect x="${xx}" y="${cy - 18}" width="${cell - 4}" height="38" rx="5" fill="none" stroke="${tint}" stroke-width="${selected ? 2 : 1.25}" ${selected ? "" : 'stroke-dasharray="3 3"'}/>`;
+        }
+        body += text(x(j), cy + 5, label, selected ? teal : pruned ? red : ink, "middle", selected);
+        if (pair) info.push(word + " " + label);
+      }
+      say.push(info.join(", "));
+    }
+    const legend =
+      k === 0
+        ? tr("… 等待展开", "… waiting to expand")
+        : audit && kept.length < 3
+          ? tr("虚线框 · 只有核对时才计算", "Dashed · audit only")
+          : k >= 4
+            ? tr("青框 · 实际返回", "Teal box · returned")
+            : kept.length === 3
+              ? tr("全部保留", "All prefixes kept")
+              : tr("× 剪掉的分支", "× pruned branch");
+    body += text(left / 2, 203, legend, audit && kept.length < 3 ? red : ink);
+    if (split) body += line(left + 2, 5, left + 2, 206);
+    else body += line(7, 210, w - 7, 210);
+
+    // The list changes from ranked prefixes to per-row conditional maxima,
+    // then to the global top three. Bar lengths use a fixed [0,1] scale.
+    const cx = x0 + right / 2;
+    const at = (dx, dy, value, color = ink, anchor = "middle", bold = false) =>
+      text(x0 + dx, top + dy, value, color, anchor, bold);
+    if (k === 4) {
+      const a = fmt(prior[chosen.i], 2),
+        b = fmt(chosen.q, 2),
+        p = fmt(chosen.p, 3),
+        s = fmt(chosen.score, 3);
+      body +=
+        text(cx, top + 20, tr("返回 · ", "Return · ") + chosen.name, teal, "middle", true) +
+        rect(x0 + 6, top + 32, right - 12, 65, teal, 0.085, 7) +
+        text(cx, top + 54, tr("前缀 × 后续", "Prefix × continuation")) +
+        text(cx, top + 80, `${a} × ${b} = ${p}`, teal, "middle", true) +
+        rect(x0 + 6, top + 105, right - 12, 95, purple, 0.08, 7) +
+        text(cx, top + 128, tr("累积自然对数", "Sum of natural logs")) +
+        text(cx, top + 155, `ln ${a} + ln ${b}`, ink, "middle", true) +
+        text(cx, top + 181, "≈ " + s, purple, "middle", true);
+      say.push(chosen.name + " " + a + " × " + b + " = " + p + ", ln P ≈ " + s);
+    } else {
+      const bestRow = (v) => {
+        const r = expanded.filter((o) => o.i === v.i).sort((a, b) => b.q - a.q)[0];
+        return { ...r, p: r.q, score: Math.log(r.q) };
+      };
+      const list =
+        k < 2
+          ? all.slice().sort(rank)
+          : k === 2
+            ? kept.map(bestRow)
+            : audit
+              ? shown.slice().sort(rank).slice(0, 3)
+              : ranked.slice(0, 3);
+      const name =
+        k === 0
+          ? tr("按首词排序", "Ranked verbs")
+          : k === 1
+            ? tr(
+                `留下 ${kept.length} 个动词`,
+                kept.length === 1 ? "Keep 1 verb" : `Keep ${kept.length} verbs`
+              )
+            : k === 2
+              ? tr("每行最可能的接续", "Best per live row")
+              : audit
+                ? tr("全部 9 句中的前三名", "Top 3 across all 9")
+                : tr("合在一起排前三名", "Top 3 across live rows");
+      const symbol = k === 2 ? "q" : "P";
+      const colp = right - 90,
+        cols = right - 32;
+      body +=
+        text(cx, top + 17, name, ink, "middle", true) +
+        at(10, 39, k < 2 ? tr("前缀", "Prefix") : tr("候选", "Pair"), ink, "start", true) +
+        at(colp, 39, symbol, ink, "middle", true) +
+        at(cols, 39, "ln " + symbol, ink, "middle", true);
+      say.push(name + ", " + symbol + ", ln " + symbol);
+      for (let i = 0; i < 3; i++) {
+        const row = list[i],
+          cy = y(i);
+        if (!row) {
+          body += line(x0 + 10, top + cy + 5, w - 10, top + cy + 5, grid, true);
+          continue;
+        }
+        const hidden = (k === 1 && !retains(row.i)) || (audit && !retains(row.i));
+        const winner = audit && row.i === chosen.i && row.j === chosen.j;
+        const tint = hidden ? red : winner ? teal : purple;
+        const name = (hidden ? "× " : winner ? "✓ " : "") + row.name;
+        const p = fmt(row.p, k >= 3 ? 3 : 2),
+          score = fmt(row.score, 3);
+        body +=
+          at(10, cy, name, tint, "start", true) +
+          at(colp, cy, p, ink, "middle", true) +
+          at(cols, cy, score) +
+          rect(x0 + 10, top + cy + 8, right - 20, 7, grid, 1, 4) +
+          rect(x0 + 10, top + cy + 8, (right - 20) * row.p, 7, tint, 0.9, 4);
+        say.push(name + " " + p + ", " + score);
+      }
+      const foot = audit
+        ? tr("✓ 实际返回", "✓ returned by search")
+        : k === 2
+          ? tr("q 是给定动词后的概率", "q given the verb")
+          : k === 3
+            ? tr("只列前三名", "Only the top 3 shown")
+            : tr("横条满格为 1", "Full bar = 1");
+      body += text(cx, top + 203, foot, ink);
+    }
+    let note;
+    if (k === 0)
+      note = tr(
+        "先只看动词。追占 0.40，拍只有 0.25。现在就删掉拍，安全吗？",
+        "Look at the verbs alone. Chase has 0.40 and tap only 0.25. Is it safe to drop tap?"
+      );
+    else if (k === 1)
+      note =
+        rule === "greedy"
+          ? tr(
+              "贪心只留追。还没查下一个词，看和拍两行就已经出局。",
+              "Greedy keeps chase alone. Watch and tap are gone before the next word is scored."
+            )
+          : rule === "beam"
+            ? tr(
+                "束宽 2 留下追和看。排第三的拍没有机会展示它的后续。",
+                "Width 2 keeps chase and watch. The third verb, tap, loses its chance to continue."
+              )
+            : tr(
+                "穷举保留 3 个动词。下一步每个动词都能接 3 个词。",
+                "Keep all 3 verbs. Each gets 3 possible continuations."
+              );
+    else if (k === 2)
+      note = tr(
+        "每个动词后面都有一行概率，合计为 1。先找每行最可能接的词，再乘上动词本身的概率。",
+        "Each open row sums to 1. Find its likeliest next word, then multiply by the verb probability."
+      );
+    else if (k === 3)
+      note =
+        rule === "beam"
+          ? tr(
+              "把 6 个候选放在一起排。看鱼 0.210 超过追球 0.180，前两名都留下。",
+              "Rank all 6 pairs together. Watch fish at 0.210 beats chase balls at 0.180. Both survive."
+            )
+          : tr(
+              `已给 ${ranked.length} 句打分。表格现在写的是整句概率，排名也按整句来。`,
+              `Scored ${ranked.length} pairs. The grid and ranking now use joint probabilities.`
+            );
+    else if (k === 4)
+      note = tr(
+        "对数越大，概率越大。下一步才揭开全部 9 句核对，搜索已经结束。",
+        "Larger log scores mean larger probabilities. Search has ended. Next, check the answer against all 9 pairs."
+      );
+    else
+      note =
+        rule === "all"
+          ? tr(
+              "穷举确认拍球以 0.225 领先。只保留前 2 个动词，就再也看不到这一句。",
+              "Exhaustive search confirms tap balls wins at 0.225. Keeping just the first 2 verbs would miss it."
+            )
+          : tr(
+              `拍球有 0.225。它在第 1 步就被剪掉，核对时补算的句子不改变原先返回的${chosen.name}。`,
+              `Tap balls scores 0.225. Its prefix was pruned at step 1. This audit cannot change the returned pair, ${chosen.name}.`
+            );
+    const answer = k >= 4 ? chosen.name : "—";
+    const caption = [levels[k], ...say, tr("返回 ", "Returned ") + answer].join(". ");
+    return plot(w, top + 211, caption, body + "</g>", note, [
+      [tr("展开行数", "Rows opened"), k >= 2 ? kept.length : 0],
+      [tr("已算整句", "Pairs scored"), ranked.length],
+      [tr("实际返回", "Returned"), answer],
+    ]);
+  }
+
+  const b30a = {
+    options: {
+      ...steps(0, 5, 3.6),
+      label: index,
+      choice: tr("搜索方式", "Search"),
+      choices: [
+        [tr("贪心", "Greedy"), "greedy"],
+        [tr("束宽 2", "Beam 2"), "beam"],
+        [tr("穷举", "Exhaustive"), "all"],
+      ],
+    },
+    draw: beamDiagram,
+  };
   return {
     b28: {
       options: {
@@ -1161,6 +1419,7 @@ function systemsLabs({ tr, fmt }) {
       },
       draw: sample,
     },
+    b30a,
     b31: {
       options: {
         ...steps(0, limit, 0.6),

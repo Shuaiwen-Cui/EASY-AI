@@ -1162,6 +1162,242 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
-  return { b11, b12, b13, b13a, b14, b15, b15a, b16, b17, b17a, b18 };
+  // Choose a model on four validation bits. The cards are one possible run,
+  // while the histogram integrates over all random draws of the candidates.
+  function validationPanel(m, mode) {
+    const sequences = [
+      [6, 11, 0, 14, 3, 11, 1, 8, 10, 2, 14, 5, 3, 7, 10, 9],
+      Array(16).fill(6),
+      [6, 11, 0, 14, 3, 9, 1, 8, 10, 2, 15, 5, 4, 7, 13, 12],
+    ];
+    const cards=sequences[mode].slice(0,m).map(n=>n.toString(2).padStart(4,"0"));
+    const hits=cards.map(s=>sum([...s].map((bit,i)=>+(bit==="1010"[i]))));
+    const cdf=[1,5,11,15,16].map(n=>{
+      if(mode===1) return n/16;
+      if(mode===0) return (n/16)**m;
+      if(n<m) return 0;
+      return seq(m).reduce((v,i)=>v*((n-i)/(16-i)),1);
+    });
+    const masses=cdf.map((v,i)=>v-(cdf[i-1]||0));
+    const expected=sum(masses.map((v,i)=>v*i))/4;
+    return {cards,hits,masses,expected};
+  }
+  const b12a = {
+    experiment:validationPanel,
+    options: {
+      ...step(tr("候选数","Cards"),1,16,1,1.52),
+      stops:[1,4,8,16],
+      choice:tr("抽法","Draw"),
+      choices:[
+        [tr("每次放回","With replacement"),0],
+        [tr("照抄第一张","Copy the first"),1],
+        [tr("不放回","Without replacement"),2],
+      ],
+    },
+    draw(m, mode) {
+      const {cards,hits,masses,expected}=validationPanel(m,mode);
+      const rate=value=>Number(fmt(100*value,2))+"%";
+      const best=hits.indexOf(Math.max(...hits));
+      let board=label(150,16,tr("答案 1010 · 下方是答对题数","Key 1010 · hits under each card"));
+      for(const j of seq(16)) {
+        const x=6+(j%4)*73, y=25+45*Math.floor(j/4);
+        board+=box(x,y,68,41,j===best?teal:j<m?purple:grid,j===best ? .2 : j<m ? .085 : .5);
+        if(j===best) board+='<rect x="'+x+'" y="'+y+'" width="68" height="41" fill="none" stroke="'+teal+'" stroke-width="2" rx="3"/>';
+        if(j===m-1) board+=line(x+11,y+2,x+57,y+2,amber,3);
+        if(j<m) {
+          for(const i of seq(4)) {
+            const c=cards[j][i]==="1010"[i]?teal:ink;
+            board+='<text x="'+(x+13+i*14)+'" y="'+(y+17)+'" text-anchor="middle" style="fill:'+c+';font-size:14px;font-weight:650;opacity:1">'+cards[j][i]+'</text>';
+          }
+          board+=label(x+34,y+34,hits[j]+" / 4");
+        } else board+=label(x+34,y+25,"·");
+      }
+      const Y=v=>167-v*132;
+      let bars=label(150,15,tr("重复抽取时，最高答对题数的分布","Distribution of the best score"));
+      for(const h of [0,.5,1]) {
+        bars+=line(36,Y(h),294,Y(h))+label(33,Y(h)+4,100*h+"%","end");
+      }
+      for(const [k,v] of masses.entries()) {
+        const x=61+51*k;
+        bars+=box(x-16,Y(v),32,132*v,k===4?teal:purple,.84)+
+          label(x,Y(v)-6,v===0?"0":v<.001?"&lt;0.1%":rate(v))+label(x,184,k);
+      }
+      bars+=label(162,201,tr("最多答对几题","Number correct"));
+      return pair(
+        panel(tr("一次示例","One possible draw"),board,208),
+        panel(tr("所有抽法","Across all draws"),bars,208),
+        tr("橙线是刚加入的答卷。青框标出第一张达到最高分的答卷。","Orange marks the latest card. The teal outline marks the first card with the highest score."),
+        [tr("本次最高","Run best"),hits[best]+" / 4"],
+        [tr("满分概率","Perfect"),rate(masses[4])],
+        [tr("平均最高分","Mean best"),rate(expected)],
+        [tr("新题期望","Fresh mean"),"50%"]
+      );
+    },
+  };
+  // In each of the four AB patterns, exactly m of four stickers agree with the color.
+  function twoQuestionTrees(depth, m) {
+    const pieces = seq(16).map((id) => {
+      const A = +(id >= 8),
+        B = Math.floor(id / 4) % 2,
+        y = A ^ B;
+      return { id, A, B, C: id % 4 < m ? y : 1 - y, y };
+    });
+    function node(bits, rows) {
+      const ones = sum(rows.map((r) => r.y)),
+        zeros = rows.length - ones;
+      return {
+        bits,
+        rows,
+        zeros,
+        ones,
+        guess: +(ones > zeros),
+        wrong: Math.min(zeros, ones),
+        gini: (2 * zeros * ones) / rows.length ** 2,
+      };
+    }
+    function tree(order) {
+      // Keep a stable piece order from root to leaves. The next two children
+      // together contain exactly the sequence in their parent.
+      const code = (row) => [...order].reduce((v, key) => 2 * v + row[key], 0);
+      let groups = [node("", pieces.slice().sort((a, b) => code(a) - code(b)))];
+      const levels = [];
+      for (let d = 0; d <= order.length; d++) {
+        const wrong = sum(groups.map((g) => g.wrong)),
+          gini = sum(groups.map((g) => g.rows.length * g.gini)) / pieces.length;
+        levels.push({ groups, wrong, gini });
+        // Deliberately permit a split with zero gain, but stop at purity.
+        if (wrong === 0 || d === order.length) break;
+        groups = groups.flatMap((g) =>
+          [0, 1].flatMap((bit) => {
+            const rows = g.rows.filter((r) => r[order[d]] === bit);
+            return rows.length ? [node(g.bits + bit, rows)] : [];
+          }),
+        );
+      }
+      const selected = Math.min(depth, levels.length - 1);
+      return { order, levels, selected, current: levels[selected] };
+    }
+    return { pieces, sticker: tree("CAB"), dots: tree("AB") };
+  }
+
+  const b14a = {
+    options: {
+      ...step(tr("深度", "Depth"), 0, 3, 1, 3),
+      choice: tr("每组 C 猜中", "C matches per group"),
+      choices: [3, 2, 1, 4].map((m) => [m + " / 4", m]),
+    },
+    experiment: twoQuestionTrees,
+    draw(depth, m) {
+      const { sticker, dots } = twoQuestionTrees(depth, m);
+      function chart({ order, levels, selected, current }) {
+        const title = [...order].join(" → ");
+        let g = '<g style="font-size:16.5px;font-weight:500">';
+        levels.forEach(({ groups }, d) => {
+          const top = 4 + 64 * d,
+            span = 300 / groups.length,
+            active = selected === d;
+          if (active) g += line(3, top - 1, 297, top - 1, amber, 3);
+          groups.forEach((group, i) => {
+            const x = span * (i + 0.5),
+              tag = d === 0
+                ? tr("全部 16 枚", "All 16")
+                : (d < 3 ? order.slice(0, d) + "=" : "") + group.bits;
+            // One node per path. Prefixes 00, 01, 10, 11 stay in that order.
+            g +=
+              box(i * span + 2, top + 1, span - 4, 45, active ? amber : ink, active ? 0.12 : 0.055) +
+              label(x, top + 19, tag);
+            const pitch = d === 3 ? 10.5 : 15,
+              r = d === 3 ? 4.2 : 5.5;
+            group.rows.forEach((piece, j) => {
+              const u = x + (j - (group.rows.length - 1) / 2) * pitch,
+                y = top + 32;
+              g += piece.y ? box(u - r, y - r, 2 * r, 2 * r, teal) : dot(u, y, purple, r, "none");
+              if (active && piece.y !== group.guess)
+                g += line(u - 4.5, y + 10, u + 4.5, y + 10, "var(--a-red)", 3);
+            });
+            if (d + 1 < levels.length) {
+              const color = d + 1 === selected ? amber : grid,
+                left = x - span / 4,
+                right = x + span / 4;
+              g +=
+                line(x, top + 46, x, top + 55, color, 1.8) +
+                path(
+                  [[left, top + 64], [left, top + 55], [right, top + 55], [right, top + 64]],
+                  color,
+                  1.8,
+                );
+            }
+          });
+        });
+        if (levels.length < 4) {
+          const y = levels.length * 32 + 112;
+          g +=
+            label(150, y, tr("每组只剩一种颜色", "One color per group")) +
+            label(150, y + 24, tr("停在深度 ", "Stop at depth ") + (levels.length - 1));
+        }
+        // Identical zero-to-0.5 scale on both trees, including pure leaves.
+        g +=
+          label(6, 272, "G = " + fmt(current.gini), "start") +
+          box(115, 259, 142, 13, ink, 0.08) +
+          box(115, 259, 284 * current.gini, 13, amber) +
+          label(296, 272, "0.5", "end") +
+          "</g>";
+        const counts = current.groups.map((row) =>
+          (row.bits || tr("根", "root")) + " (" + row.zeros + ", " + row.ones + ")",
+        );
+        const description =
+          title + tr("。深度 ", ". Depth ") + selected +
+          tr("。路径及紫、青数量 ", ". Paths with violet and teal counts ") +
+          counts.join(", ") + ". G = " + fmt(current.gini) +
+          tr("。错 ", ". Errors ") + current.wrong;
+        return panel(title, g, 282).replace('aria-label="' + title + '"', 'aria-label="' + description + '"');
+      }
+      let note;
+      if (depth === 0) {
+        note = tr(
+          "只看橙线下这一排。8 紫 8 青，平票猜紫，红色短线标出猜错的 8 枚。",
+          "Read the row under the orange line. With 8 of each color, ties go to violet. Red dashes mark 8 errors.",
+        );
+      } else if (m === 4) {
+        note = tr(
+          "星贴和颜色完全一致，问 C 就能停。另一棵树要问完 A 和 B 才能全对。",
+          "The sticker matches every color. C alone suffices. The other tree needs both A and B.",
+        );
+      } else if (depth === 3) {
+        note = tr(
+          "先问 C 的树终于也看到了 A 和 B。另一棵树在深度 2 就已分清颜色。",
+          "The C tree finally sees both A and B. The other tree had pure groups at depth 2.",
+        );
+      } else if (depth === 2) {
+        note = tr(
+          "看 CA=00 这一组。只知道左格没点，右格仍有两种可能。问完 A 和 B 就没有这种歧义了。",
+          "In CA=00 the left space is empty, but the right could still hold a dot or be blank. Asking A and B resolves this.",
+        );
+      } else if (m === 2) {
+        note = tr(
+          "只问一次，三个特征都让两种颜色各占一半。还有一次机会，你想先问哪个？",
+          "All three first questions leave colors evenly mixed. Which would you choose if you had one more question?",
+        );
+      } else if (m === 1) {
+        note = tr(
+          "看 C=1 的一组。多数是紫棋，树会反着猜。有星猜紫，无星猜青。",
+          "Most pieces with C=1 are violet. The tree learns to reverse the sticker. A star predicts violet, no star predicts teal.",
+        );
+      } else {
+        note = tr(
+          "问 C 后，一边 6 紫 2 青，另一边 2 紫 6 青。问 A 后两边都平票。第二问能翻盘吗？",
+          "C gives 6 violet and 2 teal on one side, the reverse on the other. A leaves two ties. Can a second question flip the lead?",
+        );
+      }
+      return pair(
+        chart(sticker),
+        chart(dots),
+        note,
+        [tr("先问 C · 误分", "C first · errors"), sticker.current.wrong + " / 16"],
+        [tr("先问 A · 误分", "A first · errors"), dots.current.wrong + " / 16"],
+      );
+    },
+  };
+  return { b11, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b17, b17a, b18 };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;

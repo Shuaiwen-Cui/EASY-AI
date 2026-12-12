@@ -16,7 +16,7 @@ function readings(id, x, choice = 0) {
 test("lessons 11–18 render paired plots at each preset and option in both languages", () => {
   for (const tr of [(zh) => zh, (_, en) => en]) {
     const registry = labs({ tr, fmt });
-    assert.deepEqual(Object.keys(registry).sort(), ["b11", "b12", "b13", "b13a", "b14", "b15", "b15a", "b16", "b17", "b17a", "b18"]);
+    assert.deepEqual(Object.keys(registry).sort(), ["b11", "b12", "b12a", "b13", "b13a", "b14", "b14a", "b15", "b15a", "b16", "b17", "b17a", "b18"]);
     for (const { options: o, draw } of Object.values(registry)) {
       for (const [, choice] of o.choices || [["", null]]) {
         for (const x of [o.min, o.initial, o.max, ...(o.stops || [])]) {

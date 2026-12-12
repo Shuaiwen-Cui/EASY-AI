@@ -15,6 +15,14 @@
     ],
     "insight": ["方差从 0.239 降到 0.027，但直线被压得太平，平均预测偏离真值，偏差平方涨得更多。", "Variance falls from 0.239 to 0.027. The lines flatten so much that squared bias rises by more."]
   },
+  "b12a": {
+    "question": ["同样试 16 张，满分的机会能差多少？", "How different are the odds of a perfect score with 16 cards?"],
+    "frames": [
+      [16, 1, "全照抄", "Copy the first", "满分概率 6.25%", "Perfect score 6.25%"],
+      [16, 2, "不放回", "Without replacement", "满分概率 100%", "Perfect score 100%"]
+    ],
+    "insight": ["照抄只给了一次猜测机会。不放回能试遍 16 种写法，但两位冠军在新题上都平均答对一半。", "Copying gives one chance. Drawing without replacement covers all 16 possibilities. Both winners still average half right on fresh questions."]
+  },
   "b13": {
     "question": ["离 4.5 最近的是 B，近邻投票就一定选 B 吗？", "B is closest to 4.5. Must the neighbors vote for B?"],
     "frames": [
@@ -38,6 +46,14 @@
       [3, 0, "左边 3 枚", "3 pieces on the left", "基尼下降 0.300", "Gini drop 0.300"]
     ],
     "insight": ["棋子多的一边权重也大。多移走 2 枚紫棋，右边只剩 1 紫 4 青，也更纯了。", "Larger groups count more. Moving 2 violet pieces leaves a purer right side with 1 violet and 4 teal."]
+  },
+  "b14a": {
+    "question": ["第一问少错 4 枚，第二问后还领先吗？", "Does a lead of 4 fewer errors survive a second question?"],
+    "frames": [
+      [1, 0, "问1次，C猜中3/4", "1 question, C matches 3/4", "先C错4枚，先A错8枚", "C first misses 4, A misses 8"],
+      [2, 0, "问2次，C猜中3/4", "2 questions, C matches 3/4", "先C错4枚，先A错0枚", "C first misses 4, A misses 0"]
+    ],
+    "insight": ["先问 C，再问 A 或 B，各组少数颜色仍占 1/4。先问 A 再问 B，就知道是否恰有一个点。", "After C, asking A or B leaves a minority of 1/4 in each group. Asking A then B reveals whether there is exactly one dot."]
   },
   "b15": {
     "question": ["第 4 行真值为 4，加树都能猜得更近吗？", "The target in row 4 is 4. Does another tree help both methods?"],

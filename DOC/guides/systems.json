@@ -31,6 +31,14 @@
     ],
     "insight": ["分数顺序没变。升温后“球”的区间缩到 0.665，固定抽签值 0.70 落进了“鱼”的区间。", "The scores keep their order. Higher temperature shrinks the interval for “ball” to 0.665, putting the same draw of 0.70 in “fish”."]
   },
+  "b30a": {
+    "question": ["保留 2 个动词就能找到整句第一名吗？", "Will keeping 2 verbs find the most probable sentence?"],
+    "frames": [
+      [4, 1, "束宽 2，算 6 句", "Beam 2 · 6 pairs scored", "看鱼 0.210", "watch fish · 0.210"],
+      [4, 2, "穷举 9 句", "All 9 pairs scored", "拍球 0.225", "tap balls · 0.225"]
+    ],
+    "insight": ["“拍”只占 0.25，排第 3 被剪掉。但它接“球”的概率有 0.90，整句反而胜出。", "At 0.25, “tap” ranks 3rd and gets pruned. Its 0.90 chance of continuing with “balls” makes the pair win."]
+  },
   "b31": {
     "question": ["少查 23 格，走的路也变短了吗？", "Does checking 23 fewer cells shorten the route?"],
     "frames": [

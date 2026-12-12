@@ -156,7 +156,7 @@
   const url=new URL(launcher.href);
   if (url.origin!==location.origin || !/^https?:$/.test(url.protocol)) return;
   const links=Array.from(document.querySelectorAll("article a.lex-hint, article a.lex-sign"));
-  let pending,dialog,results,tools,input,entries,related,opener;
+  let pending,dialog,results,tools,input,entries,related,opener,returnSpot;
   function loadIndex() {
     if(pending) return pending;
     pending=fetch(url,{mode:"same-origin",credentials:"same-origin"})
@@ -206,6 +206,7 @@
           target.className="lex-go";
           if(item.inLesson) target.onclick=e=>{
             if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+            returnSpot=null;
             dialog.close();
           };
           clean.append(target);
@@ -244,7 +245,14 @@
     dialog.addEventListener("click",e=>{if(e.target===dialog) dialog.close()});
     dialog.addEventListener("close",()=>{
       document.documentElement.classList.remove("lex-open");
-      opener?.focus({preventScroll:true});
+      const spot=returnSpot;
+      returnSpot=null;
+      if(!spot || !opener?.isConnected || location.href!==spot.href)return;
+      opener.focus({preventScroll:true});
+      // An equation or diagram above the opener may have finished laying
+      // out while the dialog was open. Restore the line, not window.scrollY.
+      const offset=opener.getBoundingClientRect().top-spot.y;
+      if(Math.abs(offset)>1)scrollBy({top:offset,behavior:"instant"});
     });
     document.body.append(dialog);
   }
@@ -253,6 +261,7 @@
     event.preventDefault();
     if (!dialog) build();
     opener=event.currentTarget;
+    returnSpot={href:location.href,y:opener.getBoundingClientRect().top};
     const id=opener.hash.slice(1);
     input.value="";results.replaceChildren();
     tools.querySelector(".lex-summary").textContent=tr("正在打开词表…","Opening the glossary…");

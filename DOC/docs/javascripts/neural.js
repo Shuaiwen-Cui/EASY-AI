@@ -1326,6 +1326,253 @@ function neuralLabs({ tr, fmt }) {
       : "";
     return note(title) + svg(w, 380, summary.join(". "), g) + readings(values) + note(compare + notes[k]);
   }
+  // The two accumulation rules share one fixed-weight pass. Only the
+  // third lane performs a fresh forward/backward pass after every step.
+  function microbatches(k, split, width) {
+    const w = Math.max(width, 236),
+      span = Math.min(w - 12, 612),
+      left = (w - span) / 2,
+      right = left + span;
+    const x = (f) => left + span * f,
+      show = (n) => String(n).replace("-", "−");
+    const eta = 0.5,
+      start = 1,
+      targets = [3, 0, 0, 0];
+    const swap = split === "swap",
+      cut = swap ? 1 : split;
+    const rows = [
+      ["A", targets.slice(0, cut)],
+      ["B", targets.slice(cut)],
+    ];
+    if (swap) rows.reverse();
+    const sum = (a) => a.reduce((s, v) => s + v, 0);
+    let seen = 0;
+    const slots = [];
+    const batches = rows.map(([name, ys]) => {
+      const items = ys.map((y, j) => {
+        const id = ++seen;
+        const item = { name: name + (j + 1), y, g: start - y, id, share: 1 / (rows.length * ys.length) };
+        slots.push(item);
+        return item;
+      });
+      const active = items.filter((p) => p.id <= k);
+      const n = active.length,
+        total = sum(active.map((p) => p.g));
+      return {
+        name,
+        items,
+        n,
+        total,
+        mean: n === items.length ? total / n : null,
+        target: sum(ys) / ys.length,
+      };
+    });
+    const rawSum = sum(batches.map((b) => b.total));
+    const meanSum = k >= 4 ? sum(batches.map((b) => b.mean)) : null;
+    const perToken = k >= 6 ? start - (eta * rawSum) / slots.length : start;
+    const perBatch = k >= 6 ? start - (eta * meanSum) / batches.length : start;
+    let current = start;
+    const sequential = batches.slice(0, Math.max(0, k - 6)).map((b) => {
+      const before = current;
+      const gradient = before - b.target;
+      current -= eta * gradient;
+      return { name: b.name, target: b.target, before, gradient, after: current };
+    });
+    const colors = [teal, orange, violet],
+      weights = [perToken, perBatch, current];
+    const names = tr(["按位置", "按小批", "逐批"], ["Tokens", "Batches", "Steps"]);
+    const active = k >= 1 && k <= 4 ? slots[k - 1] : null;
+    const recent = sequential.at(-1);
+    const title = active
+      ? active.name + " · g = 1 − " + active.y + " = " + show(active.g)
+      : recent
+        ? tr("逐批更新 · ", "Separate steps · ") +
+          recent.name +
+          " · g = " +
+          show(recent.before) +
+          " − " +
+          show(recent.target) +
+          " = " +
+          show(recent.gradient)
+        : k === 0
+          ? tr("固定 w = 1，斜线格不计入损失", "Hold w at 1. Skip the slashed cells.")
+          : k === 5
+            ? tr("除以 4 个位置，还是 2 个小批？", "Divide by 4 tokens or 2 batches?")
+            : tr("各更新一次 · w = 1 − 0.5 × G", "One update each · w = 1 − 0.5 × G");
+    const narration = [title];
+    let g = text(x(0.282), 17, "w = 1 · y ↓ g");
+    const cols = [0.615, 0.749, 0.895];
+    ["n", "S", "S/n"].forEach((h, i) => {
+      g += text(x(cols[i]), 17, h);
+    });
+    // Each input card shows the target, then its gradient at w = 1.
+    batches.forEach((b, i) => {
+      const y = 24 + 50 * i;
+      const focused = active && b.items.includes(active);
+      g += text(x(0.032), y + 26, b.name, focused ? violet : ink);
+      for (let j = 0; j < 3; j++) {
+        const cx = x(0.134 + 0.16 * j),
+          d = 0.16 * span - 5;
+        const p = b.items[j];
+        if (!p) {
+          g +=
+            rect(cx - d / 2, y, d, 43, grid, 0.5) +
+            '<g opacity=".5">' +
+            line(cx - d / 2 + 4, y + 37, cx + d / 2 - 4, y + 6, ink, 1.5) +
+            "</g>";
+        } else {
+          const on = p.id <= k,
+            hot = p === active;
+          g += rect(cx - d / 2, y, d, 43, on ? violet : ink, hot ? 0.16 : 0.055, hot ? violet : "none");
+          g += text(cx, y + 15, p.y) + line(cx - d / 2 + 3, y + 21, cx + d / 2 - 3, y + 21);
+          g += text(cx, y + 36, on ? show(p.g) : "·", violet);
+        }
+      }
+      const cells = [b.n, show(b.total), b.mean === null ? "·" : show(b.mean)];
+      cells.forEach((value, j) => {
+        g += rect(
+          x(cols[j]) - (j === 2 ? 0.077 : 0.058) * span,
+          y,
+          (j === 2 ? 0.154 : 0.116) * span,
+          43,
+          j ? colors[j - 1] : ink,
+          0.065
+        );
+        g += text(x(cols[j]), y + 26, value, j ? colors[j - 1] : ink);
+      });
+      narration.push(
+        b.name +
+          " · y = " +
+          b.items.map((p) => p.y).join(", ") +
+          " · g = " +
+          b.items.map((p) => (p.id <= k ? show(p.g) : "·")).join(", ") +
+          " · n = " +
+          b.n +
+          " · S = " +
+          show(b.total) +
+          " · S/n = " +
+          cells[2]
+      );
+    });
+    // A ribbon partitions unit mass. Its widths never depend on the
+    // instantaneous gradient values, including those not yet revealed.
+    for (const lane of [0, 1]) {
+      const y = 140 + 68 * lane,
+        c = colors[lane];
+      const terms = batches.map((b) => (lane ? b.mean : b.total));
+      const [a, b] = terms;
+      const numerator = lane ? meanSum : rawSum,
+        divisor = lane ? batches.length : slots.length;
+      const add =
+        (a === null ? "·" : show(a)) + (b === null ? " + ·" : b < 0 ? " − " + show(-b) : " + " + show(b));
+      const eq =
+        k >= 5
+          ? "G = " + show(numerator) + " ÷ " + divisor + " = " + show(numerator / divisor)
+          : add + (k === 4 ? " = " + show(numerator) : "");
+      g += text(left + 2, y, names[lane], c, "start") + text(right - 2, y, eq, c, "end");
+      let offset = 0;
+      const pieces = [];
+      for (const p of slots) {
+        // Remove the gaps before apportioning width. A half is
+        // exactly three times as wide as a sixth, even on a phone.
+        const track = span - 4 * slots.length;
+        const mass = lane ? p.share : 1 / slots.length,
+          cx = left + 2 + 4 * (p.id - 1) + track * (offset + mass / 2);
+        const d = mass * track,
+          hot = p === active,
+          done = p.id <= k;
+        const fraction = "1/" + Math.round(1 / mass);
+        g += rect(cx - d / 2, y + 8, d, 39, done ? c : ink, done ? 0.135 : 0.045, hot ? violet : "none");
+        g += rect(cx - d / 2, y + 43, d, 4, done ? c : grid, done ? 1 : 0.45);
+        g += text(cx, y + 21, p.name) + text(cx, y + 37, fraction, c);
+        offset += mass;
+        pieces.push(p.name + " × " + fraction);
+      }
+      narration.push(names[lane] + " · " + eq + " · " + pieces.join(", "));
+    }
+    // Plot every weight on one scale. Offset the second segment so a
+    // trip back to the starting point is still visible.
+    const X = (value) => left + 63 + ((span - 114) * value) / 2;
+    g += text(left + 2, 279, "SGD", ink, "start") + text(right - 2, 279, "w", ink, "end");
+    for (const v of [0, 1, 2]) g += text(X(v), 279, v) + line(X(v), 285, X(v), 380, grid, 1.4, "3 3");
+    weights.forEach((v, i) => {
+      const y = 301 + 32 * i,
+        c = colors[i];
+      g += text(left + 2, y + 4, names[i], c, "start") + text(right - 2, y + 4, show(v), c, "end");
+      g += line(X(0), y, X(2), y, grid, 1.6);
+      if (i === 2 && sequential.length) {
+        const mid = X(sequential[0].after);
+        g += line(X(start), y - 6, mid, y - 6, c, 3);
+        if (sequential.length === 2) {
+          g += line(mid, y - 6, mid, y + 6, c, 1.6, "3 2") + dot(mid, y - 6, c, 4);
+          g += line(mid, y + 6, X(v), y + 6, c, 3);
+        }
+        g += dot(X(v), sequential.length === 1 ? y - 6 : y + 6, c, 5);
+      } else {
+        g += line(X(start), y, X(v), y, c, 3) + dot(X(v), y, c, 5);
+      }
+      narration.push(names[i] + " · w = " + show(v));
+    });
+    const noteText = recent
+      ? recent.name +
+        " · w = " +
+        show(recent.before) +
+        " − 0.5 × " +
+        (recent.gradient < 0 ? "(" + show(recent.gradient) + ")" : show(recent.gradient)) +
+        " = " +
+        show(recent.after)
+      : k === 0
+        ? tr(
+            "每格上方是目标 y。先猜每个位置会占多大份额。",
+            "Each cell starts with its target y. Guess the weight of each token."
+          )
+        : k < 4
+          ? tr(
+              "n 记录已读位置数，S 累加梯度。读完一行再算该批均值。",
+              "n counts tokens read so far. S adds gradients. Finish a row before taking its mean."
+            )
+          : k === 4
+            ? tr("青色把两行的和相加。橙色把两行的均值相加。", "Teal adds row sums. Orange adds row means.")
+            : k === 5
+              ? tr(
+                  "两排色带各合计为 1。每格的宽度就是这个位置的权重。",
+                  "Each strip totals 1. A tile’s width shows that token’s weight."
+                )
+              : perToken === perBatch
+                ? tr(
+                    "两批一样长，两个分法给每个位置的权重相同。",
+                    "With equal counts both rules give each token the same weight."
+                  )
+                : perBatch > start
+                  ? tr(
+                      "同一组目标，青点向左，橙点向右。",
+                      "Same targets, but teal moves left while orange moves right."
+                    )
+                  : tr(
+                      "方向相同，步幅不同。找找哪个位置占了橙带的一半。",
+                      "Same direction, different distances. Which token gets half the orange strip?"
+                    );
+    return note(title) + svg(w, 390, narration.join(". "), g) + note(noteText);
+  }
+  const b22a = {
+    options: {
+      ...seq(
+        8,
+        tr("有效位置", "Tokens"),
+        [
+          ["1 + 3", 1],
+          ["2 + 2", 2],
+          ["3 + 1", 3],
+          [tr("互换 1 + 3", "Swap 1 + 3"), "swap"],
+        ],
+        "k",
+        0,
+        2.25
+      ),
+      stops: [1, 4, 5, 6],
+    },
+    draw: microbatches,
+  };
   return {
     b19: {
       options: {
@@ -1359,6 +1606,7 @@ function neuralLabs({ tr, fmt }) {
       ),
       draw: training,
     },
+    b22a,
     b23: {
       options: seq(
         24,

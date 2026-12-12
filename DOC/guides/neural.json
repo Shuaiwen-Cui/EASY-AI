@@ -15,6 +15,14 @@
     ],
     "insight": ["权重 1.5 和 2.5 离目标 2 一样远。目标换成 0，旧梯度让权重往反方向走。", "Weights 1.5 and 2.5 are equally far from target 2. With target 0, the old gradient sends the weight the wrong way."]
   },
+  "b22a": {
+    "question": ["只换切分点，平均梯度就会变号吗？", "Can moving only the split reverse the mean gradient?"],
+    "frames": [
+      [5, 0, "按小批平均，1 + 3", "Batch means, 1 + 3", "橙色梯度 −0.5", "Orange gradient −0.5"],
+      [5, 1, "按小批平均，2 + 2", "Batch means, 2 + 2", "橙色梯度 0.25", "Orange gradient 0.25"]
+    ],
+    "insight": ["目标 3 原来独占一半，换组后只占 1/4。按位置平均的青带始终平分，梯度保持 0.25。", "Target 3 starts with half the weight, then gets only 1/4. Teal always weights positions equally, keeping its gradient at 0.25."]
+  },
   "b23": {
     "question": ["动量法第 2 步才把学习率减半，纵向速度也减半吗？", "Does halving the rate at step 2 halve the vertical velocity in Momentum?"],
     "frames": [

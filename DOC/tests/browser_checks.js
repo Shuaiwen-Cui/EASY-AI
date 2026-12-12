@@ -77,6 +77,12 @@
           jump.pathname.includes("/zh/")===(html.lang==="zh"),"localized lesson jump failed");
     check(dialog.scrollWidth<=dialog.clientWidth+2,"lookup clipped");
     check(dialog.querySelector(".lex-search button").offsetHeight<=51,"wrapped clear button");
+    // Simulate an early paragraph growing as a local math font loads.
+    if (location.pathname.endsWith("BASICS/12/")) {
+      const line=document.createElement("div");
+      line.style.height="18px";
+      document.querySelector("article").prepend(line);
+    }
     dialog.querySelector(".lex-close").click();
     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     for (let n=0;n<20 && html.classList.contains("lex-open");n++)
