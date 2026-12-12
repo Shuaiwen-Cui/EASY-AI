@@ -849,6 +849,191 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
-  return { b01, b01a, b02, b02a, b03, b04, b05, b05a, b06, b06a, b07, b09, b09a, b29 };
+  // Branches carry complete histories, so repeated outcomes keep their full mass.
+  const b08a = (() => {
+    const example = [1,3,3,1,1,3];
+    function trace(mode) {
+      const rate = mode===3 ? 1 : .5;
+      const path = [2], layers = [[{w:2}]], gaps = [0], means = [2];
+      const update = (w,y) => w - rate*(w-y);
+      for (let i=0; i<example.length; ++i) {
+        path.push(update(path[i], mode===0 ? 2 : example[i]));
+        const level = layers[i].flatMap(({w,y:old}) => {
+          const labels = mode===0 ? [2] : mode===2 && i%2 ? [4-old] : [1,3];
+          return labels.map(y => ({prev:w,y,w:update(w,y)}));
+        });
+        layers.push(level);
+        means.push(sum(level.map(p=>p.w))/level.length);
+        gaps.push(sum(level.map(p=>(p.w-2)**2/2))/level.length);
+      }
+      return {path,layers,gaps,means};
+    }
+    const traces = range(4).map(trace);
+    return {
+      trace,
+      options:{
+        label:t("更新次数","Updates"), min:0,max:6,step:1,initial:0,seconds:1.85,
+        stops:[0,1,2,6],choice:t("取样","Sample"),
+        choices:[
+          [t("放回 · 0.5","Replace · 0.5"),1],
+          [t("两张一起 · 0.5","Both · 0.5"),0],
+          [t("成对洗牌 · 0.5","Shuffle · 0.5"),2],
+          [t("放回 · 1","Replace · 1"),3],
+        ],
+      },
+      draw(k,mode=0,w=560) {
+        const {path,layers,gaps,means}=traces[mode];
+        const X = i=>38+(w-56)*i/6, Y = z=>168-(z-1)*59;
+        const Z = loss=>331-172*loss;
+        let g = txt(10,16,t("权重 w","Weight w"),"start",K,true);
+        g += txt(w-10,16,t("抽到的标签","Labels drawn"),"end",mode===0?T:O,true);
+        for (let i=1;i<=6;i++) {
+          const c = i<=k ? mode===0 ? T : O : G;
+          g += rect(X(i)-12,24,24,20,c,5,.15);
+          g += txt(X(i),38,mode===0 ? "1,3" : example[i-1],"middle",i<=k?c:K,i<=k);
+        }
+        for (const y of [1,2,3]) {
+          g += txt(28,Y(y)+4,y,"end") + line(X(0),Y(y),X(6),Y(y));
+        }
+        for (const v of [0,.25,.5]) {
+          g += txt(31,Z(v)+4,v,"end") + line(X(0),Z(v),X(6),Z(v));
+        }
+        g += line(X(k),48,X(k),172,K,1,"2 4")+line(X(k),235,X(k),331,K,1,"2 4");
+        for (let i=1; i<=k; ++i) {
+          g += (i<=4 ? '<g opacity=".76">' : '<g opacity=".46">')+layers[i].map(({prev,w:next})=>
+            line(X(i-1),Y(prev),X(i),Y(next),V,1.15)+dot(X(i),Y(next),V,2.8)).join("")+'</g>';
+        }
+        g += line(X(0),Y(2),X(6),Y(2),T,2.5,"5 4");
+        g += txt(10,215,t("平均多付的损失","Mean excess loss"),"start",K,true);
+        g += txt(w-10,215,t("路径数 ","Paths ")+layers[k].length,"end",V,true);
+        g += txt(10,192,t("一条路径","One run"),"start",O,true);
+        g += txt(w-10,192,t("平均权重","Mean weight"),"end",T,true);
+        if (k>0) {
+          g += poly(range(k+1).map(i=>[X(i),Y(path[i])]),O,2.7);
+          g += poly(range(k+1).map(i=>[X(i),Z(gaps[i])]),V,2.7);
+        }
+        for (let i=0;i<=6;i++) {
+          g += txt(X(i),350,i,"middle",i===k?V:K,i===k);
+          if (i<=k) {
+            g += dot(X(i),Y(path[i]),O,i===k?5.7:3.7);
+            g += dot(X(i),Z(gaps[i]),V,i===k?5.7:3.7);
+          }
+        }
+        const title=t("从谷底出发，权重和平均额外损失随步数变化","Weights from the minimum and mean excess loss by update");
+        const caption = !k ? t("从两张卡片共同的最优权重 2 出发。","Start at 2, the best weight for the two cards together.")
+          : mode===0 ? t("两张卡片各拉一边，梯度平均为零。","The two cards pull in opposite directions and their gradients cancel.")
+          : mode===3 ? t("步长为 1 时，权重直接变成刚抽到的标签。","A rate of 1 copies the latest label into the weight.")
+          : mode===2 && k%2===0 ? t("第二张必定和第一张相反，抵消了一部分偏移。","The second draw must differ from the first, canceling part of the drift.")
+          : t("细线是所有可能，橙线是一种走法。下图平均了每条路径多付的损失。","Fine lines show the possibilities. Orange follows one run. The lower plot averages excess loss over all paths.");
+        return svg(w,363,title,g)+note(caption)+stats(
+          [t("这次的 w","This w"),f(path[k],4)],
+          [t("平均 w","Mean w"),f(means[k],2)],
+          [t("平均多付","Mean excess"),f(gaps[k],5)]
+        );
+      },
+    };
+  })();
+  const b10a = (() => {
+    // Count equally likely draws first. All means are integers or exact halves.
+    const actions = t(["跳过", "选中", "翻牌"], ["Skip", "Pick", "Flip"]);
+    function risk(n, fee) {
+      const bills = [
+        range(10).map((i) => i < n ? 15 : 0),
+        range(10).map((i) => i < n ? 0 : 10),
+      ];
+      if (fee !== null) bills.push(range(10).map(() => fee));
+      const costs = bills.map((row) => sum(row) / 10);
+      const direct = Math.min(costs[0], costs[1]), best = Math.min(...costs);
+      return { bills, costs, direct, best, saving: direct - best };
+    }
+    return {
+      options: {
+        label: "p", min: 0, max: 10, step: 1, initial: 4, seconds: 2.15,
+        display: (n) => n * 10 + "%",
+        stops: [2, 4, 7],
+        choice: t("翻牌费", "Flip fee"),
+        choices: [[t("3 分", "3 points"), 3], [t("不能翻牌", "No flip"), null], [t("6 分", "6 points"), 6]],
+      },
+      risk,
+      draw(n, fee, w) {
+        const { bills, costs, direct, best, saving } = risk(n, fee);
+        const winners = actions.filter((_, i) => costs[i] === best);
+        const result = (winners.length > 1 ? t("并列最低", "Tie") : t("最省", "Best")) +
+          " · " + winners.join(" / ");
+        const p = "p = " + n * 10 + "%";
+        const wide = w >= 620, tw = wide ? Math.floor(0.46 * w) : w;
+        const size = tw < 276 ? 12 : 14;
+        const left = 6 * size + 2, right = 3.6 * size + 3, dx = (tw - left - right) / 10;
+        const cell = (i) => left + (i + 0.5) * dx;
+        const meanX = tw - right / 2, cy = wide ? 39 : 21;
+        const rowStep = wide ? 45 : 31, h = wide ? 27 : 19;
+        let g = '<g style="font-size:' + size + 'px">';
+        g += txt(5, cy + 4, p, "start", K, true) + txt(meanX, cy + 4, t("平均", "Mean"), "middle", K, true);
+        // Each column is one possible draw. Height is its bill in points.
+        const span = Math.min(22, dx * 0.8), a = Math.min(7, span / 2);
+        for (let i = 0; i < 10; i++) {
+          const x = cell(i);
+          g += i < n ? rect(x - a, cy - a, 2 * a, 2 * a, K, 1) :
+            '<circle cx="' + x + '" cy="' + cy + '" r="' + (a - 0.8) +
+            '" fill="' + B + '" stroke="' + K + '" stroke-width="1.6"/>';
+        }
+        actions.forEach((name, i) => {
+          const y = cy + rowStep * (i + 1), color = [V, T, O][i];
+          const rate = [15, 10, fee][i], active = costs[i] === best;
+          if (active) g += rect(2, y - h / 2 - 4, tw - 4, h + 8, color, 5, 0.10);
+          g += txt(5, y + 4, name + (rate === null ? "" : " ×" + rate), "start", color, true);
+          g += txt(meanX, y + 4, costs[i] ?? "—", "middle", active ? color : K, true);
+          if (rate === null) {
+            g += line(cell(0), y, cell(9), y, G, 1.5, "3 4");
+            return;
+          }
+          bills[i].forEach((v, j) => {
+            const x = cell(j) - span / 2, height = h * v / 15;
+            g += rect(x, y - h / 2, span, h, color, 2, 0.1);
+            if (v) g += rect(x, y + h / 2 - height, span, height, color, 1.5);
+          });
+        });
+        // The vertical distance from the cheaper automatic action to the
+        // fee is the saving. Only its positive part belongs in the triangle.
+        const x0 = wide ? tw + 18 : 0, top = wide ? 0 : 140;
+        const X = (k) => x0 + 32 + (w - x0 - 56) * k / 10;
+        const Y = (v) => top + 184 - v * 10;
+        if (wide) g += line(tw + 9, 12, tw + 9, 219);
+        else g += line(6, 135, w - 6, 135);
+        g += txt(x0 + 7, top + 15, t("平均扣分", "Mean cost"), "start", K, true);
+        for (const v of [0, 3, 6, 9, 12, 15]) {
+          g += line(X(0), Y(v), X(10), Y(v)) + txt(X(0) - 10, Y(v) + 4, v, "end");
+        }
+        for (const k of [0, 2, 4, 7, 10]) {
+          g += txt(X(k), Y(0) + 24, k * 10 + "%");
+        }
+        g += txt((X(0) + X(10)) / 2, Y(0) + 46, t("有猫概率 p", "Cat probability p"), "middle", K, true);
+        const lo = fee === null ? 4 : 10 * fee / 15;
+        const hi = fee === null ? 4 : 10 - fee;
+        if (lo < hi) {
+          const vertices = [[X(lo), Y(fee)], [X(4), Y(6)], [X(hi), Y(fee)]];
+          g += '<polygon points="' + vertices.map((v) => v.join(",")).join(" ") +
+            '" fill="' + O + '" opacity=".19"/>';
+        }
+        g += line(X(0), Y(0), X(10), Y(15), V, 1.7, "5 4") +
+          line(X(0), Y(10), X(10), Y(0), T, 1.7, "5 4");
+        if (fee !== null) g += line(X(0), Y(fee), X(10), Y(fee), O, 1.7, "5 4");
+        g += line(X(0), Y(0), X(lo), Y(1.5 * lo), V, 4) +
+          line(X(hi), Y(10 - hi), X(10), Y(0), T, 4);
+        if (lo < hi) g += line(X(lo), Y(fee), X(hi), Y(fee), O, 4);
+        g += line(X(n), Y(15) - 5, X(n), Y(0) + 6, K, 1.25, "2 4");
+        if (saving > 0) {
+          g += line(X(n), Y(direct), X(n), Y(best), O, 5) + dot(X(n), Y(direct), O, 3);
+        }
+        g += dot(X(n), Y(best), K, 5) + "</g>";
+        const caption = actions.map((s, i) => s + " " + (costs[i] ?? "—")).join(", ");
+        const alt = [p, caption, result, t("节省 ", "Saving ") + saving].join(". ");
+        return svg(w, top + 240, alt, g) +
+          stats([t("直接决定", "Direct"), direct], [t("最低扣分", "Minimum"), best], [t("节省", "Saving"), saving]) +
+          note(result);
+      },
+    };
+  })();
+  return { b01, b01a, b02, b02a, b03, b04, b05, b05a, b06, b06a, b07, b08a, b09, b09a, b10a, b29 };
 }
 if (typeof module !== "undefined") module.exports = introLabs;

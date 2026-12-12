@@ -78,4 +78,73 @@ Change the input from 1 to 10 and keep the target at 2. The loss becomes $L=(10w
 
 With the same rate of 0.4 the signed distance multiplier is $1-100\times0.4=-39$. Starting at zero the first update leaps to 8, far past 0.2. Convergence requires $0<\eta<0.02$. This is one reason lesson 03 paid attention to feature scales.
 
+## Already at the minimum. Why move away? { #sampling }
+
+Two reading cards each cover a single minute. One says 1 page, the other 3. You can only give one prediction $w$. Guessing 2 misses each by one page. **What happens if training starts from that best prediction?**
+
+<div data-ai-demo="b08a" data-autoplay="true"></div>
+
+Choose **2** updates. Switch to **Both** and the orange dot stays at 2. Keep the update count and select **Replace · 0.5**. Draw a card at random and put it back after every step. Each card always has a one-half chance. Using the slope of just the drawn example to estimate the slope of the full loss is a simple form of **stochastic gradient descent** (SGD).
+
+The orange path draws 1 and then 3. With a learning rate of 0.5, each update goes halfway toward the drawn value, giving $2\to1.5\to2.25$. Thin lines above show all possible paths. The lower plot asks another question. **If both cards score every path, how much extra loss do we pay on average relative to the minimum?**
+
+### Work through two updates before taking an average
+
+For one card with label $y$, the derivative of the half squared error is $w-y$. Averaging the losses of the two cards gives
+
+$$
+\begin{aligned}
+L(w)&=\frac{(w-1)^2+(w-3)^2}{4}\\
+    &=\frac12+\frac{(w-2)^2}{2}.
+\end{aligned}
+$$
+
+Even the best prediction pays the constant $1/2$. The lower plot tracks only the excess $(w-2)^2/2$.
+
+| First → second | $w$ after two steps | Excess loss |
+| --- | ---: | ---: |
+| 1 → 1 | 1.25 | 0.28125 |
+| 1 → 3 | 2.25 | 0.03125 |
+| 3 → 1 | 1.75 | 0.03125 |
+| 3 → 3 | 2.75 | 0.28125 |
+
+All four paths are equally likely. Their weights average to exactly 2, yet no path ends at 2. The last column averages to **0.15625**. Averaging weights first lets opposite errors cancel. Computing losses first squares each error before it enters the average.
+
+<div class="ai-quiz" role="group" aria-label="Two draws">
+  <strong>Switch to Shuffle. Each pair of updates sees both cards once, in random order. What is the mean excess loss after step two?</strong>
+  <button type="button" data-why="The first update changes the weight. The second gradient uses this new weight, so the two gradients need not cancel.">0</button>
+  <button type="button" data-correct="true" data-why="Only the middle two rows remain. Both weights end up 0.25 away from 2. Squaring 0.25 and dividing by 2 gives 0.03125.">0.03125</button>
+  <button type="button" data-why="This includes drawing the same card twice. Shuffling makes those two rows impossible.">0.15625</button>
+  <output aria-live="polite"></output>
+</div>
+
+### Why can extra steps leave a lasting error?
+
+Return to **Replace**. Write $e_k=w_k-2$ for the displacement of the weight. The offset of card $k+1$ is $\xi_{k+1}=y_{k+1}-2$, either $-1$ or $1$. Substitute $2+e$ for $w$ to get
+
+$$
+e_{k+1}=(1-\eta)e_k+\eta\xi_{k+1}.
+$$
+
+A fresh card is independent of the past and has mean offset zero. At a fixed $w$ the two possible gradients average to $w-2$, exactly the full gradient. Starting at $e_0=0$, the mean displacement stays zero on every step.
+
+Now square the update. The cross term averages to zero because wherever we landed, the two possible next cards give opposite contributions with equal probability. In the last term, $\xi_{k+1}^2=1$. Write $M_k=E[e_k^2]$ to get
+
+$$
+M_{k+1}=(1-\eta)^2M_k+\eta^2.
+$$
+
+With $\eta=0.5$, keep one quarter of the previous value and add one quarter. This gives $M_1=0.25$ and $M_2=0.3125$. The lower plot shows $M_k/2$, matching the table at step two.
+
+For $0<\eta<2$, the multiplier on the old value is below 1. Expand the geometric sum, or set both sides to the same limit, to obtain
+
+$$
+\lim_{k\to\infty}\frac{M_k}{2}
+=\frac{\eta}{2(2-\eta)}.
+$$
+
+Select **6**. With rate 0.5, the 64 equally likely paths average about 0.16663 in excess loss, close to $1/6$. At rate 1 the weight copies the latest label and the mean excess is 0.5. Compare [accumulating gradients before updating](../BASICS/22.md), which lets both cards vote at the same weight.
+
+**Why the formula stops working after shuffling.** If the first card is 1, the second must be 3. The fresh draw reveals something about the previous step, so the cross term can survive. The figure counts updates. Computing both gradients at the same point reads an extra card, so this count alone cannot tell you elapsed time.
+
 [Landscapes and gradient descent](https://d2l.ai/chapter_optimization/gd.html)

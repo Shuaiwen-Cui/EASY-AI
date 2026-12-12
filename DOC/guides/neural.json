@@ -15,6 +15,14 @@
     ],
     "insight": ["B 的分数从 1 跨过 0 到 −1.375。灯灭了，分数离目标反而更远，平方误差增大。", "B’s score moves from 1 past 0 to −1.375. The lamp turns off, but the score lands farther from its target, increasing squared error."]
   },
+  "b21a": {
+    "question": ["损失降到约 0.2768，前一层走对了吗？", "Loss falls to about 0.2768. Did the first layer move the right way?"],
+    "frames": [
+      [2, 1, "只把 v 换成 −0.3", "Only v changes to −0.3", "B 的损失已降至 0.18", "B’s loss drops to 0.18"],
+      [8, 1, "B 把 w 推到 1.74", "B moves w to 1.74", "B 的损失回升至约 0.2768", "B’s loss rises to ≈0.2768"]
+    ],
+    "insight": ["原损失是 0.5。最后一层先带来改善，掩盖了 B 用旧误差配新乘数把前层梯度符号算反的错误。", "Loss started at 0.5. The gain from changing the last layer hid B’s sign error from combining the old error with a new multiplier."]
+  },
   "b22": {
     "question": ["梯度清零后损失是 0.125，漏掉清零就更高吗？", "If a gradient reset gives a loss of 0.125, does skipping it always raise the loss?"],
     "frames": [

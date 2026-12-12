@@ -1766,6 +1766,198 @@ function neuralLabs({ tr, fmt }) {
       );
     },
   };
+  const b21a = {
+    options: {
+      ...seq(
+        8,
+        tr("学习率 η", "Rate η"),
+        [0.5, 0.4, 0.25, 0.1].map((v) => [String(v), v]),
+        "k",
+        0,
+        2.6
+      ),
+      stops: [2, 4, 5],
+    },
+    draw: function versionedWeights(k, eta, width) {
+      // All three paths take the SAME step in v. Only the two factors read for
+      // w differ. The final three frames preview fractions of one fixed update.
+      const w0 = 1.5,
+        v0 = 0.5,
+        activation = (w) => Math.max(0, 2 * w - 1),
+        a = activation(w0);
+      const e0 = v0 * a,
+        gv = e0 * a,
+        v1 = v0 - eta * gv,
+        e1 = v1 * a;
+      const phase = [0, 0, 0, 0, 0, 0, 0.25, 0.5, 1][k];
+      const vPlot = k < 2 ? v0 : v1,
+        loss = (w) => (vPlot * activation(w)) ** 2 / 2;
+      const show = (x, d = 4) => String(+x.toFixed(d)).replace("-", "−");
+      const sign = (x) => (x > 1e-10 ? "+" + show(x) : show(x));
+      const value = (x, known) => (known ? show(x) : "…");
+      const steps = tr(
+        [
+          "固定 w，先从输入 2 走到误差 e。",
+          "对 v 求导，只用到误差和隐藏值。",
+          "写下候选 v₁，暂时不动 w。",
+          "A 同步更新。沿原路传回旧误差。",
+          "B 混用。保留旧误差，却提前换了乘数。",
+          "C 分步重算。换掉 v 以后，再算一次误差。",
+          "试走前层改变量的 1/4。",
+          "走到一半。看圆点相对虚线的位置。",
+          "完成一步。用最终的两个权重核对损失。",
+        ],
+        [
+          "Hold w fixed. Follow input 2 to the error e.",
+          "The slope for v uses the error and the hidden value.",
+          "Write down the candidate v₁. Keep w fixed.",
+          "A updates jointly. Use both original values.",
+          "B mixes an old error with a new multiplier.",
+          "C updates in stages. Recompute the error after changing v.",
+          "Preview a quarter of the change in w.",
+          "Halfway. Compare the dots with the dashed lines.",
+          "One step complete. Check the loss with both final weights.",
+        ]
+      );
+      const tips = tr(
+        [
+          "目标是 0，所以误差就是输出。下方三条曲线先画出原来的损失。",
+          "a = 2。把 v 增大一点，误差的改变量是它的两倍。",
+          "曲线现在固定 v₁。虚线仍标着 w = 1.5。",
+          "下标 0 表示从原前向计算保留下来的数。",
+          "对照 B 的两个下标。哪一次前向计算同时给出了它们？",
+          "比较三个 g。每行圆点接下来按 −ηg 移动。",
+          "粗线标出本次移动。每行只算一次 g，途中不重新求导。",
+          "三条曲线共用刻度。横轴是 w，圆点的高度是损失。",
+        ],
+        [
+          "The target is 0, so the error equals the output. All three curves show the original loss.",
+          "With a = 2, a small change in v changes the error by twice that amount.",
+          "The curves now hold v₁ fixed. The dashed lines still mark w = 1.5.",
+          "A subscript 0 marks a value saved from the original forward pass.",
+          "Look at the two subscripts in B. Which forward pass produced both factors?",
+          "Compare the three values of g. Each dot will move by −ηg.",
+          "The thick segment shows the move. Each row uses just one g throughout.",
+          "The scales match across all rows. Horizontal position gives w and height gives loss.",
+        ]
+      );
+      const last =
+        eta === 0.5
+          ? tr(
+              "B 把梯度符号算反，损失从 0.5 升到 1.125。",
+              "B reverses the gradient sign. Loss rises from 0.5 to 1.125."
+            )
+          : eta === 0.4
+            ? tr(
+                "B 仍向右走。它比换 v 后的起点更差，却比最初的 0.5 好。",
+                "B still goes right. Its loss exceeds the value just after changing v, yet beats the original 0.5."
+              )
+            : eta === 0.25
+              ? tr("v₁ 恰好为 0。此时 w 不管取什么值，输出都为 0。", "At v₁ = 0 every w gives output 0.")
+              : tr(
+                  "三个 g 都是正数，步幅却各不相同。",
+                  "All three values of g are positive. The step sizes differ."
+                );
+      const tip = k === 8 ? last : tips[k];
+      const w = Math.max(236, width),
+        wide = w >= 530,
+        half = wide ? Math.floor(w / 2) - 7 : w;
+      const ch = wide ? 72 : 104,
+        top = 104,
+        height = top + 3 * ch + 12;
+      const right = wide ? w - half : 0,
+        start = right + 14,
+        end = w - 104;
+      const x = (p) => start + (p - 1) * (end - start);
+      let g =
+        text(7, 16, "w₀ = " + show(w0), ink, "start") +
+        text(w * 0.45, 16, "a = " + show(a)) +
+        text(w - 7, 16, "∂L/∂v = " + value(gv, k >= 1), ink, "end");
+      const saved = "v₀ = " + show(v0),
+        resid = "e₀ = " + show(e0);
+      const candidate = "v₁ = " + value(v1, k >= 2),
+        updated = "e₁ = " + value(e1, k >= 5);
+      [
+        [saved, resid, teal],
+        [candidate, updated, violet],
+      ].forEach(([left, right, c], i) => {
+        const X = w * (0.25 + 0.5 * i);
+        g += rect((i * w) / 2 + 5, 25, w / 2 - 10, 47, c, 0.1) + text(X, 43, left, c) + text(X, 62, right, c);
+      });
+      g +=
+        text(7, 92, "g = 2 × e × v", ink, "start") +
+        text(w - 6, 92, k < 2 ? "L(w, v₀)" : "L(w, v₁)", ink, "end");
+      const spoken = [steps[k].replace(/[。.]$/, ""), "w₀ = 1.5", "a = 2", saved, resid, candidate, updated];
+      if (k >= 1) spoken.push("∂L/∂v = " + show(gv));
+      const stats = [[tr("起点 L", "Initial L"), show((e0 * e0) / 2)]];
+      const rows = [
+        ["A", tr("同步", "Joint"), false, false, teal],
+        ["B", tr("混用", "Mixed"), false, true, orange],
+        ["C", tr("重算", "Fresh"), true, true, violet],
+      ];
+      rows.forEach(([letter, method, newE, newV, color], i) => {
+        const base = top + i * ch,
+          mid = base + (wide ? 36 : 20);
+        const e = newE ? e1 : e0,
+          v = newV ? v1 : v0;
+        const grad = 2 * e * v,
+          active = k >= 3 + i,
+          delta = -phase * eta * grad,
+          p = w0 + delta,
+          L = loss(p);
+        const name = letter + " " + method,
+          gradient = value(grad, active);
+        const lw = "w = " + show(p),
+          ll = "L " + (Math.abs(+L.toFixed(4) - L) < 1e-10 ? "= " : "≈ ") + show(L);
+        const pos = (n) => (half * n) / 236;
+        const factor = (X, label, z, fresh) => {
+          const c = fresh ? violet : teal;
+          return (
+            rect(X - 19, mid - 19, 38, 38, c, active ? 0.12 : 0.035) +
+            text(X, mid - 5, label + (fresh ? "₁" : "₀"), c) +
+            text(X, mid + 12, value(z, active), c)
+          );
+        };
+        g +=
+          line(5, base - 3, w - 5, base - 3) +
+          text(5, mid + 4, name, color, "start") +
+          text(pos(72), mid + 4, "2 ×") +
+          factor(pos(105), "e", e, newE) +
+          text(pos(130), mid + 4, "×") +
+          factor(pos(155), "v", v, newV) +
+          text(pos(181), mid + 4, "=") +
+          text(pos(211), mid + 4, gradient, color);
+        const axis = base + (wide ? 60 : 92),
+          y = (l) => axis - (wide ? 46 : 39) * l;
+        // All plotted w lie on the active side. A quadratic Bézier is exact
+        // on the full interval and on the highlighted part of the same curve.
+        const segment = (u, v, thick) => {
+          const m = (u + v) / 2,
+            c = 2 * loss(m) - (loss(u) + loss(v)) / 2;
+          return `<path d="M${x(u)} ${y(loss(u))}Q${x(m)} ${y(c)} ${x(v)} ${y(loss(v))}" stroke="${color}" stroke-width="${thick}" stroke-opacity="${thick === 2 ? 0.62 : 1}" fill="none"/>`;
+        };
+        g +=
+          line(start, axis, end, axis, grid, 1.4) +
+          line(x(w0), axis + 3, x(w0), axis - (wide ? 55 : 48), ink, 1, "3 3") +
+          segment(1, 2, 2) +
+          (delta ? segment(w0, p, 5) : "") +
+          line(x(p), axis, x(p), y(L), color, 1.5) +
+          dot(x(p), y(L), color, 4.8) +
+          text(w - 6, axis - 24, lw, ink, "end") +
+          text(w - 6, axis - 5, ll, color, "end");
+        if (i === 2) for (const tick of [1, 1.5, 2]) g += text(x(tick), axis + 18, show(tick));
+        spoken.push(
+          name,
+          "2 × " + (newE ? "e₁" : "e₀") + " × " + (newV ? "v₁" : "v₀") + " = " + gradient,
+          lw,
+          ll
+        );
+        stats.push([letter + " · Δw", sign(delta), color]);
+      });
+      return note(steps[k]) + svg(w, height, spoken.join(". "), g) + readings(stats) + note(tip);
+    },
+  };
+
   return {
     b19: {
       options: {
@@ -1786,6 +1978,7 @@ function neuralLabs({ tr, fmt }) {
       draw: xor,
     },
     b19a,
+    b21a,
     b22: {
       options: seq(
         9,

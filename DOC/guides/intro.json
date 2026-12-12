@@ -87,6 +87,14 @@
     ],
     "insight": ["第五个点在横坐标均值 3.5 的右边。抬高它会把拟合线的右端拉高得更多。", "Point five lies to the right of the mean input, 3.5. Raising it pulls up the right end more."]
   },
+  "b08a": {
+    "question": ["权重平均都是 2，为什么损失不同？", "Both means equal 2. Why do the losses differ?"],
+    "frames": [
+      [2, 0, "放回抽两次", "Two independent draws", "平均多付 0.15625", "Mean excess 0.15625"],
+      [2, 2, "两张都看一次", "Both cards once", "平均多付 0.03125", "Mean excess 0.03125"]
+    ],
+    "insight": ["洗牌排除了连续抽到同一张的两种走法。橙色示例仍是先 1 后 3，变化的是所有结果的分散程度。", "Shuffling removes the two paths that repeat the same card. Orange still draws 1 then 3. What changes is the spread across runs."]
+  },
   "b09": {
     "question": ["所有分数都加 1000，概率会变吗？", "What if every score goes up by 1000?"],
     "frames": [
@@ -102,5 +110,13 @@
       [1, 1, "同一张图 · η = 1", "Same photo · η = 1", "P(C) ≈ 9.73%", "P(C) ≈ 9.73%"]
     ],
     "insight": ["得分最高的 B 降得更多。C 的指数项虽然缩小，它在所有指数项里占的份额却变大了。", "The leading score B falls further. The exponential for C shrinks but gains a larger share of the total."]
+  },
+  "b10a": {
+    "question": ["有猫概率 60%，该直接选中吗？", "At 60% cat probability, should you pick right away?"],
+    "frames": [
+      [6, 1, "不能翻牌", "No flip", "选中，平均扣 4 分", "Pick · 4 points on average"],
+      [6, 0, "翻牌费 3 分", "Flip fee 3", "翻牌，平均扣 3 分", "Flip · 3 points on average"]
+    ],
+    "insight": ["直接选中有 40% 的机会扣 10 分。平均要扣 4 分，比翻牌贵 1 分。", "If you pick, you have a 40% chance of losing 10 points. That averages 4 points, or 1 more than flipping."]
   }
 }

@@ -64,6 +64,105 @@ The three gradients are approximately −1, 0 and −0.22. This example uses one
 
 Keep the input and $w=0.75$ unchanged. Add a second observation with target 0. Both activations are 0.5 and both local slopes are 1. The two weight gradients are −1 and +1. Averaging cancels them. Check activations, local slopes and individual gradient contributions separately.
 
+## Can we change the last layer halfway through backpropagation? { #weight-versions }
+
+We already have the last layer’s gradient. Can we update its weight immediately and keep passing the error back? Here is a network with **one example, two layers and two weights**. Mixing values from different passes can send the first weight in the wrong direction.
+
+Keep the neuron above and set $w_0=1.5$. Put a multiplier $v_0=0.5$ after it. This time the target is 0, so the error $e$ equals the output.
+
+$$
+\begin{aligned}
+a&=\max(0,2w-1),\\
+e&=va,\\
+L&=e^2/2.
+\end{aligned}
+$$
+
+Press Reset and leave the learning rate at **0.5**. All three rows start at the same point. Which dot will move right?
+
+<div data-ai-demo="b21a" data-autoplay="true"></div>
+
+### Keep the two sets of values separate
+
+Initially the hidden value is $a=2$, the error is $e_0=1$ and the loss is 0.5. At the multiplication $e=va$, the backward path to $v$ multiplies by $a$. The path to $a$ multiplies by $v$. Both paths use the same incoming error.
+
+Stop at **2**. Write down the candidate weight for the last layer. On the two cards, subscript 0 marks the original values. Subscript 1 here marks the values after changing $v$ while holding $w$ fixed.
+
+$$
+\begin{aligned}
+g_v&=e_0 a=2,\\
+v_1&=v_0-\eta g_v\\
+   &=0.5-0.5\times2\\
+   &=-0.5.
+\end{aligned}
+$$
+
+Teal keeps the original values and purple shows the values after changing $v$. From step 2 onward, all the curves below hold $v$ at its candidate value and preview how changing $w$ affects loss. Horizontal position gives $w$, the dot’s height gives loss and the dashed line marks the starting weight 1.5. A thick segment traces the move.
+
+Return to the path through $a$. Here $2w-1>0$, so going back from $a$ to $w$ multiplies by 2. That gives the first layer’s gradient $g=2ev$. Step through **3, 4 and 5**. Watch the subscripts in each row.
+
+- **A Joint**. Take $e_0$ and $v_0$ to get the gradient at the original point. Collect both gradients before updating the weights together. The curve previews the result at the candidate multiplier, while A still reads the teal card to differentiate.
+- **B Mixed**. Replace the multiplier with $v_1$ but carry back the old error $e_0$. No single forward pass here produced this pair.
+- **C Fresh**. Accept $v_1$ first and redo the multiplication to get $e_1=-1$. This takes the derivative with respect to $w$ at the new point. It updates in stages.
+
+$$
+\begin{aligned}
+g_A&=2e_0v_0=1,\\
+g_B&=2e_0v_1=-1,\\
+g_C&=2e_1v_1=1.
+\end{aligned}
+$$
+
+At **8**, each row finishes one step using $w_1=w_0-\eta g$. The moving dots preview fractions of this one step. A and C reach $w_1=1$, giving output −0.5 and loss 0.125. B reaches $w_1=2$, giving output −1.5 and raising loss to **1.125**.
+
+### Can the sign alone rule out B?
+
+Keep the target at 0 and the ReLU active. Substitute $e=va$ into the derivative.
+
+$$
+\frac{\partial L}{\partial w}
+=2v^2 a\ge 0.
+$$
+
+When $v$ changes sign, the error changes sign too. The two negatives cancel in the product. B changed just one factor. Its answer of −1 cannot be the slope anywhere on this part of the curve.
+
+Check with the same finite difference as above. Fix $v_1=-0.5$ and try 1.49 and 1.51 for $w$. The outputs are −0.99 and −1.01, giving losses of 0.49005 and 0.51005. The difference in losses is 0.02. Divide by the spacing of 0.02 to get **+1**. This part of the loss is quadratic, so the symmetric difference is exact in real arithmetic.
+
+<div class="ai-quiz" role="group" aria-label="Check which pass produced each value">
+  <strong>Switch the learning rate to 0.25. All three rows end with zero loss. Do the first weights agree too?</strong>
+  <button type="button" data-why="A reads the gradient at the original point. At that point v was still 0.5 and the gradient for w was 1.">Yes, all three keep w at 1.5</button>
+  <button type="button" data-correct="true" data-why="The new multiplier is zero, so any w gives zero output. A still subtracts 0.25 using the original gradient. B and C both multiply by zero.">A reaches 1.25 while B and C stay at 1.5</button>
+  <button type="button" data-why="C recomputes the error. The new multiplier and error are both zero, giving C a first-layer gradient of zero.">A and C reach 1.25 while only B stays at 1.5</button>
+  <output aria-live="polite"></output>
+</div>
+
+### Can a falling loss rule out a mix-up?
+
+Choose **0.4**. At step 2, changing $v$ alone to −0.3 takes loss from 0.5 to 0.18. At step 8, B uses −0.6 to push $w$ up to 1.74. Loss climbs back to about 0.2768. **Comparing just the start and finish hides the mistake behind the improvement from the last layer.**
+
+Why did A and C agree at the default rate? Keep the same starting point and zero target. Let $r$ be the new multiplier divided by the old one. We have $g_v=v_0a^2$. Recomputing the error after changing $v$ scales it by the same factor.
+
+$$
+\begin{aligned}
+r&=v_1/v_0=1-4\eta,\\
+e_1&=r e_0,\\
+g_B&=r g_A,\\
+g_C&=r^2g_A.
+\end{aligned}
+$$
+
+The default gives $r=-1$, whose square is exactly 1. At learning rate 0.4, $r=-0.6$ and C’s gradient is only 0.36 times A’s. With a nonzero target, the error must also subtract that target, so this scaling generally fails.
+
+<div class="frame-picks" markdown>
+
+**Compare frames**　[Mixed subscripts](?lab=b21a&x=4&mode=0#figure-b21a)　[Wrong direction](?lab=b21a&x=8&mode=0#figure-b21a)　[Change just the last layer](?lab=b21a&x=2&mode=1#figure-b21a)　[Lower loss despite the bug](?lab=b21a&x=8&mode=1#figure-b21a)
+
+</div>
+
+When writing a training loop, decide **where to evaluate each gradient**. To reproduce A, follow [lesson 22](../BASICS/22.md) and finish the backward pass before calling the optimizer. Even if the parameters are written separately, the gradients stay the same as long as the backward pass still reads the original values.
+
+We constructed B by hand. [PyTorch’s in-place checks](https://docs.pytorch.org/docs/stable/notes/autograd.html#in-place-correctness-checks) record versions of tensors saved for backward. Reading a saved tensor after its version changes raises an error. Follow the [worked example of automatic differentiation](../BASICS/autodiff.md#research) to see how a backward pass reads its records.
+
 [Revisit activations](index.md) · [Chain rule and backpropagation](https://d2l.ai/chapter_multilayer-perceptrons/backprop.html)
 
 **Deep dive**　[Two matrices multiply. One is all zeros. Which one gets a gradient first?](../TOPICS/lora.md#derive)
