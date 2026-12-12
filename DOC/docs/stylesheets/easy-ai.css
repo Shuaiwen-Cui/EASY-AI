@@ -226,3 +226,21 @@ body[data-md-color-scheme="slate"] {
   .md-typeset .motion-switch > span:first-child::before { background:Canvas; }
 }
 @media print { .md-typeset .motion-switch, .motion-info { display:none!important; } }
+
+.md-typeset .py-pack {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.35rem .85rem;
+  padding:.48rem .72rem;
+  border-left:.16rem solid var(--md-typeset-a-color);
+  margin:.75rem 0 1.1rem;
+  background:var(--ai-soft);
+  line-height:1.52;
+  border-radius:.08rem .48rem .48rem .08rem;
+  scroll-margin-top:5.1rem;
+}
+.py-pack a {padding:.26rem 0;font-size:.76rem;font-weight:700}
+.py-pack a:hover {text-decoration:underline;text-underline-offset:.16em}
+.py-pack span {flex:1 1 16rem;min-width:0;font-size:.7rem}
+@media print { .md-typeset .py-pack {display:none} }

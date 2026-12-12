@@ -365,6 +365,8 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ## Twelve worked examples { #examples }
 
+<!-- easy-ai-pack -->
+
 <div class="atlas-worked" markdown>
 
 [<b>After 02 and 04</b> **Matrix multiplication** <span>Edit one game score. Which outputs change?</span>](BASICS/matrices.md)

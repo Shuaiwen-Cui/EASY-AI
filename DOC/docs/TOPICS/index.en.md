@@ -7,6 +7,8 @@ hide:
 
 Start with a question. Make a prediction in the diagram, jump to the derivation or test a claim from the original paper. Each topic includes a small example you can run locally and three questions. Ready to evaluate a comparison in a paper? Try [testing a claim about rank in LoRA](lora.md#quiz-3).
 
+<!-- easy-ai-pack -->
+
 <div class="study-jumps" markdown>
 
 **Learning and generation** [LoRA](#lora) [Diffusion](#diffusion) [DPO](#dpo)

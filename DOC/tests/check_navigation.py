@@ -40,7 +40,7 @@ def translate(browser, expected):
 def check(browser, base, width):
     # Page-by-page direct targets, including the second question of a lesson.
     pairs = [
-        "#find", "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
+        "BASICS/#python-pack", "TOPICS/#python-pack", "#python-pack", "#find", "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
         "#bridge-use", "TOPICS/#area-use", "TOPICS/flow/#figure-flow-solve",
         "TOPICS/flow/#compare-flow-solve", "MACHINE_LEARNING/descent/#compare-b08a",
         "TOPICS/physics/#figure-physics-grid", "TOPICS/agents/#figure-agents-retry",

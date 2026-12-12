@@ -1,7 +1,7 @@
 // Compare displayed outputs locally. No interpreter, clipboard API or storage.
 (() => {
   "use strict";
-  const numeric = /([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/;
+  const numeric = /(?<![a-zA-Z0-9_.])([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)(?![a-zA-Z0-9_.])/;
   function difference(actual, expected) {
     const rows = x=>x.trim().split(/\r\n?|\n/).map(s=>s.trim().replace(/[ \t]+/g," "));
     if (!actual.trim()) return {type:"empty"};
@@ -92,13 +92,14 @@
     toggle.onclick=()=>{
       box.hidden=!box.hidden;
       toggle.setAttribute("aria-expanded",String(!box.hidden));
-      if (box.hidden) {
-        input.value="";
-        clear();
-        toggle.focus({preventScroll:true});
-      } else input.focus();
+      if (box.hidden) toggle.focus({preventScroll:true});
+      else input.focus();
     };
-    close.onclick=()=>toggle.click();
+    close.onclick=()=>{
+      input.value="";
+      clear();
+      toggle.click();
+    };
     box.onkeydown=event=>{
       if (event.key==="Escape" && !event.isComposing) {
         event.preventDefault();

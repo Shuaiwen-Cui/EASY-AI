@@ -63,11 +63,11 @@
   ],
   "TOPICS/flow": [
     ["把四条速度记录真的写出来，注意橙线的方向。平方误差最小时，预测值和样本平均有什么关系？", "List the four velocities with the orange sign intact. How does the squared-error minimizer relate to their mean?"],
-    ["先写成“输出等于输入乘一个常数”。符号改变时，方差中的倍数要怎样处理？", "Write the output as a constant times the input. How does the sign enter the variance calculation?"],
+    ["先把终点减去中心 2，再写成起点乘一个常数。这个常数怎样影响方差？", "Subtract the center 2 from the endpoint. Express the offset as a multiple of the start. How does that factor affect variance?"],
     ["分别圈出表里固定的量和实际测量的量。一次网络调用花多少秒，表里有列出来吗？", "Mark the controlled and measured quantities separately. Does the table tell you the time per network evaluation?"]
   ],
   "TOPICS/lora": [
-    ["试着让输出只向右移动一格。把两个坐标分别写成同一列乘一个系数，能同时满足吗？", "Try moving one unit right with no vertical shift. Can one coefficient times the column meet both requirements?"],
+    ["试着只向右挪一格。能找到同一个数乘列向量 (1, 1)，让结果是 (1, 0) 吗？", "Try moving one unit to the right. Can you multiply the column (1, 1) by a single number to get (1, 0)?"],
     ["在旧点算乘积 ab 对 a 和 b 的两个偏导。把它们分别乘以此时的误差。", "Differentiate the product ab with respect to each factor at the old point. Multiply each derivative by the current error."],
     ["先检查两次实验给哪些矩阵加了分支，再找只改变秩的那一对。", "First list the matrices receiving adapters in each experiment. Then look for a pair varying the rank."]
   ],

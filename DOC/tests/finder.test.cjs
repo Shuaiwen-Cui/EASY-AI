@@ -32,9 +32,28 @@ test("common abbreviations do not match fragments of other English words",()=>{
 });
 test("exact terminology and mixed-language searches preserve the relevant distinctions",()=>{
   for(const [word,id] of [["ln","logarithm"],["LN","layernorm"],["φ","density"],["Φ","cdf"],
-      ["Dropout","dropout"],["损失函数","loss"],["Attention","attention"],["ＫＶ Ｃａｃｈｅ","kv-cache"]]){
+      ["Φ (x)","cdf"],["φ (x)","density"],["ｌｎ","logarithm"],["Dropout","dropout"],["损失函数","loss"],["Attention","attention"],["ＫＶ Ｃａｃｈｅ","kv-cache"]]){
     assert.equal(concept(terms,word)?.id,id,word);
   }
   assert.ok(match(figures,"梯度 gradient").length);
   assert.equal(concept(terms," "),null);
+});
+
+test("lesson numbers, the indicator symbol and activation aliases stay searchable",()=>{
+  for (const q of ["1","１"]) {
+    assert.equal(concept(terms,q),null);
+    assert.deepEqual(match(figures,q).map(f=>f.key),["b01","b01a"]);
+  }
+  const indicator=concept(terms,"𝟙");
+  assert.equal(indicator.id,"indicator");
+  assert.ok(match(figures,"𝟙",-1,indicator).every(f=>f.number!=="01"));
+  for(const alias of ["Leaky ReLU","LeakyReLU","Swish","ReLU²","ReLU2","SwiGLU"])
+    assert.ok(match(figures,alias).some(f=>f.key==="gallery-flow"),alias);
+});
+
+test("a pasted question resolves to the right figure, including the longest English prompts",()=>{
+  for(const item of figures)for(const text of item.question){
+    assert.ok(text.length<=320);
+    assert.equal(match(figures,text)[0]?.key,item.key,text);
+  }
 });

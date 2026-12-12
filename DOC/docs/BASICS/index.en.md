@@ -23,9 +23,11 @@ In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an ob
 
 **Want to check the numbers?** Start with [the opening example’s output](first-model.md#read-output). Why do two 4.5s lead to 2.25 in line 3? Read the highlighted line and its explanation, or download the script. Open a terminal in the download folder and run the command below the output. If you normally start Python 3 with `python3` or `py`, use that in place of `python`.
 
-Select **Compare** and paste just the printed results. The page flags the first difference and clears your input when you close the panel. Try changing the last value on line 3 to 2.5. Can you trace it back to the calculation?
+Select **Compare** and paste just the printed results. The page flags the first difference. Press Esc to hide the panel and keep editing later on this page. Use **Clear and close** to discard your input. Try changing the last value on line 3 to 2.5. Can you trace it back to the calculation?
 
 Each chapter ends with a calculation you can try on three sets of data. Check one answer or read its solution. Switching sets on the same page keeps your inputs. Answers are never stored by the site.
+
+<!-- easy-ai-pack -->
 
 ## Twelve worked examples { #examples }
 

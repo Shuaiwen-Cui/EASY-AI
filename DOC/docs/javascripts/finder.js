@@ -5,11 +5,15 @@
   const compact = s=>tidy(s).replace(/\s/g,"");
   function concept(terms,query) {
     // Preserve meaningful distinctions such as ln vs LN and φ vs Φ.
-    const raw=query.trim().normalize("NFKC");
+    // NFKC would otherwise turn the mathematical indicator 𝟙 into lesson 1.
+    if(/^[0-9０-９]+$/.test(query.trim()))return null;
+    const keepCase=s=>s.normalize("NFKC").replace(/\s+/g,"");
+    const raw=keepCase(query);
     if(!raw)return null;
-    const exact=terms.find(item=>item.names.some(s=>s.normalize("NFKC")===raw));
+    const exact=terms.find(item=>item.names.some(s=>keepCase(s)===raw));
     if(exact || !compact(raw) || (raw.length===1 && !/[a-zA-Z]/.test(raw)))return exact||null;
-    return terms.find(item=>item.names.some(s=>compact(s)===compact(raw)))||null;
+    const alternatives=terms.filter(item=>item.names.some(s=>compact(s)===compact(raw)));
+    return alternatives.length===1?alternatives[0]:null;
   }
   function contains(field,word) {
     // RAG cannot match stoRAGe, KL cannot match weeKLy.
@@ -17,7 +21,7 @@
     return compact(field).includes(word);
   }
   function match(items,query,stage=-1,term=null) {
-    const q=tidy(query);
+    const q=query.trim()==="𝟙"?"𝟙":tidy(query);
     const number=q.match(/^(?:第\s*|lesson\s*)?([0-3]?\d)(?:\s*讲)?$/)?.[1];
     const words=q.split(" ").filter(Boolean);
     const hits=[];
@@ -32,8 +36,13 @@
         hits.push({item,score:95});
         continue;
       }
+      if (q==="𝟙") continue;
       if (!q) { hits.push({item,score:0});continue; }
-      if (term?.id==="logarithm" && query.trim()==="ln") continue;
+      if (term?.id==="logarithm" && query.normalize("NFKC").replace(/\s/g,"")==="ln") continue;
+      if ([...item.question,...item.label.slice(0,2)].some(name=>tidy(name)===q)) {
+        hits.push({item,score:1000});
+        continue;
+      }
       const titles=item.label.slice(0,2).map(compact);
       const fields=[item.label.slice(0,2).join(" "),item.chapter.join(" "),
         item.label[2],item.question.join(" "),item.key.split("-")[0]];
@@ -70,7 +79,7 @@
   const input=make("input","ff-query");
   input.type="search";
   input.placeholder=t("梯度、attention、第 06 讲","Gradient, 注意力, lesson 06");
-  input.maxLength=80;
+  input.maxLength=320;
   input.autocomplete="off";
   input.spellcheck=false;
   input.setAttribute("aria-label",t("按问题、概念或讲次找图","Find a figure by question, concept or lesson number"));

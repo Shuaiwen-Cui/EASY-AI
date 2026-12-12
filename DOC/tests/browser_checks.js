@@ -732,7 +732,9 @@
     check(!refs().length && document.querySelector(".ff-concept a")?.hash==="#term-dropout","glossary fallback");
     await search("损失函数");
     check(refs()[0]==="#figure-lines","loss lookup");
-    await search("ln");
+    await search("Φ (x)");
+    check(document.querySelector(".ff-concept a")?.hash==="#term-cdf","capital phi with space");
+    await search("ｌｎ");
     check(refs().every(key=>!key.includes("norms-")) && refs().length,"logarithm versus layer norm");
     await search("第 06 讲");
     check(refs().length===2 && refs()[0]==="#figure-b06","lesson number");
@@ -786,7 +788,7 @@
     compare.click();
     const message=out.querySelector(".py-message");
     check(message.textContent.includes(good) && !out.querySelector(".py-diff"),"matching output");
-    paste.value=expected.replace(/[-+]?\d+\.?\d*(?:[eE][+-]?\d+)?/,"77777");
+    paste.value=expected.replace(/(?<![A-Za-z0-9_.])[-+]?\d+\.?\d*(?:[eE][+-]?\d+)?(?![A-Za-z0-9_.])/,"77777");
     paste.dispatchEvent(new Event("input"));
     check(!message.textContent,"stale output feedback");
     compare.click();
@@ -795,8 +797,12 @@
     compare.click();
     check(!message.querySelector("em") && !message.textContent.includes("untrusted"),"pasted markup");
     paste.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+    check(document.activeElement===toggle && paste.value==="<em>untrusted</em>" && toggle.getAttribute("aria-expanded")==="false",
+          "escape should preserve the draft");
+    toggle.click();
+    out.querySelector(".py-dismiss").click();
     check(document.activeElement===toggle && !paste.value && toggle.getAttribute("aria-expanded")==="false",
-          "clear on close");
+          "clear on explicit close");
   }
   return {scripts:scripts.length, calculations, formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
 })()

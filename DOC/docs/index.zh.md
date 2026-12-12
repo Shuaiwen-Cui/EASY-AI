@@ -365,6 +365,8 @@ title: EASY-AI · 用动画理解人工智能
 
 ## 十二个完整算例 { #examples }
 
+<!-- easy-ai-pack -->
+
 <div class="atlas-worked" markdown>
 
 [<b>学过 02、04</b> **矩阵相乘** <span>改一格游戏得分，哪些结果会跟着变？</span>](BASICS/matrices.md)

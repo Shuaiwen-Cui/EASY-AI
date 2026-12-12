@@ -23,7 +23,7 @@
   "ctc-collapse": ["CTC 如何合并重复符号", "Collapsing repeated CTC symbols", "空白符 去重 转写 语音识别 blank alignment"],
   "ctc-decode": ["贪心解码与路径求和", "Greedy decoding versus summing paths", "CTC 最佳路径 转写概率 对齐 transcript argmax"],
   "ctc-forward": ["从路径总和到单帧后验", "From alignment sums to frame posteriors", "CTC 前向算法 动态规划 转写概率 空白符 forward"],
-  "gallery-flow": ["八种激活函数的斜率与分布", "Slopes and distributions of eight activations", "Sigmoid Tanh ReLU GELU SiLU SwiGLU"],
+  "gallery-flow": ["八种激活函数的斜率与分布", "Slopes and distributions of eight activations", "Sigmoid Tanh ReLU Leaky ReLU LeakyReLU ReLU² GELU SiLU Swish SwiGLU"],
   "gallery-trim": ["删掉小激活值的代价", "The cost of pruning small activations", "稀疏性 相对误差 剪枝 抵消 阈值 sparsity"],
   "graph-read": ["整张图的两种汇总法", "Two ways to summarize a graph", "GNN 图池化 过平滑 平方和 节点聚合 pooling"],
   "graph-send": ["图上的逐层消息传递", "Message passing between neighboring nodes", "GNN 图卷积 邻域聚合 感受野 同步更新 hop"],

@@ -6,6 +6,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from zipfile import ZipFile
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,12 +275,38 @@ if __name__ == "__main__":
         if not download.is_file() or sha256(download.read_bytes()).hexdigest() != record["sha256"]:
             problems.append(f"unverified download {name}")
     pages = {p.name: p for p in map(Page, SITE.rglob("index.html"))}
+    zip_path = "assets/EASY-AI-python.zip"
+    with ZipFile(SITE / zip_path) as archive:
+        prefix = "EASY-AI-python/"
+        expected = {"scripts/"+s for s in manifest} | {"LICENSE","README.md","guide.zh.md","guide.en.md","SHA256SUMS"}
+        if sorted(archive.namelist()) != sorted(prefix + s for s in expected):
+            problems.append("Unexpected or duplicate entries in Python archive")
+        entries = {s: archive.read(prefix+s) for s in expected}
+        sums = dict(line.split("  ", 1)[::-1] for line in entries["SHA256SUMS"].decode().splitlines())
+        if sums != {name: sha256(data).hexdigest() for name,data in entries.items() if name != "SHA256SUMS"}:
+            problems.append("Incorrect hashes in Python companion")
+        for filename in manifest:
+            if entries["scripts/"+filename] != (SITE / "assets/python" / filename).read_bytes():
+                problems.append(f"Archive copy differs for {filename}")
+        for lang in ("zh", "en"):
+            lines = entries[f"guide.{lang}.md"].decode()
+            blocks = lines.split("\n## ")[1:]
+            if len(blocks) != len(manifest):
+                problems.append(f"Wrong number of examples in {lang} archive guide")
+            for filename,record in manifest.items():
+                matched = [b for b in blocks if f"python -X utf8 scripts/{filename}\n" in b]
+                if len(matched)!=1 or "\n"+record["stdout"]+"\n" not in matched[0]:
+                    problems.append(f"Wrong reference output in {lang} guide for {filename}")
     guide_params = json.loads((SITE / "assets/figures.json").read_text(encoding="utf-8"))
     diagrams = guide_params["diagrams"]
     if len(diagrams) != len(set(d["key"] for d in diagrams)):
         problems.append("Repeated diagram in the finder")
     for lang in ("", "zh/"):
         home = pages[lang + "index.html"]
+        for folder in ["", "BASICS/", "TOPICS/"]:
+            index = pages[lang + folder + "index.html"]
+            index.check("python-pack" in index.ids and any(href.endswith(zip_path) for href in index.links),
+                        "No Python companion download")
         home.check("find" in home.ids and "finder.js" in home.scripts, "missing diagram finder")
         catalog = {d["key"] for d in diagrams}
         all_keys = {s[7:] for p in pages.values() if p.lang == home.lang for s in p.stops if s.startswith("figure-")}
