@@ -57,6 +57,12 @@ $$
 
 再把 $g$ 设回 −2，拖到 $x=-1.28$，用方向键微调。SiLU 的切线看起来几乎水平，读数却仍有符号。斜率约为 −0.000334，输入梯度约为 +0.000668。再向右走一格到 −1.27，斜率转正，输入梯度转负。只保留三位小数会把前一个斜率误读成零。
 
+<div class="frame-picks" markdown>
+
+**画面对照** [斜率略小于零](?lab=activation&x=-1.28&mode=1#figure-activation) [斜率略大于零](?lab=activation&x=-1.27&mode=1#figure-activation)
+
+</div>
+
 <div class="ai-quiz" role="group" aria-label="理解自测">
   <strong>换个位置。输入为 0，上游梯度为 −2，SiLU 传回多少？</strong>
   <button type="button" data-why="这是函数值。要乘的是局部斜率。">0</button>

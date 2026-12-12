@@ -10,6 +10,8 @@ You see a cat. A model gives you a score. What did the model learn, and what wou
 
 Choose **Reset** to pause at the example in the text. Move one slider and watch what changes and what stays fixed. Step through a calculation with **Back** and **Next**, play it at **0.5×**, or use **Enlarge** on a small screen.
 
+Use the **link icon** on a diagram to copy the current frame. Bookmark it to reopen the same input and settings, paused. Try the frame where [a downhill step goes too far](06.md?lab=b06a&x=0&mode=2#figure-b06a).
+
 In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an observation and $\hat{y}$ is a prediction. Predict six pages and read five, and $\hat{y}-y=1$. The positive sign tells you the prediction was one page too high.
 
 All animations run in your browser. The optional Python examples let you check the calculations with different numbers.

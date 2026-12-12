@@ -121,8 +121,35 @@ const EasyAI = (() => {
   function windows(stride, length = 8) {
     return { overlap: Math.max(0, length - stride), gap: Math.max(0, stride - length) };
   }
+  // Figure URLs carry only the diagram identity, its input and the selected
+  // option. Keep links portable across translation, theme and server path.
+  const frames = {
+    read(search, name, options) {
+      const query = new URLSearchParams(search);
+      const raw = query.get("x"), mode = query.get("mode") ?? "0";
+      if (query.get("lab") !== name || !raw || !/^-?\d+(\.\d+)?$/.test(raw) || !/^\d+$/.test(mode))
+        return null;
+      const x = Number(raw);
+      const steps = (x-options.min) / options.step;
+      if (!Number.isFinite(x) || x < options.min || x > options.max
+          || Math.abs(steps - Math.round(steps)) > 1e-6
+          || Number(mode) >= (options.choices?.length ?? 1)) return null;
+      return { x, mode: Number(mode) };
+    },
+    url(href, name, x, mode = 0) {
+      const url = new URL(href);
+      url.search = "";
+      url.username = url.password = "";
+      url.searchParams.set("lab", name);
+      url.searchParams.set("x", String(x));
+      if (mode) url.searchParams.set("mode", String(mode));
+      url.hash = "figure-" + name;
+      return url.href;
+    },
+  };
   return {
     activations,
+    frames,
     reading,
     projection,
     regression,

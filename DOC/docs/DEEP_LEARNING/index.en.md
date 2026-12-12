@@ -57,6 +57,12 @@ At −2, switch $g$ to zero. Points and tangents stay put while all four input g
 
 Set $g$ back to −2 and move to $x=-1.28$. Use the arrow keys for fine adjustments. The SiLU tangent looks almost horizontal, yet its slope is about −0.000334 and the input gradient is about +0.000668. Move one step right to −1.27. The slope turns positive and the input gradient turns negative. Rounding the first slope to three decimal places would disguise it as zero.
 
+<div class="frame-picks" markdown>
+
+**Compare frames** [Just below zero slope](?lab=activation&x=-1.28&mode=1#figure-activation) [Just above zero slope](?lab=activation&x=-1.27&mode=1#figure-activation)
+
+</div>
+
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>Try a new point. What does SiLU pass back at x = 0 with g = −2?</strong>
   <button type="button" data-why="That is the output. Multiply by the local slope instead.">0</button>

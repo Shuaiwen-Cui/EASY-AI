@@ -52,6 +52,12 @@ Pause at step 3. The four bars show probabilities. At step 4 they switch to each
 
 Keep the query and keys fixed. With masking on, changing the fourth value from 9 to −9 leaves the output at 1.231. Turn masking off and repeat. The output moves from 6.812 to −6.118. “Ball” still has about 71.8% of the weight at step 3, yet at step 4 its contribution flips from 6.465 on the right to −6.465 on the left. **The weight controls the share. The value supplies the content and its sign.**
 
+<div class="frame-picks" markdown>
+
+**Compare frames** [Masked](?lab=attention&x=3&mode=1#figure-attention) [Positive contribution](?lab=attention&x=3&mode=2#figure-attention) [Negative contribution](?lab=attention&x=3&mode=3#figure-attention)
+
+</div>
+
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>If we first apply softmax to all four scores, can we just set weight four to zero?</strong>
   <button type="button" data-why="The fourth score already entered the denominator. The remaining weights sum to less than one.">Yes</button>

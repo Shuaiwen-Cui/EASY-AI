@@ -52,6 +52,12 @@ $$
 
 固定查询和所有键，只改第四个值。掩码开启时，把 9 换成 −9，输出保持 1.231。关闭掩码后再做一次，输出从 6.812 变成 −6.118。第 3 步里“球”仍占约 71.8%，第 4 步里它的贡献却从向右的 6.465 变成向左的 −6.465。**权重决定读多少，值决定读到的内容和符号。**
 
+<div class="frame-picks" markdown>
+
+**画面对照** [遮住未来](?lab=attention&x=3&mode=1#figure-attention) [正贡献](?lab=attention&x=3&mode=2#figure-attention) [负贡献](?lab=attention&x=3&mode=3#figure-attention)
+
+</div>
+
 <div class="ai-quiz" role="group" aria-label="理解自测">
   <strong>先对四个位置做 Softmax，再把第四个权重直接置零，能得到同样结果吗？</strong>
   <button type="button" data-why="第四个分数已经参与分母计算，前三个权重之和小于 1。">可以</button>

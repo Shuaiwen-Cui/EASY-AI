@@ -1,6 +1,9 @@
 """Build page-specific lesson assets and an accessible in-page reading path."""
 
 import re
+from html import escape
+
+from mkdocs.utils import get_relative_url
 
 STOPS = (
     ("intuition", "看图找规律", "Explore"),
@@ -59,11 +62,46 @@ def page_assets(html, extra):
     return styles, scripts
 
 
-def on_page_content(html, *, config, **kwargs):
+def lesson_links(html, page, zh):
+    """Make the diagram, question and Python example addressable without JS."""
+    demos = re.findall(r'<div data-ai-demo="([a-z0-9]+)"', html)
+    if not demos:
+        return html
+    if len(set(demos)) != len(demos):
+        raise ValueError(f"Duplicate diagram name on {page.url}")
+    html = re.sub(r'<div data-ai-demo="([a-z0-9]+)"',
+                  r'<div id="figure-\1" data-ai-demo="\1"', html)
+    html = html.replace('<div class="ai-quiz"', '<div id="quiz" class="ai-quiz"', 1)
+    html = html.replace('<div class="language-python highlight"',
+                        '<div id="run-example" class="language-python highlight"', 1)
+    label = "本讲导航" if zh else "Lesson navigation"
+    index = get_relative_url("BASICS/", page.url.removeprefix("zh/"))
+    links = [
+        ("figure-" + name, ("图 " if zh else "Fig. ") + str(i))
+        for i, name in enumerate(demos, 1)
+    ]
+    if 'id="quiz"' in html:
+        links.append(("quiz", "自测" if zh else "Quiz"))
+    if 'id="run-example"' in html:
+        links.append(("run-example", "复算" if zh else "Python"))
+    # MkDocs collected the source IDs just before this hook. Include the
+    # generated targets in its subsequent cross-page validation as well.
+    if page.present_anchor_ids is not None:
+        page.present_anchor_ids.update(key for key, _ in links)
+    stops = "".join(f'<a href="#{key}">{text}</a>' for key, text in links)
+    parent = "基础篇" if zh else "Foundations"
+    nav = (f'<nav class="lesson-path" aria-label="{label}">'
+           f'<span><a href="{index}">{parent}</a>　/　{escape(page.title)}</span>'
+           f'<span>{stops}</span></nav>\n')
+    return html.replace('<h1 ', nav + '<h1 ', 1)
+
+
+def on_page_content(html, *, page, config, **kwargs):
     """Link the three stages of a long lesson without hiding any content."""
+    zh = config.theme["language"] == "zh"
+    html = lesson_links(html, page, zh)
     if not all(f'<h2 id="{key}"' in html for key, *_ in STOPS):
         return html
-    zh = config.theme["language"] == "zh"
     label = "本讲阅读路线" if zh else "Reading path"
     links = "".join(
         f'<a href="#{key}"><span>{i:02}</span>{cn if zh else en}</a>'

@@ -91,8 +91,26 @@ body[data-md-color-scheme="slate"] {
 .md-typeset .md-button:is(:hover,:focus) { background:#0c786c; color:white; border-color:#0c786c; }
 .md-typeset .ai-plot { display:block; max-width:min(100%,24rem); margin:1rem auto; }
 .md-content__inner:has(.lesson-path) > h1 + p { font-size:.89rem; }
-.md-typeset .lesson-path { font-size:.72rem; margin:0 0 .8rem; color:var(--md-default-fg-color--light); }
-.md-typeset .lesson-path a { font-weight:650; }
+.md-typeset .lesson-path {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:.15rem .5rem; margin:0 0 .62rem; color:var(--md-default-fg-color--light);
+  font-size:.72rem; line-height:1.45;
+}
+.md-typeset .lesson-path a { font-weight:650; display:inline-block; padding-block:.35rem; }
+.lesson-path > span:last-child { display:flex; flex-wrap:wrap; column-gap:.1rem; }
+.md-typeset .lesson-path > span:last-child a {
+  border-radius:.32rem; padding-inline:.4rem; font-size:.69rem;
+}
+.lesson-path a:is(:hover,:focus-visible) { background:var(--ai-soft); }
+.md-typeset [id^="figure-"], .md-typeset #quiz, .md-typeset #run-example { scroll-margin-top:4.1rem; }
+.md-typeset :is([id^="figure-"], #quiz, #run-example):target {
+  box-shadow:0 0 0 2px var(--ai-soft), 0 0 0 3px var(--md-typeset-a-color);
+}
+@media (max-width: 39em) {
+  .md-typeset .lesson-path { margin-bottom:.45rem; gap:0; }
+  .lesson-path > span:last-child { width:100%; border-block:1px solid var(--ai-border); justify-content:space-around; }
+  .md-typeset .lesson-path > span:last-child a { padding-block:.55rem; }
+}
 .md-typeset .lesson-path + h1 { margin-bottom:.6em; font-size:1.75rem; }
 @media(max-width:43em) {
   .md-typeset { font-size:.83rem; }

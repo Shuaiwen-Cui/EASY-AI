@@ -185,16 +185,27 @@
     dialog.className = "ai-viewer";
     dialog.setAttribute("aria-label", tr("放大动画", "Enlarged animation"));
     button.className = "play-toggle";
-    controls.append(rate, reset, expand);
+    const permalink = document.createElement("button");
+    permalink.type = "button";
+    permalink.className = "frame-link";
+    permalink.title = permalink.ariaLabel = tr("暂停并复制此刻的链接", "Pause and copy this frame's link");
+    permalink.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 15 6-6m-4-2 3-3a4.24 4.24 0 0 1 6 6l-3 3M7 11l-3 3a4.24 4.24 0 0 0 6 6l3-3"/></svg>';
+    controls.append(rate, reset, expand, permalink);
     root.querySelector(".adjust").append(controls);
-    let playing = root.dataset.autoplay !== "false" && !reduced.matches;
+    const hint = document.createElement("div");
+    hint.className = "frame-hint";
+    hint.setAttribute("role", "status");
+    root.querySelector(".adjust").after(hint);
+    const saved = EasyAI.frames.read(location.search, key, o);
+    if (saved && select) select.selectedIndex = saved.mode;
+    let playing = !saved && root.dataset.autoplay !== "false" && !reduced.matches;
     let frame = null,
       visible = false,
       lastTime = null,
       direction = 1,
       elapsed = 0,
       width = 0;
-    let position = Number(root.dataset.x ?? o.initial);
+    let position = saved?.x ?? Number(root.dataset.x ?? o.initial);
     const checkpoints = [...new Set([o.min, ...(o.stops || []), o.max])].sort((a, b) => a - b);
     function draw() {
       const x = Number(input.value),
@@ -204,6 +215,40 @@
       input.setAttribute("aria-valuetext", display(x));
       if (plots) plots.draw(x, choice);
       else if (width) stage.innerHTML = scenes[key](x, choice, width, mini);
+    }
+    function frameLink(href) {
+      return EasyAI.frames.url(href, key, Number(input.value), select?.selectedIndex || 0);
+    }
+    let dismiss;
+    permalink.onclick = async () => {
+      pause();
+      clearTimeout(dismiss);
+      translateFrame();
+      const url = frameLink(location.href);
+      try {
+        await navigator.clipboard.writeText(url);
+        hint.textContent = tr("已复制。打开链接时会停在这一帧。", "Link copied. It opens on this frame, paused.");
+        dismiss = setTimeout(() => hint.replaceChildren(), 4200);
+      } catch {
+        // A plain HTTP origin may lack the Clipboard API.
+        const address = document.createElement("input");
+        address.type = "text";
+        address.readOnly = true;
+        address.value = url;
+        address.setAttribute("aria-label", tr("此刻的链接", "Frame link"));
+        address.onclick = () => address.select();
+        const close = document.createElement("button");
+        close.type = "button";
+        close.textContent = tr("关闭", "Close");
+        close.onclick = () => { hint.replaceChildren(); permalink.focus(); };
+        hint.replaceChildren(tr("复制此链接", "Copy link"), address, close);
+        address.focus({ preventScroll:true });
+        address.select();
+      }
+    };
+    function translateFrame() {
+      for (const lang of document.querySelectorAll("a.md-select__link[hreflang]"))
+        lang.href = frameLink(lang.href);
     }
     function seek(x) {
       input.value = x;
@@ -246,6 +291,7 @@
       frame = requestAnimationFrame(advance);
     }
     function sync() {
+      if (playing && hint.hasChildNodes()) hint.replaceChildren();
       button.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
       button.dataset.playing = String(playing);
       if (playing && visible && !document.hidden) {
@@ -265,29 +311,37 @@
     };
     input.onpointerdown = pause;
     input.oninput = () => {
+      hint.replaceChildren();
       pause();
       seek(input.value);
+      translateFrame();
     };
     if (select)
       select.onchange = () => {
+        hint.replaceChildren();
         pause();
         seek(key === "attention" || key === "chain" ? o.max : input.value);
+        translateFrame();
       };
     root.querySelectorAll("[data-value],[data-by]").forEach(
       (b) =>
         (b.onclick = () => {
+          hint.replaceChildren();
           pause();
           const value = b.hasAttribute("data-by")
             ? Number(input.value) + Number(b.dataset.by)
             : Number(b.dataset.value);
           seek(Math.max(o.min, Math.min(o.max, value)));
+          translateFrame();
         })
     );
     reset.onclick = () => {
+      hint.replaceChildren();
       pause();
       direction = 1;
       if (select) select.selectedIndex = 0;
       seek(Number(root.dataset.x ?? o.initial));
+      translateFrame();
     };
     // Move the live player, preserving the chosen frame and settings.
     expand.onclick = () => {
@@ -331,6 +385,7 @@
     }
     const observer = new ResizeObserver(layout);
     seek(position);
+    if (saved) translateFrame();
     if (!o.seconds) elapsed = 1.25;
     sync();
     layout();
@@ -339,6 +394,7 @@
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", pause);
     return () => {
+      clearTimeout(dismiss);
       if (dialog.open) dialog.close();
       pause();
       observer.disconnect();
@@ -356,26 +412,6 @@
         return Object.hasOwn(options, el.dataset.aiDemo);
       })
       .map(mount);
-    const current = document.querySelector(".md-nav--primary a.md-nav__link--active");
-    const directory = Array.from(document.querySelectorAll(".md-nav--primary a.md-nav__link")).find(
-      (a) => a.textContent.trim() === tr("全部 36 讲", "Lesson index")
-    );
-    const title = document.querySelector("article h1");
-    if (
-      title &&
-      directory &&
-      current &&
-      /^\d\d ·/.test(current.textContent.trim()) &&
-      !document.querySelector(".lesson-path")
-    ) {
-      const trail = document.createElement("div");
-      trail.className = "lesson-path";
-      const link = document.createElement("a");
-      link.href = directory.href;
-      link.textContent = tr("基础篇", "Foundations");
-      trail.append(link, "　/　", current.textContent.trim());
-      title.before(trail);
-    }
   }
   if (typeof document$ !== "undefined") document$.subscribe(init);
   else init();

@@ -33,6 +33,9 @@
     if (diagram.dataset.aiDemo) {
       check(diagram.querySelector('[data-scene]')?.childElementCount > 0, name+' missing initial frame');
       check(diagram.querySelector('.play-toggle')?.dataset.playing === 'false', name+' ignores reduced motion');
+      check(diagram.id === "figure-"+name && !!document.querySelector('.lesson-path a[href="#'+diagram.id+'"]'),
+            name+" missing figure shortcut");
+      check(diagram.querySelector(".frame-link")?.getAttribute("aria-label"), name+" missing share label");
     }
     for (const slider of diagram.querySelectorAll('input[type=range]')) {
       for (const v of [slider.min, slider.max]) {
@@ -41,6 +44,15 @@
         check(!/\bNaN\b/.test(diagram.textContent), name+' invalid value at '+v);
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
+    }
+    if (diagram.dataset.aiDemo) {
+      const translated = document.querySelector('.md-select__link[hreflang]');
+      const url = new URL(translated.href);
+      const choice = diagram.querySelector(".adjust select:not(.playback-rate)");
+      const max = diagram.querySelector('input[type=range]').max;
+      check(url.hash === "#"+diagram.id && url.searchParams.get("lab")===name &&
+            +url.searchParams.get("x")===+max && +url.searchParams.get("mode")===(choice?.selectedIndex || 0),
+            name+" translation loses input");
     }
   }
   for (const box of quizzes) {

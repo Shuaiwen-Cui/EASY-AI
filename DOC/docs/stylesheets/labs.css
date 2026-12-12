@@ -200,3 +200,61 @@ html:has(.ai-viewer[open]) {overflow:hidden;}
   .ai-act .run button, .ai-act .run input, .ai-act .adjust { display:none; }
   .ai-act {break-inside:avoid;}
 }
+
+/* A share link freezes one numerical state. Keep the copy fallback on HTTP. */
+.md-typeset .frame-picks p {
+  display:flex;
+  gap:.3rem .5rem;
+  flex-wrap:wrap;
+  align-items:center;
+  font-size:.72rem;
+}
+.frame-picks strong { color:var(--md-default-fg-color--light); }
+.frame-picks a {
+  display:inline-flex;
+  align-items:center;
+  gap:.34rem;
+  border-radius:.36rem;
+  background:var(--ai-soft);
+  padding:.3rem .55rem;
+  font-weight:600;
+}
+.frame-picks a::before {
+  content:"";
+  display:inline-block;
+  height:.6rem;
+  width:.4rem;
+  border-inline:.13rem solid currentColor;
+}
+.frame-picks a:is(:hover,:focus-visible) { box-shadow:0 0 0 1px currentColor; }
+.ai-act .adjust .frame-link {
+  display:grid;
+  min-width:1.85rem;
+  min-height:1.85rem;
+  padding:.34rem;
+  place-items:center;
+}
+.ai-act .frame-link svg { width:.96rem; height:.96rem; }
+.ai-act .frame-hint:not(:empty) {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.36rem .56rem;
+  font-size:.7rem;
+  background:var(--ai-soft);
+  color:var(--ai-head);
+}
+.ai-act .frame-hint input[type=text] {
+  padding-inline:.42rem;
+  background:var(--md-default-bg-color);
+  border:1px solid var(--ai-border);
+  border-radius:.3rem;
+  cursor:text;
+}
+.ai-act .frame-hint button { height:auto; padding:.3rem .4rem; min-width:2rem; }
+@media (pointer:coarse) {
+  .ai-act .adjust .frame-link { min-width:44px; min-height:44px; }
+}
+@media print {
+  .ai-act .frame-hint, .lesson-path > span:last-child { display:none!important; }
+}
