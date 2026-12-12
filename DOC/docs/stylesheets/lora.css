@@ -1,0 +1,329 @@
+/* LoRA laboratory. The modal stays inside the themed container. */
+[data-lora] {
+  --lo-base: #6149ca;
+  --lo-goal: #b24d0f;
+  --lo-update: #00796d;
+  color: var(--md-default-fg-color);
+  margin: 1rem 0 1.5rem;
+}
+[data-md-color-scheme="slate"] [data-lora] {
+  --lo-base: #c3afff;
+  --lo-goal: #ffb476;
+  --lo-update: #58dfd1;
+}
+.lo-panel {
+  container-type: inline-size;
+  border: 1px solid var(--ai-border);
+  box-shadow: var(--ai-shadow);
+  background: var(--md-default-bg-color);
+  border-radius: 0.85rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.lo-head,
+.lo-key,
+.lo-presets,
+.lo-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+}
+.lo-head {
+  padding: 0.52rem 0.66rem;
+  background: linear-gradient(115deg, var(--ai-soft), var(--md-code-bg-color));
+}
+.lo-head label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  white-space: nowrap;
+}
+.lo-head label b {
+  min-width: 2.1rem;
+  text-align: left;
+}
+.lo-head input {
+  flex: 1;
+  width: 0;
+  min-width: 1.4rem;
+  min-height: 1.9rem;
+  margin: 0;
+  accent-color: var(--lo-base);
+  cursor: ew-resize;
+}
+.lo-panel button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--lo-base);
+  background: var(--md-default-bg-color);
+  border-radius: 0.45rem;
+  border: 1px solid var(--ai-border);
+  padding: 0.25rem 0.64rem;
+  min-height: 1.9rem;
+  cursor: pointer;
+}
+.lo-panel button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.lo-panel button:enabled:hover,
+.lo-panel button[aria-pressed="true"] {
+  border-color: var(--lo-base);
+  background: var(--ai-soft);
+}
+.lo-panel :is(button, input):focus-visible {
+  outline: 2px solid var(--lo-base);
+  outline-offset: 2px;
+}
+.lo-head button.lo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #5744bd;
+  color: #fff;
+  border-color: transparent;
+  min-width: 4.3rem;
+  justify-content: center;
+}
+.lo-head button.lo-toggle:hover {
+  background: #3e318f;
+}
+.lo-toggle::before {
+  content: "";
+  width: 0;
+  border-block: 0.28rem solid transparent;
+  border-left: 0.45rem solid;
+}
+.lo-toggle[data-active="true"]::before {
+  border: 0;
+  width: 0.42rem;
+  height: 0.57rem;
+  border-inline: 0.15rem solid;
+}
+.lo-presets,
+.lo-jump {
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  padding: 0.64rem 0.4rem;
+}
+.lo-key {
+  gap: 0.48rem 1.05rem;
+  font-size: 0.68rem;
+  flex-wrap: wrap;
+  padding: 0.14rem 0 0.48rem;
+}
+.lo-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.27rem;
+}
+.lo-key span::before {
+  display: inline-block;
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 100%;
+  background: var(--lo-base);
+}
+.lo-key span:nth-child(2)::before {
+  background: var(--lo-update);
+}
+.lo-key span:last-child::before {
+  border-radius: 0;
+  transform: rotate(45deg);
+  border: 0.1rem solid var(--lo-goal);
+  background: none;
+}
+[data-lora="train"] .lo-key span:last-child::before {
+  width: 0.8rem;
+  height: 0.13rem;
+  transform: none;
+  background: var(--lo-goal);
+  border: 0;
+}
+.lo-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.32rem 0 0.65rem;
+  gap: 0.18rem;
+  align-items: center;
+}
+.lo-figures > div {
+  padding-inline: 0.48rem;
+  min-width: 0;
+}
+.lo-figures > div + div {
+  border-inline-start: 1px solid var(--ai-border);
+}
+.lo-chart svg {
+  display: block;
+  margin: 0.12rem auto 0;
+  width: 100%;
+  max-height: 14.5rem;
+}
+.lo-chart svg text {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--md-default-fg-color--light);
+}
+.lo-metrics {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.lo-metrics > div {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.35rem 0.08rem;
+}
+.lo-metrics span {
+  font-size: 0.67rem;
+  color: var(--md-default-fg-color--light);
+}
+.lo-metrics b {
+  font-size: 0.83rem;
+  letter-spacing: -0.02em;
+}
+.lo-metrics > div:nth-child(1) b {
+  color: var(--lo-base);
+}
+.lo-metrics > div:last-child b {
+  color: var(--lo-update);
+}
+.lo-panel > .lo-metrics {
+  border-top: 1px solid var(--ai-border);
+}
+.lo-sum {
+  font-weight: 600;
+  font-size: clamp(0.6rem, 4.2cqw, 0.76rem);
+  padding: 0 0.12rem 0.55rem;
+  color: var(--lo-update);
+}
+.lo-info {
+  padding: 0.52rem 0.24rem;
+  background-color: var(--md-code-bg-color);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.lo-train .lo-metrics {
+  margin: 0.55rem 0 0.38rem;
+  background: var(--ai-soft);
+  border-radius: 0.4rem;
+}
+.lo-hint {
+  display: grid;
+  align-content: center;
+  min-height: 2.9rem;
+  padding-inline: 0.16rem;
+  font-size: 0.7rem;
+}
+.lo-bars {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr 2.8rem;
+  gap: 0.33rem;
+  align-items: center;
+  margin-top: 0.36rem;
+  font-size: 0.68rem;
+}
+.lo-bars div {
+  border-radius: 0.4rem;
+  background: var(--ai-soft);
+  height: 0.52rem;
+  overflow: hidden;
+}
+.lo-bars i {
+  display: block;
+  height: 100%;
+  background: var(--lo-base);
+}
+.lo-bars:last-child i {
+  background: var(--lo-update);
+}
+.lo-modal {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0.85rem;
+  padding: 0;
+  width: min(94vw, 46rem);
+  max-height: 94dvh;
+  max-width: 98vw;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.lo-modal::backdrop {
+  background: #070b22aa;
+}
+.lo-modal .lo-chart svg {
+  max-height: min(50vh, 24rem);
+}
+@container (max-width: 485px) {
+  .lo-head {
+    gap: 0.26rem;
+    padding: 0.48rem 0.34rem;
+  }
+  .lo-head label {
+    gap: 0.2rem;
+  }
+  .lo-head label b {
+    min-width: 1.75rem;
+  }
+  .lo-panel button {
+    padding-inline: 0.4rem;
+    font-size: 0.66rem;
+  }
+  .lo-head button.lo-toggle {
+    min-width: 3.4rem;
+  }
+  .lo-figures > div {
+    padding-inline: 0.12rem;
+  }
+  .lo-chart svg text {
+    font-size: 15px;
+  }
+  .lo-chart svg {
+    max-height: 12rem;
+  }
+  .lo-key {
+    gap: 0.56rem;
+    font-size: 0.62rem;
+  }
+  .lo-metrics b {
+    font-size: 0.66rem;
+  }
+  .lo-info {
+    font-size: 0.65rem;
+  }
+  [data-lora="train"] .lo-figures {
+    grid-template-columns: 1fr;
+  }
+  [data-lora="train"] .lo-figures > div + div {
+    border: 0;
+  }
+  [data-lora="train"] .lo-train {
+    padding: 0.34rem 0.6rem;
+  }
+  .lo-hint {
+    min-height: 1.4rem;
+  }
+}
+@media (pointer: coarse) {
+  .lo-panel button,
+  .lo-head input {
+    min-height: 44px;
+  }
+}
+@media print {
+  .lo-head button,
+  .lo-head input,
+  .lo-jump,
+  .lo-presets button[aria-pressed="false"] {
+    display: none;
+  }
+}

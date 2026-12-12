@@ -2,6 +2,7 @@
 
 You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Follow the **36 lessons across 12 chapters** in order or start with a picture that catches your eye.
 
+[Predict session six](first-model.md){ .md-button }
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [Learning map](../index.md#map){ .md-button }
 

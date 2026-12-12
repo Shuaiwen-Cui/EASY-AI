@@ -2,6 +2,7 @@
 
 同一张照片，为什么人一眼能认出猫，模型却只能给出一个分数？从一个预测开始，看看数据怎样变成规则，规则又怎样接受检验。下面的 **12 章 36 讲** 可以顺着读，也可以从感兴趣的图开始。
 
+[序章 · 猜猜第六次](first-model.md){ .md-button }
 [从第 01 讲开始 :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [首页学习地图](../index.md#map){ .md-button }
 

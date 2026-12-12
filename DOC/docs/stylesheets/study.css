@@ -1,0 +1,68 @@
+/* Shortcuts are ordinary links so every section stays visible and printable. */
+.md-typeset .study-path {
+  display: flex;
+  gap: .3rem;
+  margin: 1.25rem 0 1.6rem;
+  border-block: 1px solid var(--ai-border);
+  padding-block: .38rem;
+}
+.md-typeset .study-path a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-height: 2.2rem;
+  font-size: .75rem;
+  font-weight: 700;
+  border-radius: .45rem;
+}
+.study-path span, .study-label { font-variant-numeric: tabular-nums; }
+.study-path span { font-size: .64rem; color: var(--md-default-fg-color--light); }
+.md-typeset .study-path a:is(:hover,:focus-visible) { background: var(--ai-soft); }
+.md-typeset .study-topic {
+  display: flow-root;
+  position: relative;
+  min-height: 9rem;
+  margin: 1.55rem 0;
+  padding: 0 0 1.2rem 8.4rem;
+  border-bottom: 1px solid var(--ai-border);
+}
+.md-typeset .study-topic > p:first-child {
+  width: 7.25rem;
+  position: absolute;
+  left: 0;
+  top: .25rem;
+}
+.study-topic img { display: block; width: 100%; aspect-ratio: 4/3; }
+.md-typeset .study-topic p { margin: 0; }
+.study-label {
+  display: block;
+  font-weight: 750;
+  font-size: .68rem;
+  color: var(--md-typeset-a-color);
+  letter-spacing: .015em;
+}
+.md-typeset .study-topic h2 { margin: .32rem 0 .48rem; font-size: 1.15rem; line-height: 1.36; }
+.md-typeset .study-topic h2 a:not(:hover,:focus-visible) { color: var(--ai-head); }
+.md-typeset .study-topic p:nth-last-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .12rem .92rem;
+  margin: .45rem 0;
+  font-size: .73rem;
+  font-weight: 650;
+}
+.study-topic p:nth-last-child(2) a { display: inline-block; padding-block: .38rem; }
+.study-topic p:nth-last-child(2) a:first-child { background: var(--ai-soft); padding-inline: .6rem; border-radius: .4rem; }
+.study-topic p:last-child { font-size: .7rem; color: var(--md-default-fg-color--light); }
+@media (max-width: 40em) {
+  .md-typeset .study-topic { padding-left: 0; }
+  .md-typeset .study-topic > p:first-child { position: static; float: right; width: clamp(4.2rem, 26%, 6rem); margin: 0 0 .48rem .6rem; }
+  .md-typeset .study-topic h2 { margin-bottom: .7rem; font-size: 1.02rem; }
+  .study-topic h2 + p { clear: both; }
+  .md-typeset .study-path { gap: .2rem; }
+  .md-typeset .study-path a { flex-direction: column; font-size: .67rem; gap: .1rem; text-align: center; min-height: 2.6rem; }
+}
+@media print { .md-typeset .study-path { display: none; } .study-topic { break-inside: avoid; } }

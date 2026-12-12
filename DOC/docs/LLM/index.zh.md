@@ -81,3 +81,5 @@ assert attend(True, 9) == attend(True, -9)
 固定掩码、查询和键，其他值保持不变。两次输出相减，前三项抵消，剩下 $o(9)-o(-9)=18p_4$。关闭掩码时可估算 $p_4\approx(6.812+6.118)/18\approx0.718$。打开掩码后差值为 0。如果修改的是键，其他权重也可能变化，这个推法便不再成立。
 
 [原论文第 3.2 节 · Attention Is All You Need](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+**专题延伸**　[把刚算的那行分块读，怎样得到相同结果？](../TOPICS/attention.md)

@@ -1,0 +1,133 @@
+"""Check the generated bilingual site without a browser, network or extra packages."""
+
+from collections import Counter
+from functools import lru_cache
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+BASE = "https://local.invalid/"
+problems = []
+
+
+@lru_cache(maxsize=None)
+def site_file(filename):
+    return (SITE / filename).is_file()
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.name = path.relative_to(SITE).as_posix()
+        self.ids = set()
+        self.links = set()
+        self.article = False
+        self.lang = ""
+        self.demos = []
+        self.quizzes = []
+        self.scripts = []
+        self.math = 0
+        self.heading = 0
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def check(self, condition, msg):
+        if not condition:
+            problems.append(f"{self.name}: {msg}")
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        classes = (a.get("class") or "").split()
+        if "id" in a:
+            self.check(a["id"] not in self.ids, f"duplicate id {a['id']}")
+            self.ids.add(a["id"])
+        if tag == "html":
+            self.lang = a.get("lang")
+        if tag == "article":
+            self.article = True
+        if tag == "script" and a.get("src") and "javascripts/" in a["src"]:
+            self.scripts.append(a["src"].split("/")[-1])
+        if tag in ("a", "script", "img", "source", "link"):
+            url = a.get("href", a.get("src"))
+            if url:
+                self.links.add(url)
+        if not self.article:
+            return
+        if tag == "h1":
+            self.heading += 1
+        self.check(tag != "details" or "open" in a, "folded lesson content")
+        if "arithmatex" in classes:
+            self.math += 1
+        if tag == "div":
+            for name, value in attrs:
+                if name in ("data-ai-demo", "data-reading", "data-forecast", "data-conformal",
+                            "data-streaming", "data-lora"):
+                    self.demos.append((name, value))
+        if "ai-quiz" in classes:
+            self.quizzes.append([])
+        if tag == "button" and ("data-why" in a or "data-correct" in a):
+            self.check(a.get("data-why", "").strip(), "missing feedback")
+            self.quizzes[-1].append(a.get("data-correct") == "true")
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.article = False
+
+    def validate(self, pages):
+        for address in sorted(self.links):
+            url = urlsplit(urljoin(BASE + self.name, address))
+            if url.netloc != "local.invalid":
+                continue
+            filename = unquote(url.path).lstrip("/")
+            if not filename or filename.endswith("/"):
+                filename += "index.html"
+            self.check(site_file(filename), f"missing {address}")
+            if filename in pages and url.fragment:
+                self.check(unquote(url.fragment) in pages[filename].ids, f"bad anchor {address}")
+        if not self.lang:  # A bookmark redirect has only a title and a target link.
+            self.check(len(self.links) == 1, "missing lang")
+            return
+        self.check(self.heading == 1, f"expected one main heading, got {self.heading}")
+        zh = self.name.startswith("zh/")
+        self.check(self.lang == ("zh" if zh else "en"), f"wrong language {self.lang}")
+        self.check(len(set(self.scripts)) == len(self.scripts), "duplicate script")
+        self.check(("mathjax.js" in self.scripts) == bool(self.math), "math loader mismatch")
+        self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
+        for answers in self.quizzes:
+            self.check(len(answers) > 1 and sum(answers) == 1, f"ambiguous quiz {answers}")
+        for kind, name in self.demos:
+            script = "labs" if kind == "data-ai-demo" else kind[5:]
+            self.check(script + ".js" in self.scripts, f"missing {script} for {name}")
+        if any(kind != "data-reading" for kind, _ in self.demos):
+            self.check(bool(self.quizzes), "diagram has no comprehension check")
+        if not zh:
+            other = pages.get("zh/" + self.name)
+            self.check(other is not None, "missing translation")
+            if other:
+                self.check(self.demos == other.demos, "different diagrams")
+                self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
+                self.check(self.scripts == other.scripts, "different scripts")
+        else:
+            self.check(self.name[3:] in pages, "missing translation")
+        if self.name.endswith("first-model/index.html") or (
+                "TOPICS/" in self.name and not self.name.endswith("TOPICS/index.html")):
+            self.check({"intuition", "derive", "research"} <= self.ids, "missing reading stage")
+
+
+if __name__ == "__main__":
+    if not (SITE / "index.html").exists():
+        raise SystemExit("Run python -m mkdocs build --strict --config-file DOC/mkdocs.yml first.")
+    pages = {p.name: p for p in map(Page, SITE.rglob("index.html"))}
+    for page in pages.values():
+        page.validate(pages)
+    counts = Counter(p.lang or "redirects" for p in pages.values())
+    if counts["en"] < 38 or counts["en"] != counts["zh"]:
+        problems.append(f"unexpected page counts: {counts}")
+    if problems:
+        raise SystemExit("\n".join(problems))
+    print(f"OK {counts['en']} pairs, {counts['redirects']} redirects, "
+          f"{sum(len(p.links) for p in pages.values())} link targets, "
+          f"{sum(len(p.demos) for p in pages.values())} diagrams, "
+          f"{sum(len(p.quizzes) for p in pages.values())} quizzes")

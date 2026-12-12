@@ -89,3 +89,5 @@ Take targets 0, 0 and 9. The sum of squares is $2c^2+(9-c)^2$, with derivative $
 For $0\le c\le9$ the absolute errors sum to $9+c$. Each step right increases both distances to zero and decreases only the distance to 9. A step left from zero increases all three distances. The median, 0, minimizes MAE. Replace 9 with 90 and the mean moves to 30 while the median stays at 0.
 
 [Lesson 08 · How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+**Deep dive**　[Keep the line fixed. How do fresh errors give us a prediction interval?](../TOPICS/conformal.md)

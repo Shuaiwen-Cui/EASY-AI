@@ -347,20 +347,6 @@
       reduced.removeEventListener("change", pause);
     };
   }
-  function check(root) {
-    const message = root.querySelector("output"),
-      choices = root.querySelectorAll("button");
-    choices.forEach(
-      (b) =>
-        (b.onclick = () => {
-          choices.forEach((other) => other.setAttribute("aria-pressed", String(other === b)));
-          const correct = b.hasAttribute("data-correct");
-          message.textContent =
-            (correct ? tr("答对了。", "Correct. ") : tr("再想一想。", "Try again. ")) + b.dataset.why;
-          message.classList.toggle("correct", correct);
-        })
-    );
-  }
   let cleanups = [];
   function init() {
     cleanups.forEach((fn) => fn());
@@ -370,7 +356,6 @@
         return Object.hasOwn(options, el.dataset.aiDemo);
       })
       .map(mount);
-    document.querySelectorAll(".ai-quiz").forEach(check);
     const current = document.querySelector(".md-nav--primary a.md-nav__link--active");
     const directory = Array.from(document.querySelectorAll(".md-nav--primary a.md-nav__link")).find(
       (a) => a.textContent.trim() === tr("全部 36 讲", "Lesson index")

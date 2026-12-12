@@ -81,3 +81,5 @@ Now change the fourth key to $(5,5)$. With the mask on, the third output should 
 Hold the query, keys, mask and other values fixed. Subtract the outputs to cancel the first three contributions, giving $o(9)-o(-9)=18p_4$. With the mask off, $p_4\approx(6.812+6.118)/18\approx0.718$. With the mask on the difference is zero. Changing a key could also change every other weight and break the argument.
 
 [Attention Is All You Need, section 3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)
+
+**Deep dive**　[How can we get the same result one block at a time?](../TOPICS/attention.md)

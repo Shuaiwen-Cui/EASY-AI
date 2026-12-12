@@ -1,0 +1,114 @@
+# Perfect on five examples. Better on the sixth?
+
+Take five reading cards. Each gives the time spent on a fresh passage and the number of pages finished. On the sixth card you only know the time, **six minutes**. How many pages would you write down? Make a guess before doing any programming.
+
+## Two readers, one picture { #intuition }
+
+| Time in minutes | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pages finished | 2 | 5 | 5 | 7 | 11 | ? |
+
+Each solid dot represents a card. Find four minutes on the horizontal axis, then look up to find seven pages. Two readers draw different lines through the same picture.
+
+- **The purple straight line** assumes a constant reading speed. The first five sessions give a rate of two pages per minute. At six minutes it predicts **12 pages**.
+- **The teal broken line** connects the dots and extends its last segment by one minute. The last increase was from 7 to 11, a gain of 4. It predicts **15 pages**.
+
+<div data-forecast="cases">The straight line predicts 12 pages, the broken line 15. The outcome of the sixth session is unknown.</div>
+
+Try **12 pages**, then **15 pages**. Neither line moves, yet the winner changes. What you changed was the **observed outcome** of the sixth session. Both outcomes are compatible with all five cards.
+
+### What does it mean to learn?
+
+A **model** is a rule that turns minutes into pages. Restricting ourselves to straight lines through zero selects a family of models. Trying different speeds and using the errors on the five cards to choose a good speed is **training**. The speed is a **parameter**, a number training can change.
+
+We also need a way to score mistakes. At two minutes the straight line predicts four pages, one below the actual count of five. At three minutes it predicts six, one above the actual count of five. The signed errors cancel when added. Squaring each gives one in both cases. Average the five squares to get the **mean squared error**.
+
+| Rule | First five predictions | Squared errors | Mean |
+| --- | --- | --- | ---: |
+| Straight line | 2, 4, 6, 8, 10 | 0, 1, 1, 1, 1 | 0.8 |
+| Broken line | 2, 5, 5, 7, 11 | 0, 0, 0, 0, 0 | 0 |
+
+The broken line has the better training score because it passes through every old point by design. Extending it adds an assumption that **the latest trend will continue**. What if the fifth passage happened to include illustrations? The straight line makes an assumption too. If the reader speeds up with practice, a constant rate could underestimate the page count.
+
+**Generalization** concerns how the rule performs on new records. Holding out the sixth card simulates having to predict before we know the answer. One trial can expose a problem, but luck and skill are hard to separate.
+
+<div class="ai-quiz" role="group" aria-label="Try a change">
+  <strong>You choose the straight line after seeing the sixth card, then score it on that card. Is this still an independent test?</strong>
+  <button type="button" data-why="The rate stayed fixed, but you used the answer to choose the rule. Selection is part of learning.">Yes, the rate stayed fixed</button>
+  <button type="button" data-correct="true" data-why="The sixth card helped select the rule. Assess the selected rule on fresh records that played no part in the choice.">No, the card helped select the line</button>
+  <output aria-live="polite"></output>
+</div>
+
+You can now distinguish a model, training, testing and generalization. Try [the rain game in lesson 01](01.md) for a different story, or stay for a harder question. Can you beat both lines?
+
+## When two outcomes are possible { #derive }
+
+To make the calculation exact, consider a game. Only 12 or 15 pages are possible. Write $p$ for the probability of 15 pages, leaving $1-p$ for 12. **This probability is a setting of the game. The first five cards alone cannot tell us what it is.**
+
+Start at **50%**. A guess of 12 earns zero loss when the answer is 12 and nine when the answer is 15. Its average loss is 4.5. Guessing 15 reverses the two cases. Try moving your prediction to the midpoint.
+
+<div data-forecast="risk">When the outcomes are equally likely, predicting 13.5 pages has expected squared error 2.25. Predicting 12 or 15 gives 4.5.</div>
+
+How can **13.5**, a guess that is always wrong, be better? The game scores the square of the distance. At the midpoint you are always 1.5 pages away. Being wrong by three pages just once costs four times as much as a single miss of 1.5 pages.
+
+### Split the average loss into two parts
+
+Write $a$ for your prediction and $R(a)$ for its long-run average squared loss. Multiply each possible loss by the probability of that outcome, then add.
+
+$$
+\begin{aligned}
+R(a)&=(1-p)(a-12)^2+p(a-15)^2\\
+&=(a-12)^2-6p(a-12)+9p\\
+&=(a-12-3p)^2+9p(1-p).
+\end{aligned}
+$$
+
+In the last step, add $9p^2$ to the first two terms to complete the square, then subtract it again.
+
+- **The part you can change** is $(a-12-3p)^2$. Its smallest possible value is zero. So the best prediction is $a^*=12+3p$, the weighted average of the outcomes.
+- **The part no guess can remove** is $9p(1-p)$. With the information in the game, even the best prediction incurs that much loss on average. Knowing in advance whether the passage is illustrated or text-heavy might change the conditional probabilities and therefore the minimum loss.
+
+**What if we change the scoring rule?** With absolute error and equal odds, every guess between 12 and 15 does equally well. Its two distances add to three, so the average is 1.5. If answers must be integers, under squared error with $p=0.5$ the guesses 13 and 14 tie at 2.5.
+
+[Compare losses in lesson 07](../EXPERIMENTS/two-lines.md) · [Derive two pages per minute in lesson 08](../MACHINE_LEARNING/descent.md#reading)
+
+## Testing a claim on new data { #research }
+
+### Try to disprove your own explanation
+
+Suppose we claim that the broken line must do better in the long run because its training loss is lower. Keep the five records and both predictions fixed. Change only the probability of 15 pages. Enumerating 100 equally likely cases gives the exact average for each probability below, without sampling noise.
+
+```python
+from statistics import mean
+
+history = [2, 5, 5, 7, 11]
+minutes = range(1, 6)
+speed = sum(x*y for x, y in zip(minutes, history)) / sum(x*x for x in minutes)
+line = 6 * speed
+bend = history[-1] + (history[-1] - history[-2])
+assert (line, bend) == (12, 15)
+
+for n in (0, 25, 50, 75, 100):
+    outcomes = [12] * (100-n) + [15] * n
+    best = mean(outcomes)
+    def risk(a):
+        return mean((a-y)**2 for y in outcomes)
+    assert risk(best) <= min(risk(line), risk(bend))
+    print(n, risk(line), risk(bend), risk(best))
+```
+
+At $p=25\%$ the straight and broken lines incur losses of 2.25 and 6.75. At $75\%$ the results swap. The training cards have not changed, which defeats the claim. The best guess in the code uses the **entire known distribution of future outcomes** as a benchmark. A real forecaster does not have this list.
+
+### How do researchers make a fresh test?
+
+[Recht and colleagues](https://proceedings.mlr.press/v97/recht19a.html) collected new test images for CIFAR-10 and ImageNet. Many models lost accuracy, yet improvements between models on the original tests carried over to the new ones. Ask two separate questions when reading the plots. Did scores fall? Did the advantage of better models disappear? A lower score alone cannot identify repeated reuse of a test set as the cause.
+
+[The iWildCam example in WILDS](https://proceedings.mlr.press/v139/koh21a/koh21a.pdf#page=4) adds the location of the camera. Photos taken in one place can share backgrounds. Holding out random images may tell us little about identifying animals at a new location.
+
+Here is a comparison you could run with reading records.
+
+1. Record reader, date, passage, time and page count. Declare which fields are available at prediction time. Split by time to predict the same reader’s future, or hold out entire readers to predict for new people.
+2. Keep the scoring rule and candidate models fixed. Fit on training records, select on validation records and report results on untouched records. Evaluate both candidates on the same test examples.
+3. Report both the overall average and each reader’s errors. If the conclusions differ, check whether frequent readers dominate the overall score. A diary from just one person cannot establish how well a rule will work for a new reader.
+
+Continue with [data splitting](03.md#windows), [repeated training runs](12.md) and [why aggregate and group results can disagree](36.md).

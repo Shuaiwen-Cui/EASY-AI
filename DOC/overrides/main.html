@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% for style in lesson_styles %}
+    <link rel="stylesheet" href="{{ style | url }}">
+  {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% for script in lesson_scripts %}
+    <script src="{{ script | url }}"></script>
+  {% endfor %}
+{% endblock %}

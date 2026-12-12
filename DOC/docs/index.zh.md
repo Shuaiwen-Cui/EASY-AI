@@ -17,7 +17,7 @@ title: EASY-AI · 用动画理解人工智能
 
 **拖动滑块**，试着让橙色的误差线变短。要让五次预测合起来尽量准，该选怎样的阅读速度？
 
-[从第 01 讲开始 :material-arrow-right:](BASICS/01.md){ .atlas-primary }
+[猜猜第六次 :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
 [学习地图 :material-arrow-down:](#map){ .atlas-secondary }
 
 </div>
@@ -41,10 +41,11 @@ title: EASY-AI · 用动画理解人工智能
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
 [按问题串读](#paths)
+[专题篇 →](TOPICS/index.md)
 
 </div>
 
-12 章，36 讲。每一讲从一个能在图上验证的问题开始。选一个你想弄懂的现象，沿着数字、图形和公式追下去。
+先读[序章](BASICS/first-model.md)，猜第六次能读几页。想知道为什么选平均值，可以[一起推导](BASICS/first-model.md#derive)。准备好读论文了？从[预测区间](TOPICS/conformal.md)、[LoRA](TOPICS/lora.md) 或[分块注意力](TOPICS/attention.md)开始。下面是基础篇的 **12 章 36 讲**。
 
 ### 01　从样本到预测 { #part-1 }
 
@@ -303,7 +304,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ## 接下来还能探索什么？
 
-下面的 12 个专题是后续方向。每个问题旁的章节号都能带你回到已经可以学习的基础知识。
+从[专题篇](TOPICS/index.md)进入完整讲解。下面这些延伸问题可以先从标出的基础章节开始思考。
 
 <div class="atlas-future" markdown>
 

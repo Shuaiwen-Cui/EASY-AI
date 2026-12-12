@@ -17,7 +17,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 **Drag the slider** to shrink the orange gaps. Which reading speed gives the best predictions across all five sessions?
 
-[Start lesson 01 :material-arrow-right:](BASICS/01.md){ .atlas-primary }
+[Predict session six :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
 [Learning map :material-arrow-down:](#map){ .atlas-secondary }
 
 </div>
@@ -41,10 +41,11 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
 [Follow a question](#paths)
+[Deep dives →](TOPICS/index.md)
 
 </div>
 
-12 chapters, 36 lessons. Each starts with a question you can test in a diagram. Pick a question and follow it from a moving picture to the numbers behind it.
+[Predict a sixth reading session](BASICS/first-model.md) or [derive the best prediction](BASICS/first-model.md#derive). Ready for papers? Try [prediction intervals](TOPICS/conformal.md), [LoRA](TOPICS/lora.md) or [blockwise attention](TOPICS/attention.md). Below are the **36 foundation lessons in 12 chapters**.
 
 ### 01　From examples to predictions { #part-1 }
 
@@ -303,7 +304,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 ## Questions for further study
 
-These 12 topics are planned for later. Follow the chapter numbers to explore the relevant foundations now.
+Find full tutorials in [Deep dives](TOPICS/index.md). For these open-ended questions, follow the chapter links to explore the underlying ideas.
 
 <div class="atlas-future" markdown>
 

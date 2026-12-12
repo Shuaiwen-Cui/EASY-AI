@@ -89,3 +89,5 @@ print(round(w, 3), round(b, 3))
 绝对误差总和在 $0\le c\le9$ 时是 $9+c$。从 0 向右，每走一步，离两个 0 都更远，只离一个 9 更近。往左走则三个距离都增加。因此 MAE 选择中位数 0。把 9 改成 90，均值移到 30，中位数仍为 0。
 
 [第 08 讲 · 学习率如何改变拟合过程 →](../MACHINE_LEARNING/descent.md) · [回归指标](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
+**专题延伸**　[把一条线固定下来，怎样用新误差给下次预测画个范围？](../TOPICS/conformal.md)

@@ -34,7 +34,13 @@
 | `chain`、`attention` | 从 0 开始的计算步骤 |
 | `windows` | 两个窗口起点的间距 |
 
-编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。所有实验共用 [labs.js](docs/javascripts/labs.js) 播放器。
+编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。这些基础篇动画共用 [labs.js](docs/javascripts/labs.js) 播放器。小测由 [questions.js](docs/javascripts/questions.js) 处理。
+
+## 增加专题
+
+参考[序章](docs/BASICS/first-model.zh.md)的三个二级标题，保留同名锚点 `#intuition`、`#derive` 和 `#research`。[构建钩子](course.py)会自动加入页内跳转。让同一算例从直觉延续到推导，再用一个能复现的小对照说明原论文结论的适用范围。注明数据来自演示还是论文，直接链接原文对应章节。
+
+独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [course.py](course.py) 的 `INTERACTIVES`，添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供三个入口，相关基础讲末尾也应给出一条具体的追问。
 
 ## 检查构建
 
@@ -42,6 +48,7 @@
 
 ```bash
 python -m mkdocs build --strict --config-file DOC/mkdocs.yml
+python DOC/tests/check_site.py
 ```
 
 若修改了动画计算，在装有 Node.js 的环境中运行 `node --test DOC/tests/*.test.cjs`。再打开中英文页面检查自动播放、暂停、跳到关键帧、选择答案和重新播放。用正文手算值对照图表和 Python 输出。

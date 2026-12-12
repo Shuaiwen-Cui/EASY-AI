@@ -60,3 +60,5 @@ The three gradients are approximately −1, 0 and −0.22. This example uses one
 Keep the input and $w=0.75$ unchanged. Add a second observation with target 0. Both activations are 0.5 and both local slopes are 1. The two weight gradients are −1 and +1. Averaging cancels them. Check activations, local slopes and individual gradient contributions separately.
 
 [Revisit activations](index.md) · [Chain rule and backpropagation](https://d2l.ai/chapter_multilayer-perceptrons/backprop.html)
+
+**Deep dive**　[Two matrices multiply. One is all zeros. Which one gets a gradient first?](../TOPICS/lora.md#derive)
