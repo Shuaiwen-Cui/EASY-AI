@@ -79,3 +79,13 @@ def on_page_context(context, *, page, config, **kwargs):
     context["lesson_styles"] = [f"stylesheets/{name}.css" for name in styles]
     context["lesson_scripts"] = [f"javascripts/{name}.js" for name in scripts]
     return context
+
+
+def on_post_page(output, **kwargs):
+    # Static i18n already links the exact translated article and lists both
+    # alternatives in the root sitemap. Material interprets alternate <link>
+    # URLs as language roots and would fetch a nonexistent sitemap in each
+    # chapter. Keep the relationship on the visible language links instead.
+    output = re.sub(r'<link rel="alternate" [^>]*\bhreflang="[^"]+"[^>]*>', "", output)
+    return re.sub(r'<a (?=[^>]*\bhreflang="[^"]+")(?=[^>]*\bclass="md-select__link")',
+                  '<a rel="alternate" ', output)

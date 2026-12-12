@@ -55,11 +55,13 @@ How can **13.5**, a guess that is always wrong, be better? The game scores the s
 
 Write $a$ for your prediction and $R(a)$ for its long-run average squared loss. Multiply each possible loss by the probability of that outcome, then add.
 
+Write $d=a-12$ for how far your prediction lies above 12. The error is $d$ if you read 12 pages and $d-3$ if you read 15.
+
 $$
 \begin{aligned}
-R(a)&=(1-p)(a-12)^2+p(a-15)^2\\
-&=(a-12)^2-6p(a-12)+9p\\
-&=(a-12-3p)^2+9p(1-p).
+R(a)&=(1-p)d^2+p(d-3)^2\\
+&=d^2-6pd+9p\\
+&=(d-3p)^2+9p(1-p).
 \end{aligned}
 $$
 

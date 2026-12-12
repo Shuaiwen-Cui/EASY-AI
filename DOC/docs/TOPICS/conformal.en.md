@@ -29,11 +29,16 @@ In **split conformal prediction**, one part of the data trains a prediction func
 Each record contains information $X_i$ available at prediction time and the number of pages $Y_i$ revealed afterward. Let $S_i=|Y_i-\hat f(X_i)|$ be the error. If we allow a miss rate $\alpha$, our target coverage is $1-\alpha$. Add one $+\infty$ to the $n$ calibration errors, sort in ascending order and call the value at position $k$ the radius $q$.
 
 $$
-k=\left\lceil(n+1)(1-\alpha)\right\rceil,\qquad
+k=\left\lceil(n+1)(1-\alpha)\right\rceil.
+$$
+
+The brackets $\lceil\cdot\rceil$ round up. Once we have the radius $q$, extend the prediction by $q$ pages in each direction to get the interval.
+
+$$
 C(x)=[\hat f(x)-q,\ \hat f(x)+q].
 $$
 
-The brackets $\lceil\cdot\rceil$ round up. We can keep just the nonnegative integers in the interval since those are the only possible page counts. The new reader's count falls in the interval exactly when the new error satisfies $S_{n+1}\le q$.
+We can keep just the nonnegative integers in the interval since those are the only possible page counts. The new reader's count falls in the interval exactly when the new error satisfies $S_{n+1}\le q$.
 
 ### A proof by drawing one card
 
@@ -46,7 +51,11 @@ The key assumption is **exchangeability**. Given the fitted model, the joint dis
 With no ties we therefore have
 
 $$
-\Pr\{Y_{n+1}\in C(X_{n+1})\}=\frac{k}{n+1}\ge 1-\alpha.
+\begin{aligned}
+&\Pr\{Y_{n+1}\in C(X_{n+1})\}\\
+&\quad=\Pr\{R\le k\}\\
+&\quad=\frac{k}{n+1}\ge 1-\alpha.
+\end{aligned}
 $$
 
 The extra person in the denominator is the new reader. Set the target to **75%**. We need at least 7.5 successes in ten possible draws, so we round up to 8. Taking the $\lceil9\times0.75\rceil=7$th of the nine calibration errors would cover only 70%. A percentile function that interpolates between values can also change the guarantee.
@@ -148,8 +157,10 @@ The fixed radius covers eight days in the first block and none in the second. Th
 Let $e_t=1$ for a miss and $e_t=0$ for a hit. The target miss rate stays at $\alpha=0.2$. What changes is the value $\alpha_t$ used to select today's rank. Start at $\alpha_1=0.2$. Use the previous nine days to select rank $\lceil10(1-\alpha_t)\rceil$. Update only after observing today's result.
 
 $$
-\alpha_{t+1}=\alpha_t+\gamma(\alpha-e_t),\qquad \gamma=0.1.
+\alpha_{t+1}=\alpha_t+\gamma(\alpha-e_t).
 $$
+
+The plot uses a step size $\gamma=0.1$. On a miss the term in parentheses is $0.2-1=-0.8$. Multiplying by the step size gives $-0.08$.
 
 Pause at **day 11**. The radius is 8 and the error is 10. This miss lowers $\alpha_t$ from 20% to 12%. Rounding up gives rank nine for tomorrow. Each hit raises the value by two percentage points. Another miss on day 13 forces rank ten the next day, giving an infinite radius. Compare days 1 and 11. Both use rank eight, yet the radius changes from 7 to 8 because the nine observations also change.
 

@@ -4,3 +4,4 @@ mac-upload.sh text eol=lf
 preview.bat text eol=crlf
 preview.sh text eol=lf
 Ops.sh text eol=lf
+DOC/docs/javascripts/vendor/** -text -diff

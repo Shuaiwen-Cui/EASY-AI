@@ -44,8 +44,10 @@ Give each input one vote. Move that vote to the output location and total the vo
 We take 128 normal draws, pair them with their negatives and divide by the population standard deviation. Pairing gives a mean of zero. After rescaling, the mean square is 1. Exactly one number in each pair is positive, so
 
 $$
-\frac{1}{256}\sum_i\max(0,x_i)^2
-=\frac{1}{512}\sum_i x_i^2=\frac12.
+\begin{aligned}
+&\frac{1}{256}\sum_i\max(0,x_i)^2\\
+&=\frac{1}{512}\sum_i x_i^2=\frac12.
+\end{aligned}
 $$
 
 That explains the **0.500** on the ReLU² panel. Double all the inputs and the number of zeros stays fixed. The mean of ReLU doubles, while the mean of ReLU² becomes 2. An unpaired batch of 256 random values would rarely give exactly 0.500.
@@ -72,9 +74,10 @@ At 0, GELU and SiLU both output 0 with slope 0.5. At −2, $\Phi(-2)\approx0.022
 SwiGLU projects the same input vector twice. For one channel call the two results $a,b$. The variable $x$ in the chart plays the role of $a$. With $y=\mathrm{SiLU}(a)b$ we get
 
 $$
-\frac{\partial y}{\partial a}=b\,\mathrm{SiLU}'(a),
-\qquad
-\frac{\partial y}{\partial b}=\mathrm{SiLU}(a).
+\begin{aligned}
+\frac{\partial y}{\partial a}&=b\,\mathrm{SiLU}'(a),\\[4pt]
+\frac{\partial y}{\partial b}&=\mathrm{SiLU}(a).
+\end{aligned}
 $$
 
 Set $b=0$ and $a=2$. Both the output and its partial derivative with respect to $a$ vanish. The partial derivative with respect to $b$ is still about **1.762**. A nonzero upstream gradient can reach the second branch. If both paths depend on a single variable, for example $a=b=x$, add their contributions to get $x\,\mathrm{SiLU}'(x)+\mathrm{SiLU}(x)$.

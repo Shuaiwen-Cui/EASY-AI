@@ -78,11 +78,14 @@ body[data-md-color-scheme="slate"] {
 .md-typeset table:not([class]) th { background:var(--md-code-bg-color); }
 .md-typeset .admonition, .md-typeset details { border-radius:.55rem; font-size:.78rem; box-shadow:none; }
 .md-typeset .arithmatex { overflow-x:auto; max-width:100%; scrollbar-width:thin; }
-.md-typeset span.arithmatex { display:inline-block; vertical-align:middle; line-height:1.5; padding-inline:.13em; scrollbar-width:none; }
-.md-typeset span.arithmatex::-webkit-scrollbar { display:none; }
+.md-typeset span.arithmatex { display:inline-block; vertical-align:middle; line-height:1.5; padding-inline:.13em; overflow:visible; }
+.md-typeset span.arithmatex[data-scroll] { overflow-x:auto; overflow-y:hidden; padding-block:.14em; }
+.md-typeset :is(td,th) span.arithmatex { min-width:max-content; }
 .md-typeset span.arithmatex mjx-container { margin:.14em 0; }
 .md-typeset mjx-container[display="true"] { min-width:max-content; }
-.md-typeset div.arithmatex { border-radius:.55rem; padding:.25em .6em; background:var(--md-code-bg-color); }
+.md-typeset div.arithmatex { margin-inline:0; border-radius:.55rem; padding:.25em .54em; background:var(--md-code-bg-color); }
+.md-typeset .arithmatex:focus-visible { outline:2px solid var(--md-typeset-a-color); outline-offset:.1rem; }
+.md-typeset .arithmatex mjx-container svg { max-width:none; }
 .md-typeset .md-button { border-radius:.48rem; font-size:.76rem; color:var(--md-typeset-a-color); border-color:var(--ai-border); padding:.5rem .9rem; margin:.12rem 0; }
 .md-typeset .md-button--primary { background-color:#5343c8; border-color:#5343c8; color:white; }
 .md-typeset .md-button:is(:hover,:focus) { background:#0c786c; color:white; border-color:#0c786c; }
@@ -136,4 +139,8 @@ body[data-md-color-scheme="slate"] {
   .md-typeset .ai-book { grid-template-columns:1fr; }
   .md-typeset .ai-chapter a { padding:.54rem .85rem; font-size:.82rem; }
   .md-typeset .ai-chapter strong { font-size:.9rem; }
+}
+
+@media (max-width: 22.5em) {
+  .md-typeset div.arithmatex { padding-inline:.25em; }
 }

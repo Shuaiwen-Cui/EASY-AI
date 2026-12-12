@@ -24,11 +24,23 @@ The third query is $q=(1,1)$. Its [dot products](../FOUNDATIONS/index.md) with t
 The fourth key scores highest, but belongs to the future. Replace its score with $-\infty$ to remove its contribution to both numerator and denominator. The code subtracts the same maximum from the allowed scores for numerical stability.
 
 $$
-p_i = \frac{\exp(s_i)}{\sum_j \exp(s_j)},\qquad
-o_3=\sum_i p_i v_i
+\begin{aligned}
+p_i &= \frac{\exp(s_i)}{\sum_j \exp(s_j)}\\[4pt]
+o_3 &= \sum_i p_i v_i
+\end{aligned}
 $$
 
-The masked weights round to $[0.306,0.074,0.620,0]$. Multiplying the rounded numbers gives $0.306\times2+0.074\times0+0.620\times1=1.232$. Full precision gives **1.231** to three decimals. This is a component of a contextual representation. Further layers produce token predictions.
+The masked weights round to $[0.306,0.074,0.620,0]$. First multiply the rounded numbers.
+
+$$
+\begin{aligned}
+&0.306\times 2+0.074\times 0\\
+&\qquad{}+0.620\times 1+0\times 9\\
+&=0.612+0.620=1.232.
+\end{aligned}
+$$
+
+Full precision gives **1.231** to three decimals. This is a component of a contextual representation. Further layers produce token predictions.
 
 ## Does the token with 62% of the weight supply most of the output?
 

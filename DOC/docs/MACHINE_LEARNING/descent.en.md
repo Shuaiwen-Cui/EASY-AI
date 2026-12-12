@@ -15,9 +15,10 @@ The horizontal axis is the adjustable weight $w$ and the vertical axis is loss $
 **Gradient descent** moves against the slope. Multiply the slope by the learning rate $\eta$ and subtract that amount from the current weight. At $\eta=0.4$ the first update gives $0-0.4\times(-2)=0.8$. Loss drops to $(0.8-2)^2/2=0.72$. Recalculate the slope at that new position. It is now −1.2.
 
 $$
-w_{k+1}=w_k-\eta(w_k-2)
-\qquad\Longrightarrow\qquad
-w_{k+1}-2=(1-\eta)(w_k-2)
+\begin{aligned}
+w_{k+1}&=w_k-\eta(w_k-2),\\
+w_{k+1}-2&=(1-\eta)(w_k-2).
+\end{aligned}
 $$
 
 Every step multiplies the distance by $1-\eta$. The **sign** determines whether the update crosses the minimum. The **magnitude** determines whether the distance shrinks.
@@ -60,8 +61,9 @@ Change the slope to $2+d$. The one-minute prediction increases by $d$ pages and 
 
 $$
 \begin{aligned}
-5L(2+d)&=d^2+(2d-1)^2+(3d+1)^2\\
-&\quad +(4d+1)^2+(5d-1)^2\\
+&5L(2+d)\\
+&=d^2+(2d-1)^2+(3d+1)^2\\
+&\quad{}+(4d+1)^2+(5d-1)^2\\
 &=4+55d^2.
 \end{aligned}
 $$

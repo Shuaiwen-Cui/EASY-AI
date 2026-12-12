@@ -2,6 +2,7 @@
 
 from collections import Counter
 from functools import lru_cache
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -28,6 +29,7 @@ class Page(HTMLParser):
         self.demos = []
         self.quizzes = []
         self.scripts = []
+        self.languages = {}
         self.math = 0
         self.heading = 0
         self.feed(path.read_text(encoding="utf-8"))
@@ -47,6 +49,8 @@ class Page(HTMLParser):
             self.lang = a.get("lang")
         if tag == "article":
             self.article = True
+        if tag == "a" and "md-select__link" in classes and a.get("hreflang"):
+            self.languages[a["hreflang"]] = urlsplit(urljoin(BASE + self.name, a["href"])).path
         if tag == "script" and a.get("src") and "javascripts/" in a["src"]:
             self.scripts.append(a["src"].split("/")[-1])
         if tag in ("a", "script", "img", "source", "link"):
@@ -92,8 +96,15 @@ class Page(HTMLParser):
         self.check(self.heading == 1, f"expected one main heading, got {self.heading}")
         zh = self.name.startswith("zh/")
         self.check(self.lang == ("zh" if zh else "en"), f"wrong language {self.lang}")
+        path = self.name.removeprefix("zh/").removesuffix("index.html")
+        self.check(self.languages == {"en": "/" + path, "zh": "/zh/" + path},
+                   f"wrong translation targets {self.languages}")
         self.check(len(set(self.scripts)) == len(self.scripts), "duplicate script")
         self.check(("mathjax.js" in self.scripts) == bool(self.math), "math loader mismatch")
+        self.check(("tex-svg.js" in self.scripts) == bool(self.math), "math bundle mismatch")
+        if "mathjax.js" in self.scripts and "tex-svg.js" in self.scripts:
+            self.check(self.scripts.index("mathjax.js") < self.scripts.index("tex-svg.js"),
+                       "math configuration must precede the renderer")
         self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
         for answers in self.quizzes:
             self.check(len(answers) > 1 and sum(answers) == 1, f"ambiguous quiz {answers}")
@@ -119,6 +130,13 @@ class Page(HTMLParser):
 if __name__ == "__main__":
     if not (SITE / "index.html").exists():
         raise SystemExit("Run python -m mkdocs build --strict --config-file DOC/mkdocs.yml first.")
+    renderer = SITE / "javascripts" / "vendor" / "mathjax-3.2.2"
+    for name, digest in {
+        "tex-svg.js": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882",
+        "LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    }.items():
+        if sha256((renderer / name).read_bytes()).hexdigest() != digest:
+            problems.append(f"MathJax integrity check failed for {name}")
     pages = {p.name: p for p in map(Page, SITE.rglob("index.html"))}
     for page in pages.values():
         page.validate(pages)

@@ -12,7 +12,7 @@
 ## 常用写法
 
 - 首页内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。首页拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
-- 数学公式用 `$...$` 或 `$$...$$`，流程图用 `mermaid` 代码块。浏览器首次加载 MathJax 和 Mermaid 时需要联网。
+- 数学公式用 `$...$` 或 `$$...$$`，流程图用 `mermaid` 代码块。含公式的页面会加载站内 MathJax，不需要访问外部 CDN。Mermaid 流程图仍需另行加载渲染器。
 - [比较两条直线](docs/EXPERIMENTS/two-lines.zh.md)展示如何让同一组数据贯穿动画、手算与 Python。[激活函数](docs/DEEP_LEARNING/index.zh.md)展示如何从一个输入过渡到一批样本。
 - 查看动画只需要浏览器。独立执行第 02、20 讲的部分代码需要 NumPy，第 20、22、23、24 讲还会用到 PyTorch。其余 Python 示例只依赖标准库。文档构建不依赖机器学习库。
 
@@ -55,5 +55,16 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 在已安装 NumPy 和 PyTorch 的环境中，去掉 `--stdlib-only` 可验证全部中英文 Python 示例。脚本会先比对两版源码和 [reviewed.json](tests/reviewed.json) 的 SHA-256，再检查断言和输出。新增或改写代码时先检查其行为、用另一种方法核对结果，再更新摘要和预期输出。只在受信任的仓库中运行示例。
 
 若修改了动画计算，在装有 Node.js 的环境中运行 `node --test DOC/tests/*.test.cjs`。再打开中英文页面检查自动播放、暂停、跳到关键帧、选择答案和重新播放。用正文手算值对照图表和 Python 输出。
+
+## 浏览器回归
+
+装有 Chrome 或 Chromium 及 Python 的 `websocket-client` 包时，可在严格构建后运行下列可选测试。脚本使用一次性浏览器配置和仅绑定到本机的静态服务器，检查双语离线公式、页面宽度、读屏数学标记、动画、减少动态效果与反馈按钮。测试还检查站外请求及资源错误。可用 `--chrome` 指定浏览器程序。
+
+```bash
+python DOC/tests/check_browser.py
+python DOC/tests/check_browser.py --width 1280 zh/BASICS/06/ TOPICS/activations/
+```
+
+MathJax 的本地来源与授权见[第三方文件](THIRD-PARTY.md)。语言选择器直接指向对应文章，语言关系同时保存在站点根目录的 `sitemap.xml`。修改部署地址后检查生成的 canonical 链接。
 
 生成结果位于 `DOC/site/`，Git 会忽略这个目录。预览地址默认是 `http://127.0.0.1:9510/`。正式部署前，可通过环境变量 `EASY_AI_SITE_URL` 指定站点的完整地址。

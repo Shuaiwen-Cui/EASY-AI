@@ -138,6 +138,7 @@ plugins:
 
 extra:
   generator: false
+  math_bundle: vendor/mathjax-3.2.2/tex-svg
   # A component only loads on pages with its corresponding data-* marker.
   course_components:
     forecast: models

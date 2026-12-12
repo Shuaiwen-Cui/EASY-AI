@@ -29,9 +29,10 @@ Dropping from 0.85 to 0.75 adds the second photo. It moves from TN to FP without
 ## Which denominator?
 
 $$
-\text{Precision}=\frac{TP}{TP+FP}
-\qquad
-\text{Recall}=\frac{TP}{TP+FN}
+\begin{aligned}
+\text{Precision}&=\frac{TP}{TP+FP}\\[4pt]
+\text{Recall}&=\frac{TP}{TP+FN}
+\end{aligned}
 $$
 
 Precision asks what fraction of picks show cats. Read the “Picked” column in the confusion matrix. Recall asks what fraction of cat photos were found. Read the “Cat” row.

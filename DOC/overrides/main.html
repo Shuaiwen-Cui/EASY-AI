@@ -10,6 +10,6 @@
 {% block scripts %}
   {{ super() }}
   {% for script in lesson_scripts %}
-    <script src="{{ script | url }}"></script>
+    <script src="{{ script | url }}"{% if "/vendor/" in script %} defer{% endif %}></script>
   {% endfor %}
 {% endblock %}

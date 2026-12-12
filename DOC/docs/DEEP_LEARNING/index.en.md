@@ -17,22 +17,38 @@ Choose **0**. All three functions output zero. A small increase in the input pro
 
 Move from 0 to 0.01. Multiply the slope by 0.01 to estimate the **change** in output. Sigmoid has slope 0.25 at zero, so its output should rise from 0.5 to about 0.5025. Tanh should change by about 0.01. Move to 4 and examine the nearly flat parts of the curves. The same small input change has much less effect there.
 
-Why add a nonlinearity? Two affine layers collapse into one because $W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)$. Inserting ReLU between them allows different inputs to activate different units, so the slope can change across input regions.
+Why add a nonlinearity? Expand two affine layers and look for the coefficient of $x$ and the constant term.
+
+$$
+\begin{aligned}
+y&=W_2(W_1x+b_1)+b_2\\
+ &=(W_2W_1)x+W_2b_1+b_2.
+\end{aligned}
+$$
+
+The two layers still collapse into one. Inserting ReLU between them allows different inputs to activate different units, so the slope can change across input regions.
 
 ## 2. How can the gradient change sign?
 
 Let $a=f(x)$ and let $L$ be the loss. The upstream gradient $g=\partial L/\partial a$ tells us how sensitive the loss is to the output. A change to the input first changes the output, which changes the loss. Multiply the two rates of change.
 
 $$
-\Delta a \approx f'(x)\Delta x
-\quad\Longrightarrow\quad
-\frac{\partial L}{\partial x}=g\, f'(x)
+\begin{aligned}
+\Delta a &\approx f'(x)\Delta x,\\
+\Delta L &\approx g\,\Delta a,\\
+\frac{\partial L}{\partial x}&=g\, f'(x).
+\end{aligned}
 $$
 
 Choose **−2** and set the upstream gradient to **−2**. Now $s\approx0.1192$. The product rule for SiLU gives one term from changing $x$ and another from changing $s$.
 
 $$
-f'(-2)\approx 0.1192 - 2\times 0.1192 \times 0.8808 \approx -0.0908
+\begin{aligned}
+f'(-2)&=s-2s(1-s)\\
+      &=s(2s-1)\\
+      &\approx 0.1192(-0.7616)\\
+      &\approx -0.0908.
+\end{aligned}
 $$
 
 Increasing the input slightly reduces the SiLU output here. With a negative upstream gradient, that reduction raises the loss. The input gradient is positive, about **+0.1816**. ReLU is flat at the same input, so this path passes back zero.
@@ -107,8 +123,10 @@ Each sigmoid slope is bounded by $1/4$ because $s(1-s)=1/4-(s-1/2)^2$. For two s
 Include a trainable weight in between. With $a=\sigma(x)$ and $y=\sigma(wa+b)$,
 
 $$
-\frac{dy}{dx}=y(1-y)\,w\,a(1-a),\qquad
-\left|\frac{dy}{dx}\right|\le\frac{|w|}{16}.
+\begin{aligned}
+\frac{dy}{dx}&=y(1-y)\,w\,a(1-a),\\
+\left|\frac{dy}{dx}\right|&\le\frac{|w|}{16}.
+\end{aligned}
 $$
 
 Take $x=0,w=16,b=-8$. The first output is 0.5. The second input is $16\times0.5-8=0$. Both slopes are at their maximum and the derivative of the full path equals 1.

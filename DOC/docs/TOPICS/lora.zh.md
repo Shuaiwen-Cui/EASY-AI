@@ -21,9 +21,11 @@
 把 $x$ 写成竖着的两行。第一张表 $A$ 决定读取输入的哪个组合，第二张表 $B$ 决定把读到的数送往哪里。选 **一列** 时，
 
 $$
-A=\begin{bmatrix}1&0\end{bmatrix},
-\quad B=\begin{bmatrix}0\\1\end{bmatrix},
-\quad Ax=u,\quad B(Ax)=\begin{bmatrix}0\\u\end{bmatrix}.
+\begin{gathered}
+A=\begin{bmatrix}1&0\end{bmatrix},\quad
+B=\begin{bmatrix}0\\1\end{bmatrix},\\
+Ax=u,\quad B(Ax)=\begin{bmatrix}0\\u\end{bmatrix}.
+\end{gathered}
 $$
 
 每次只能拿到一个数 $u$，再用它乘同一列 $(0,1)$。这个数可正可负，所以可以上移或下移，却没法左移。相加后的青色轨迹仍能围出一片面积，因为**受限制的是修正量**，原来的圆还在。对应的完整矩阵是 $\begin{bmatrix}1&0\\1&1\end{bmatrix}$，行列式为 1，仍是满秩。
@@ -55,7 +57,11 @@ $$
 把原来的矩阵记作 $W_0$，它把 $n$ 个输入数变成 $m$ 个输出数。LoRA 固定这张表，训练 $A$ 和 $B$。按 [Hu 等人的原论文第 4.1 节](https://arxiv.org/pdf/2106.09685#page=4)所用的缩放方式，令 $s=\alpha/r$。
 
 $$
-z=Ax,\quad y=W_0x+sBz,\quad \Delta W=sBA.
+\begin{aligned}
+z&=Ax,\\
+y&=W_0x+sBz,\\
+\Delta W&=sBA.
+\end{aligned}
 $$
 
 先算 $Ax$，所以 $A$ 在乘积的右边。这里 $A$ 是 $r\times n$，$B$ 是 $m\times r$。所有修正量都由 $B$ 的 $r$ 列组合而成，$\operatorname{rank}(\Delta W)\le \min(m,n,r)$。上图取 $W_0=I$，每次都令 $\alpha=r$，从而固定 $s=1$，单独比较方向的差别。
@@ -80,9 +86,10 @@ $$
 回到 [第 21 讲的链式法则](../DEEP_LEARNING/backprop.md)。令 $g=\partial L/\partial y$ 为后面传回的列向量。先对 $B$ 求导，再沿着 $z$ 回到 $A$。
 
 $$
-\frac{\partial L}{\partial B}=s\,g z^\top,
-\qquad
-\frac{\partial L}{\partial A}=s\,(B^\top g)x^\top.
+\begin{aligned}
+\frac{\partial L}{\partial B}&=s\,g z^\top,\\
+\frac{\partial L}{\partial A}&=s\,(B^\top g)x^\top.
+\end{aligned}
 $$
 
 看一个元素就能理解第一式。$B_{ij}$ 增大一点，只有第 $i$ 个输出会随之改变，变化率为 $s z_j$，再乘上 $g_i$。而 $z_j$ 影响所有输出，来自各个输出的贡献要相加，这个求和正是 $B^\top g$。
@@ -96,8 +103,11 @@ $$
 紫点的位置是参数 $(a,b)$，青线上每一点都满足 $ab=1$。两条横条分别表示当前上移量和目标值。用平方误差的一半作为损失，
 
 $$
-L=\tfrac12(ab-1)^2,\qquad
-\partial_aL=(ab-1)b,\quad \partial_bL=(ab-1)a.
+\begin{aligned}
+L&=\tfrac12(ab-1)^2,\\
+\partial_a L&=(ab-1)b,\\
+\partial_b L&=(ab-1)a.
+\end{aligned}
 $$
 
 从 $(1,0)$ 出发，两项导数是 $(0,-1)$。按 [第 22 讲的训练循环](../BASICS/22.md)，用同一对旧参数算出两个梯度，学习率取 0.25，第一步到 $(1,0.25)$。此时 $L=0.28125$，下一步两个参数都能动。切到 $(0,0)$，损失仍有 0.5，普通梯度下降却会原地不动。图中只拟合 0° 这个点，即使损失降到零，90° 的缺口仍然存在。
@@ -107,7 +117,10 @@ $$
 固定 $A,B,s$，两条分支读同一个 $x$，中间只有线性变换，推理时可用分配律得到
 
 $$
-W_0x+sB(Ax)=(W_0+sBA)x.
+\begin{aligned}
+y&=W_0x+sB(Ax)\\
+ &=(W_0+sBA)x.
+\end{aligned}
 $$
 
 因此可以预先存下 $W_0+sBA$。若训练时分支用了随机失活（Dropout），要先切到关闭随机失活的推理模式。低精度存储或重新量化还可能产生舍入差异，合并前后应比较同一批输入的输出。

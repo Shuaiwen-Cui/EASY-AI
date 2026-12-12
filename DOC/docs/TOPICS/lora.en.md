@@ -21,9 +21,11 @@ To define the desired move, take the arrow from the center to $x=(u,v)$ and rota
 Write $x$ as a column. The first table $A$ decides which combination of input coordinates to read. The second table $B$ determines where to send the result. In **One column** mode,
 
 $$
-A=\begin{bmatrix}1&0\end{bmatrix},
-\quad B=\begin{bmatrix}0\\1\end{bmatrix},
-\quad Ax=u,\quad B(Ax)=\begin{bmatrix}0\\u\end{bmatrix}.
+\begin{gathered}
+A=\begin{bmatrix}1&0\end{bmatrix},\quad
+B=\begin{bmatrix}0\\1\end{bmatrix},\\
+Ax=u,\quad B(Ax)=\begin{bmatrix}0\\u\end{bmatrix}.
+\end{gathered}
 $$
 
 We read a single number $u$ and scale the same column $(0,1)$ with it. A positive or negative number lets the pen move up or down, but never left. The teal path after addition can still enclose an area. **The restriction applies to the correction.** The original circle also contributes to the output. The combined matrix $\begin{bmatrix}1&0\\1&1\end{bmatrix}$ has determinant 1 and retains full rank.
@@ -55,7 +57,11 @@ Drag to **135°** and watch the $\Delta y$ calculation below the plots. Here $u\
 Let $W_0$ map $n$ inputs to $m$ outputs. LoRA freezes this matrix and trains $A,B$. Following the scaling convention in [section 4.1 of the original paper by Hu et al.](https://arxiv.org/pdf/2106.09685#page=4), set $s=\alpha/r$.
 
 $$
-z=Ax,\quad y=W_0x+sBz,\quad \Delta W=sBA.
+\begin{aligned}
+z&=Ax,\\
+y&=W_0x+sBz,\\
+\Delta W&=sBA.
+\end{aligned}
 $$
 
 We apply $A$ first, so it appears on the right of the product. The shape of $A$ is $r\times n$ and that of $B$ is $m\times r$. Every correction combines the $r$ columns of $B$, giving $\operatorname{rank}(\Delta W)\le \min(m,n,r)$. The diagram fixes $W_0=I$ and sets $\alpha=r$ in each mode, keeping $s=1$ to isolate the change in directions.
@@ -80,9 +86,10 @@ The ratio is $1/256$ for this matrix's trainable parameters. The original weight
 Recall the [chain rule from lesson 21](../DEEP_LEARNING/backprop.md). Let $g=\partial L/\partial y$ be the incoming gradient as a column vector. Differentiate with respect to $B$, then follow $z$ back to $A$.
 
 $$
-\frac{\partial L}{\partial B}=s\,g z^\top,
-\qquad
-\frac{\partial L}{\partial A}=s\,(B^\top g)x^\top.
+\begin{aligned}
+\frac{\partial L}{\partial B}&=s\,g z^\top,\\
+\frac{\partial L}{\partial A}&=s\,(B^\top g)x^\top.
+\end{aligned}
 $$
 
 Consider a single entry $B_{ij}$. Increasing it changes only output $i$, at rate $s z_j$. Multiply this by $g_i$ to obtain its gradient. In turn, $z_j$ affects every output. The sum of their contributions appears in $B^\top g$.
@@ -96,8 +103,11 @@ Train on just $x=(1,0)$, targeting a vertical move of one unit. Learn only $a,b$
 The purple dot marks $(a,b)$. Every point on the teal curve satisfies $ab=1$. The two bars compare the actual move with the goal. Taking half the squared error as our loss,
 
 $$
-L=\tfrac12(ab-1)^2,\qquad
-\partial_aL=(ab-1)b,\quad \partial_bL=(ab-1)a.
+\begin{aligned}
+L&=\tfrac12(ab-1)^2,\\
+\partial_a L&=(ab-1)b,\\
+\partial_b L&=(ab-1)a.
+\end{aligned}
 $$
 
 At $(1,0)$ the derivatives are $(0,-1)$. Following [lesson 22's training loop](../BASICS/22.md), compute both gradients from the same old pair. At learning rate 0.25, step one reaches $(1,0.25)$ with $L=0.28125$. Both parameters can move on step two. Start at $(0,0)$ instead and ordinary gradient descent stays put despite a loss of 0.5. Even fitting the 0° sample perfectly cannot close the 90° gap in this one-column model.
@@ -107,7 +117,10 @@ At $(1,0)$ the derivatives are $(0,-1)$. Following [lesson 22's training loop](.
 When $A,B,s$ are fixed, both paths read the same $x$ and the branch is linear, distributivity gives
 
 $$
-W_0x+sB(Ax)=(W_0+sBA)x.
+\begin{aligned}
+y&=W_0x+sB(Ax)\\
+ &=(W_0+sBA)x.
+\end{aligned}
 $$
 
 We can precompute and store $W_0+sBA$ for inference. If training used dropout on the branch, switch to evaluation with dropout disabled. Low-precision storage or requantization may introduce rounding differences. Check the same inputs before and after merging.

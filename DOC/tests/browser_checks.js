@@ -1,0 +1,60 @@
+// Evaluated in a fresh page by check_browser.py after load.
+(async () => {
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const issues = [];
+  const check = (condition, msg) => { if (!condition) issues.push(msg); };
+  if (window.MathJax?.startup?.promise) await MathJax.startup.promise;
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const html = document.documentElement;
+  const math = all('article .arithmatex');
+  const quizzes = all('article .ai-quiz');
+  const diagrams = all('article [data-ai-demo], article [data-reading], article [data-forecast], article [data-lora], article [data-streaming], article [data-conformal], article [data-gallery]');
+  check(html.scrollWidth <= html.clientWidth + 1, 'page overflows');
+  check(!all('article details:not([open])').length, 'folded explanation');
+  check(!all('article img').some(img => img.loading !== 'lazy' && !img.naturalWidth), 'broken illustration');
+  for (const url of performance.getEntriesByType("resource").map(r => r.name)) {
+    if (/^https?:/.test(url)) check(new URL(url).origin === location.origin, 'external request: '+url);
+  }
+  for (const item of math) {
+    const graphic = item.querySelector('mjx-container > svg');
+    const label = item.textContent.trim().slice(0,60);
+    check(graphic && item.querySelector('mjx-assistive-mml') &&
+          !item.querySelector('[data-mml-node=merror]'), 'bad math: '+label);
+    if (!graphic) continue;
+    const rect = graphic.getBoundingClientRect();
+    check(rect.width > 0 && rect.height > 0, 'empty math: '+label);
+    check(rect.width <= item.clientWidth+1, 'wide math: '+label);
+    if (item.tagName === 'DIV') check(item.scrollWidth <= item.clientWidth+3, 'display scroll: '+label);
+  }
+  for (const diagram of diagrams) {
+    const name = diagram.dataset.aiDemo || diagram.getAttributeNames().find(k => k.startsWith('data-'));
+    check(diagram.querySelector("button"), name+' not mounted');
+    check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows');
+    if (diagram.dataset.aiDemo) {
+      check(diagram.querySelector('[data-scene]')?.childElementCount > 0, name+' missing initial frame');
+      check(diagram.querySelector('.play-toggle')?.dataset.playing === 'false', name+' ignores reduced motion');
+    }
+    for (const slider of diagram.querySelectorAll('input[type=range]')) {
+      for (const v of [slider.min, slider.max]) {
+        slider.value = v;
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+        check(!/\bNaN\b/.test(diagram.textContent), name+' invalid value at '+v);
+        check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
+      }
+    }
+  }
+  for (const box of quizzes) {
+    for (const b of box.querySelectorAll('button[data-why]')) {
+      b.click();
+      const feedback = box.querySelector('output');
+      check(feedback?.textContent.includes(b.dataset.why) &&
+            feedback.classList.contains('correct') === (b.dataset.correct === 'true') &&
+            b.getAttribute('aria-pressed') === 'true' &&
+            box.querySelectorAll('[aria-pressed=true]').length===1,'quiz: '+b.textContent);
+    }
+  }
+  for (const node of all('article :is(button,label,.step-note,.reading)')) {
+    if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
+  }
+  return {formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
+})()

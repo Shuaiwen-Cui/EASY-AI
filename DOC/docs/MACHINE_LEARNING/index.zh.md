@@ -29,9 +29,10 @@
 ## 谁在分母里？
 
 $$
-\text{Precision}=\frac{TP}{TP+FP}
-\qquad
-\text{Recall}=\frac{TP}{TP+FN}
+\begin{aligned}
+\text{Precision}&=\frac{TP}{TP+FP}\\[4pt]
+\text{Recall}&=\frac{TP}{TP+FN}
+\end{aligned}
 $$
 
 精确率问「选中的照片里有多少张有猫」，看混淆矩阵里“选中”这一列。召回率问「所有猫照里找到了多少」，看“有猫”这一行。

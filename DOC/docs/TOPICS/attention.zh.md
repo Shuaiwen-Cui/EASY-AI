@@ -40,8 +40,12 @@ $$
 **第 3 步，换成同一个基准。** 以「追」为 1，「小猫」只剩 $e^{0.7071-1.4142}\approx 0.4931$。A 里的所有词都要按这个比例缩小，连同两笔总和一起换算。
 
 $$
-\ell_A'=(1+e^{-\sqrt 2})e^{-1/\sqrt 2}\approx 0.6129,\qquad
-u_A'=2e^{-1/\sqrt 2}\approx 0.9861
+\begin{aligned}
+\ell_A' &= (1+e^{-\sqrt 2})e^{-1/\sqrt 2}\\
+&\approx 0.6129\\[4pt]
+u_A' &= 2e^{-1/\sqrt 2}\\
+&\approx 0.9861
+\end{aligned}
 $$
 
 **第 4、5 步，先相加，再除一次。** B 已经用全局最高分当基准。把两行的横柱分别相加，得到 $\ell\approx 1.6129$，$u\approx 1.9861$。用未取整的数计算，$o\approx 1.2314$。还可以反查「小猫」的最终概率，约为 $0.4931/1.6129\approx 0.306$，和第 29 讲一致。
@@ -57,25 +61,31 @@ $$
 先抓住一个词。A 原来减去 $m_A$，现在要减去新的最高分 $m$。把一次减法拆成两步就能看到关键。
 
 $$
+\begin{aligned}
 e^{s_i-m}
-= e^{(s_i-m_A)+(m_A-m)}
-= \underbrace{e^{s_i-m_A}}_{\text{原来的权重}}\,
-  \underbrace{e^{m_A-m}}_{\text{整块共用}}
+&= e^{(s_i-m_A)+(m_A-m)}\\
+&= \underbrace{e^{s_i-m_A}}_{\text{原来的权重}}\,
+   \underbrace{e^{m_A-m}}_{\text{整块共用}}
+\end{aligned}
 $$
 
 第二项里没有 $i$。无论这个词的值是多少，权重都乘同一个因子。于是它可以从求和号里提出来。
 
 $$
-\sum_{i\in A} e^{s_i-m}v_i
-= e^{m_A-m}\sum_{i\in A}e^{s_i-m_A}v_i
-= e^{m_A-m}u_A
+\begin{aligned}
+&\sum_{i\in A} e^{s_i-m}v_i\\
+&= e^{m_A-m}\sum_{i\in A}e^{s_i-m_A}v_i\\
+&= e^{m_A-m}u_A
+\end{aligned}
 $$
 
 令每个 $v_i=1$，同一行推导就给出分母的更新。这样，哪怕 A 代表已经读完的上千个词，也只需换算两笔总和。B 的最高分也可能更低，所以两块都要写出因子。
 
 $$
 \begin{aligned}
-m &= \max(m_A,m_B), \qquad a=e^{m_A-m},\quad b=e^{m_B-m}\\
+m &= \max(m_A,m_B)\\
+a &= e^{m_A-m}\\
+b &= e^{m_B-m}\\
 \ell &= a\ell_A+b\ell_B\\
 u &= au_A+bu_B
 \end{aligned}

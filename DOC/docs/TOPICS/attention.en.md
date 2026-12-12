@@ -40,8 +40,12 @@ The dot products of $q=(1,1)$ with the four keys are $[1,-1,2,4]$. Each key has 
 **Step 3. Pick a common reference.** Relative to a weight of 1 for “chasing”, “Cat” gets only $e^{0.7071-1.4142}\approx 0.4931$. Every weight in A shrinks by the same factor, so both sums shrink with it.
 
 $$
-\ell_A'=(1+e^{-\sqrt 2})e^{-1/\sqrt 2}\approx 0.6129,\qquad
-u_A'=2e^{-1/\sqrt 2}\approx 0.9861
+\begin{aligned}
+\ell_A' &= (1+e^{-\sqrt 2})e^{-1/\sqrt 2}\\
+&\approx 0.6129\\[4pt]
+u_A' &= 2e^{-1/\sqrt 2}\\
+&\approx 0.9861
+\end{aligned}
 $$
 
 **Steps 4 and 5. Add, then divide once.** B already uses the global maximum. Adding across each row of bars gives $\ell\approx 1.6129$ and $u\approx 1.9861$. Dividing before rounding gives $o\approx 1.2314$. We can even recover the final probability of “Cat”, about $0.4931/1.6129\approx 0.306$, just as in Lesson 29.
@@ -57,25 +61,31 @@ Check the thin bars. After the shift “Cat” still holds about 30.6% of the pr
 Look at a single token. Its old reference was $m_A$. Now it needs the new maximum $m$. Split the subtraction into two parts.
 
 $$
+\begin{aligned}
 e^{s_i-m}
-= e^{(s_i-m_A)+(m_A-m)}
-= \underbrace{e^{s_i-m_A}}_{\text{old weight}}\,
-  \underbrace{e^{m_A-m}}_{\text{shared factor}}
+&= e^{(s_i-m_A)+(m_A-m)}\\
+&= \underbrace{e^{s_i-m_A}}_{\text{old weight}}\,
+   \underbrace{e^{m_A-m}}_{\text{shared factor}}
+\end{aligned}
 $$
 
 There is no $i$ in the second factor. It multiplies every weight equally, whatever the token's value, so we can move it outside the sum.
 
 $$
-\sum_{i\in A} e^{s_i-m}v_i
-= e^{m_A-m}\sum_{i\in A}e^{s_i-m_A}v_i
-= e^{m_A-m}u_A
+\begin{aligned}
+&\sum_{i\in A} e^{s_i-m}v_i\\
+&= e^{m_A-m}\sum_{i\in A}e^{s_i-m_A}v_i\\
+&= e^{m_A-m}u_A
+\end{aligned}
 $$
 
 Set every $v_i$ to 1 to get the denominator update. Even if A represents thousands of previous tokens, we need to adjust just two sums. B might hold the lower maximum next time, so give both blocks a factor.
 
 $$
 \begin{aligned}
-m &= \max(m_A,m_B), \qquad a=e^{m_A-m},\quad b=e^{m_B-m}\\
+m &= \max(m_A,m_B)\\
+a &= e^{m_A-m}\\
+b &= e^{m_B-m}\\
 \ell &= a\ell_A+b\ell_B\\
 u &= au_A+bu_B
 \end{aligned}

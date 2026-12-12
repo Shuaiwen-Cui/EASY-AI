@@ -11,8 +11,10 @@ Move only the fifth observation in orange. Keep the lines and five other observa
 Pause at **11**. The fifth observation sits 1 unit from the solid line and 4 from the dashed line. In absolute error, the second mistake costs four times as much. Squaring makes it sixteen times as costly. Average the costs over the sample to get the two metrics.
 
 $$
-\mathrm{MAE}=\frac1n\sum_i |y_i-\hat y_i|,\qquad
-\mathrm{MSE}=\frac1n\sum_i (y_i-\hat y_i)^2
+\begin{aligned}
+\mathrm{MAE}&=\frac1n\sum_i |y_i-\hat y_i|,\\[3pt]
+\mathrm{MSE}&=\frac1n\sum_i (y_i-\hat y_i)^2.
+\end{aligned}
 $$
 
 Here $y_i$ is the observed time and $\hat y_i$ the prediction. If one estimate is two minutes early and another two minutes late, their signed errors cancel. Mean absolute error counts two minutes for each mistake. Mean squared error counts four squared minutes for each.
@@ -22,7 +24,21 @@ Here $y_i$ is the observed time and $\hat y_i$ the prediction. If one estimate i
 Choose **7**. The dashed line now hits this point exactly. But the other five points contribute a total squared error of 4 for the solid line and 20 for the dashed line. Let the fifth observation be $t$.
 
 $$
-6(\mathrm{MSE}_{s}-\mathrm{MSE}_{d})=4+(t-10)^2-20-(t-7)^2=35-6t
+\begin{aligned}
+6\,\mathrm{MSE}_{s}&=4+(t-10)^2,\\
+6\,\mathrm{MSE}_{d}&=20+(t-7)^2.
+\end{aligned}
+$$
+
+Subtract the dashed total from the solid one. The two $t^2$ terms cancel.
+
+$$
+\begin{aligned}
+&6(\mathrm{MSE}_{s}-\mathrm{MSE}_{d})\\
+&=4-20+(100-49)\\
+&\quad{}+(-20+14)t\\
+&=35-6t.
+\end{aligned}
 $$
 
 Below $35/6\approx5.83$ the dashed line has lower MSE. Choose **5**. Its MSE is 4, versus about 4.83 for the solid line. MAE still favors the solid line, 1.50 versus 1.67. Compare the two lines within each metric.

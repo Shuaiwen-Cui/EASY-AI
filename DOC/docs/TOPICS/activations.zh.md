@@ -44,8 +44,10 @@ hide:
 这一批输入来自 128 个正态抽样和各自的相反数，再除以总体标准差。成对取样让均值恰好为 0，缩放后平均平方为 1。每对正负数恰有一个正数，故
 
 $$
-\frac{1}{256}\sum_i\max(0,x_i)^2
-=\frac{1}{512}\sum_i x_i^2=\frac12.
+\begin{aligned}
+&\frac{1}{256}\sum_i\max(0,x_i)^2\\
+&=\frac{1}{512}\sum_i x_i^2=\frac12.
+\end{aligned}
 $$
 
 这解释了 ReLU² 卡片上看似巧合的 **0.500**。将全部输入乘 2，零值数不变，ReLU 的平均输出翻倍，ReLU² 的平均输出则变成 2。不成对的 256 个随机数一般不会给出精确的 0.500。
@@ -72,9 +74,10 @@ GELU 和 SiLU 在 0 处都是 0，斜率都是 0.5。到 −2 时，$\Phi(-2)\ap
 真正的 SwiGLU 会从同一输入向量做两次投影。只取一个通道，记两路结果为 $a,b$。图中的 $x$ 扮演 $a$。若 $y=\mathrm{SiLU}(a)b$，则
 
 $$
-\frac{\partial y}{\partial a}=b\,\mathrm{SiLU}'(a),
-\qquad
-\frac{\partial y}{\partial b}=\mathrm{SiLU}(a).
+\begin{aligned}
+\frac{\partial y}{\partial a}&=b\,\mathrm{SiLU}'(a),\\[4pt]
+\frac{\partial y}{\partial b}&=\mathrm{SiLU}(a).
+\end{aligned}
 $$
 
 把 $b$ 设为 0、$a$ 设为 2。图上高度和对 $a$ 的偏导都是 0。但对 $b$ 的偏导仍约为 **1.762**。若上游梯度不为零，第二路仍能收到信号。若两路都随同一变量变化，例如 $a=b=x$，就要把两条路径加起来，得到 $x\,\mathrm{SiLU}'(x)+\mathrm{SiLU}(x)$。
