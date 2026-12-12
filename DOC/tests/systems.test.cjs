@@ -15,7 +15,7 @@ function readings(...args) {
 test("systems diagrams have finite geometry throughout the controls in both languages", () => {
   for (const tr of [(zh) => zh, (_, en) => en]) {
     const labs = systemsLabs({ tr, fmt });
-    assert.equal(Object.keys(labs).length, 8);
+    assert.equal(Object.keys(labs).length, 9);
     for (const { options: o, draw } of Object.values(labs)) {
       for (const [, c] of o.choices) {
         const steps = Math.round((o.max - o.min) / o.step);
@@ -57,6 +57,77 @@ test("delay discounts terminal rewards exactly once per preceding move", () => {
   assert.equal(readings(32, 0.7)[2], "Near");
   assert.equal(readings(32, 0.71)[2], "Far");
   assert.equal(readings(32, 0.8, 1)[2], "Near");
+});
+
+test("Bellman updates read only the previous row even if S has already repeated", () => {
+  const cases = [
+    ["—", "—", "0"],
+    ["Near", "Cash out", "4"],
+    ["Near", "Go on", "4"],
+    ["Far", "Go on", "5.12"],
+    ["Far", "Go on", "5.12"],
+  ];
+  cases.forEach((expected, k) => assert.deepEqual(readings("32a", k), expected));
+  assert.match(render("32a", 2), /S · 0\.8 × 3 = 2\.4 &lt; 4/);
+  assert.match(render("32a", 3), /S · 0\.8 × 6\.4 = 5\.12 &gt; 4/);
+  assert.deepEqual(readings("32a", 3, 1), ["Near", "Go on", "4"]);
+  assert.match(render("32a", 3, 1), /S · 0\.8 × 4\.8 = 3\.84 &lt; 4/);
+  assert.deepEqual(readings("32a", 3, 2), ["Near", "Cash out", "4"]);
+  assert.match(render("32a", 3, 2), /S · 0\.8 × 3 = 2\.4 &lt; 4/);
+  assert.deepEqual(readings("32a", 3, 4), ["Either", "Go on", "4"]);
+  assert.deepEqual(readings("32a", 3, 5), ["Near", "Either", "4"]);
+});
+
+test("all six Bellman settings agree with direct route enumeration at every horizon and width", () => {
+  // Enumerate feasible complete routes rather than repeating the Bellman update.
+  function values(k, p) {
+    const b = k >= 1 ? 8 * p : 0;
+    const a = Math.max(k >= 1 ? 3 : 0, k >= 2 ? 6.4 * p : 0);
+    const s = Math.max(k >= 1 ? 4 : 0, k >= 2 ? 2.4 : 0, k >= 3 ? 5.12 * p : 0);
+    return [s, a, b].map((n) => String(Number(n.toFixed(2))));
+  }
+  const probabilities = [1, 3 / 4, 1 / 4, 0, 25 / 32, 15 / 32];
+  for (const tr of [(zh) => zh, (_, en) => en]) {
+    const { options: o, draw } = systemsLabs({ tr, fmt }).b32a;
+    assert.deepEqual([o.min, o.initial, o.max, o.step], [0, 0, 4, 1]);
+    assert.ok(o.seconds > 0);
+    assert.equal(o.choices.length, probabilities.length);
+    for (const [mode, p] of probabilities.entries()) {
+      const choice = o.choices[mode][1];
+      for (let k = 0; k <= 4; k++) {
+        for (const w of [235, 265, 680]) {
+          const svg = draw(k, choice, w).split("</svg>")[0];
+          const labels = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" [^>]*>([^<]+)<\/text>/g)];
+          // Keep the text centers inside the viewBox and check every revealed table row.
+          assert.ok(labels.every(([, x, y]) => +x >= 8 && +x <= w - 8 && +y >= 12 && +y < 350));
+          const table = labels.slice(labels.findIndex((m) => m[3] === "V(B)") + 1);
+          for (let r = 0; r <= 4; r++) {
+            const row = table.slice(4 * r, 4 * r + 4).map((m) => m[3]);
+            assert.deepEqual(row, [String(r), ...(r <= k ? values(r, p) : ["·", "·", "·"])]);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("both editions open the same three paused Bellman comparisons through the common player", () => {
+  const { readFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const { frames } = require("../docs/javascripts/models.js");
+  for (const lang of ["zh", "en"]) {
+    const page = readFileSync(join(__dirname, "../docs/BASICS/32." + lang + ".md"), "utf8");
+    assert.equal(page.match(/data-ai-demo="b32a" data-autoplay="true"/g).length, 1);
+    const links = [...page.matchAll(/\((\?lab=b32a[^#]+)#figure-b32a\)/g)];
+    assert.deepEqual(
+      links.map(([, q]) => frames.read(q, "b32a", english.b32a.options)),
+      [
+        { x: 2, mode: 0 },
+        { x: 3, mode: 0 },
+        { x: 3, mode: 1 },
+      ]
+    );
+  }
 });
 
 test("exploration replay discovers B on its second visit", () => {

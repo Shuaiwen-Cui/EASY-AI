@@ -58,6 +58,12 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 
 若修改了动画计算，在装有 Node.js 的环境中运行 `node --test DOC/tests/*.test.cjs`。再打开中英文页面检查自动播放、暂停、跳到关键帧、选择答案和重新播放。用正文手算值对照图表和 Python 输出。
 
+## 中英对照与书签
+
+正文二至五级标题请保持中英顺序和级别一致。[课程钩子](course.py)保留原始标题链接，并为自动生成的标题加上跨语言的小节编号。长期引用的段落建议两版都显式写相同的标识，例如 `## 从误差走到梯度 { #derive }`。语言菜单将读者带到对应小节。定格图仍可同时传递当前参数。
+
+[站点检查](tests/check_site.py)会核对两种语言的小节与图表顺序。课内图的标识形如 `#figure-b06a`，算例和专题图形如 `#figure-decoder-training`。第一个自测用 `#quiz`，同页第二个用 `#quiz-2`。Python 复算用 `#run-example`，其余按同样规则编号。
+
 ## 浏览器回归
 
 装有 Chrome 或 Chromium 及 Python 的 `websocket-client` 包时，可在严格构建后运行下列可选测试。脚本使用一次性浏览器配置和仅绑定到本机的静态服务器，检查双语离线公式、页面宽度、读屏数学标记、动画、减少动态效果与反馈按钮。测试还检查站外请求及资源错误。可用 `--chrome` 指定浏览器程序。
@@ -65,6 +71,7 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 ```bash
 python DOC/tests/check_browser.py
 python DOC/tests/check_browser.py --width 1280 zh/BASICS/06/ TOPICS/activations/
+python DOC/tests/check_navigation.py
 ```
 
 MathJax 的本地来源与授权见[第三方文件](THIRD-PARTY.md)。语言选择器直接指向对应文章，语言关系同时保存在站点根目录的 `sitemap.xml`。修改部署地址后检查生成的 canonical 链接。

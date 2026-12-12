@@ -25,7 +25,6 @@ theme:
     - navigation.tabs
     - navigation.tabs.sticky
     - navigation.top
-    - navigation.tracking
     - search.highlight
     - search.share
     - search.suggest
@@ -160,6 +159,9 @@ extra:
     information: standalone
     svd: standalone
     decoder: standalone
+
+extra_javascript:
+  - javascripts/sections.js
 
 extra_css:
   - stylesheets/easy-ai.css

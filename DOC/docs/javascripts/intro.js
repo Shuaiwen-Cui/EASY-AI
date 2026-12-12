@@ -385,6 +385,66 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
+  // On each photo B either copies A or draws a new class-conditional decision.
+  // Keeping the one-filter rates fixed isolates dependence between filters.
+  function bothPicks(copy, cats) {
+    const both = rate => rate * (copy + (1 - copy) * rate);
+    const yes = cats * both(.9);
+    const no = (1 - cats) * both(.1);
+    return { yes, no, posterior:yes/(yes+no) };
+  }
+  const b05a = {
+    options: {
+      label: t("照抄比例", "Copy rate"), min:0, max:100, initial:0, step:1,
+      speed:12, stops:[0,50,100], display:x => x+"%",
+      choice:t("猫照占比", "Cats"), choices:[["1%",1],["10%",10],["50%",50]],
+    },
+    draw(value, share, w) {
+      const copy=value/100, p=share/100;
+      const d=bothPicks(copy,p);
+      const pct = x => f(x*100,1)+"%";
+      const count = x => Number(f(x*10000,1));
+      const narrow=w<540, width=narrow ? w : w/2;
+      const left=14, span=width-28;
+      let g=txt(width/2,21,t("第二次也选中的比例","Retained by the second filter"),"middle",K,true);
+      for(const [i,name,rate,color] of [[0,t("有猫","Cat"),.9,T],[1,t("无猫","No cat"),.1,O]]) {
+        const y=58+i*60;
+        const keep=copy+(1-copy)*rate;
+        g+=txt(left,y-10,name,"start",color,true)+txt(left+span,y-10,pct(keep),"end",K,true)
+          +rect(left,y,span,19,G)+rect(left,y,span*keep,19,color,0)
+          +rect(left,y,span*copy,19,V,0);
+        if(copy>0 && copy<1) g+=line(left+span*copy,y,left+span*copy,y+19,B,1.2);
+      }
+      g+=rect(left,159,11,11,V)+txt(left+16,169,t("照抄","Copied"),"start")
+        +rect(left+span*.48,159,6,11,T)+rect(left+span*.48+6,159,6,11,O)
+        +txt(left+span*.48+18,169,t("独立复查通过","Fresh picks"),"start");
+      const dx=narrow?0:width, dy=narrow?192:0;
+      const X=v=>dx+44+(width-63)*v, Y=v=>dy+151-111*v;
+      g+=txt(dx+width/2,dy+21,t("两次入选后有猫的概率","Cats among double picks"),"middle",K,true);
+      for(const v of [0,.5,1]) {
+        g+=line(X(0),Y(v),X(1),Y(v))+txt(X(0)-8,Y(v)+4,100*v+"%","end")
+           +txt(X(v),Y(0)+18,100*v+"%");
+      }
+      const reference=bothPicks(0,p).posterior;
+      g+=line(X(0),Y(reference),X(1),Y(reference),T,1.8,"4 4")
+        +poly(range(101).map(k=>[X(k/100),Y(bothPicks(k/100,p).posterior)]),V,2.7)
+        +line(X(copy),Y(d.posterior),X(copy),Y(0),V,1.4,"3 3")
+        +dot(X(copy),Y(d.posterior),V,5.3)
+        +txt(dx+width/2,dy+191,t("照抄比例","Copy rate"));
+      const labels=[
+        [t("有猫","Cat"),count(d.yes)],
+        [t("无猫","No cat"),count(d.no)],
+        [t("有猫比例","Cat share"),pct(d.posterior)],
+      ];
+      const caption=t("每万张中预计两次入选的照片","Expected double picks per 10,000")
+        +" · "+labels.map(([key,val])=>key+" "+val).join(" · ");
+      return svg(w,dy+202,caption,g)+stats(...labels)+note(
+        t("下方数字按每万张的期望张数算。青色虚线是假设两次在各组内独立时的结果，始终为 ",
+          "Counts are expectations per 10,000. The dashed line assumes independence within each class, always ")+pct(reference)+t("。","."));
+    },
+    bothPicks,
+  };
+
   const b06 = {
     options: {
       label: "h",
@@ -628,6 +688,6 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
-  return { b01, b01a, b02, b03, b04, b05, b06, b06a, b07, b09, b29 };
+  return { b01, b01a, b02, b03, b04, b05, b05a, b06, b06a, b07, b09, b29 };
 }
 if (typeof module !== "undefined") module.exports = introLabs;

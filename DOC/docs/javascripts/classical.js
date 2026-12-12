@@ -292,6 +292,170 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
+  // Compare parallel cuts x + t y = b. In this slider range B never lies
+  // strictly to the left of both As, so a nonpositive gap rules out a cut.
+  const b13a = {
+    options: {
+      ...slide("t", -1, 2, -0.25, 0.05, 0.44, [-1, -0.25, 0, 0.5, 1, 2]),
+      display: (x) => String(x).replace("-", "−"),
+      choice: tr("B 的高度 h", "B height h"),
+      choices: [
+        ["1", 1],
+        ["0", 0],
+        ["4", 4],
+      ],
+    },
+    draw(t, h) {
+      // Integer twentieths keep a zero-width gap distinct from a tiny positive one.
+      const ticks = Math.round(20 * t);
+      t = ticks / 20;
+      const a1 = 2 * t,
+        a2 = -a1;
+      const a = Math.max(a1, a2);
+      const b = (80 + h * ticks) / 20;
+      const gap = (80 + h * ticks - 2 * Math.abs(ticks)) / 20;
+      const cut = (a + b) / 2;
+      const margin = gap / (2 * Math.hypot(1, t));
+      const valid = gap > 0;
+      const X = (x) => 84 + 28 * x,
+        Y = (y) => 152 - 28 * y;
+      const Z = (z) => 108 + 13.5 * z;
+      const limits = [
+        [-2, -3],
+        [7, -3],
+        [7, 5],
+        [-2, 5],
+      ];
+      const score = ([x, y]) => x + t * y;
+      // Clip in data coordinates before drawing. No shared SVG ids, and
+      // diagonal lines keep a 1:1 aspect ratio at any container width.
+      function clip(polygon, z, direction) {
+        const out = [];
+        polygon.forEach((p, i) => {
+          const q = polygon[(i + 1) % polygon.length];
+          const d = direction * (score(p) - z),
+            e = direction * (score(q) - z);
+          if (d >= 0) out.push(p);
+          if ((d < 0 && e > 0) || (d > 0 && e < 0)) {
+            const u = d / (d - e);
+            out.push(p.map((v, j) => v + u * (q[j] - v)));
+          }
+        });
+        return out;
+      }
+      function contour(z, color, middle = false) {
+        const pts = clip(limits, z, 1).filter((p) => Math.abs(score(p) - z) < 1e-9);
+        if (pts.length < 2) return "";
+        const [[x, y], [u, v]] = pts;
+        return line(X(x), Y(y), X(u), Y(v), color, middle ? 2.7 : 1.8, !middle);
+      }
+      const point = (x, y, isB) => (isB ? box(x - 6, y - 6, 12, 12, teal) : dot(x, y, purple, 6));
+      const tags = ["A₁", "A₂", "B"];
+      const points = [
+        [0, 2],
+        [0, -2],
+        [4, h],
+      ];
+      const scores = [a1, a2, b];
+      const active = (i) => valid && (i === 2 || scores[i] === a);
+      const textStart =
+        '<g style="font-size:15.5px;paint-order:stroke;stroke:var(--md-default-bg-color);stroke-width:3px;stroke-linejoin:round">';
+      let plane = "",
+        caption = "";
+      for (let x = -2; x <= 7; x++) {
+        plane += line(X(x), Y(-3), X(x), Y(5), grid, x === 0 ? 2.5 : 1);
+        if (x >= 0 && x % 2 === 0) caption += label(X(x), 255, x);
+      }
+      for (let y = -3; y <= 5; y++) {
+        plane += line(X(-2), Y(y), X(7), Y(y), grid, y === 0 ? 2.5 : 1);
+        if (y % 2 === 0) caption += label(21, Y(y) + 5, String(y).replace("-", "−"), "end");
+      }
+      caption += label(282, 255, "x") + label(15, 15, "y");
+      if (valid) {
+        const strip = clip(clip(limits, a, 1), b, -1);
+        const coords = strip.map(([x, y]) => X(x) + "," + Y(y)).join(" ");
+        plane += `<polygon points="${coords}" fill="${amber}" opacity=".13"/>`;
+        plane += contour(cut, amber, true);
+      }
+      plane += contour(a, purple) + contour(b, teal);
+      // At h=1 the uniquely closest pair is A₁ and B. Their perpendicular
+      // bisector, x - y/4 = 13/8, is a fixed reference for the moving cut.
+      if (h === 1) {
+        const pairX = (y) => X(13 / 8 + y / 4);
+        plane += `<line x1="${pairX(-3)}" y1="${Y(-3)}" x2="${pairX(5)}" y2="${Y(5)}" stroke="var(--a-red)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/>`;
+      }
+      const hy = Math.min(h, 2);
+      // The nearest point H on the A segment can lie between the two samples.
+      plane += line(X(0), Y(-2), X(0), Y(2), purple, 3) + line(X(0), Y(hy), X(4), Y(h), ink, 1.6, true);
+      const feet = [];
+      points.forEach(([x, y], i) => {
+        if (!active(i)) return;
+        const step = (cut - scores[i]) / (1 + t * t);
+        const u = X(x + step),
+          v = Y(y + t * step);
+        plane += line(X(x), Y(y), u, v, i === 2 ? teal : purple, 2.4);
+        feet.push(dot(u, v, bg, 3.2, amber));
+      });
+      plane += feet.join("");
+      points.forEach(([x, y], i) => {
+        if (active(i)) plane += dot(X(x), Y(y), "none", 10, i === 2 ? teal : purple);
+        plane += point(X(x), Y(y), i === 2);
+        caption += label(X(x) + (i === 2 ? 15 : -15), Y(y) + 5, tags[i], i === 2 ? "start" : "end");
+      });
+      if (hy < 2) {
+        const x = X(0),
+          y = Y(hy);
+        plane += `<polygon points="${x},${y - 6} ${x + 6},${y} ${x},${y + 6} ${x - 6},${y}" fill="${bg}" stroke="${ink}" stroke-width="2"/>`;
+        caption += label(x - 15, y + 5, "H", "end");
+      }
+      plane += textStart + caption + "</g>";
+
+      // Three rows, one scale. Scores stay readable even at equality.
+      let rails = "",
+        words = "";
+      for (let z = -4; z <= 12; z += 2) {
+        rails += line(Z(z), 18, Z(z), 226, grid, z === 0 ? 2.5 : 1);
+        words += label(Z(z), 246, String(z).replace("-", "−"));
+      }
+      rails += line(Z(-4), 223, Z(12), 223, ink, 1.1);
+      words += label(290, 228, "z");
+      if (valid) {
+        rails += box(Z(a), 14, Z(b) - Z(a), 199, amber, 0.14) + line(Z(cut), 14, Z(cut), 213, amber, 2.5);
+      }
+      rails += line(Z(a), 14, Z(a), 213, purple, 1.6, true) + line(Z(b), 14, Z(b), 213, teal, 1.6, true);
+      scores.forEach((z, i) => {
+        const y = 39 + 66 * i;
+        rails += line(44, y, 280, y, grid, 1.6);
+        if (active(i)) rails += dot(Z(z), y, bg, 10, i === 2 ? teal : purple);
+        rails += point(Z(z), y, i === 2);
+        words += label(19, y + 5, tags[i]) + label(Z(z), y + 26, fmt(z, 2));
+      });
+      rails += textStart + words + "</g>";
+      const status = !valid
+        ? tr("这个方向没有分隔两类的空隙。", "No separating gap in this direction.")
+        : tr("A 侧贴边的点", "On the A edge") + " · " + (a1 === a2 ? "A₁ + A₂" : a1 > a2 ? "A₁" : "A₂");
+      const summary = scores
+        .map((z, i) => '<span style="white-space:nowrap">' + tags[i] + " → " + fmt(z, 2) + "</span>")
+        .join(" ");
+      return pair(
+        panel(tr("方格纸上的分界", "Boundary on the grid"), plane, 262),
+        panel(tr("同一把尺 · z = x + ty", "Shared scale · z = x + ty"), rails, 262),
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .6rem;font-size:.68rem">' +
+          summary +
+          "</div>" +
+          status +
+          (h === 1
+            ? '<div style="color:var(--a-red);font-size:.7rem">' +
+              tr("红点线平分 A₁ 与 B · 间隔 ", "Red bisector of A₁ and B · margin ") +
+              fmt(9 / (2 * Math.sqrt(17)), 3) +
+              "</div>"
+            : ""),
+        [tr("分数差 g", "Score gap g"), fmt(gap, 2)],
+        [tr("阈值 b", "Cutoff b"), valid ? fmt(cut, 3) : "—"],
+        [tr("单侧间隔", "Margin"), valid ? fmt(margin, 3) : "—"],
+      );
+    },
+  };
   const b14 = {
     options: {
       ...step(tr("左侧数量", "Left size"), 1, 7, 1),
@@ -633,6 +797,6 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
-  return { b11, b12, b13, b14, b15, b16, b17, b18 };
+  return { b11, b12, b13, b13a, b14, b15, b16, b17, b18 };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;

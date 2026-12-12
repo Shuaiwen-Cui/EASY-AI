@@ -154,6 +154,145 @@ test("both convolution settings produce nine patches with different boundary res
   }
 });
 
+test("one shared kernel visits all three sites before a gradient step", () => {
+  const expected = [
+    [0, 0, -1],
+    [0, -1, -2],
+    [0, -1, -2],
+    [0, 0, -0.5],
+    [0, -0.25, -0.75],
+    [0.75, 0.5, 0],
+  ];
+  for (let i = 0; i < 6; i++) {
+    const k = i + (i < 3 ? 1 : 2),
+      state = model.filterStep(k, true);
+    assert.deepEqual(state.weights, i < 3 ? [0, 0, 0] : [0, 0.25, 0.5]);
+    assert.deepEqual(state.subtotal, expected[i]);
+  }
+  const first = model.filterStep(4, true);
+  assert.equal(first.subtotal, null);
+  assert.equal(first.loss, 0.4375);
+  assert.deepEqual(
+    first.patches.map((p) => p.prediction),
+    [0.5, 0.75, 0.75]
+  );
+  const second = model.filterStep(8, true);
+  assert.deepEqual(second.weights, [-0.1875, 0.125, 0.5]);
+  assert.equal(second.patches[2].prediction, 0.4375);
+  assert.equal(second.loss, 0.291015625);
+  assert.equal(model.filterStep(0, true).loss, 1);
+});
+
+test("every spatial subtotal matches a finite difference of the selected patch losses", () => {
+  const h = 1e-5;
+  for (const useFlat of [false, true]) {
+    for (const k of [1, 2, 3, 5, 6, 7]) {
+      const { subtotal, weights, count } = model.filterStep(k, useFlat);
+      const partial = ([a, b, c]) =>
+        [(c - 1) ** 2, (b + c - 1) ** 2, useFlat ? (a + b + c) ** 2 : 0]
+          .slice(0, count)
+          .reduce((s, u) => s + 0.5 * u, 0);
+      for (let j = 0; j < 3; j++) {
+        const probe = (delta) => partial(weights.map((v, i) => v + (i === j ? delta : 0)));
+        close(subtotal[j], (probe(h) - probe(-h)) / (2 * h));
+      }
+    }
+  }
+});
+
+test("an unsupervised bright patch still has an output but supplies no gradient", () => {
+  const missing = model.filterStep(7, false);
+  assert.deepEqual(missing.subtotal, [0, -0.25, -0.75]);
+  assert.equal(missing.patches[2].target, null);
+  assert.equal(missing.patches[2].contribution, null);
+  assert.equal(missing.patches[2].error, null);
+  assert.equal(missing.patches[2].prediction, 0.75);
+  assert.deepEqual(model.filterStep(8, false).weights, [0, 0.3125, 0.6875]);
+  for (const a of [-3, 0, 4]) {
+    const state = model.filterProbe([a, 0, 1], false);
+    assert.equal(state.loss, 0);
+    assert.equal(state.patches[2].prediction, 1 + a);
+    assert.equal(model.filterProbe([a, 0, 1], true).loss, (a + 1) ** 2 / 2);
+  }
+});
+
+test("the fast-forward repeats 128 real updates, and test targets never affect weights", () => {
+  for (const useFlat of [true, false]) {
+    let a = 0,
+      b = 0,
+      c = 0;
+    for (let n = 0; n < 128; n++) {
+      const A = c - 1,
+        B = b + c - 1,
+        C = useFlat ? a + b + c : 0;
+      a -= C / 4;
+      b -= (B + C) / 4;
+      c -= (A + B + C) / 4;
+    }
+    const trained = model.filterStep(9, useFlat),
+      flipped = model.filterStep(10, useFlat);
+    assert.equal(trained.updates, 128);
+    trained.weights.forEach((v, i) => close(v, [a, b, c][i]));
+    assert.ok(trained.loss > 0 && trained.loss < 1e-9);
+    assert.deepEqual(flipped.weights, trained.weights);
+    assert.deepEqual(flipped.pixels, [1, 1, 1, 0, 0]);
+    assert.deepEqual(
+      flipped.patches.map((p) => p.target),
+      [0, -1, -1]
+    );
+    assert.ok(flipped.patches.every((p) => p.contribution === null));
+    const expected = useFlat ? [0, -1, -1] : [1, 0, 0];
+    flipped.patches.forEach((p, i) => close(p.prediction, expected[i], 1e-5));
+    close(flipped.loss, useFlat ? 0 : 1.5, 1e-5);
+  }
+});
+
+test("the b25a player can restore every gradient, update and test frame in either language", () => {
+  const { frames } = require("../docs/javascripts/models.js");
+  for (const {
+    b25a: { options: o, draw },
+  } of [english, chinese]) {
+    assert.deepEqual(
+      o.choices.map((pair) => pair[1]),
+      [true, false]
+    );
+    assert.deepEqual(o.stops, [4, 7, 9, 10]);
+    assert.equal(o.initial, 0);
+    for (let k = 0; k <= 10; k++) {
+      for (const [mode, [, choice]] of o.choices.entries()) {
+        const url = new URL(frames.url("https://example.org/BASICS/25/", "b25a", k, mode));
+        assert.equal(url.hash, "#figure-b25a");
+        assert.deepEqual(frames.read(url.search, "b25a", o), { x: k, mode });
+        const s = model.filterStep(k, choice);
+        for (const w of [240, 265, 300, 680, 860]) {
+          const html = draw(k, choice, w);
+          assert.match(html, /<svg role="img" aria-label="[^"]+"/);
+          assert.doesNotMatch(html, /NaN|Infinity|undefined|(?:width|height)="-/);
+          const n = s.count - (s.count === 3 && !choice ? 1 : 0);
+          assert.equal((html.match(/<path d="M [^"]+ C /g) || []).length, 3 + n);
+          for (const [, x, y, width, height] of html.matchAll(
+            /<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g
+          )) {
+            assert.ok(
+              +x >= 1 && +y >= 1 && Number(x) + Number(width) <= w - 1 && Number(y) + Number(height) <= 302
+            );
+          }
+          // Even the longest numeric label stays inside its top weight box.
+          for (const [, width] of html.matchAll(/<rect x="[^"]+" y="23" width="([^"]+)" height="28"/g)) {
+            assert.ok(+width >= 40);
+          }
+          const top = [...html.matchAll(/<rect x="([^"]+)" y="23" width="([^"]+)" height="28"/g)].slice(-3);
+          assert.ok(+top[0][2] >= 52);
+          if (k === 7 && choice) assert.match(html, /−0\.5 − 0\.25 \+ 0\.75 = 0/);
+          if (k === 8 && !choice) assert.match(html, /0\.6875/);
+          if (k === 9) assert.match(html, /&lt;0\.0001/);
+          if (k === 10 && !choice) assert.match(html, /≈ 1\.5/);
+        }
+      }
+    }
+  }
+});
+
 test("changing the pooling stride changes spatial information", () => {
   assert.deepEqual(model.pool(0, "max").output, model.pool(1, "max").output);
   assert.deepEqual(model.pool(2, "max").output, [1, 9, 1, 1]);

@@ -102,8 +102,8 @@ body[data-md-color-scheme="slate"] {
   border-radius:.32rem; padding-inline:.4rem; font-size:.69rem;
 }
 .lesson-path a:is(:hover,:focus-visible) { background:var(--ai-soft); }
-.md-typeset [id^="figure-"], .md-typeset #quiz, .md-typeset #run-example { scroll-margin-top:4.1rem; }
-.md-typeset :is([id^="figure-"], #quiz, #run-example):target {
+.md-typeset [id^="figure-"], .md-typeset [id^="quiz"], .md-typeset [id^="run-example"] { scroll-margin-top:4.1rem; }
+.md-typeset :is([id^="figure-"], [id^="quiz"], [id^="run-example"]):target {
   box-shadow:0 0 0 2px var(--ai-soft), 0 0 0 3px var(--md-typeset-a-color);
 }
 @media (max-width: 39em) {
@@ -161,4 +161,27 @@ body[data-md-color-scheme="slate"] {
 
 @media (max-width: 22.5em) {
   .md-typeset div.arithmatex { padding-inline:.25em; }
+}
+
+/* Sections with localized slugs also have a language-neutral native target. */
+.md-content :is(h2,h3,h4,h5):has(> .section-alias) { position:relative; }
+.section-alias {
+  position:absolute; top:0; left:0; width:1px; height:1px;
+  scroll-margin-top:4.1rem; pointer-events:none;
+}
+
+/* Leave the first line and the current playback controls clear when scrolling up. */
+@media screen {
+  [dir=ltr] .md-top {
+    margin:0; inset:auto max(.55rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) auto;
+    top:auto !important;
+    padding:0; width:2.2rem; height:2.2rem; font-size:0;
+    border:1px solid var(--ai-border); transform:none;
+  }
+  [dir=ltr] .md-top[hidden] { transform:translateY(.35rem); }
+  .md-top svg { width:1.18rem; height:1.18rem; vertical-align:middle; }
+  .md-top:focus-visible { outline:2px solid var(--md-typeset-a-color); outline-offset:2px; }
+  @media (max-width:47em) {
+    body:has(article :focus-visible) .md-top { opacity:0; pointer-events:none; }
+  }
 }

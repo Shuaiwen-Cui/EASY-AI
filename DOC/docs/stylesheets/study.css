@@ -69,4 +69,22 @@
   .md-typeset .study-path { gap: .2rem; }
   .md-typeset .study-path a { flex-direction: column; font-size: .67rem; gap: .1rem; text-align: center; min-height: 2.6rem; }
 }
-@media print { .md-typeset .study-path { display: none; } .study-topic { break-inside: avoid; } }
+@media print { .md-typeset nav:has(.study-path) { display: none; } .study-topic { break-inside: avoid; } }
+
+/* A long lesson keeps the three reading stages, followed by precise jumps. */
+.md-typeset nav:has(> .study-shortcuts) .study-path { margin-bottom:0; }
+.md-typeset .study-shortcuts {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:.2rem .6rem;
+  padding:.4rem .1rem; margin-bottom:1.15rem;
+}
+.study-shortcuts a {
+  display:inline-flex; align-items:center; min-height:1.85rem;
+  padding:.28rem .5rem; border-radius:.4rem; font-size:.71rem;
+  font-weight:650; line-height:1.25;
+}
+.study-shortcuts a:is(:hover,:focus-visible) { background:var(--ai-soft); }
+.study-shortcuts a[href^="#quiz"] { background:var(--md-code-bg-color); }
+@media(max-width:33em) {
+  .md-typeset .study-shortcuts { gap:.1rem .14rem; }
+  .study-shortcuts a { padding-inline:.36rem; }
+}

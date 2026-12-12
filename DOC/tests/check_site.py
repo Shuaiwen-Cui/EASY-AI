@@ -32,6 +32,8 @@ class Page(HTMLParser):
         self.languages = {}
         self.math = 0
         self.heading = 0
+        self.sections = []
+        self.stops = set()
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
@@ -61,6 +63,12 @@ class Page(HTMLParser):
             return
         if tag == "h1":
             self.heading += 1
+        if tag in ("h2", "h3", "h4", "h5"):
+            self.sections.append((tag, a.get("id")))
+        if "section-alias" in classes:
+            self.sections[-1] = (self.sections[-1][0], a.get("id"))
+        if tag == "div" and (a.get("id") or "").startswith(("figure-", "quiz", "run-example")):
+            self.stops.add(a["id"])
         self.check(tag != "details" or "open" in a, "folded lesson content")
         if "arithmatex" in classes:
             self.math += 1
@@ -108,6 +116,17 @@ class Page(HTMLParser):
             self.check(self.scripts.index("mathjax.js") < self.scripts.index("tex-svg.js"),
                        "math configuration must precede the renderer")
         self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
+        self.check("sections.js" in self.scripts, "missing language navigation")
+        expected = []
+        for kind, name in self.demos:
+            if kind == "data-reading":
+                continue
+            code = name if kind == "data-ai-demo" else kind[5:] + "-" + name
+            expected.append("figure-" + code)
+        expected += ["quiz" if i == 0 else f"quiz-{i+1}" for i in range(len(self.quizzes))]
+        self.check(set(expected) <= self.stops, "missing figure or quiz anchor")
+        for anchor in self.stops:
+            self.check("#" + anchor in self.links, f"no shortcut to {anchor}")
         for answers in self.quizzes:
             self.check(len(answers) > 1 and sum(answers) == 1, f"ambiguous quiz {answers}")
         for kind, name in self.demos:
@@ -119,12 +138,14 @@ class Page(HTMLParser):
             other = pages.get("zh/" + self.name)
             self.check(other is not None, "missing translation")
             if other:
+                self.check(self.sections == other.sections, "different section order or shared anchors")
+                self.check(self.stops == other.stops, "different lesson shortcuts")
                 self.check(self.demos == other.demos, "different diagrams")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
                 self.check(self.scripts == other.scripts, "different scripts")
         else:
             self.check(self.name[3:] in pages, "missing translation")
-        if any(k not in ("data-ai-demo", "data-reading") for k,_ in self.demos) or (
+        if any(k not in ("data-ai-demo", "data-reading") for k, _ in self.demos) or (
                 "TOPICS/" in self.name and not self.name.endswith("TOPICS/index.html")):
             self.check({"intuition", "derive", "research"} <= self.ids, "missing reading stage")
 

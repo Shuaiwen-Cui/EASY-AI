@@ -62,53 +62,94 @@ def page_assets(html, extra):
     return styles, scripts
 
 
-def lesson_links(html, page, zh):
-    """Make the diagram, question and Python example addressable without JS."""
-    demos = re.findall(r'<div data-ai-demo="([a-z0-9]+)"', html)
-    if not demos:
-        return html
-    if len(set(demos)) != len(demos):
-        raise ValueError(f"Duplicate diagram name on {page.url}")
-    html = re.sub(r'<div data-ai-demo="([a-z0-9]+)"',
-                  r'<div id="figure-\1" data-ai-demo="\1"', html)
-    html = html.replace('<div class="ai-quiz"', '<div id="quiz" class="ai-quiz"', 1)
-    html = html.replace('<div class="language-python highlight"',
-                        '<div id="run-example" class="language-python highlight"', 1)
-    label = "本讲导航" if zh else "Lesson navigation"
-    index = get_relative_url("BASICS/", page.url.removeprefix("zh/"))
-    links = [
-        ("figure-" + name, ("图 " if zh else "Fig. ") + str(i))
-        for i, name in enumerate(demos, 1)
-    ]
-    if 'id="quiz"' in html:
-        links.append(("quiz", "自测" if zh else "Quiz"))
-    if 'id="run-example"' in html:
-        links.append(("run-example", "复算" if zh else "Python"))
-    # MkDocs collected the source IDs just before this hook. Include the
-    # generated targets in its subsequent cross-page validation as well.
+def on_page_markdown(markdown, *, page, **kwargs):
+    """Keep manually assigned section IDs intact across languages."""
+    page.shared_sections = set(re.findall(
+        r'^#{2,5} .+?\{\s*#([a-zA-Z][\w-]*)\s*\}\s*$', markdown, re.M
+    ))
+    return markdown
+
+
+def paired_headings(html, page):
+    """Pair translated headings in reading order, preserving old permalinks."""
+    count = 0
+
+    def mark(match):
+        nonlocal count
+        count += 1
+        if match[1] in page.shared_sections:
+            return match[0]
+        alias = f"section-{count}"
+        if page.present_anchor_ids is not None:
+            page.present_anchor_ids.add(alias)
+        return match[0] + f'<span class="section-alias" id="{alias}" aria-hidden="true"></span>'
+
+    return re.sub(r'<h[2-5] id="([^"]+)">', mark, html)
+
+
+def numbered_stops(html, page, zh, components):
+    """Create addressable figures, quizzes and code examples from the article."""
+    keys = "|".join(re.escape(s) for s in ("ai-demo", *components))
+    figures = []
+    links = []
+
+    def mark_figure(m):
+        kind, name = m.groups()
+        slug = name if kind == "ai-demo" else f"{kind}-{name}"
+        anchor = "figure-" + slug
+        if anchor in figures:
+            raise ValueError(f"Duplicate diagram on {page.url}: {slug}")
+        figures.append(anchor)
+        links.append((anchor, ("图 " if zh else "Fig. ") + str(len(figures))))
+        return f'<div id="{anchor}" data-{kind}="{name}"'
+
+    html = re.sub(rf'<div data-({keys})="([a-z0-9-]+)"', mark_figure, html)
+    if not figures:
+        return html, ""
+
+    for css, anchor, cn, en in [
+        ("ai-quiz", "quiz", "自测", "Quiz"),
+        ("language-python highlight", "run-example", "复算", "Python"),
+    ]:
+        token = f'<div class="{css}"'
+        total = html.count(token)
+        parts = html.split(token)
+        for i in range(1, total + 1):
+            stop = anchor if i == 1 else f"{anchor}-{i}"
+            number = f" {i}" if total > 1 else ""
+            links.append((stop, (cn if zh else en) + number))
+            parts[i] = f'<div id="{stop}" class="{css}"' + parts[i]
+        html = "".join(parts)
     if page.present_anchor_ids is not None:
         page.present_anchor_ids.update(key for key, _ in links)
     stops = "".join(f'<a href="#{key}">{text}</a>' for key, text in links)
-    parent = "基础篇" if zh else "Foundations"
-    nav = (f'<nav class="lesson-path" aria-label="{label}">'
-           f'<span><a href="{index}">{parent}</a>　/　{escape(page.title)}</span>'
-           f'<span>{stops}</span></nav>\n')
-    return html.replace('<h1 ', nav + '<h1 ', 1)
+    return html, stops
 
 
 def on_page_content(html, *, page, config, **kwargs):
-    """Link the three stages of a long lesson without hiding any content."""
+    """Add a compact route to each lesson. All text stays visible and printable."""
     zh = config.theme["language"] == "zh"
-    html = lesson_links(html, page, zh)
-    if not all(f'<h2 id="{key}"' in html for key, *_ in STOPS):
+    html = paired_headings(html, page)
+    html, stops = numbered_stops(html, page, zh, config["extra"]["course_components"])
+    long_lesson = all(f'<h2 id="{key}"' in html for key, *_ in STOPS)
+    if not long_lesson and not stops:
         return html
-    label = "本讲阅读路线" if zh else "Reading path"
+    label = "本讲导航" if zh else "Lesson navigation"
+    if not long_lesson:
+        index = get_relative_url("BASICS/", page.url.removeprefix("zh/"))
+        parent = "基础篇" if zh else "Foundations"
+        nav = (f'<nav class="lesson-path" aria-label="{label}">'
+               f'<span><a href="{index}">{parent}</a>　/　{escape(page.title)}</span>'
+               f'<span>{stops}</span></nav>\n')
+        return html.replace('<h1 ', nav + '<h1 ', 1)
+
     links = "".join(
         f'<a href="#{key}"><span>{i:02}</span>{cn if zh else en}</a>'
         for i, (key, cn, en) in enumerate(STOPS, 1)
     )
     marker = '<h2 id="intuition"'
-    rail = f'<nav class="study-path" aria-label="{label}">{links}</nav>\n'
+    rail = (f'<nav aria-label="{label}"><div class="study-path">{links}</div>'
+            f'<div class="study-shortcuts">{stops}</div></nav>\n')
     return html.replace(marker, rail + marker, 1)
 
 

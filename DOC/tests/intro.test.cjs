@@ -101,3 +101,27 @@ test("a secant stays above the horizontal tick labels even when h tends to zero"
     for (const [, y] of lines) assert.ok(Number(y) <= 192.01);
   }
 });
+
+test("two positive votes need conditional rates, not just two marginal scores", () => {
+  const {bothPicks} = labs.b05a;
+  for (const p of [.01,.1,.5]) {
+    let previous=1;
+    for(let i=0; i<=100; i++) {
+      const r=i/100;
+      const d=bothPicks(r,p);
+      // Count using the two latent branches. On copied photos one vote is
+      // sufficient. A rechecked photo must pass two independent tests.
+      const cats=p*10000*(r*.9+(1-r)*.81);
+      const other=(1-p)*10000*(r*.1+(1-r)*.01);
+      assert.ok(Math.abs(10000*d.yes-cats)<1e-9);
+      assert.ok(Math.abs(10000*d.no-other)<1e-9);
+      assert.ok(Math.abs(d.posterior-cats/(cats+other))<1e-12);
+      assert.ok(d.posterior<previous);
+      previous=d.posterior;
+    }
+  }
+  assert.match(read("b05a",0,1), /Cat 81 No cat 99 Cat share 45.0%/);
+  assert.match(read("b05a",50,1), /Cat 85.5 No cat 544.5 Cat share 13.6%/);
+  assert.match(read("b05a",100,1), /Cat 90 No cat 990 Cat share 8.3%/);
+  assert.match(read("b05a",100,10), /Cat 900 No cat 900 Cat share 50.0%/);
+});

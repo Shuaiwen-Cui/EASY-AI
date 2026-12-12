@@ -282,6 +282,140 @@ function systemsLabs({ tr, fmt }) {
     );
   }
 
+  // Start from V0=0 each time so a copied frame needs only k and p.
+  // Each candidate reads the preceding row, including when A changes its action.
+  function bellman(k, chance, w) {
+    const [numerator, denominator = 1] = chance.split("/").map(Number);
+    const prize = (8 * numerator) / denominator;
+    const rows = [{ values: [0, 0, 0] }];
+    const exits = [4, 3];
+    for (let j = 1; j <= k; j++) {
+      const [, a, b] = rows[j - 1].values;
+      const go = [0.8 * a, 0.8 * b];
+      rows.push({ go, values: [Math.max(4, go[0]), Math.max(3, go[1]), prize] });
+    }
+    const { values, go } = rows[k];
+    const old = rows[Math.max(0, k - 1)].values;
+    // All six settings give exact values to at most two decimal places.
+    const show = (n) => String(Number(n.toFixed(2)));
+    const order = (n, e) => (Math.abs(n - e) < 1e-9 ? 0 : Math.sign(n - e));
+    const action = (i) => {
+      if (!k) return "—";
+      const cmp = order(go[i], exits[i]);
+      if (!cmp) return tr("都可", "Either");
+      if (i === 0) return cmp > 0 ? tr("远路", "Far") : tr("近路", "Near");
+      return cmp > 0 ? tr("继续", "Go on") : tr("领取", "Cash out");
+    };
+    const arrow = (x, y, x2, y2, color, bold) => {
+      const angle = Math.atan2(y2 - y, x2 - x);
+      const tip = (d) => [x2 - 6 * Math.cos(angle + d), y2 - 6 * Math.sin(angle + d)];
+      const [xL, yL] = tip(-0.52),
+        [xR, yR] = tip(0.52);
+      return (
+        line(x, y, x2, y2, color, false, bold ? 2.7 : 1.5) +
+        `<path d="M${xL} ${yL}L${x2} ${y2}L${xR} ${yR}" fill="none" stroke="${color}" stroke-width="${bold ? 2.5 : 1.5}" stroke-linecap="round"/>`
+      );
+    };
+    const names = ["S", "A", "B"];
+    const inactive = "var(--md-default-fg-color--light)";
+    const stride = (w - 32) / 3,
+      box = Math.min(110, 0.6 * stride);
+    const X = (i) => 26 + (i + 0.5) * stride;
+    const Y = (j) => 130 + 29 * j;
+    const focus = 3 - k; // B at k=1, A at k=2, S at k=3.
+    let g = "";
+
+    // Arrows in the map are real moves. A downward move ends the game.
+    names.forEach((s, i) => {
+      const x = X(i),
+        active = i === focus,
+        c = active ? amber : purple;
+      const cash = k > 0 && (i === 2 || order(go[i], exits[i]) <= 0);
+      g +=
+        rect(x - box / 2, 8, box, 42, c, active ? 0.18 : 0.09, 8) +
+        text(x, 24, s, c, "middle", true) +
+        text(x, 42, show(values[i]), c, "middle", true) +
+        arrow(x, 51, x, 64, cash ? teal : inactive, cash) +
+        rect(x - box / 2, 67, box, 22, cash ? teal : grid, cash ? 0.14 : 0.6, 10) +
+        text(x, 82, i === 2 ? tr("8 或 0", "8 or 0") : "+" + exits[i], cash ? teal : ink, "middle", cash);
+      if (i < 2) {
+        const more = k > 0 && order(go[i], exits[i]) >= 0;
+        g +=
+          arrow(x + box / 2 + 2, 34, X(i + 1) - box / 2 - 3, 34, more ? teal : inactive, more) +
+          text(x + stride / 2, 26, 0, more ? teal : ink, "middle", more);
+      }
+    });
+
+    // In the table the information flows in the opposite direction.
+    g += line(7, 96, w - 7, 96) + text(14, 113, "k", ink, "middle", true);
+    names.forEach((name, i) => {
+      g += text(X(i), 113, `V(${name})`, ink, "middle", true);
+    });
+    for (let r = 0; r <= 4; r++) {
+      const y = Y(r);
+      if (r === k) g += rect(4, y - 11, w - 8, 23, purple, 0.08, 6);
+      g += text(14, y + 4, r, r === k ? purple : ink, "middle", r === k);
+      names.forEach((_, i) => {
+        const highlight = r === k && i === focus;
+        const shown = r <= k ? show(rows[r].values[i]) : "·";
+        if (highlight) g += rect(X(i) - 19, y - 10, 38, 21, amber, 0.19, 5);
+        g += text(X(i), y + 4, shown, highlight ? amber : r === k ? purple : ink, "middle", r === k);
+      });
+    }
+    for (let r = 2; r <= Math.min(k, 3); r++) {
+      const i = 3 - r;
+      g += arrow(X(i + 1) - 19, Y(r - 1) + 3, X(i) + 21, Y(r) - 3, amber, r === k);
+    }
+
+    const equations = [];
+    g += line(7, 266, w - 7, 266);
+    if (!k) {
+      g +=
+        text(w / 2, 303, tr("还没有可用的步数", "No moves left"), purple, "middle", true) +
+        text(w / 2, 328, "V(S) = V(A) = V(B) = 0");
+    } else {
+      for (const i of [2, 1, 0]) {
+        const y = 285 + (2 - i) * 27;
+        let formula = `8 × ${chance} = ${show(prize)}`;
+        if (i < 2) {
+          const cmp = order(go[i], exits[i]);
+          const compare = cmp ? (cmp > 0 ? "&gt; " : "&lt; ") + exits[i] : tr("（平局）", "(tie)");
+          formula = `0.8 × ${show(old[i + 1])} = ${show(go[i])} ${compare}`;
+        }
+        const c = i === focus ? amber : ink;
+        equations.push(names[i] + " · " + formula);
+        if (i === focus) g += rect(6, y - 15, w - 12, 23, amber, 0.1, 5);
+        g += text(w / 2, y, equations.at(-1), c, "middle", i === focus);
+      }
+    }
+    const note = [
+      tr("从全零表开始。下移就结束，右移得 0 分。", "Start at zero. Down ends the game. Right pays 0."),
+      tr("只看一步，S 和 A 都会立即领取。", "With one move left, S and A both cash out."),
+      tr(
+        "A 读上一行的 B。S 还在读上一行的 3。",
+        "A reads B from the previous row. S still reads 3 from that row."
+      ),
+      tr(
+        `S 读到 A 的 ${show(old[1])}。现在能比较完整路线。`,
+        `S reads ${show(old[1])} from A. It can now compare complete routes.`
+      ),
+      tr(
+        "整行都没变。这里的最长路线只有三步。",
+        "The whole row is unchanged. Even the longest route takes just three moves."
+      ),
+    ][k];
+    const title =
+      tr(`第 ${k} 轮，中奖概率 ${chance}。`, `Round ${k}, prize probability ${chance}. `) +
+      names.map((s, i) => `V(${s}) = ${show(values[i])}`).join(", ") +
+      ". " +
+      equations.join(". ");
+    return plot(w, 353, title, g, note, [
+      [tr("S 的动作", "At S"), action(0)],
+      [tr("A 的动作", "At A"), action(1)],
+      [tr("起点价值", "V(S)"), show(values[0])],
+    ]);
+  }
+
   const draws = [0.6, 0.1, 0.5, 0.15, 0.7, 0.3, 0.9, 0.1, 0.5, 0.6, 0.25, 0.13],
     randomPicks = [0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0];
   function learn(k, eps, w) {
@@ -533,6 +667,15 @@ function systemsLabs({ tr, fmt }) {
         ],
       },
       draw: returns,
+    },
+    b32a: {
+      options: {
+        ...steps(0, 4, 3.2),
+        label: tr("轮次 k", "Round k"),
+        choice: tr("中奖概率 p", "Prize chance p"),
+        choices: ["1", "3/4", "1/4", "0", "25/32", "15/32"].map((p) => [p, p]),
+      },
+      draw: bellman,
     },
     b33: {
       options: {

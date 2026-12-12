@@ -16,7 +16,7 @@ function readings(id, x, choice = 0) {
 test("lessons 11–18 render paired plots at each preset and option in both languages", () => {
   for (const tr of [(zh) => zh, (_, en) => en]) {
     const registry = labs({ tr, fmt });
-    assert.equal(Object.keys(registry).length, 8);
+    assert.deepEqual(Object.keys(registry).sort(), ["b11", "b12", "b13", "b13a", "b14", "b15", "b16", "b17", "b18"]);
     for (const { options: o, draw } of Object.values(registry)) {
       for (const [, choice] of o.choices || [["", null]]) {
         for (const x of [o.min, o.initial, o.max, ...(o.stops || [])]) {
@@ -83,6 +83,151 @@ test("different local and margin decisions, Gini gain and bootstrap MSE", () => 
   assert.equal(readings(14, 4, 1)[2], "0.189");
   assert.deepEqual(readings(15, 1), ["0.500", "1.625"]);
   assert.equal(readings(15, 2)[0], "0.625");
+});
+
+const closeEnough = (x, y, tol = 1e-9) => assert.ok(Math.abs(x - y) < tol, x + " differs from " + y);
+
+test("lesson 13 rejects the closest-pair bisector and distinguishes scores from geometric distances", () => {
+  const A1 = [0, 2],
+    A2 = [0, -2],
+    B = [4, 1];
+  const dist = ([x, y], [u, v]) => Math.hypot(x - u, y - v);
+  assert.ok(dist(A1, B) < dist(A2, B));
+  // x - y/4 = 13/8 bisects the unique closest opposing pair.
+  const toBisector = ([x, y]) => Math.abs(8 * x - 2 * y - 13) / (2 * Math.sqrt(17));
+  closeEnough(toBisector(A1), dist(A1, B) / 2);
+  closeEnough(toBisector(B), dist(A1, B) / 2);
+  closeEnough(toBisector(A2), 9 / (2 * Math.sqrt(17)));
+  assert.ok(english.b13a.draw(-0.25,1,265).includes("margin " + toBisector(A2).toFixed(3)));
+  const recentered = readings("13a", -0.25);
+  assert.deepEqual(recentered, ["3.25", "2.125", "1.576"]);
+  assert.ok(toBisector(A2) < Number(recentered[2]) && Number(recentered[2]) < 2);
+  assert.deepEqual(readings("13a", 0), ["4.00", "2.000", "2.000"]);
+  assert.deepEqual(readings("13a", 0.5, 2), ["5.00", "3.500", Math.sqrt(5).toFixed(3)]);
+  assert.deepEqual(readings("13a", 2, 2), ["8.00", "8.000", "1.789"]);
+  assert.deepEqual(readings("13a", 2, 1), ["0.00", "—", "—"]);
+  assert.deepEqual(readings("13a", -1, 2), ["-2.00", "—", "—"]);
+});
+
+test("lesson 13 scans every tilt against the closest point of the segment and round-trips its link", () => {
+  const { options: o, draw } = english.b13a;
+  for (const [mode, [, h]] of o.choices.entries()) {
+    const best = Math.hypot(4, Math.max(0, h - 2)) / 2;
+    const bestTilt = Math.max(0, h - 2) / 4;
+    let winner;
+    for (let i = 0; i <= Math.round((o.max - o.min) / o.step); i++) {
+      const t = +(o.min + i * o.step).toFixed(2);
+      const frame = new URL(models.frames.url("https://example.org/BASICS/13/", "b13a", t, mode));
+      assert.deepEqual(models.frames.read(frame.search, "b13a", o), { x: t, mode });
+      assert.equal(frame.hash, "#figure-b13a");
+      const theta = Math.atan(t);
+      // Project onto a unit normal, independently of the raw score formula.
+      const A = [2, -2].map((y) => y * Math.sin(theta));
+      const B = 4 * Math.cos(theta) + h * Math.sin(theta);
+      const gap = B - Math.max(...A);
+      const [g, b, m] = readings("13a", t, mode);
+      const svg = draw(t, h, 265).split("</svg>")[0];
+      closeEnough(+g, gap / Math.cos(theta));
+      assert.equal(svg.includes("var(--a-red)"), h === 1);
+      if (gap <= 1e-9) {
+        assert.deepEqual([b, m], ["—", "—"]);
+        assert.doesNotMatch(svg, /stroke-width="2.7"/);
+        assert.ok(B >= Math.min(...A) - 1e-9);
+        continue;
+      }
+      closeEnough(+m, gap / 2, 0.00051);
+      closeEnough(+b * Math.cos(theta), (B + Math.max(...A)) / 2);
+      assert.ok(gap / 2 <= best + 1e-9);
+      if (Math.abs(gap / 2 - best) < 1e-9) winner = t;
+      // The equal-scale plot uses 28 SVG units per data unit on both axes.
+      const seg = [
+        ...svg.matchAll(
+          /<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="([^"]+)" stroke-width="([\d.]+)"/g,
+        ),
+      ];
+      const boundary = seg.filter((a) => a[6] === "2.7");
+      assert.equal(boundary.length, 1);
+      const [, x, y, u, v] = boundary[0];
+      assert.ok(Math.hypot(x - u, y - v) > 1);
+      for (const [X, Y] of [
+        [x, y],
+        [u, v],
+      ])
+        closeEnough((X - 84 + t * (152 - Y)) / 28, +b);
+      const normals = seg.filter((a) => a[6] === "2.4");
+      assert.equal(normals.length, t === 0 ? 3 : 2);
+      for (const [, x, y, u, v] of normals) {
+        closeEnough(Math.hypot(x - u, y - v) / 28, gap / 2);
+        closeEnough(y - v, -t * (x - u));
+        closeEnough((u - 84 + t * (152 - v)) / 28, +b);
+      }
+      if (h === 1) {
+        const red = seg.find((a) => a[5] === "var(--a-red)");
+        for (const [X, Y] of [
+          [red[1], red[2]],
+          [red[3], red[4]],
+        ])
+          closeEnough((X - 84 - (152 - Y) / 4) / 28, 13 / 8);
+      }
+    }
+    assert.equal(winner, bestTilt);
+  }
+});
+
+test("lesson 13 keeps tilted strips, text and all three score lanes inside a narrow viewport", () => {
+  for (const tr of [(zh) => zh, (_, en) => en]) {
+    const lab = labs({ tr, fmt: (v, n) => v.toFixed(n).replace("-", "−") }).b13a;
+    for (const [, h] of lab.options.choices) {
+      for (let k = -20; k <= 40; k++) {
+        const t = k / 20,
+          html = lab.draw(t, h, 265);
+        const charts = [
+          ...html.matchAll(/<svg role="img" aria-label="[^"]+" viewBox="0 0 300 262">([\s\S]*?)<\/svg>/g),
+        ];
+        assert.equal(charts.length, 2);
+        assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+        for (const [, body] of charts) {
+          const size = +body.match(/font-size:([\d.]+)px/)[1];
+          // Even the 250 px flex column keeps the digits above 12 px.
+          assert.ok((size * 250) / 300 >= 12);
+          for (const [, q] of body.matchAll(/<polygon points="([^"]+)"/g)) {
+            for (const p of q.split(" ")) {
+              const [x, y] = p.split(",").map(Number);
+              assert.ok(x >= 27.999 && x <= 280.001 && y >= 11.999 && y <= 236.001);
+            }
+          }
+          for (const [, name, value] of body.matchAll(/\b(x1|y1|x2|y2|cx|cy)="([^"]+)"/g)) {
+            assert.ok(+value >= 0 && +value <= (name.includes("x") ? 300 : 262));
+          }
+          const boxes = [];
+          for (const [, x, y, anchor, word] of body.matchAll(
+            /<text x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)">([^<]*)<\/text>/g,
+          )) {
+            const width = [...word].reduce((s, c) => s + (c === "." ? 0.38 : 0.67) * size, 0);
+            const left = x - width * (anchor === "middle" ? 0.5 : anchor === "end" ? 1 : 0);
+            const right = left + width;
+            assert.ok(left >= 0 && right <= 300 && +y >= 0.9 * size && +y + 0.28 * size <= 262, word);
+            for (const q of boxes)
+              assert.ok(Math.abs(y - q.y) >= size || left >= q.right || right <= q.left, word);
+            boxes.push({ left, right, y });
+          }
+        }
+        const rails = charts[1][1];
+        const scores = [2 * t, -2 * t, 4 + t * h];
+        scores.forEach((z, i) => {
+          const x = 108 + 13.5 * z,
+            y = 39 + 66 * i;
+          const text = z.toFixed(2).replace("-", "−");
+          assert.ok(rails.includes(`x="${x}" y="${y + 26}" text-anchor="middle">${text}</text>`));
+          assert.ok(
+            rails.includes(
+              i === 2 ? `<rect x="${x - 6}" y="${y - 6}" width="12"` : `<circle cx="${x}" cy="${y}" r="6"`,
+            ),
+          );
+        });
+      }
+    }
+  }
 });
 
 test("both classes use distinct shapes and each split names the child counts", () => {

@@ -95,6 +95,45 @@ const NeuralMath = (() => {
     });
     return { input, kernel, m, stride, patches, now: patches[k] };
   }
+  // One row of the image from b25. A missing target removes its loss term,
+  // but the shared kernel still computes the output at that position.
+  function filterProbe(weights, useFlat, reverse = false) {
+    const pixels = reverse ? [1, 1, 1, 0, 0] : [0, 0, 1, 1, 1];
+    const targets = reverse ? [0, -1, -1] : [1, 1, useFlat ? 0 : null];
+    const patches = targets.map((target, i) => {
+      const x = pixels.slice(i, i + 3);
+      const prediction = x.reduce((sum, value, j) => sum + value * weights[j], 0);
+      const error = target === null ? null : prediction - target;
+      const contribution = error === null || reverse ? null : x.map((value) => value * error || 0);
+      return { x, prediction, target, error, contribution };
+    });
+    const loss = patches.reduce((v, p) => v + (p.error ?? 0) ** 2 / 2, 0);
+    return { weights, pixels, patches, loss };
+  }
+
+  function filterSum(patches, count) {
+    return [0, 1, 2].map((j) =>
+      patches.slice(0, count).reduce((v, patch) => v + (patch.contribution?.[j] ?? 0), 0)
+    );
+  }
+
+  function filterStep(k, useFlat) {
+    // The first two passes stop at each position. Fast-forward repeats exactly
+    // the same update. Frame 10 scores a different row without updating.
+    const updates = k >= 9 ? 128 : Math.floor(k / 4);
+    const reverse = k === 10,
+      count = k >= 8 ? 0 : k % 4;
+    let state = filterProbe([0, 0, 0], useFlat);
+    for (let i = 0; i < updates; i++) {
+      const gradient = filterSum(state.patches, 3);
+      const weights = state.weights.map((w, j) => w - 0.25 * gradient[j]);
+      state = filterProbe(weights, useFlat);
+    }
+    if (reverse) state = filterProbe(state.weights, useFlat, true);
+    const subtotal = count ? filterSum(state.patches, count) : null;
+    return { ...state, updates, count, reverse, subtotal };
+  }
+
   function pool(pos, mode) {
     const input = Array.from({ length: 16 }, (_, i) => (i === pos ? 9 : 1));
     const stride = mode === "overlap" ? 1 : 2,
@@ -119,7 +158,7 @@ const NeuralMath = (() => {
     }
     return path;
   }
-  return { xor, training, rateAt, optimize, loss, norm, conv, pool, memory };
+  return { xor, training, rateAt, optimize, loss, norm, conv, filterProbe, filterStep, pool, memory };
 })();
 if (typeof module !== "undefined") module.exports = { ...NeuralMath, neuralLabs };
 
@@ -436,6 +475,175 @@ function neuralLabs({ tr, fmt }) {
       ])
     );
   }
+  function learnFilter(k, useFlat, w) {
+    const { pixels, weights, patches, updates, count, subtotal, loss, reverse } = NeuralMath.filterStep(
+      k,
+      useFlat
+    );
+    const num = (n) => (n === null ? "—" : String(+n.toFixed(4)).replace("-", "−"));
+    const names = ["A", "B", "C"];
+    const letters = ["a", "b", "c"];
+    const near = k >= 9;
+    const amount = (n) => (near ? (n < 0.0001 ? "&lt;0.0001" : "≈ " + num(n)) : num(n));
+    const span = Math.min(w - 12, 540),
+      left = (w - span) / 2;
+    const rail = 46,
+      column = (span - rail) / 3;
+    const X = (i) => left + rail + (i + 0.5) * column;
+    const strip = Math.max(70, Math.min(142, span - 166)),
+      gap = Math.min(42, span * 0.04);
+    // Leave room for the sign and four decimal places in the first cell.
+    const start = left + strip + gap,
+      available = span - strip - gap,
+      first = Math.max(56, available / 3),
+      other = (available - first) / 2;
+    const W = (j) => start + (j ? first + (j - 0.5) * other : first / 2);
+    const d = Math.min((column - 9) / 3, 29);
+    const pixel = (x, y, width, value) =>
+      rect(x - width / 2 + 1, y, width - 2, 22, value ? "#f4f6fb" : "#283046", 1, "var(--a-faint)") +
+      text(x, y + 15, value, value ? "#202538" : "#ffffff");
+    // The upper paths show a single coefficient reused in all three windows.
+    // Below, each residual sends its contribution back to that same coefficient.
+    const arrow = (x, y, end, bottom, active) => {
+      const mid = (y + bottom) / 2;
+      return `<path d="M ${x} ${y} C ${x} ${mid} ${end} ${mid} ${end} ${bottom - 2}" stroke="${violet}" fill="none" opacity="${active ? 1 : 0.36}" stroke-width="${active ? 2.1 : 1.2}"/><path d="M ${end - 3.4} ${bottom - 5.5} L ${end} ${bottom} L ${end + 3.4} ${bottom - 5.5}" fill="none" stroke="${violet}" stroke-width="1.5"/>`;
+    };
+    let g = text(left + strip / 2, 16, tr("像素", "Pixels"));
+    pixels.forEach((p, i) => (g += pixel(left + ((i + 0.5) * strip) / 5, 26, strip / 5, p)));
+    if (count)
+      g += rect(left + ((count - 1) * strip) / 5 - 1, 23, (3 * strip) / 5 + 2, 28, orange, 0, orange);
+    weights.forEach((v, i) => {
+      const unit = i === 0 ? first : other;
+      const c = i === 2 ? violet : ink;
+      g +=
+        text(W(i), 16, letters[i], c) +
+        rect(W(i) - unit / 2 + 2, 23, unit - 4, 28, c, 0.09, i === 2 ? c : grid) +
+        text(W(i), 41, num(v), c);
+    });
+    const labels = [
+      tr("窗口", "Patch"),
+      tr("位置", "Site"),
+      tr("目标", "Target"),
+      tr("预测", "Output"),
+      tr("误差", "Error"),
+      count ? "e × R" : "e² / 2",
+    ];
+    [102, 126, 149, 172, 195, 220].forEach(
+      (y, i) => (g += text(left + rail / 2, y, labels[i], i === 5 && count ? violet : ink))
+    );
+    for (const y of [134, 157, 180, 203]) g += line(left, y, left + span, y);
+    const received = [];
+    patches.forEach(({ x, target, prediction, error, contribution }, i) => {
+      const center = X(i),
+        active = count === i + 1,
+        collected = i < count && contribution !== null;
+      if (active) g += rect(center - column / 2 + 2, 80, column - 4, 152, orange, 0.06, orange);
+      g += arrow(W(2), 52, center + d, 83, !count || active);
+      x.forEach((v, j) => (g += pixel(center + (j - 1) * d, 87, d, v)));
+      g += rect(center + d - d / 2, 86, d, 24, violet, 0, violet);
+      g += text(center, 126, names[i], active ? orange : ink);
+      g += text(center, 149, num(target), teal) + text(center, 172, num(prediction));
+      g += text(center, 195, num(error), error > 0 ? orange : error < 0 ? teal : ink);
+      const value = count
+        ? !contribution
+          ? "—"
+          : collected
+            ? num(contribution[2])
+            : "·"
+        : error === null
+          ? "—"
+          : near
+            ? "≈ " + num((error * error) / 2)
+            : num((error * error) / 2);
+      g += rect(center - column / 2 + 5, 206, column - 10, 21, violet, collected ? 0.16 : 0.045);
+      g += text(center, 221, value, count ? violet : ink);
+      if (collected) received.push(i);
+    });
+    let hint;
+    if (count) {
+      for (const i of received) g += arrow(X(i), 229, X(2) + (i - 1) * 11, 255, i === count - 1);
+      g += text(left + rail / 2, 276, tr("累计", "Sum"));
+      subtotal.forEach((v, j) => {
+        const c = j === 2 ? violet : ink;
+        g += rect(X(j) - column / 2 + 2, 258, column - 4, 37, c, 0.09, j === 2 ? c : grid);
+        g += text(X(j), 272, letters[j], c) + text(X(j), 289, num(v), c);
+      });
+      const p = patches[count - 1];
+      hint = p.contribution
+        ? names[count - 1] + " → c　" + num(p.error) + " × " + p.x[2] + " = " + num(p.contribution[2])
+        : tr("C 没有标签，保留预测，跳过梯度。", "C has no label. Keep its output and skip its gradient.");
+      if (k === 7 && useFlat) hint = "∂L/∂c = −0.5 − 0.25 + 0.75 = 0";
+    } else {
+      let formula;
+      if (k === 0) {
+        formula = tr("三个权重都从 0 开始", "All three weights start at 0");
+        hint = tr(
+          "沿紫线看同一个 c 乘上三处最右侧的像素。",
+          "Follow c to the rightmost pixel in each patch."
+        );
+      } else if (k === 4 || k === 8) {
+        const previous = NeuralMath.filterStep(k - 1, useFlat);
+        const j = k === 8 && useFlat ? 0 : 2,
+          v = previous.subtotal[j];
+        formula =
+          letters[j] +
+          " ← " +
+          num(previous.weights[j]) +
+          " − ¼ × " +
+          (v < 0 ? "(" + num(v) + ")" : num(v)) +
+          " = " +
+          num(weights[j]);
+        hint =
+          k === 4
+            ? tr("第一次更新后，整片亮处也有了响应。", "After one update even the flat patch responds.")
+            : useFlat
+              ? tr("c 不动，a 变负，亮区误报减弱。", "c stays put. A negative a reduces the false response.")
+              : tr("a 仍为 0，整片亮处也报出 1。", "a is still 0. The flat patch now scores 1.");
+      } else {
+        formula =
+          (reverse ? tr("翻转测试", "Flip test") : tr("训练结束", "After training")) +
+          "　≈ [" +
+          weights.map(num).join(", ") +
+          "]";
+        hint = reverse
+          ? tr(
+              "权重已固定。看 A 的亮区和 B、C 的反向边缘。",
+              "Weights are frozen. Compare flat A with the falling edges at B and C."
+            )
+          : tr("已做 128 次更新，数值取近似值。", "128 updates completed. Values are rounded.");
+      }
+      g += rect(left + 2, 251, span - 4, 37, violet, 0.08) + text(w / 2, 274, formula, violet);
+    }
+    const alt = [
+      tr("卷积核", "Kernel") + " " + weights.map(num).join(", "),
+      ...patches.map(
+        (p, i) =>
+          names[i] +
+          " " +
+          p.x.join("") +
+          " " +
+          tr("预测", "output") +
+          " " +
+          num(p.prediction) +
+          " " +
+          tr("目标", "target") +
+          " " +
+          num(p.target)
+      ),
+      subtotal
+        ? tr("累计梯度", "Gradient so far") + " " + subtotal.map(num).join(", ")
+        : tr("未累加梯度", "No gradient accumulation"),
+    ].join(". ");
+    return (
+      svg(w, 303, alt, g) +
+      note(hint) +
+      readings([
+        [tr("更新次数", "Updates"), updates],
+        [reverse ? tr("测试损失", "Test loss") : tr("训练损失", "Train loss"), amount(loss), teal],
+        [tr("亮区输出", "Flat score"), (near ? "≈ " : "") + num(patches[reverse ? 0 : 2].prediction), orange],
+      ])
+    );
+  }
   function pool(pos, mode, w) {
     const { input, output, stride, m } = NeuralMath.pool(pos, mode);
     const d = Math.min(46, (w - 58) / 7),
@@ -647,6 +855,23 @@ function neuralLabs({ tr, fmt }) {
         "k"
       ),
       draw: conv,
+    },
+    b25a: {
+      options: {
+        ...seq(
+          10,
+          tr("训练位置", "Train on"),
+          [
+            ["A, B, C", true],
+            [tr("只用 A, B", "A, B only"), false],
+          ],
+          "k",
+          0,
+          1.95
+        ),
+        stops: [4, 7, 9, 10],
+      },
+      draw: learnFilter,
     },
     b26: {
       options: seq(

@@ -1,0 +1,63 @@
+// Translate an explicit bookmark, or follow the section being read when
+// the language control opens. No scroll listeners or stored reading history.
+(() => {
+  const article = document.querySelector("article");
+  const links = Array.from(document.querySelectorAll(".md-select__link[hreflang]"));
+  if (!article || links.length === 0) return;
+  const headings = "h2[id],h3[id],h4[id],h5[id]";
+  const examples = '[id^="figure-"],[id^="quiz"],[id^="run-example"]';
+  const targets = Array.from(article.querySelectorAll(headings + "," + examples));
+  const idFor = node => node?.querySelector(":scope > .section-alias")?.id || node?.id || "";
+  function explicit() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !article.contains(target)) return null;
+    if (target.matches(".section-alias")) return target.parentElement;
+    return targets.includes(target) ? target : null;
+  }
+  function position() {
+    const edge = document.querySelector(".md-header")?.getBoundingClientRect().bottom || 0;
+    // During close inspection of a paused lesson, keep the exact frame.
+    const active = document.getElementById(new URL(links[0].href).hash.slice(1));
+    if (active?.matches("[data-ai-demo]") && new URL(links[0].href).searchParams.has("lab")) {
+      const box = active.getBoundingClientRect();
+      if (box.bottom > edge && box.top < innerHeight) return active;
+    }
+    const anchor = explicit();
+    if (anchor) {
+      const box = anchor.getBoundingClientRect();
+      // At the end of an article the last quiz can never reach the header.
+      if (box.bottom > edge && box.top < innerHeight) return anchor;
+    }
+    const mark = edge + Math.min(125, innerHeight * .17);
+    let heading = null;
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > mark) continue;
+      if (el.matches(headings)) heading = el;
+      else if (rect.bottom >= mark) return el;
+    }
+    return heading;
+  }
+
+  function pointTo(node) {
+    const id = idFor(node);
+    for (const link of links) {
+      const url = new URL(link.href);
+      if (url.hash === "#" + id) continue; // Includes any paused frame settings.
+      if (url.searchParams.has("lab")) {
+        for (const key of ["lab","x","mode"]) url.searchParams.delete(key);
+      }
+      url.hash = id;
+      if (url.href !== link.href) link.href = url.href;
+    }
+  }
+
+  const controls = new Set(links.map(a => a.closest(".md-select") || a));
+  for (const control of controls) {
+    for (const event of ["pointerenter", "focusin", "click"]) {
+      control.addEventListener(event, () => pointTo(position()), true);
+    }
+  }
+  addEventListener("hashchange", () => pointTo(explicit()));
+  if (explicit()) pointTo(explicit());
+})();
