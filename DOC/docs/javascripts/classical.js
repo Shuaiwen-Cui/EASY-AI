@@ -615,6 +615,182 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
+  // Each of the 16 cards specifies all four predictions. Keep its
+  // multiplicity fixed as the player reveals a longer prefix.
+  function forestExperiment(n, mode = 0) {
+    const low = mode === 4 ? 4 : 3,
+      high = low + 2;
+    const cards = seq(16).map((id) => {
+      const values = seq(4).map((i) => (id & (8 >> i) ? high : low));
+      const highs = values.filter((x) => x === high).length;
+      const shared = +(highs === 0 || highs === 4);
+      const copies = [1, shared, +(highs === 2), 1 + 8 * shared, 1][mode];
+      const k = values.slice(0, n).filter((x) => x === high).length;
+      return { values, copies, k };
+    });
+    const total = sum(cards.map((r) => r.copies));
+    const bins = seq(n + 1).map((k) => {
+      const count = sum(cards.filter((r) => r.k === k).map((r) => r.copies));
+      const votes = low * n + 2 * k,
+        diff = votes - 4 * n;
+      return { k, count, votes, diff, loss: diff * diff };
+    });
+    const bias = sum(bins.map((b) => b.count * b.diff)) / (n * total);
+    const center = low + 1;
+    // Each tree has variance one. Use the pair of columns 1 and 2 of
+    // the full distribution, even when only column 1 has been revealed.
+    const cross = sum(cards.map((r) => r.copies * (r.values[0] - center) * (r.values[1] - center)));
+    const numerator = sum(bins.map((b) => b.count * b.loss)),
+      denominator = total * n * n;
+    return {
+      low,
+      high,
+      cards,
+      total,
+      bins,
+      bias,
+      cross,
+      rho: cross / total,
+      numerator,
+      denominator,
+      mse: numerator / denominator,
+    };
+  }
+  const b15a = {
+    options: {
+      ...step(tr("树数", "Trees"), 1, 4, 1, 3.7),
+      choice: tr("猜法", "Pattern"),
+      choices: [
+        [tr("独立", "Independent"), 0],
+        [tr("同错", "Shared"), 1],
+        [tr("两高两低", "Two high, two low"), 2],
+        [tr("一半同错", "Half shared"), 3],
+        [tr("独立但偏高", "Biased, independent"), 4],
+      ],
+    },
+    experiment: forestExperiment,
+    draw(n, mode) {
+      const f = forestExperiment(n, mode);
+      // Work with integer sums so a 1/9 contribution never has to be
+      // inferred from a rounded ensemble prediction.
+      function fraction(a, b) {
+        let u = Math.abs(a),
+          v = b;
+        while (v) [u, v] = [v, u % v];
+        return (a < 0 ? "−" : "") + Math.abs(a / u) + (b === u ? "" : "/" + b / u);
+      }
+      const showMSE = (x) => fraction(x.numerator, x.denominator);
+      const alt = (title, body, numbers) =>
+        panel(title, body, 254).replace(
+          'aria-label="' + title + '"',
+          'aria-label="' + title + ". " + numbers + '"',
+        );
+      const font = '<g style="font-size:15.5px">';
+      let deck = font + line(150, 8, 150, 248, grid, 1.3);
+      for (const start of [0, 150]) {
+        for (const i of seq(4)) {
+          const x = start + 18 + 25 * i;
+          if (i < n) deck += line(x - 10, 25, x + 10, 25, purple, 2.8);
+          deck += label(x, 19, i + 1);
+        }
+        deck += label(start + 126, 19, "×");
+      }
+      f.cards.forEach(({ values, copies }, id) => {
+        const left = id < 8 ? 0 : 150,
+          y = 43 + 27 * (id % 8);
+        if (!copies) deck += '<g opacity=".22">';
+        values.forEach((v, i) => {
+          const x = left + 18 + 25 * i;
+          const c = v === f.high ? teal : amber;
+          if (i < n) deck += box(x - 11, y - 15, 22, 21, c, 0.22) + line(x - 10, y + 6, x + 10, y + 6, c, 2.3);
+          deck += label(x, y, v);
+        });
+        if (!copies) deck += "</g>";
+        deck += label(left + 126, y, "×" + copies);
+      });
+      deck += "</g>";
+      const cardsAlt = f.cards
+        .filter((d) => d.copies)
+        .map((d) => d.values.join(" ") + " ×" + d.copies)
+        .join(", ");
+      const meanLabel = tr("均值", "Mean"),
+        countLabel = tr("占比", "Share");
+      let table =
+        font +
+        label(14, 19, "K") +
+        label(89, 19, countLabel) +
+        label(208, 19, meanLabel) +
+        label(270, 19, "e²") +
+        line(5, 26, 295, 26, grid);
+      const details = [];
+      const focus = f.bins.reduce((a, b) => (a.count >= b.count ? a : b));
+      for (const b of f.bins) {
+        const y = 48 + b.k * 30;
+        const share = b.count + "/" + f.total;
+        const prediction = b.count ? fraction(b.votes, n) : "—",
+          loss = b.count ? fraction(b.loss, n * n) : "—";
+        if (b === focus) table += box(2, y - 19, 296, 27, purple, 0.09);
+        table +=
+          label(14, y, b.k) +
+          box(33, y - 13, 75, 16, grid) +
+          box(33, y - 13, (75 * b.count) / f.total, 16, b.diff ? amber : teal) +
+          label(143, y, share) +
+          label(208, y, prediction) +
+          label(270, y, loss);
+        details.push("K=" + b.k + ", " + share + ", " + meanLabel + " " + prediction + ", e² " + loss);
+      }
+      if (n < 4) {
+        const top = 30 + (n + 1) * 30;
+        table +=
+          box(4, top, 292, 177 - top, grid, 0.36) +
+          label(150, (top + 177) / 2 + 5, tr("目前 K 最大为 " + n, "K cannot exceed " + n + " yet"));
+      }
+      table += line(5, 182, 295, 182, grid);
+      const series = seq(4).map((i) => showMSE(forestExperiment(i + 1, mode)));
+      series.forEach((s, i) => {
+        const x = 72 + 62 * i;
+        if (i + 1 === n)
+          table += box(x - 28, 191, 56, 55, purple, 0.13) + line(x - 26, 245, x + 26, 245, purple, 2.6);
+        table += label(x, 210, i + 1) + label(x, 236, s);
+      });
+      table += label(22, 210, "n") + label(22, 236, "MSE") + "</g>";
+      const highlight = "K = " + focus.k;
+      const term =
+        focus.count +
+        "/" +
+        f.total +
+        " × " +
+        fraction(focus.loss, n * n) +
+        " = " +
+        fraction(focus.count * focus.loss, f.denominator);
+      const note =
+        tr(
+          "只数每张卡前 " + n + " 个数。K 是其中 " + f.high + " 的个数。× 表示卡片张数。",
+          (n === 1 ? "Use column 1." : "Use columns 1–" + n + ".") +
+            " K counts the " +
+            f.high +
+            "s. × gives the copies.",
+        ) +
+        "<br>" +
+        tr("高亮行对 MSE 的贡献", "Highlighted contribution to MSE") +
+        " · " +
+        highlight +
+        "<br>" +
+        term;
+      return pair(
+        alt(tr("四棵树的猜法", "Four trees") + " · " + f.total + tr(" 张", " cards"), deck, cardsAlt),
+        alt(
+          tr("按 K 合并，真值为 4", "Grouped by K, target 4"),
+          table,
+          details.join(". ") + ". MSE " + series.join(", "),
+        ),
+        note,
+        [tr("两树相关 ρ", "Pair ρ"), fraction(f.cross, f.total)],
+        [tr("平均误差", "Mean error"), f.bias],
+        ["MSE", showMSE(f)],
+      );
+    },
+  };
   const b16 = {
     options: {
       ...step(tr("步骤", "Step"), 0, 3, 0, 2),
@@ -986,6 +1162,6 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
-  return { b11, b12, b13, b13a, b14, b15, b16, b17, b17a, b18 };
+  return { b11, b12, b13, b13a, b14, b15, b15a, b16, b17, b17a, b18 };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;

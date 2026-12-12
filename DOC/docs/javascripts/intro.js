@@ -231,6 +231,82 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
+  // The same 3x1 predictions paired by row or inadvertently crossed with a flat target.
+  function pairing(percent, mode) {
+    const original = mode===2 ? [1] : [1,3,8];
+    const y = mode===1 ? [3,8,1] : original;
+    const predictions = original.map(v=>v+(4-v)*percent/100);
+    const cells = predictions.map(v=>y.map(label=>(v-label)**2));
+    const n=y.length;
+    const paired = sum(cells.map((row,i)=>row[i]))/n;
+    const crossed = sum(cells.map(sum))/(n*n);
+    return {y,predictions,cells,n,paired,crossed};
+  }
+  const b02a = {
+    options: {
+      label: t("移向 4","Toward 4"), min:0, max:100, step:5, initial:0,
+      display:x=>x+"%", speed:14, stops:[0,25,50,100],
+      choice:t("标签","Targets"),
+      choices:[
+        [t("依次对齐","In order"),0],
+        [t("轮换一次","Rotated"),1],
+        [t("只看 A","A only"),2],
+      ],
+    },
+    pairing,
+    draw(percent, mode, w) {
+      const {y,predictions,cells,n,paired,crossed}=pairing(percent,mode);
+      const value = v=>f(v,2).replace(/\.00$/,"");
+      const compact = w<420;
+      const s = Math.min((w-78)/n,94);
+      const left = (w+65-n*s)/2;
+      const col = i=>left+(i+0.5)*s;
+      let g=txt(7,18,t("平方差","Squared error"),"start",K,true)
+        +txt(w-6,18,"("+n+", 1) − ("+n+",)","end",K,true)
+        +txt(left-9,45,t("预测 ↓","Pred. ↓"),"end",V,true);
+      y.forEach((label,j)=>{
+        const tag=(mode===1 ? "BCA" : "ABC")[j];
+        g+=txt(col(j),45,tag+" · "+label,"middle",K,true);
+      });
+      cells.forEach((row,i)=>{
+        const y0=53+i*36;
+        g+=txt(left-9,y0+21,"ABC"[i]+" · "+value(predictions[i]),"end",V,true);
+        row.forEach((d,j)=>{
+          const c=i===j?T:O;
+          const x=col(j)-s/2;
+          g+=rect(x+2,y0,s-4,32,c,4,0.08+0.22*d/49)
+            +txt(col(j),y0+21,value(d),"middle",c,true);
+          if (i===j) g+=line(x+7,y0+30,x+s-7,y0+30,c,2.4);
+        });
+      });
+      const top=53+36*n;
+      const mid=compact ? 0.52*w : 0.55*w;
+      g+=line(10,top+25,31,top+25,T,3)
+        +txt(36,top+29,t("对角线","Diagonal"),"start",T,true)
+        +line(mid,top+25,mid+21,top+25,O,3,"5 3")
+        +txt(mid+26,top+29,t("整张表","All cells"),"start",O,true);
+      const scale=mode===2 ? 9 : 27, X=i=>35+(w-52)*i/100, Y=v=>top+151-98*v/scale;
+      for (const v of [0,scale/2,scale]) {
+        g+=line(35,Y(v),w-17,Y(v))+txt(27,Y(v)+4,v,"end");
+      }
+      const path=range(51).map(i=>pairing(2*i,mode));
+      for (const i of [0,50,100]) g+=txt(X(i),top+170,i+"%");
+      g+=poly(path.map((v,i)=>[X(i*2),Y(v.paired)]),T,2.8);
+      g+=poly(path.map((v,i)=>[X(i*2),Y(v.crossed)]),O,2.8).replace("<polyline ",'<polyline stroke-dasharray="5 4" ');
+      const x=X(percent);
+      g+=line(x,Y(0),x,Y(scale),V,1.3,"3 3")
+        +rect(x-5.5,Y(crossed)-5.5,11,11,O,1.5)
+        +dot(x,Y(paired),T,4.8);
+      const message = mode===2 ?
+        t("只有一人，整表只有一格。两条曲线完全重合。","One player means one cell. The two curves coincide.") :
+        mode===1 ?
+        t("标题 B、C、A 换了位置。整表里还是同一批数，但下划线上的数可能变了。","The headings moved to B, C, A. All the same numbers remain, but the diagonal can change.") :
+        t("实线只平均三格。虚线把另外六格也算进来，预测越接近 4，它越低。","The solid line averages three cells. The dashed line adds six more and falls as the predictions move toward 4.");
+      return svg(w,top+182,t("按人配对和广播到整张表，两种均方误差随预测值改变","Paired and broadcast squared errors as predictions move toward four"),g)
+        +stats([t("对角线","Diagonal"),f(paired,3)],[t("整张表","All cells"),f(crossed,3)],
+          [t("格数比","Cells"),n+" / "+n*n])+note(message);
+    },
+  };
   const b03 = {
     options: {
       label: t("测试值", "Test x"),
@@ -773,6 +849,6 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       );
     },
   };
-  return { b01, b01a, b02, b03, b04, b05, b05a, b06, b06a, b07, b09, b09a, b29 };
+  return { b01, b01a, b02, b02a, b03, b04, b05, b05a, b06, b06a, b07, b09, b09a, b29 };
 }
 if (typeof module !== "undefined") module.exports = introLabs;

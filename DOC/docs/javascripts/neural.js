@@ -42,6 +42,52 @@ const NeuralMath = (() => {
     return records;
   }
   const rateAt = (schedule, step) => (schedule === "half" ? (step < 2 ? 0.1 : 0.05) : schedule);
+  // Two batches with a supplied scalar data gradient. Batch 2 explicitly has
+  // g = 0 and zero decay. The old moment estimates are deliberately retained.
+  function decayTrial(mode) {
+    const [g1, lambda1] = {
+      split: [-0.05, 0.05],
+      flat: [0, 0.05],
+      cancel: [-0.1, 0.05],
+      strong: [-0.2, 0.05],
+      bare: [-0.05, 0],
+      tiny: [-1e-10, 0.05],
+    }[mode];
+    const eta = 0.1,
+      eps = 1e-8;
+    function history(separate) {
+      let theta = 2,
+        m = 0,
+        v = 0;
+      return [1, 2].map((t) => {
+        const old = theta,
+          g = t === 1 ? g1 : 0,
+          lambda = t === 1 ? lambda1 : 0;
+        const pull = lambda * old;
+        const a = separate ? g : g + pull;
+        m = 0.9 * m + 0.1 * a;
+        v = 0.999 * v + 0.001 * a * a;
+        const mh = m / (1 - 0.9 ** t),
+          vh = v / (1 - 0.999 ** t);
+        const rms = Math.sqrt(vh);
+        const adaptive = (-eta * mh) / (rms + eps);
+        const shrink = separate ? -eta * pull : 0;
+        const delta = adaptive + shrink;
+        theta = old + delta;
+        return { old, g, lambda, pull, a, m, v, mh, vh, rms, adaptive, shrink, delta, theta };
+      });
+    }
+    return {
+      eta,
+      eps,
+      g1,
+      lambda1,
+      coupled: history(false),
+      separate: history(true),
+      sgd: 2 - eta * (g1 + 2 * lambda1),
+    };
+  }
+
   function optimize(steps, schedule, method) {
     let xy = [2, 1],
       m = [0, 0],
@@ -209,6 +255,7 @@ const NeuralMath = (() => {
     pool,
     memory,
     memoryTrial,
+    decayTrial,
   };
 })();
 if (typeof module !== "undefined") module.exports = { ...NeuralMath, neuralLabs };
@@ -393,6 +440,238 @@ function neuralLabs({ tr, fmt }) {
     );
   }
   // Use a logarithmic vertical axis so tiny nonzero gradients remain visible.
+  function decay(k, mode, width) {
+    const trial = NeuralMath.decayTrial(mode);
+    const step = k <= 5 ? 1 : 2,
+      phase = k - 5 * (step - 1);
+    const rows = [trial.coupled, trial.separate],
+      now = rows[0][step - 1];
+    const completed = Math.floor(k / 5);
+    const w = Math.max(240, width),
+      mid = w / 2,
+      span = Math.min(w - 26, 506);
+    const x1 = mid - span / 4,
+      x2 = mid + span / 4,
+      card = span / 2 - 8;
+    const left = mid - span / 2,
+      right = mid + span / 2;
+    function show(v, digits = 5) {
+      if (v === 0) return "0";
+      let s;
+      if (Math.abs(v) < 0.0001) {
+        const [m, e] = v.toExponential(2).split("e");
+        s = +m + "e" + e;
+      } else s = String(+v.toFixed(digits));
+      return s.replaceAll("-", "−");
+    }
+    const number = (name, v, seen = true) => {
+      if (!seen) return name + " = ?";
+      const value = show(v);
+      const exact = Math.abs(Number(value.replaceAll("−", "-")) - v) <= Math.abs(v) * 1e-12;
+      const op = exact ? "=" : "≈";
+      return name + (value.includes("e") ? op : " " + op + " ") + value;
+    };
+    const stages = [
+      tr("先猜方向", "Predict"),
+      tr("送入梯度", "Route gradients"),
+      tr("更新两项平均", "Update averages"),
+      tr("修正初始偏差", "Correct bias"),
+      tr("算两项位移", "Find both moves"),
+      tr("合计并移动", "Add and move"),
+    ];
+    const title = tr("第 " + step + " 步", "Step " + step) + " · " + stages[phase];
+    const summary = [title];
+    let g = "";
+    [
+      [x1, "g", now.g, ink],
+      [x2, "λθ", now.pull, orange],
+    ].forEach(([x, label, v, c]) => {
+      const value = number(label, v);
+      g += rect(x - card / 2, 4, card, 27, c, 0.07, c) + text(x, 22, value, c);
+      summary.push(value);
+    });
+    function head(x, y, c) {
+      return line(x - 3.8, y - 5, x, y, c, 1.9) + line(x, y, x + 3.8, y - 5, c, 1.9);
+    }
+    const path = (d, c, dash = "") =>
+      `<path d="${d}" stroke="${c}" stroke-dasharray="${dash}" fill="none" stroke-width="2"/>`;
+    // Solid arrows enter the averages. The dashed bypass reaches only W's direct move.
+    const main = phase >= 1 ? ink : grid,
+      branch = phase >= 1 && now.pull ? orange : grid;
+    const end1 = x1 + card * 0.19,
+      end2 = x2 - card * 0.19,
+      from = x1 - card * 0.15;
+    g += line(from, 32, from, 58, main, 2) + head(from, 58, main);
+    g += path(`M ${x1 + 7} 32 C ${x1 + 7} 49 ${end2} 37 ${end2} 58`, main) + head(end2, 58, main);
+    g += path(`M ${x2 - 7} 32 C ${x2 - 7} 49 ${end1} 37 ${end1} 58`, branch) + head(end1, 58, branch);
+    const bend = right + 8,
+      dest = right - 4;
+    g += path(
+      `M ${x2 + card * 0.25} 32 Q ${bend} 32 ${bend} 45 L ${bend} 262 Q ${bend} 272 ${dest} 272`,
+      branch,
+      "5 3"
+    );
+    g += line(dest + 5, 268, dest, 272, branch, 2) + line(dest + 5, 276, dest, 272, branch, 2);
+
+    rows.forEach((history, j) => {
+      const x = j ? x2 : x1,
+        color = j ? teal : violet,
+        title = j ? "AdamW" : "Adam + L₂";
+      const r = history[step - 1],
+        carry = step === 2 && phase < 2,
+        state = carry ? history[0] : r;
+      const fields = [
+        [title, number("a", r.a, phase >= 1)],
+        [
+          number(carry ? "m₁" : "m", state.m, phase >= 2 || carry),
+          number(carry ? "v₁" : "v", state.v, phase >= 2 || carry),
+        ],
+        [number("m̂", r.mh, phase >= 3), number("r", r.rms, phase >= 3)],
+      ];
+      fields.forEach(([v, u], index) => {
+        const y = 61 + index * 53,
+          focus = phase === index + 1,
+          arrived = phase > index;
+        g += rect(x - card / 2, y, card, 42, color, focus ? 0.14 : 0.044, focus ? color : grid);
+        g +=
+          text(x, y + 16, v, index === 0 || arrived ? color : ink) +
+          text(x, y + 34, u, arrived ? color : ink);
+        const arrow = phase >= index + 2 ? color : grid;
+        g += line(x, y + 42, x, y + 50, arrow, 1.6) + head(x, y + 50, arrow);
+        summary.push(v, u);
+      });
+      const ready = phase >= 4;
+      g += rect(x - card / 2, 220, card, 77, color, phase === 4 ? 0.11 : 0.035, phase === 4 ? color : grid);
+      // The two bars share a centered scale from −0.11 to +0.11 on both sides.
+      [
+        [r.adaptive, "A", color],
+        [r.shrink, "D", j ? orange : ink],
+      ].forEach(([v, label, c], f) => {
+        const top = 235 + f * 36,
+          baseline = top + 10,
+          half = card / 2 - 8;
+        const value = number(label, v, ready);
+        g += text(x, top, value, ready ? c : ink);
+        g +=
+          line(x - half, baseline, x + half, baseline, grid, 4) +
+          line(x, baseline - 5, x, baseline + 5, ink, 1);
+        if (ready && v !== 0) {
+          const end = x + (half * v) / 0.11;
+          g += line(x, baseline, end, baseline, c, 4.5) + line(end, baseline - 3, end, baseline + 3, c, 1.8);
+        }
+        summary.push(value);
+      });
+      const total = number("Δθ", r.delta, phase === 5);
+      g += text(x, 314, total, phase === 5 ? color : ink);
+      summary.push(total);
+    });
+
+    // Both tracks use the same parameter scale, distinct from the bars above.
+    const a = left + 28,
+      b = right - 7,
+      p = (v) => a + ((b - a) * (v - 1.8)) / 0.4;
+    for (const tick of [1.8, 1.9, 2, 2.1, 2.2]) {
+      const x = p(tick);
+      g += line(x, 323, x, 368, tick === 2 ? ink : grid, tick === 2 ? 1.3 : 1, "3 3");
+      g += text(x, 383, show(tick));
+    }
+    const latest = [];
+    rows.forEach((history, j) => {
+      const y = j ? 356 : 334,
+        c = j ? teal : violet,
+        name = j ? "W" : "L₂";
+      const position = completed ? history[completed - 1].theta : 2;
+      g += text(left + 5, y + 4, name, c) + line(a, y, b, y, grid, 1.8);
+      let prev = 2;
+      for (let i = 0; i < completed; i++) {
+        const next = history[i].theta;
+        g += line(p(prev), y, p(next), y, c, 3) + dot(p(prev), y, c, 2.6);
+        prev = next;
+      }
+      g += dot(p(position), y, c, 4.6);
+      summary.push(number(name + " θ", position));
+      latest.push(show(position));
+    });
+    const sgd = completed ? trial.sgd : 2;
+    const tips = [
+      tr(
+        "两边都从 θ = 2 出发。数据梯度 g 相同，观察橙线在哪里汇入。",
+        "Both start at θ = 2 with the same data gradient g. Follow the orange path."
+      ),
+      tr(
+        "左侧 a = g + λθ。右侧 a = g，虚线绕过两项平均。",
+        "Left, a = g + λθ. Right, a = g. The dashed path bypasses both averages."
+      ),
+      tr("m 平均带符号的输入，v 平均输入的平方。", "m averages signed inputs. v averages their squares."),
+      tr(
+        "第一步修正后，m̂ 回到 a，r 回到它的绝对值。",
+        "At step one, bias correction recovers a for m̂ and its magnitude for r."
+      ),
+      tr(
+        "A 是自适应位移。右侧另算 D = −ηλθ。竖线为 0，向右增加。",
+        "A is the adaptive move. The right lane also applies D = −ηλθ. Right of the tick means positive."
+      ),
+      {
+        split: tr(
+          "左边减小，右边增大。数据梯度相同，进入平均的数却一正一负。",
+          "Left falls, right rises. The two inputs to the averages have opposite signs."
+        ),
+        flat: tr(
+          "g 为 0。左边仍把 0.1 送进平均，右边只按比例收缩。",
+          "With g = 0, the left still averages 0.1. The right only shrinks the parameter."
+        ),
+        cancel: tr(
+          "左边的输入恰好抵消。右边仍记住了负梯度。",
+          "The left input cancels exactly. The right still remembers a negative gradient."
+        ),
+        strong: tr(
+          "两边都向右。左侧输入仍为负，右侧额外扣掉 0.01。",
+          "Both move right. The left input stays negative and the right loses an extra 0.01."
+        ),
+        bare: tr("λ 为 0，输入与更新完全相同。", "With λ = 0 the two inputs and updates agree."),
+        tiny: tr(
+          "负梯度远小于 ε。右侧 A 的增量小于 D 的收缩量。",
+          "The negative gradient is tiny next to ε. On the right, the increase from A cannot offset D."
+        ),
+      }[mode],
+      tr(
+        "新一步，g 和 λ 都是 0。先看上一步留下的 m₁、v₁。",
+        "Now g and λ are zero. Look at the saved m₁ and v₁ before updating."
+      ),
+      tr(
+        "a 为 0，m 变成旧值的 90%，v 变成旧值的 99.9%。",
+        "With a = 0, m keeps 90% of its old value and v keeps 99.9%."
+      ),
+      tr(
+        "计数已到 2。修正时仍要算上第一次收到的输入。",
+        "The step count is two. Bias correction still accounts for the first input."
+      ),
+      tr(
+        "两边 D 都是 0。只有过去留下的方向能让参数移动。",
+        "Both D terms are zero. Only a remembered direction can move the parameter."
+      ),
+      mode === "split"
+        ? tr(
+            "相反的历史又把两点各推开约 0.067。普通 SGD 停在原处。",
+            "Opposite histories move each point about 0.067 farther out. Plain SGD stays put."
+          )
+        : tr(
+            "回看第 5 帧。哪个位置仍在变化？检查它的 m 是否为 0。",
+            "Compare frame 5. Which positions still move? Check whether m is zero."
+          ),
+    ];
+    return (
+      note(title) +
+      svg(w, 392, summary.join(". "), g) +
+      readings([
+        ["Adam + L₂", latest[0], violet],
+        ["AdamW", latest[1], teal],
+        ["SGD", show(sgd), ink],
+      ]) +
+      note(tips[k])
+    );
+  }
+
   function stability(n, a, w) {
     const X = (x) => 46 + ((w - 65) * x) / 12,
       Y = (b) => 52 - 19 * b;
@@ -1095,6 +1374,27 @@ function neuralLabs({ tr, fmt }) {
         0.68
       ),
       draw: optimize,
+    },
+    b23a: {
+      options: {
+        ...seq(
+          10,
+          tr("第一步", "First step"),
+          [
+            [tr("反向 −0.05", "Split −0.05"), "split"],
+            [tr("零梯度 0", "Zero 0"), "flat"],
+            [tr("相消 −0.1", "Cancel −0.1"), "cancel"],
+            [tr("更强 −0.2", "Stronger −0.2"), "strong"],
+            [tr("关掉衰减", "No decay"), "bare"],
+            [tr("极小 −10⁻¹⁰", "Tiny −10⁻¹⁰"), "tiny"],
+          ],
+          "k",
+          0,
+          2.25
+        ),
+        stops: [1, 3, 5, 8, 10],
+      },
+      draw: decay,
     },
     b24: {
       options: seq(

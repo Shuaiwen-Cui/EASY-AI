@@ -5,7 +5,7 @@ from functools import lru_cache
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.feedback = set()
         self.scripts = []
         self.languages = {}
+        self.bookmarks = []
         self.math = 0
         self.heading = 0
         self.sections = []
@@ -55,6 +56,15 @@ class Page(HTMLParser):
             self.article = True
         if tag == "a" and "md-select__link" in classes and a.get("hreflang"):
             self.languages[a["hreflang"]] = urlsplit(urljoin(BASE + self.name, a["href"])).path
+        if self.article and tag == "a" and "lab=" in a.get("href", ""):
+            target = urlsplit(urljoin(BASE + self.name, a["href"]))
+            query = parse_qs(target.query)
+            name = query.get("lab", [""])[0]
+            self.check(target.fragment == "figure-" + name, f"frame id mismatch for {a['href']}")
+            self.check("x" in query and all(len(v) == 1 for v in query.values()),
+                       f"missing or ambiguous frame for {a['href']}")
+            path = target.path.removeprefix("/zh/").lstrip("/").removesuffix("index.html")
+            self.bookmarks.append((path, name, query.get("x"), query.get("mode", ["0"])))
         if tag == "script" and a.get("src") and "javascripts/" in a["src"]:
             name = a["src"].split("/")[-1]
             self.scripts.append("practice/" + name if "/practice/" in a["src"] else name)
@@ -163,6 +173,7 @@ class Page(HTMLParser):
                 self.check(self.stops == other.stops, "different lesson shortcuts")
                 self.check(self.practice == other.practice, "different exercise")
                 self.check(self.demos == other.demos, "different diagrams")
+                self.check(self.bookmarks == other.bookmarks, "different frame bookmarks")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
                 self.check(self.scripts == other.scripts, "different scripts")
         else:

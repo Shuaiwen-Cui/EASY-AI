@@ -473,6 +473,275 @@ function systemsLabs({ tr, fmt }) {
     );
   }
 
+  // Replaying from S makes jumps between rules or bookmarked steps independent.
+  function junction(k, mode, w) {
+    const roads = [
+      ["S", "A", 3],
+      ["S", "B", 1],
+      ["B", "A", 1],
+      ["A", "G", 3],
+    ];
+    const h = { S: 3, A: mode === "fix" ? 3 : 0, B: mode === "over" ? 6 : 4, G: 0 };
+    const reopen = mode === "reopen" || mode === "over";
+    const g = { S: 0 },
+      paths = { S: "S" },
+      open = ["S"],
+      closed = new Set(),
+      pops = [];
+    const f = (v) => g[v] + h[v];
+    let current, blocked, previousGoal;
+    for (let i = 0; i < k; i++) {
+      previousGoal = g.G;
+      current = open.shift();
+      pops.push(current);
+      if (current === "G") break;
+      closed.add(current);
+      for (const [u, v, cost] of roads) {
+        if (u !== current) continue;
+        const offer = g[u] + cost;
+        if (offer >= (g[v] ?? Infinity)) continue;
+        if (closed.has(v) && !reopen) {
+          blocked = u + v;
+          continue;
+        }
+        closed.delete(v);
+        g[v] = offer;
+        // Keep a snapshot per offer. Reopening A does not yet improve G.
+        paths[v] = paths[u] + v;
+        if (!open.includes(v)) open.push(v);
+      }
+      open.sort((u, v) => f(u) - f(v) || h[u] - h[v]);
+    }
+    const finished = current === "G";
+    const path = finished ? paths.G.split("").join(" → ") : "";
+    const queue = open.map((v) => v + " · " + f(v));
+    const red = "var(--a-red)";
+    const shade = (v) => (v === current ? amber : open.includes(v) ? teal : closed.has(v) ? purple : ink);
+    const nodes = Object.keys(h);
+    const entries = nodes.map((v) => [
+      v,
+      g[v] ?? "—",
+      h[v],
+      paths[v] ? f(v) : "—",
+      paths[v]?.slice(-2, -1) || "—",
+    ]);
+    let sum,
+      change,
+      note,
+      accent = teal;
+    if (!current) {
+      sum = "f(S) = 0 + 3 = 3";
+      change = tr("先取 S", "Pop S first");
+      note = tr(
+        "从 S 出发，花费为 0。先把每条路线的票价加起来，哪条更便宜？",
+        "Start at S with cost 0. Add the edge costs along each route. Which is cheaper?"
+      );
+    } else if (current === "S") {
+      sum = `f(A) = ${f("A")}   ·   f(B) = ${f("B")}`;
+      change = tr(`下一个取 ${open[0]}`, `Next up · ${open[0]}`);
+      note =
+        open[0] === "A"
+          ? tr(
+              `去 A 花 3，比去 B 多花 2。加上剩余估计，A 的总分 3 却小于 B 的 ${f("B")}。`,
+              `A costs 3 to reach, two more than B. Add the estimates and A scores 3, below B’s ${f("B")}.`
+            )
+          : tr(
+              "把 A 的估计补到 3，A 的总分升到 6。B 以 5 先出队，路线的实际代价没有变。",
+              "Raising A’s estimate to 3 lifts its score to 6. B goes first at 5. Both routes still cost the same as before."
+            );
+    } else if (current === "B") {
+      sum = "B → A   ·   " + g.B + " + 1 = 2";
+      if (blocked) {
+        accent = red;
+        change = tr("拒绝更新 · g(A) 仍为 3", "Blocked · g(A) stays 3");
+        note = tr(
+          "经 B 只花 2 就能到 A，但 A 已关闭。虚线标出被拒绝的改进。试着在这一步切到允许重开。",
+          "B offers a cheaper way to A for 2. The dashed edge shows the rejected improvement. Try Reopen at this step."
+        );
+      } else if (pops.includes("A")) {
+        change = tr("重开 A · g(A) 从 3 到 2", "Reopen A · g(A)  3 → 2");
+        note = tr(
+          "A 改从 B 到达，带着总分 2 回到队首。G 还记着旧路线的 6。再取一次 A 才会更新 G。",
+          "A now comes via B and heads the queue at 2. G still holds the old cost 6. Pop A again to update G."
+        );
+      } else {
+        change = tr("更新队中 A · 3 → 2", "A in queue · 3 → 2");
+        note = tr(
+          "A 还在排队。到 A 的代价降到 2，总分变成 2 + 3 = 5。这里没有重开任何点。",
+          "A is still waiting. Its cost falls to 2 and its score becomes 2 + 3 = 5. No node needed reopening."
+        );
+      }
+    } else if (current === "A") {
+      sum = "A → G   ·   " + g.A + " + 3 = " + g.G;
+      change = `g(G)    ${previousGoal ?? "—"} → ${g.G}`;
+      note =
+        open[0] === "B"
+          ? tr(
+              "看见 G 了，先别停。B 的总分 5 小于 G 的 6。经 B 再到 A 会花多少？",
+              "G is visible. Keep going. B scores 5, below G’s 6. How much would it cost to reach A via B?"
+            )
+          : mode === "over"
+            ? tr(
+                "B 的总分是 1 + 6 = 7。G 以 6 排在前面，允许重开还有机会起作用吗？",
+                "B scores 1 + 6 = 7. G leads at 6. Will the chance to reopen A ever come?"
+              )
+            : tr(
+                "到 A 花 2，沿最后一条边再花 3。G 以总分 5 排在队首，下一步才取出它。",
+                "Pay 2 to reach A and 3 for the last edge. G leads at 5. It will be popped on the next step."
+              );
+    } else {
+      sum = path + "     · " + g.G;
+      accent = g.G === 5 ? teal : red;
+      change = tr(`取出 G · 共 ${pops.length} 次出队`, `Stop · G on pop ${pops.length}`);
+      note =
+        mode === "over"
+          ? tr(
+              "B 还在队里，搜索已经结束。高估把 B 挤到了 G 后面，重开规则没有机会生效。",
+              "B is still waiting when the search stops. An overestimate put B behind G. Reopening never had a chance."
+            )
+          : blocked
+            ? tr(
+                "取出 G，返回 6。经 B 只需 5，省下的 1 在拒绝更新 A 时丢掉了。",
+                "G returns 6. The route via B costs 5. Refusing to update A lost the saving of 1."
+              )
+            : reopen
+              ? tr(
+                  "得到代价 5。A 出队两次，实际路线只经过它一次。对照上面的两行记录。",
+                  "Cost 5. A was popped twice but appears just once on the route. Compare the pop history with the route."
+                )
+              : tr(
+                  "得到代价 5。B 比 A 更早出队，A 第一次出队时就已拿到最便宜的路线。",
+                  "Cost 5. B came before A, so A already had its cheapest route on its first pop."
+                );
+    }
+    // Early finishes use the remaining frames for an audit, never extra pops.
+    const audit = finished && k > pops.length;
+    if (audit && k === 4) {
+      sum = "h(B) = 6   ·   1 + 3 = 4";
+      change = tr("高估了 2", "Too high by 2");
+      note = tr(
+        "搜索已停止。沿 B 到 G 的两条边只需 4，估计却是 6。B 的总分也多了 2。",
+        "Search has stopped. The two edges from B to G cost only 4. Estimating 6 inflated B’s score by 2."
+      );
+    } else if (audit) {
+      sum = "S → B → A → G     · 5";
+      change = tr(`最优 5 · 返回 ${g.G}`, `Best 5 · Returned ${g.G}`);
+      note =
+        g.G === 5
+          ? tr(
+              "搜索已停止。沿青线相加，1 + 1 + 3 = 5。试试允许重开，比较两种方案取出 A 的次数。",
+              "Search has stopped. Teal route costs 1 + 1 + 3 = 5. Switch to Reopen and count how often A was popped."
+            )
+          : tr(
+              "搜索已停止。青线标出被错过的最优路线，1 + 1 + 3 = 5。表里保留实际返回的 6。",
+              "Search has stopped. Teal traces the missed route for 1 + 1 + 3 = 5. The table keeps the returned 6."
+            );
+    }
+
+    // Two panels stack on a phone. Edge labels sit outside the shaft, even at 235 px.
+    const stack = w < 500,
+      zone = stack ? w : Math.round(w / 2),
+      left = stack ? 0 : zone + 4;
+    const top = stack ? 210 : 0,
+      right = w - left;
+    const cx = zone / 2,
+      dx = Math.min(192, cx - 24);
+    const pos = { S: [cx - dx, 77], A: [cx, 24], B: [cx, 130], G: [cx + dx, 77] };
+    let marks = "";
+    for (const [u, v, cost] of roads) {
+      const [x, y] = pos[u],
+        [X, Y] = pos[v];
+      const len = Math.hypot(X - x, Y - y),
+        a = (X - x) / len,
+        b = (Y - y) / len;
+      const ex = X - 19 * a,
+        ey = Y - 19 * b;
+      const denied = !finished && blocked === u + v;
+      const active = audit
+        ? (k === 4 ? "BAG" : "SBAG").includes(u + v)
+        : finished
+          ? paths.G.includes(u + v)
+          : u === current;
+      const color = denied ? red : active ? teal : ink;
+      const offset = v === "B" || u === "B" ? 14 : -14;
+      marks +=
+        `<g opacity="${active ? 1 : 0.5}">` +
+        line(x + 18 * a, y + 18 * b, ex, ey, color, denied, active ? 3 : 1.5) +
+        `<path d="M${ex} ${ey}L${ex - 8 * a + 4 * b} ${ey - 8 * b - 4 * a}L${ex - 8 * a - 4 * b} ${ey - 8 * b + 4 * a}Z" fill="${color}"/></g>` +
+        text(
+          (x + X) / 2 - offset * b,
+          (y + Y) / 2 + offset * a + 4,
+          cost,
+          active ? color : ink,
+          "middle",
+          true
+        );
+    }
+    for (const v of nodes) {
+      const [x, y] = pos[v],
+        color = shade(v);
+      marks +=
+        dot(x, y, 15, "var(--md-code-bg-color)") +
+        `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${color}" stroke-width="${v === current ? 3 : 1.5}"/>` +
+        text(x, y + 4, v, ink, "middle", true);
+    }
+    const lane = (y, title, items, n, color) => {
+      const unit = Math.min((zone - 83) / n, 265 / n);
+      const offset = (zone - 83 - unit * n) / 2;
+      marks += text(6 + offset, y, title, ink, "start", true);
+      for (let i = 0; i < n; i++) {
+        const active = i < items.length,
+          fill = n === 5 && i === items.length - 1 ? amber : color;
+        const x = 76 + offset + i * unit;
+        marks += rect(x + 1, y - 15, unit - 3, 21, active ? fill : grid, active ? 0.16 : 0.45, 5);
+        if (active) marks += text(x + unit / 2, y, items[i], ink, "middle", true);
+      }
+    };
+    lane(169, tr("已取出", "Popped"), pops, 5, purple);
+    lane(196, tr("队列 · f", "Queue · f"), queue, 2, teal);
+    if (!stack) marks += line(left - 2, 6, left - 2, 199);
+    const cols = [0.1, 0.29, 0.47, 0.65, 0.88].map((p) => left + right * p);
+    const header = [tr("点", "Node"), "g", "h", "f", tr("来自", "Via")];
+    header.forEach((name, i) => (marks += text(cols[i], top + 19, name, ink, "middle", true)));
+    entries.forEach((row, j) => {
+      const y = top + 43 + 26 * j,
+        v = row[0],
+        c = shade(v);
+      marks +=
+        rect(left + 5, y - 16, right - 10, 23, c, paths[v] ? 0.09 : 0.03, 5) +
+        rect(left + 5, y - 16, 3, 23, c, paths[v] ? 1 : 0.3);
+      row.forEach(
+        (s, i) =>
+          (marks += text(
+            cols[i],
+            y,
+            s,
+            i === 3 && open.includes(v) ? teal : ink,
+            "middle",
+            i === 0 || i === 3
+          ))
+      );
+    });
+    marks +=
+      rect(left + 5, top + 140, right - 10, 62, accent, 0.09, 7) +
+      text(left + right / 2, top + 165, sum, ink, "middle", true) +
+      text(left + right / 2, top + 189, change, accent, "middle", true);
+    const spoken = [
+      tr("各段票价", "Edge costs") + " S→A 3, S→B 1, B→A 1, A→G 3",
+      tr("已取出", "Popped") + " " + (pops.join(" ") || "—"),
+      tr("队列与总分", "Queue and scores") + " " + (queue.join(", ") || "—"),
+      header.join(", "),
+      ...entries.map((row) => row.join(", ")),
+      sum,
+      change,
+    ].join(". ");
+    return plot(w, top + 209, spoken, `<g style="font-size:13px">` + marks + "</g>", note, [
+      [tr("最优代价", "Optimal"), 5],
+      [tr("G 的记录", "G so far"), g.G ?? "—"],
+      [tr("重复取出", "Repops"), pops.length - new Set(pops).size],
+    ]);
+  }
+
   function returns(gamma, n, w) {
     const stride = (w - 64) / n,
       X = (j) => 32 + j * stride;
@@ -903,6 +1172,20 @@ function systemsLabs({ tr, fmt }) {
         ],
       },
       draw: explore,
+    },
+    b31a: {
+      options: {
+        ...steps(0, 5, 3.3),
+        label: index,
+        choice: tr("方案", "Rule"),
+        choices: [
+          [tr("永久关闭", "Keep closed"), "closed"],
+          [tr("允许重开", "Reopen"), "reopen"],
+          [tr("修正 h(A)", "Fix h(A)"), "fix"],
+          [tr("高估 h(B)", "Overestimate B"), "over"],
+        ],
+      },
+      draw: junction,
     },
     b32: {
       options: {

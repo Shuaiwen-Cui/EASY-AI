@@ -99,6 +99,16 @@
       check(diagram.id === "figure-"+name && !!document.querySelector('.lesson-path a[href="#'+diagram.id+'"]'),
             name+" missing figure shortcut");
       check(diagram.querySelector(".frame-link")?.getAttribute("aria-label"), name+" missing share label");
+      const range=diagram.querySelector('input[type=range]');
+      const select=diagram.querySelector(".adjust select:not(.playback-rate)");
+      for (const anchor of all('article a[href*="lab="]')) {
+        const url=new URL(anchor.href);
+        if (url.pathname!==location.pathname || url.hash!=="#"+diagram.id) continue;
+        const data=EasyAI.frames.read(url.search,name,{
+          min:+range.min,max:+range.max,step:+range.step,choices:select?.options
+        });
+        check(!!data,"invalid input or mode for "+anchor.href);
+      }
     }
     for (const slider of diagram.querySelectorAll('input[type=range]')) {
       for (const v of [slider.min, slider.max]) {
