@@ -1,0 +1,724 @@
+[
+  {
+    "id": "perceptron",
+    "zh": "感知机",
+    "en": "Perceptron",
+    "aliases": [
+      "单层感知机",
+      "线性阈值单元",
+      "linear threshold unit"
+    ],
+    "definition": [
+      "把输入分别乘上权重，加总后加上偏置，再按分数是否超过阈值分成两类。",
+      "A perceptron multiplies inputs by weights, adds the products and a bias, then compares the score with a threshold to choose between two classes."
+    ],
+    "example": [
+      "每只开关打开得 1 分，偏置为 −0.5。只开一只得 0.5，超过零，灯就亮了。",
+      "Each active switch earns one point. With a bias of −0.5, one active switch scores 0.5, enough to exceed zero and light the lamp."
+    ],
+    "pitfall": [
+      "这条规则在两只都开时也会亮灯。要让恰好一只开时才亮灯，单条直线分不开这四种情况。",
+      "Both switches together also light this lamp. A single straight line cannot separate the four cases if exactly one switch must be on."
+    ],
+    "link": "BASICS/19.md#figure-b19"
+  },
+  {
+    "id": "hidden-layer",
+    "zh": "隐藏层",
+    "en": "Hidden layer",
+    "aliases": [
+      "隐层"
+    ],
+    "definition": [
+      "网络在输入和最终输出之间的一层，把上一层的结果变成下一层能用的新特征。",
+      "A layer between the input and final output transforms the preceding values into features the next layer can use."
+    ],
+    "example": [
+      "两个单元分别数开着的开关和超出一只的部分。两只都开得到 2 和 1，后层算 2−2×1 = 0。",
+      "Two units count active switches and the excess above one. With both on, they give 2 and 1, so the next layer computes 2−2×1 = 0."
+    ],
+    "pitfall": [
+      "如果各层只做加权求和再加偏置，叠再多层也能合并成一次这样的运算。",
+      "Any stack of layers that only take weighted sums and add biases can collapse into a single such operation."
+    ],
+    "link": "BASICS/19.md#figure-b19"
+  },
+  {
+    "id": "activation",
+    "zh": "激活函数",
+    "en": "Activation function",
+    "aliases": [
+      "非线性激活",
+      "activation"
+    ],
+    "definition": [
+      "把神经元算出的分数变成输出的函数。加入非线性后，输入不同，局部斜率可以不同。",
+      "An activation function turns a neuron's score into its output. A nonlinear one can have different slopes at different inputs."
+    ],
+    "example": [
+      "输入都是 0 时，Tanh 和 SiLU 都输出 0，但斜率分别为 1 和 0.5。",
+      "At input zero, Tanh and SiLU both return zero, yet their slopes are 1 and 0.5 respectively."
+    ],
+    "pitfall": [
+      "输出是图上一点的高度，传回的梯度还取决于那里的斜率。高度相同不代表斜率相同。",
+      "The output is the height of a point on the curve. Backpropagation also depends on the slope, which can differ at equal heights."
+    ],
+    "link": "DEEP_LEARNING/index.md#figure-activation"
+  },
+  {
+    "id": "relu",
+    "zh": "修正线性单元",
+    "en": "Rectified linear unit",
+    "aliases": [
+      "ReLU",
+      "整流线性单元",
+      "线性整流函数"
+    ],
+    "definition": [
+      "把负数截成零，非负数原样通过。负半轴上曲线水平，正半轴上斜率为 1。",
+      "ReLU sends negative inputs to zero and leaves nonnegative inputs unchanged. Its slope is zero on the negative side and one on the positive side."
+    ],
+    "example": [
+      "输入 −2 时得到 0，输入 0.05 时得到 0.05。若再平方，后者才会变成 0.0025。",
+      "ReLU returns 0 for −2 and 0.05 for 0.05. Squaring that second output gives 0.0025."
+    ],
+    "pitfall": [
+      "零点左斜率为 0，右斜率为 1。程序在此传回 0 是一种约定，数学上没有唯一导数。",
+      "At zero the left slope is 0 and the right slope is 1. Passing back 0 there is a convention because no unique derivative exists."
+    ],
+    "link": "TOPICS/activations.md#figure-gallery-flow"
+  },
+  {
+    "id": "sigmoid",
+    "zh": "Sigmoid 函数",
+    "en": "Sigmoid function",
+    "aliases": [
+      "Sigmoid",
+      "逻辑斯谛函数",
+      "logistic function"
+    ],
+    "definition": [
+      "这里指把一个实数平滑地压到 0 和 1 之间的 S 形函数，常用来控制保留比例。",
+      "Here sigmoid means the S-shaped logistic function. It maps a real score to a fraction between zero and one, useful for controlling retention."
+    ],
+    "example": [
+      "输入为 0 时输出 0.5，斜率为 0.25。输入增至 0.01 时，输出约为 0.5025。",
+      "At zero the output is 0.5 and the slope is 0.25. Increasing the input to 0.01 gives about 0.5025."
+    ],
+    "pitfall": [
+      "分别给三个零分套用它，会得到三个 0.5，合计 1.5。若三类必选其一，概率总和应为 1。",
+      "Applying sigmoid to three separate zero scores gives three values of 0.5, totaling 1.5. If exactly one class must apply, probabilities should sum to one."
+    ],
+    "link": "DEEP_LEARNING/index.md#figure-activation"
+  },
+  {
+    "id": "silu",
+    "zh": "Sigmoid 线性单元",
+    "en": "Sigmoid linear unit",
+    "aliases": [
+      "SiLU",
+      "Swish β=1"
+    ],
+    "definition": [
+      "先用输入本身算出一个 Sigmoid 系数，再把输入乘上这个系数，平滑地调节通过量。",
+      "SiLU computes a sigmoid factor from the input itself, then multiplies the input by that factor to control how much passes through."
+    ],
+    "example": [
+      "输入为 −2 时，系数约为 0.119，输出约为 −2×0.119 = −0.238。",
+      "At input −2 the factor is about 0.119, so the output is approximately −2×0.119 = −0.238."
+    ],
+    "pitfall": [
+      "系数为正，斜率仍可能为负。输入从 −2 略微增加时，输出反而会变得更负。",
+      "A positive factor can still produce a negative slope. Increasing the input slightly from −2 makes the output more negative."
+    ],
+    "link": "TOPICS/activations.md#figure-gallery-flow"
+  },
+  {
+    "id": "softmax",
+    "zh": "归一化指数函数",
+    "en": "Softmax function",
+    "aliases": [
+      "Softmax",
+      "软最大值函数"
+    ],
+    "definition": [
+      "把一组分数分别取指数，再各自除以指数之和，得到一组总和为 1 的概率。",
+      "Softmax exponentiates each score and divides by the sum of those exponentials, producing probabilities that add to one."
+    ],
+    "example": [
+      "猫、狗、兔得分为 2、1、0。先减去最高分再取指数，猫分到的概率为 1÷1.503≈0.665。",
+      "Cat, dog and rabbit score 2, 1 and 0. Subtracting the maximum before exponentiation gives the cat a probability of about 1÷1.503≈0.665."
+    ],
+    "pitfall": [
+      "全部分数同时加 1000，概率不变。先减掉最大值，还能避免直接算巨大指数时溢出。",
+      "Adding 1,000 to every score leaves probabilities unchanged. Subtracting the maximum first also prevents overflow from very large exponentials."
+    ],
+    "link": "BASICS/09.md#figure-b09"
+  },
+  {
+    "id": "forward-pass",
+    "zh": "前向传播",
+    "en": "Forward pass",
+    "aliases": [
+      "前向计算",
+      "forward propagation"
+    ],
+    "definition": [
+      "按计算需要的先后顺序，从输入一路算到预测。有目标值时，还可以接着算出损失。",
+      "A forward pass follows the dependencies from input to prediction. With a target, it can continue to compute a loss."
+    ],
+    "example": [
+      "输入 2 乘权重 0.75，再加偏置 −1 得到 0.5，经过 ReLU 仍为 0.5。",
+      "Multiplying input 2 by weight 0.75 and adding bias −1 gives 0.5. ReLU passes that 0.5 through unchanged."
+    ],
+    "pitfall": [
+      "再算一次预测不会自动把权重从 0.75 改大。训练时还要算梯度，并执行更新。",
+      "Computing another prediction leaves the weight at 0.75. Gradient-based training also requires calculating derivatives and applying an update."
+    ],
+    "link": "DEEP_LEARNING/backprop.md#figure-chain"
+  },
+  {
+    "id": "backprop",
+    "zh": "反向传播",
+    "en": "Backpropagation",
+    "aliases": [
+      "反传",
+      "BP",
+      "backprop"
+    ],
+    "definition": [
+      "从损失往回算，每经过一步就乘局部斜率，同一参数收到的各路贡献相加。",
+      "Starting at the loss, backpropagation multiplies by local slopes on the way back and adds contributions reaching the same parameter."
+    ],
+    "example": [
+      "损失对预测的斜率为 −0.5，ReLU 斜率为 1，输入为 2，权重梯度为 −0.5×1×2 = −1。",
+      "With loss slope −0.5, ReLU slope 1 and input 2, the weight gradient is −0.5×1×2 = −1."
+    ],
+    "pitfall": [
+      "损失很大也可能传不回梯度。若唯一通路上的 ReLU 输入为负，这一步的斜率就是 0。",
+      "Even a large loss can send back zero gradient if the only path crosses a ReLU with a negative input."
+    ],
+    "link": "DEEP_LEARNING/backprop.md#figure-chain"
+  },
+  {
+    "id": "autodiff",
+    "zh": "自动微分",
+    "en": "Automatic differentiation",
+    "aliases": [
+      "AD",
+      "AutoDiff",
+      "自动求导"
+    ],
+    "definition": [
+      "给加法、乘法等基本运算配上求导规则，沿程序实际执行的计算步骤组合出导数。",
+      "Automatic differentiation combines derivative rules for basic operations such as addition and multiplication along the computation the program actually performs."
+    ],
+    "example": [
+      "得分为 x×y×(x+y)。固定 y = 3，在 x = 2 时，两条路对 x 的斜率合计 15 + 6 = 21。",
+      "For the score x×y×(x+y), hold y at 3. At x = 2, the two slope contributions for x add to 15 + 6 = 21."
+    ],
+    "pitfall": [
+      "它可以正向传变化率，也可以反向传梯度。两种模式都无需选一个很小的差分步长。",
+      "It can propagate rates forward or gradients backward. Neither mode needs a small step size for finite differences."
+    ],
+    "link": "BASICS/autodiff.md#figure-autodiff-fork"
+  },
+  {
+    "id": "gradient-accumulation",
+    "zh": "梯度累积",
+    "en": "Gradient accumulation",
+    "aliases": [
+      "梯度累加",
+      "累积梯度"
+    ],
+    "definition": [
+      "先固定参数，分几小批算梯度并加起来，按目标损失需要缩放，再统一更新一次。",
+      "Keep parameters fixed while summing gradients from smaller batches. Scale for the intended loss and perform one update."
+    ],
+    "example": [
+      "两批各含一个样本，权重都取 0 时梯度为 −2 和 0。取均值 −1，学习率 0.5，权重变成 0.5。",
+      "Two single-example batches give gradients −2 and 0 at weight 0. Their mean is −1, so a learning rate of 0.5 moves the weight to 0.5."
+    ],
+    "pitfall": [
+      "第一批后若已改变权重，再加缓存里的旧梯度，就混合了两套参数下的结果。",
+      "Changing the weights after the first batch and keeping its gradient mixes results from two different parameter settings."
+    ],
+    "link": "BASICS/22.md#section-4"
+  },
+  {
+    "id": "optimizer",
+    "zh": "优化器",
+    "en": "Optimizer",
+    "aliases": [
+      "优化算法"
+    ],
+    "definition": [
+      "训练时决定怎样改参数的算法。课中的几种都用当前梯度和学习率计算更新，有些还利用过去的梯度。",
+      "An optimizer decides how to adjust parameters during training. The methods here use gradients and a learning rate, sometimes including earlier gradients."
+    ],
+    "example": [
+      "从 (2, 1) 出发，按普通梯度下降减去梯度 (2, 16) 的 0.1 倍，走到 (1.8, −0.6)。",
+      "Starting at (2, 1), a plain gradient descent step subtracts 0.1 times the gradient (2, 16) to reach (1.8, −0.6)."
+    ],
+    "pitfall": [
+      "即使给不同优化器同一个学习率，它们用梯度的方式也不同，不能据此认定步长相等。",
+      "The same learning rate can yield different step lengths because optimizers use the gradient in different ways."
+    ],
+    "link": "BASICS/23.md#figure-b23"
+  },
+  {
+    "id": "momentum",
+    "zh": "动量",
+    "en": "Momentum",
+    "aliases": [
+      "动量法",
+      "动量优化"
+    ],
+    "definition": [
+      "把上一步累积的梯度保留一部分，再加上这一步的梯度。连续同向的信号会逐步加强。",
+      "Momentum keeps part of the accumulated gradient and adds the current gradient. Successive gradients pointing the same way reinforce one another."
+    ],
+    "example": [
+      "上一步积累了 16，这次保留四分之三，再加新梯度 −9.6，得到 0.75×16−9.6 = 2.4。",
+      "Retaining three quarters of the previous 16 and adding the new gradient −9.6 gives 0.75×16−9.6 = 2.4."
+    ],
+    "pitfall": [
+      "动量会跨多次更新保留历史。新梯度已经转负，累积值却仍为正，参数就会继续减小。",
+      "Momentum carries history across updates. Even when the new gradient is negative, a positive accumulated value can keep the parameter moving down."
+    ],
+    "link": "BASICS/23.md#figure-b23"
+  },
+  {
+    "id": "adamw",
+    "zh": "带解耦权重衰减的 Adam",
+    "en": "Adam with decoupled weight decay",
+    "aliases": [
+      "AdamW"
+    ],
+    "definition": [
+      "逐个参数跟踪梯度和梯度平方的移动平均，用它们调节更新幅度，另按比例缩小权重。",
+      "AdamW tracks moving averages of gradients and squared gradients for each parameter, scales updates accordingly and separately shrinks the weights."
+    ],
+    "example": [
+      "初值 1，首步梯度 16，学习率 0.1，衰减系数 0.05。减去约 0.1 和 0.005 后剩约 0.895。",
+      "Starting at 1 with gradient 16, learning rate 0.1 and decay 0.05, the first step subtracts about 0.1 plus 0.005, leaving approximately 0.895."
+    ],
+    "pitfall": [
+      "先把衰减项加进梯度再算移动平均，会改变后续的缩放，通常与单独缩小权重不同。",
+      "Adding decay to the gradient before averaging changes future scaling and generally gives a different result from separate weight shrinkage."
+    ],
+    "link": "BASICS/23.md#figure-b23"
+  },
+  {
+    "id": "vanishing-gradient",
+    "zh": "梯度消失",
+    "en": "Vanishing gradient",
+    "aliases": [
+      "梯度消散",
+      "vanishing gradients"
+    ],
+    "definition": [
+      "梯度沿很多层或时间步传回时不断变小，导致靠前的参数几乎收不到这条路径的学习信号。",
+      "A gradient can shrink across many layers or time steps until earlier parameters receive almost no learning signal through that path."
+    ],
+    "example": [
+      "从 1 开始，沿唯一通路回传，连续三层的斜率都为 0.2，传到开头只剩 0.008。",
+      "Starting at 1 and multiplying by a slope of 0.2 through three layers on a single path leaves 0.008."
+    ],
+    "pitfall": [
+      "不能只看输出是否接近零。Tanh 在零点输出为 0，斜率却是 1，传回的梯度并未缩小。",
+      "A zero output does not imply a vanishing gradient. Tanh returns zero at zero but has slope one, leaving the incoming gradient unchanged."
+    ],
+    "link": "BASICS/24.md#figure-b24"
+  },
+  {
+    "id": "batchnorm",
+    "zh": "批归一化",
+    "en": "Batch normalization",
+    "aliases": [
+      "BatchNorm",
+      "BN",
+      "批标准化"
+    ],
+    "definition": [
+      "训练时，按特征或通道减去这批数据的均值，再除以方差加小量后的平方根。之后可学习缩放和平移。",
+      "During training, BatchNorm subtracts the batch mean for each feature or channel, then divides by √(variance + tiny constant). Learned scaling and shifting can follow."
+    ],
+    "example": [
+      "一列只有 1 和 3，均值为 2，方差为 1。忽略额外缩放和平移，较小的值变成约 −1。",
+      "A column containing 1 and 3 has mean 2 and variance 1. Without learned scaling or shifting, the smaller value becomes about −1."
+    ],
+    "pitfall": [
+      "训练时同批其他样本能改变当前结果。推理时通常改用训练期间积累的统计量。",
+      "Other samples in the batch can change the training result. Evaluation typically uses statistics accumulated during training."
+    ],
+    "link": "BASICS/24.md#figure-b24a"
+  },
+  {
+    "id": "layernorm",
+    "zh": "层归一化",
+    "en": "Layer normalization",
+    "aliases": [
+      "LayerNorm",
+      "LN",
+      "层标准化"
+    ],
+    "definition": [
+      "在一个样本内选一组特征，每项减去组内均值，再除以同一个数。这个数是方差加小量后开平方的结果。",
+      "LayerNorm takes a group of features within one sample, subtracts their mean from each value and divides by √(group variance + tiny constant)."
+    ],
+    "example": [
+      "一行是 1、2、3，均值为 2，方差为 2÷3。不做额外缩放或平移时，首项约为 −1.225。",
+      "For the row 1, 2, 3, the mean is 2 and variance is 2÷3. Without extra scaling or shifting, the first value becomes about −1.225."
+    ],
+    "pitfall": [
+      "改另一个样本不会改变这行。把本行的 3 改成 30，均值升到 11，首项也会跟着变。",
+      "Changing another sample leaves this row untouched. Replacing its own 3 with 30 raises the mean to 11 and changes the first result."
+    ],
+    "link": "BASICS/24.md#figure-b24a"
+  },
+  {
+    "id": "dropout",
+    "zh": "随机失活",
+    "en": "Dropout",
+    "aliases": [
+      "随机丢弃",
+      "暂退法"
+    ],
+    "definition": [
+      "训练时随机把部分激活置零。常见做法是将保留值除以保留概率，使每个值的期望不变。",
+      "Dropout randomly sets activations to zero during training. A common version divides surviving values by their keep probability to preserve the expected value."
+    ],
+    "example": [
+      "输入为 4，保留概率为一半。训练时等概率得到 0 或 8，平均为 4，推理时直接得到 4。",
+      "For input 4 and a 50% keep probability, training gives 0 or 8 with equal probability. The mean and evaluation output are both 4."
+    ],
+    "pitfall": [
+      "只关闭梯度记录不会关闭随机失活。在 PyTorch 中做常规验证，还要把模型切换到推理模式。",
+      "Disabling gradient recording leaves dropout active in training mode. For standard validation in PyTorch, also switch the model to evaluation mode."
+    ],
+    "link": "BASICS/24.md#section-5"
+  },
+  {
+    "id": "convolution",
+    "zh": "卷积",
+    "en": "Convolution",
+    "aliases": [
+      "卷积运算",
+      "卷积层"
+    ],
+    "definition": [
+      "在图像上移动一个小窗口，每到一处都用同一组权重给窗口内的像素加权求和。",
+      "A small window moves across the image, using the same weights to compute a sum of weighted pixels at every location."
+    ],
+    "example": [
+      "三行像素都是 0、0、1。每行算右边减左边，三行合计 3。若像素全为 1，结果为 0。",
+      "For three rows of 0, 0, 1, subtracting left from right and summing gives 3. With all pixels equal to 1, it gives 0."
+    ],
+    "pitfall": [
+      "图中的核滑动前没有翻转。严格说这是互相关，也是深度学习卷积层常用的约定。",
+      "The filter slides without flipping. This operation is technically cross-correlation, the convention commonly used in neural network convolution layers."
+    ],
+    "link": "BASICS/25.md#figure-b25"
+  },
+  {
+    "id": "kernel",
+    "zh": "卷积核",
+    "en": "Convolution kernel",
+    "aliases": [
+      "滤波器",
+      "卷积滤波器",
+      "filter"
+    ],
+    "definition": [
+      "卷积窗口内的一组共享权重，决定一处局部图案会得到多大响应。这些权重可以从样本中学习。",
+      "A convolution kernel is a shared set of weights that determines the response to a local pattern. Training can learn those weights from examples."
+    ],
+    "example": [
+      "同一个权重在三处收到的梯度是 −0.5、−0.25 和 0.75。总和为 0，只按本次梯度更新时它不变。",
+      "One shared weight receives contributions of −0.5, −0.25 and 0.75. They sum to zero, leaving the weight unchanged in a plain gradient step."
+    ],
+    "pitfall": [
+      "滑过更多位置不会增加核的权重数。单输入、单输出通道的 3×3 核只有 9 个权重。",
+      "Sliding over more locations adds no kernel weights. A 3×3 kernel with one input and one output channel has nine weights."
+    ],
+    "link": "BASICS/25.md#figure-b25a"
+  },
+  {
+    "id": "stride",
+    "zh": "步幅",
+    "en": "Stride",
+    "aliases": [
+      "卷积步幅",
+      "池化步幅",
+      "滑动步幅"
+    ],
+    "definition": [
+      "卷积或池化的窗口每移动一次，起点在某个方向上前进的格数。横向和纵向可以分开设定。",
+      "Stride is the number of cells a convolution or pooling window advances on each move. Horizontal and vertical strides can differ."
+    ],
+    "example": [
+      "一行有 7 格，窗口宽 3，步幅为 2，不补边。从 0 开始编号，合法起点只有 0、2、4。",
+      "A window of width three takes steps of two over seven cells without padding. Its only valid starting indices are 0, 2 and 4."
+    ],
+    "pitfall": [
+      "步幅为 2 也可能有重叠。宽 3 的前两个窗口都读到了编号为 2 的那一格。",
+      "Stride two still allows overlap. The first two windows of width three both contain the cell at index 2."
+    ],
+    "link": "BASICS/25.md#figure-b25"
+  },
+  {
+    "id": "cnn",
+    "zh": "卷积神经网络",
+    "en": "Convolutional neural network",
+    "aliases": [
+      "CNN",
+      "卷积网络",
+      "ConvNet"
+    ],
+    "definition": [
+      "在不同位置用同一批卷积核提取局部特征，再逐层组合，让更深的单元看到更大范围的图案。",
+      "A convolutional network reuses filters across locations and combines local features across layers so deeper units can capture larger patterns."
+    ],
+    "example": [
+      "两层都用普通 3×3 核和步幅 1，第二层内部一个输出最多能看到原图的 5×5 区域。",
+      "With two ordinary 3×3 layers at stride one, an interior output of the second layer can depend on a 5×5 input region."
+    ],
+    "pitfall": [
+      "窗口彼此重叠，不能直接把两个核宽相乘。第一层步幅改为 2，覆盖范围才扩大到 7×7。",
+      "Overlapping windows prevent simply multiplying kernel widths. Changing the first stride to two expands the region to 7×7."
+    ],
+    "link": "BASICS/25.md#section-9"
+  },
+  {
+    "id": "pooling",
+    "zh": "池化",
+    "en": "Pooling",
+    "aliases": [
+      "最大池化",
+      "平均池化",
+      "max pooling",
+      "average pooling"
+    ],
+    "definition": [
+      "把一个局部窗口里的多个数汇成一个数，例如取最大值或平均值，常用来缩小特征图。",
+      "Pooling summarizes a window with one number such as its maximum or average, often reducing the size of the feature map."
+    ],
+    "example": [
+      "同一窗口里有 9、1、1、1。最大池化得到 9，平均池化得到 12÷4 = 3。",
+      "For a window containing 9, 1, 1 and 1, max pooling gives 9 while average pooling gives 12÷4 = 3."
+    ],
+    "pitfall": [
+      "峰值在窗口内挪一格，最大值可能不变。若跨过窗口边界，输出里最亮的位置就可能改变。",
+      "Moving a peak within its window can leave the maximum unchanged. Crossing a window boundary can move the brightest output."
+    ],
+    "link": "BASICS/26.md#figure-b26"
+  },
+  {
+    "id": "residual",
+    "zh": "残差连接",
+    "en": "Residual connection",
+    "aliases": [
+      "加法捷径",
+      "残差捷径",
+      "residual shortcut",
+      "additive skip connection"
+    ],
+    "definition": [
+      "让输入沿一条捷径传到后面，与另一条分支学到的修正量逐项相加，得到这一层的输出。",
+      "A shortcut carries the input forward. The layer adds it element by element to a correction learned by another branch."
+    ],
+    "example": [
+      "峰值为 9，邻居均值为 1。分支给出修正量 0.25×(9−1) = 2，加回峰值得到 11。",
+      "A peak of 9 has neighbors averaging 1. The branch contributes 0.25×(9−1) = 2, raising the peak to 11."
+    ],
+    "pitfall": [
+      "捷径不能保证梯度畅通。若分支始终输出输入的相反数，两路相加恒为 0，导数也为 0。",
+      "A shortcut cannot guarantee gradient flow. If the branch always negates the input, the sum and its derivative both vanish."
+    ],
+    "link": "BASICS/26.md#figure-b26a"
+  },
+  {
+    "id": "rnn",
+    "zh": "循环神经网络",
+    "en": "Recurrent neural network",
+    "aliases": [
+      "RNN",
+      "循环网络"
+    ],
+    "definition": [
+      "按顺序读入数据，每一步都把新输入和上一步留下的状态合起来，用同一套参数更新状态。",
+      "A recurrent network reads a sequence step by step, using the same parameters to combine each new input with the previous state."
+    ],
+    "example": [
+      "初始状态为 1，没有新输入时，先乘 0.7 再过 Tanh，第一步的状态约为 0.604。",
+      "Starting from 1 with no new input, multiplying by 0.7 and applying Tanh gives a first state of about 0.604."
+    ],
+    "pitfall": [
+      "状态值约为 0.604，它对初值的导数却约为 0.444。初值增加 0.01，按斜率估算只多 0.00444。",
+      "The state is about 0.604, but its slope with respect to the initial value is about 0.444. A 0.01 increase predicts a change of 0.00444."
+    ],
+    "link": "BASICS/27.md#figure-b27"
+  },
+  {
+    "id": "gate",
+    "zh": "门控",
+    "en": "Gating",
+    "aliases": [
+      "门控机制",
+      "gate"
+    ],
+    "definition": [
+      "让一条计算分支产生系数，再乘到另一条分支的数值上，控制哪些信息通过以及通过多少。",
+      "One branch computes a factor that multiplies values from another branch, controlling which signals pass through and how strongly."
+    ],
+    "example": [
+      "SiLU 输入 −2 时系数约为 −0.238。另一路从 1 改成 −1，输出就变成约 0.238。",
+      "With input −2, SiLU gives a factor near −0.238. Changing the other branch from 1 to −1 makes the output about 0.238."
+    ],
+    "pitfall": [
+      "门控不一定是开或关。Sigmoid 门的系数在 0 和 1 之间，SwiGLU 的系数还可能为负。",
+      "Gates can take more than two values. Sigmoid gates stay between zero and one, while SwiGLU gates can even be negative."
+    ],
+    "link": "TOPICS/activations.md#figure-gallery-flow"
+  },
+  {
+    "id": "lstm",
+    "zh": "长短期记忆网络",
+    "en": "Long short-term memory network",
+    "aliases": [
+      "LSTM",
+      "遗忘门",
+      "记忆单元",
+      "forget gate"
+    ],
+    "definition": [
+      "一种循环网络，单独保存记忆，用不同的门控制旧内容保留多少、新内容写入多少、当前输出多少。",
+      "This recurrent network maintains a separate memory and uses gates to control how much to retain, write and expose as output."
+    ],
+    "example": [
+      "记忆从 1 开始，每步保留 95%，不再写入。十二步后只剩约 0.5404。",
+      "Starting from 1, retaining 95% at each step and writing nothing new leaves about 0.5404 after twelve steps."
+    ],
+    "pitfall": [
+      "记忆里存着内容，当前也可能看不到。输出门接近关闭时，隐藏状态仍可能接近零。",
+      "An LSTM can store information in memory even when an almost closed output gate keeps its hidden state near zero."
+    ],
+    "link": "BASICS/27.md#figure-b27"
+  },
+  {
+    "id": "gru",
+    "zh": "门控循环单元",
+    "en": "Gated recurrent unit",
+    "aliases": [
+      "GRU",
+      "更新门",
+      "重置门",
+      "update gate",
+      "reset gate"
+    ],
+    "definition": [
+      "把旧状态与新候选按比例混合的循环单元。重置门影响候选的计算，更新门决定混合比例。",
+      "A GRU blends its previous state with a new candidate. The reset gate affects the candidate and the update gate controls the blend."
+    ],
+    "example": [
+      "若每步保留旧状态的 80%，候选始终为 0，从 1 开始走十二步，就剩约 0.0687。",
+      "With 80% retention and a zero candidate at every step, an initial state of 1 falls to about 0.0687 after twelve steps."
+    ],
+    "pitfall": [
+      "先看公式里更新门乘的是哪一项。按课中约定，门值越大，留下的旧状态越多。",
+      "Check which term the update gate multiplies. In this lesson a larger gate value retains more of the old state."
+    ],
+    "link": "BASICS/27.md#figure-b27"
+  },
+  {
+    "id": "lora",
+    "zh": "低秩适配",
+    "en": "Low-rank adaptation",
+    "aliases": [
+      "LoRA",
+      "低秩微调"
+    ],
+    "definition": [
+      "微调时保留原权重，另外训练两个矩阵。把它们的乘积按比例缩放，得到方向受限的权重修正量。",
+      "LoRA freezes the original weights and trains two matrices. Their scaled product gives a weight update limited to a few independent directions."
+    ],
+    "example": [
+      "给一张 4096×4096 的权重表做秩为 8 的适配，两张小表共训练 2×4096×8 = 65536 个数。",
+      "For a 4096×4096 weight matrix, a rank-eight adapter trains 2×4096×8 = 65,536 numbers across its two smaller matrices."
+    ],
+    "pitfall": [
+      "该矩阵的可训练参数缩至原来的 1/256。原权重仍要参与计算，整体内存用量不会同比例缩小。",
+      "Trainable parameters for this matrix drop to one part in 256. The original weights still participate, so total memory need not shrink proportionally."
+    ],
+    "link": "TOPICS/lora.md#derive"
+  },
+  {
+    "id": "diffusion",
+    "zh": "扩散模型",
+    "en": "Diffusion model",
+    "aliases": [
+      "扩散生成",
+      "去噪扩散",
+      "denoising diffusion"
+    ],
+    "definition": [
+      "先定义一个逐渐给数据加噪的过程，让模型学习如何反向去噪。生成时从噪声出发，逐步得到新样本。",
+      "Diffusion models learn to reverse a gradual noising process. Generation starts from noise and progressively produces a new sample."
+    ],
+    "example": [
+      "观测后，猫在 −1 和 1 两处的概率分别为 25% 和 75%。平均位置是 0.5，抽样却只会落在两端。",
+      "Given the observation, the cat is at −1 or 1 with probabilities 25% and 75%. The mean is 0.5, but samples land only at the endpoints."
+    ],
+    "pitfall": [
+      "一个带噪读数可能来自多个原样本。反向生成有多种合理结果，不能保证找回起初那一个。",
+      "Several originals may produce the same noisy observation. Reverse generation can have multiple plausible outcomes and cannot guarantee recovery of the original."
+    ],
+    "link": "TOPICS/diffusion.md#figure-diffusion-posterior"
+  },
+  {
+    "id": "quantization",
+    "zh": "量化",
+    "en": "Quantization",
+    "aliases": [
+      "模型量化",
+      "低比特量化",
+      "低精度量化"
+    ],
+    "definition": [
+      "用有限个刻度近似表示权重或中间数值，让每个数可以用更少的比特存储。",
+      "Quantization approximates weights or intermediate values using a limited set of levels, allowing fewer bits per number."
+    ],
+    "example": [
+      "三比特示例里，刻度间隔为 0.5 时能准确记录 0.5。间隔改成 2 后，最近的刻度变成 0。",
+      "In the three-bit example, spacing of 0.5 represents 0.5 exactly. With spacing of 2 the nearest level becomes zero."
+    ],
+    "pitfall": [
+      "比特数固定时，扩大范围能容下更大的数，也可能把共用同一把尺子的微弱信号都舍入成零。",
+      "With fixed bit width, a wider range can capture larger values while rounding weak signals on the same scale to zero."
+    ],
+    "link": "TOPICS/quantization.md#figure-quantization-signal"
+  },
+  {
+    "id": "vit",
+    "zh": "视觉 Transformer",
+    "en": "Vision Transformer",
+    "aliases": [
+      "ViT",
+      "视觉变换器"
+    ],
+    "definition": [
+      "把图像切成小块，各块转换成一组数字，再结合位置信息，让不同图块通过注意力交换信息。",
+      "A Vision Transformer converts image patches to vectors, adds position information and lets the patches exchange information through attention."
+    ],
+    "example": [
+      "把 8×8 的单通道图分成四个 4×4 图块。某块有十个 1 和六个 0，每格乘 0.1 再加得到 1。",
+      "Split an 8×8 single-channel image into four 4×4 patches. With weight 0.1 per pixel, ten ones and six zeros give a patch value of 1."
+    ],
+    "pitfall": [
+      "若每块只留下等权求和的结果，镜像屋顶两块都得 1，后续层就无法从这些值认出斜坡方向。",
+      "If each patch keeps only an equally weighted sum, both mirrored roof patches give 1. Later layers cannot recover slope direction from those values."
+    ],
+    "link": "TOPICS/vision.md#figure-vision-patch"
+  }
+]

@@ -15,6 +15,60 @@
   for (const url of performance.getEntriesByType("resource").map(r => r.name)) {
     if (/^https?:/.test(url)) check(new URL(url).origin === location.origin, 'external request: '+url);
   }
+  const directory=document.querySelector("article .lex-directory");
+  if (directory) {
+    const entries=all(".lex-entry");
+    check(entries.length>=128 && entries.every(e=>!e.hidden),"incomplete glossary");
+    check(entries.every(e=>e.querySelector("h3 span[lang]") && e.querySelector(".lex-eg") &&
+      e.querySelector(".lex-note") && e.querySelector(".lex-go").hash),"incomplete glossary card");
+    const input=document.querySelector("article .lex-search input");
+    const search=q=>{input.value=q;input.dispatchEvent(new Event("input",{bubbles:true}))};
+    const found=()=>all("article .lex-entry:not([hidden]) h3").map(h=>h.id);
+    search("g q a");
+    check(found()[0]==="term-gqa","missing subword match");
+    document.querySelectorAll("article .lex-groups button")[1].click();
+    check(found().length===0,"glossary topic filter");
+    document.querySelector("article .lex-search button").click();
+    check(found().length===entries.length,"glossary reset");
+    search(html.lang==="zh"?"Recall":"召回率");
+    check(found().includes("term-recall"),"missing cross-language match");
+    search("");
+  }
+  if (diagrams.some(el=>el.id)) {
+    const launch=document.querySelector("article .lex-launch");
+    check(!!launch,"glossary shortcut absent");
+    check(!performance.getEntriesByType("resource").some(r=>r.name===launch.href),
+          "full glossary loaded before lookup");
+    const hints=all("article .lex-hint");
+    check(hints.length<=5 && hints.every(a=>!!a.closest("p") && !a.closest("code,.arithmatex,.ai-quiz")),
+          "intrusive glossary links");
+    const actual=hints[0] || launch;
+    const original=location.href;
+    actual.scrollIntoView({block:"center",behavior:"instant"});
+    // Browser scroll anchoring can compensate for shifts higher up the
+    // document. Measure the text the reader sees, not the document offset.
+    const y=actual.getBoundingClientRect().top;
+    actual.click();
+    for(let n=0;n<60&&!document.querySelector(".lex-modal .lex-entry");n++)
+      await new Promise(r=>setTimeout(r,25));
+    const dialog=document.querySelector("dialog.lex-modal");
+    check(dialog.open && dialog.querySelector(".lex-entry"),"lookup has no content");
+    if(hints.length)check(dialog.querySelector("h3 a")?.hash===actual.hash,"wrong inline definition");
+    const input=dialog.querySelector("input");
+    input.value="GQA";input.dispatchEvent(new Event("input",{bubbles:true}));
+    const jump=dialog.querySelector(".lex-entry .lex-go");
+    check(jump?.hash==="#figure-kvcache-heads" && jump.pathname.endsWith("TOPICS/kvcache/") &&
+          jump.pathname.includes("/zh/")===(html.lang==="zh"),"localized lesson jump failed");
+    check(dialog.scrollWidth<=dialog.clientWidth+2,"lookup clipped");
+    check(dialog.querySelector(".lex-search button").offsetHeight<=51,"wrapped clear button");
+    dialog.querySelector(".lex-close").click();
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    for (let n=0;n<20 && html.classList.contains("lex-open");n++)
+      await new Promise(done=>requestAnimationFrame(done));
+    const offset=actual.getBoundingClientRect().top-y;
+    check(!dialog.open && !html.classList.contains("lex-open") && location.href===original &&
+          document.activeElement===actual && Math.abs(offset)<3,"lookup lost place: "+offset);
+  }
   for (const item of math) {
     const graphic = item.querySelector('mjx-container > svg');
     const label = item.textContent.trim().slice(0,60);

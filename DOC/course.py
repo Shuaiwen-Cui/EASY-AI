@@ -37,6 +37,9 @@ def page_assets(html, extra):
             scripts.append(extra["math_bundle"])
     if reading:
         styles.append("atlas")
+    if 'class="lex-launch"' in html or 'class="lex-directory"' in html:
+        styles.append("terms")
+        scripts.append("terms")
     if "study-" in html:
         styles.append("study")
     if demos or 'class="ai-quiz"' in html:
@@ -85,7 +88,7 @@ def paired_headings(html, page):
     def mark(match):
         nonlocal count
         count += 1
-        if match[1] in page.shared_sections:
+        if match[1] in page.shared_sections or match[1].startswith(("term-", "terms-")):
             return match[0]
         alias = f"section-{count}"
         if page.present_anchor_ids is not None:
@@ -154,6 +157,9 @@ def on_page_content(html, *, page, config, **kwargs):
     if not long_lesson and not stops:
         return html
     label = "本讲导航" if zh else "Lesson navigation"
+    glossary = get_relative_url("BASICS/terms/", page.url.removeprefix("zh/"))
+    lookup = "查概念" if zh else "Glossary"
+    stops += f'<a href="{glossary}" class="lex-launch">{lookup}</a>'
     if not long_lesson:
         index = get_relative_url("BASICS/", page.url.removeprefix("zh/"))
         parent = "基础篇" if zh else "Foundations"

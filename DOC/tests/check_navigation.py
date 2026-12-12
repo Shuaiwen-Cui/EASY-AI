@@ -40,7 +40,8 @@ def translate(browser, expected):
 def check(browser, base, width):
     # Page-by-page direct targets, including the second question of a lesson.
     pairs = [
-        "#examples", "BASICS/decoder/#research", "BASICS/decoder/#section-3",
+        "#examples", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
+        "BASICS/decoder/#research", "BASICS/decoder/#section-3",
         "BASICS/information/#figure-information-teacher", "BASICS/matrices/#quiz-2",
         "BASICS/06/#run-example", "TOPICS/rag/#derive", "BASICS/03/#practice-3",
     ]

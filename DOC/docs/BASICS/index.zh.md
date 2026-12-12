@@ -5,6 +5,7 @@
 [序章 · 猜猜第六次](first-model.md){ .md-button }
 [从第 01 讲开始 :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [首页学习地图](../index.md#map){ .md-button }
+[中英概念速查](terms.md){ .md-button }
 
 ## 怎样读这些动画？
 

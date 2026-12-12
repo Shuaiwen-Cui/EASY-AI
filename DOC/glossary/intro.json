@@ -1,0 +1,742 @@
+[
+  {
+    "id": "sample",
+    "zh": "样本",
+    "en": "Data sample",
+    "aliases": [
+      "样例",
+      "观测",
+      "训练样本",
+      "Observation",
+      "Sample",
+      "Example"
+    ],
+    "definition": [
+      "一次交给模型处理的对象。做有标准答案的任务时，通常把输入和对应的答案放在一起。",
+      "One item given to a model. In supervised tasks we usually pair its input with the corresponding target."
+    ],
+    "example": [
+      "最近三轮雨量是 3、2、5，下一轮是 7。这三项输入和一个目标组成一条样本。",
+      "The last three rain scores are 3, 2 and 5. Pairing this input with the next score, 7, gives one example."
+    ],
+    "pitfall": [
+      "三轮雨量可以共同描述一次预测。输入有三个数，不代表做了三次独立观测。",
+      "Three numbers can describe one prediction. They need not be three independent observations."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "feature",
+    "zh": "特征",
+    "en": "Feature",
+    "aliases": [
+      "特征量",
+      "输入变量",
+      "Input feature"
+    ],
+    "definition": [
+      "描述样本的一项信息，可以直接测量，也可以由已有数据计算得到。",
+      "One property of an example, either observed directly or computed from available data."
+    ],
+    "example": [
+      "用 3、2、5 猜下一轮雨量。上一轮的 5 和三轮平均值 10/3 都可以做特征。",
+      "Predicting rain from 3, 2 and 5, we could use the last value 5 or the mean 10/3 as a feature."
+    ],
+    "pitfall": [
+      "先问预测时能否拿到这项信息。下一轮雨量能完美预测自己，却要下一轮才揭晓。",
+      "Check availability at prediction time. The next rain score perfectly predicts itself, but arrives too late."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "label",
+    "zh": "标签",
+    "en": "Label",
+    "aliases": [
+      "目标值",
+      "真实标签",
+      "Target",
+      "Ground truth"
+    ],
+    "definition": [
+      "希望模型从输入中猜出的答案。给同一个对象换一道题，标签也可能随之改变。",
+      "The answer the model is asked to predict. Different tasks on one object can have different targets."
+    ],
+    "example": [
+      "下一轮雨量为 7。猜雨量的标签是 7，猜是否达到 6 的标签是 1。",
+      "A rain score of 7 gives a target of 7 for amount and 1 for reaching the threshold of 6."
+    ],
+    "pitfall": [
+      "标签也可能被抄错或有分歧。模型与记录一致，只能说明它符合这套记录。",
+      "Labels can contain mistakes or disagreements. Matching the records alone does not establish that they are true."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "classification-regression",
+    "zh": "分类与回归",
+    "en": "Classification and regression",
+    "aliases": [
+      "分类",
+      "回归",
+      "分类任务",
+      "回归任务",
+      "Classification",
+      "Regression"
+    ],
+    "definition": [
+      "分类要给输入选一个或多个类别，回归要估计数值大小。先看问题需要怎样的答案。",
+      "A classification task assigns one or more categories. A regression task estimates a numerical quantity. Start with the answer you need."
+    ],
+    "example": [
+      "下一轮雨量为 7。估计雨量是多少属于回归，判断雨量有没有达到 6 属于分类。",
+      "The next rain score is 7. Estimating the score is regression. Deciding if it reaches 6 is classification."
+    ],
+    "pitfall": [
+      "把类别写成 0 和 1 不会改变任务。分类器也可以先输出概率，再按阈值作决定。",
+      "Encoding categories as 0 and 1 does not change the task. A classifier can output probabilities before applying a decision threshold."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "supervised",
+    "zh": "监督学习",
+    "en": "Supervised learning",
+    "aliases": [
+      "有监督学习"
+    ],
+    "definition": [
+      "从一批输入与目标的配对中学习预测规则，再把规则用到新输入上。",
+      "Learn a prediction rule from input–target pairs and apply it to new inputs."
+    ],
+    "example": [
+      "给出最近三轮雨量和下一轮是否达到 6，让模型学习预测下一轮会不会淋湿。",
+      "Pair three rain scores with whether the next reaches 6. Learn to predict whether the laundry will get wet."
+    ],
+    "pitfall": [
+      "监督信号可以从已有记录生成。拿后一天做目标时，不能把它也放进前一天的输入。",
+      "Targets can come from existing records. Tomorrow’s value can be a target, but must stay out of today’s inputs."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "unsupervised",
+    "zh": "无监督学习",
+    "en": "Unsupervised learning",
+    "aliases": [
+      "无标签学习"
+    ],
+    "definition": [
+      "从没有给出目标类别等答案的数据里寻找结构，例如自动分组或提取主要变化方向。",
+      "Look for structure, such as groups or major directions of variation, without supplied target labels for the task."
+    ],
+    "example": [
+      "只按雨量片段彼此有多接近来分组，不需要知道下一轮雨量。",
+      "Grouping rain patterns by how similar they are requires no next-round score."
+    ],
+    "pitfall": [
+      "去掉标签还要选距离、目标和分组方式。相同的四个点可以分出不止一种结果。",
+      "Distance, objective and grouping choices still matter. Four points can support more than one partition."
+    ],
+    "link": "BASICS/16.md#figure-b16"
+  },
+  {
+    "id": "model",
+    "zh": "模型",
+    "en": "Model",
+    "aliases": [
+      "预测模型",
+      "Predictor"
+    ],
+    "definition": [
+      "把输入变成预测或其他输出的一套可计算规则。训练可以改变其中的数值。",
+      "A computable rule that turns inputs into predictions or other outputs. Training can change values in that rule."
+    ],
+    "example": [
+      "暂定每分钟读 2 页，预测页数就是 2 乘分钟数。读 6 分钟便猜 12 页。",
+      "With a rate of two pages a minute, multiply minutes by two. Six minutes gives a prediction of 12 pages."
+    ],
+    "pitfall": [
+      "折线前五次全对，直线有四次猜偏。第六次若读 12 页，却是直线猜中。",
+      "The broken line fits all five records. The straight line misses four, yet it wins if the sixth result is 12 pages."
+    ],
+    "link": "BASICS/first-model.md#figure-forecast-cases"
+  },
+  {
+    "id": "parameter",
+    "zh": "参数",
+    "en": "Parameter",
+    "aliases": [
+      "模型参数",
+      "权重",
+      "Model weight",
+      "Weight"
+    ],
+    "definition": [
+      "模型里决定输出的数。训练时，优化算法根据数据调整其中可学习的部分。",
+      "A value in a model that affects its outputs. An optimizer adjusts trainable parameters using data."
+    ],
+    "example": [
+      "预测页数等于读速乘分钟数。若要从记录估计读速，读速就是待学的参数。",
+      "Predicted pages equal rate times minutes. When the rate is estimated from records, it is the parameter being learned."
+    ],
+    "pitfall": [
+      "把读速从 1 改成 2 会改变预测规则。把输入从 3 分钟改成 4 分钟只换了这道题。",
+      "Changing the rate from 1 to 2 changes the rule. Changing 3 minutes to 4 changes the input."
+    ],
+    "link": "BASICS/first-model.md#figure-forecast-cases"
+  },
+  {
+    "id": "baseline-model",
+    "zh": "比较基线",
+    "en": "Prediction baseline",
+    "aliases": [
+      "基准方法",
+      "基线模型",
+      "Baseline model"
+    ],
+    "definition": [
+      "用来判断新方法是否有改进的参照方案，通常优先选简单而且适合任务的规则。",
+      "A reference for judging improvements. A simple rule suited to the task is often a useful starting point."
+    ],
+    "example": [
+      "先猜下一轮仍是 5。实际为 7，绝对误差为 2。再看新模型在相同题目上错多少。",
+      "Predict 5 again. If the answer is 7, absolute error is 2. Evaluate the new model on the same questions."
+    ],
+    "pitfall": [
+      "双方要能看到相同的历史。拿能提前看到明天的规则作对照，会扭曲结论。",
+      "Give both methods access to the same history. A reference that can see tomorrow distorts the comparison."
+    ],
+    "link": "BASICS/01.md#figure-b01"
+  },
+  {
+    "id": "tensor",
+    "zh": "张量",
+    "en": "Tensor",
+    "aliases": [
+      "多维数组",
+      "N-dimensional array"
+    ],
+    "definition": [
+      "在机器学习代码里，按若干条轴组织的一组数。一个数、一个向量和一张矩阵也都能用它表示。",
+      "In machine learning code, an array organized along axes. Scalars, vectors and matrices are also represented as tensors."
+    ],
+    "example": [
+      "两个人各玩三局，分数排成两行三列。这个张量有两条轴、六个数。",
+      "Two players in three rounds make a score tensor with two axes and six numbers."
+    ],
+    "pitfall": [
+      "两条轴描述的是排列方式。即使两张矩阵形状相同，它们能表达的独立方向数也可能不同。",
+      "The axes describe layout. Two matrices with the same shape can have different numbers of independent directions."
+    ],
+    "link": "BASICS/02.md#figure-b02"
+  },
+  {
+    "id": "shape",
+    "zh": "形状",
+    "en": "Shape",
+    "aliases": [
+      "轴",
+      "维度",
+      "Axis",
+      "Dimensions"
+    ],
+    "definition": [
+      "按顺序写出张量每条轴的长度，告诉你需要几个下标、每个下标有多少选择。",
+      "The ordered list of axis lengths. It specifies how many indices you need and how many choices each has."
+    ],
+    "example": [
+      "两行三列的形状为 (2, 3)。Python 从 0 数起，X[1, 0] 就是第二行第一列。",
+      "Two rows and three columns give shape (2, 3). With zero-based indexing, X[1, 0] is row two, column one."
+    ],
+    "pitfall": [
+      "(2, 3) 和 (3, 2) 都放六个数。换形状和交换两条轴一般会把数送到不同位置。",
+      "Both (2, 3) and (3, 2) hold six numbers. Reshaping and swapping axes generally rearrange them differently."
+    ],
+    "link": "BASICS/02.md#figure-b02"
+  },
+  {
+    "id": "broadcasting",
+    "zh": "广播",
+    "en": "Broadcasting",
+    "aliases": [
+      "广播机制",
+      "Broadcast"
+    ],
+    "definition": [
+      "逐元素运算前从末轴向前对齐。对应长度相同或其中一边为 1 时，可以沿短轴复用值。",
+      "Align axes from the right for elementwise operations. Equal lengths or a length of one are compatible. Missing axes act like ones."
+    ],
+    "example": [
+      "(2, 3) 加 (3,) 时每行共用三项奖励。第二行第一项从 4 加到 14。",
+      "Adding shape (3,) to (2, 3) shares three bonuses across rows. The first score of row two rises from 4 to 14."
+    ],
+    "pitfall": [
+      "要按人发奖励，改用 (2, 1)。缺少的前置轴按 1 算，长度为 2 和 3 的末轴无法直接对齐。",
+      "Use (2, 1) for one bonus per player. Final axes of lengths two and three cannot align directly."
+    ],
+    "link": "BASICS/02.md#figure-b02"
+  },
+  {
+    "id": "training-set",
+    "zh": "训练集",
+    "en": "Training set",
+    "aliases": [
+      "训练数据",
+      "Train set",
+      "Training data"
+    ],
+    "definition": [
+      "允许用来拟合模型和估计预处理规则的数据。哪些记录属于训练集，由评估设计决定。",
+      "The records available for fitting the model and estimating preprocessing rules. The evaluation design defines this set."
+    ],
+    "example": [
+      "用前 3 天的 2、4、6 页估计均值，得到 4。把第 4 天藏起来。",
+      "The first three days give 2, 4 and 6 pages, with mean 4. Hold out day four."
+    ],
+    "pitfall": [
+      "训练分数衡量对已见记录的拟合。想知道下一天的表现，还要留出未参与拟合的数据。",
+      "Training scores describe fit to observed records. Estimating future performance needs observations excluded from fitting."
+    ],
+    "link": "BASICS/03.md#figure-b03"
+  },
+  {
+    "id": "validation-set",
+    "zh": "验证集",
+    "en": "Validation set",
+    "aliases": [
+      "开发集",
+      "Dev set",
+      "Validation data"
+    ],
+    "definition": [
+      "调试时留出来比较方法、选设置或决定在哪一步停止的数据。",
+      "Data held aside during development to compare methods, select settings or decide when to stop training."
+    ],
+    "example": [
+      "第 4 周比较用 3 对还是 7 对同星期几的记录做校正。选定 3 对，再用第 5 周检验。",
+      "Use week four to compare corrections from three or seven pairs of same-weekday records. Select three pairs, then test on week five."
+    ],
+    "pitfall": [
+      "反复试到验证分数满意，相当于让验证集参与选择。最终表现还要另行评估。",
+      "Repeatedly optimizing a validation score uses that set for selection. Reserve another evaluation for final performance."
+    ],
+    "link": "BASICS/series.md#figure-series-walk"
+  },
+  {
+    "id": "test-set",
+    "zh": "测试集",
+    "en": "Test set",
+    "aliases": [
+      "留出集",
+      "Test data",
+      "Held-out test set"
+    ],
+    "definition": [
+      "在模型和评估流程确定后，用来估计这套方法在指定新数据上表现的一组样本。",
+      "Held-out examples for estimating performance on the intended new data after the model and procedure have been fixed."
+    ],
+    "example": [
+      "用前三天定好规则，第 4 天预测 6 页，实际读 8 页。这次测试的绝对误差为 2 页。",
+      "Fix the rule on three days. A day-four prediction of 6 against 8 actual pages gives an absolute error of 2."
+    ],
+    "pitfall": [
+      "看过测试结果再选模型，原测试集就承担了验证集的角色。一个测试点的误差也可能很偶然。",
+      "Selecting models after seeing test results turns that set into validation data. A single test outcome can also be noisy."
+    ],
+    "link": "BASICS/03.md#figure-b03"
+  },
+  {
+    "id": "leakage",
+    "zh": "数据泄漏",
+    "en": "Data leakage",
+    "aliases": [
+      "信息泄漏",
+      "信息泄露",
+      "数据泄露",
+      "Target leakage"
+    ],
+    "definition": [
+      "训练或评估用上了按任务约定本不该提前知道的信息，导致评估偏离真实使用条件。",
+      "Training or evaluation uses information unavailable under the intended prediction rules, making the estimate unrepresentative of actual use."
+    ],
+    "example": [
+      "用 2、4、6 页预测明天，却把明天的 8 页也算进标准化均值。原点从 4 变成 5。",
+      "Predict from 2, 4 and 6 pages but include tomorrow’s 8 in the scaling mean. The center shifts from 4 to 5."
+    ],
+    "pitfall": [
+      "泄漏有时也会让某次分数变差。识别它要核对信息何时可见，不能只看分数高不高。",
+      "Leakage can even hurt an individual score. Check when information became available instead of judging only by the score."
+    ],
+    "link": "BASICS/03.md#figure-b03"
+  },
+  {
+    "id": "standardization",
+    "zh": "标准化",
+    "en": "Standardization",
+    "aliases": [
+      "标准分数",
+      "Z-score",
+      "Z 分数"
+    ],
+    "definition": [
+      "常见做法是每项先减均值，再除以标准差。结果表示离中心有几个标准差。",
+      "A common transformation subtracts a mean and divides by a standard deviation. The result measures distance from the center in standard deviations."
+    ],
+    "example": [
+      "以 2、4、6 为总体，均值为 4，标准差约 1.633。6 变成约 1.225。",
+      "For the population 2, 4 and 6, the mean is 4 and standard deviation about 1.633. The value 6 becomes about 1.225."
+    ],
+    "pitfall": [
+      "测试数据沿用训练时的尺子。遇到常数列，标准差为零，要单独约定处理方式。",
+      "Apply the training scale to test data. Constant columns have zero standard deviation and need explicit handling."
+    ],
+    "link": "BASICS/03.md#figure-b03"
+  },
+  {
+    "id": "vector",
+    "zh": "向量",
+    "en": "Vector",
+    "aliases": [
+      "坐标向量"
+    ],
+    "definition": [
+      "按固定次序排成一组的数。每一项都对应一个坐标，也可以把它画成从原点出发的箭头。",
+      "An ordered group of numbers, one per coordinate. It can be drawn as an arrow from the origin."
+    ],
+    "example": [
+      "(3, 4) 表示向右走 3、向上走 4，箭头长 5。",
+      "The arrow (3, 4) moves three units right and four up. Its length is five."
+    ],
+    "pitfall": [
+      "(4, 3) 长度也是 5，方向却不同。交换坐标会改变每个数表达的意思。",
+      "Swapping the coordinates to (4, 3) preserves length but changes direction and what each value represents."
+    ],
+    "link": "FOUNDATIONS/index.md#figure-projection"
+  },
+  {
+    "id": "matrix-product",
+    "zh": "矩阵乘法",
+    "en": "Matrix multiplication",
+    "aliases": [
+      "矩阵积",
+      "矩阵相乘",
+      "Matmul"
+    ],
+    "definition": [
+      "左边取一行，右边取一列。把对应位置逐一相乘再求和，填进结果的这个行列交点。",
+      "Take one row on the left and one column on the right. Sum the products of matching entries to fill their intersection."
+    ],
+    "example": [
+      "分数 (1, 2, 3) 乘权重列 (−1, 0, 1)，得到 −1 + 0 + 3 = 2，即首尾差。",
+      "Scores (1, 2, 3) times the column (−1, 0, 1) give −1 + 0 + 3 = 2, the final score minus the first."
+    ],
+    "pitfall": [
+      "内侧长度必须一致。(2, 3) 乘 (3, 2) 得 (2, 2)，反过来却是 (3, 3)。",
+      "Inner dimensions must match. Multiplying shapes (2, 3) and (3, 2) gives (2, 2). Reversing them gives (3, 3)."
+    ],
+    "link": "BASICS/matrices.md#figure-matrices-product"
+  },
+  {
+    "id": "rank",
+    "zh": "矩阵的秩",
+    "en": "Matrix rank",
+    "aliases": [
+      "矩阵秩",
+      "秩",
+      "Rank"
+    ],
+    "definition": [
+      "矩阵的列能张成几个独立方向，秩就是几。看行得到相同的数。",
+      "The number of independent directions spanned by the columns of a matrix. Counting independent rows gives the same number."
+    ],
+    "example": [
+      "两列分别是 (1, 2) 和 (2, 4)。第二列是第一列的两倍，只张成一条直线，秩为 1。",
+      "Columns (1, 2) and (2, 4) span a single line because the second doubles the first. The rank is one."
+    ],
+    "pitfall": [
+      "矩阵里四个数都不为零，仍然可能只有一个独立方向。数非零元素无法得到秩。",
+      "Even four nonzero entries can span a single direction. Counting nonzero entries cannot determine rank."
+    ],
+    "link": "BASICS/svd.md#figure-svd-rank"
+  },
+  {
+    "id": "dot-product",
+    "zh": "点积",
+    "en": "Dot product",
+    "aliases": [
+      "内积",
+      "标量积",
+      "Scalar product",
+      "Inner product"
+    ],
+    "definition": [
+      "两个维数相同的实数向量按位置相乘再相加，得到一个数。它同时受方向和长度影响。",
+      "Multiply matching entries of two real vectors of the same dimension and sum them. Both angles and lengths affect the result."
+    ],
+    "example": [
+      "(1, 0) 与 (3, 4) 的点积是 3。把第二个向量加倍，点积也变成 6。",
+      "The dot product of (1, 0) and (3, 4) is 3. Doubling the second vector raises it to 6."
+    ],
+    "pitfall": [
+      "点积变大可能只是箭头变长。只关心方向时，可以先把非零向量缩到单位长度。",
+      "A larger dot product can simply mean a longer arrow. Normalize nonzero vectors first to compare direction alone."
+    ],
+    "link": "FOUNDATIONS/index.md#figure-projection"
+  },
+  {
+    "id": "projection",
+    "zh": "正交投影",
+    "en": "Orthogonal projection",
+    "aliases": [
+      "向量投影",
+      "Orthogonal projection of a vector"
+    ],
+    "definition": [
+      "在指定直线或子空间上找到离原向量最近的点。原向量减去这个点，剩余部分与该空间垂直。",
+      "Find the nearest point on a line or subspace. The difference from the original vector is perpendicular to that subspace."
+    ],
+    "example": [
+      "长度为 3、与横轴正向夹角 120° 的箭头，投影到横轴得到 (−1.5, 0)。",
+      "Project a length-three arrow at 120° from the positive horizontal axis onto that axis to get (−1.5, 0)."
+    ],
+    "pitfall": [
+      "投影长度为 1.5，而沿横轴正向的有符号分量是 −1.5。长度不会为负。",
+      "The projected length is 1.5, while the signed component is −1.5. Length cannot be negative."
+    ],
+    "link": "FOUNDATIONS/index.md#figure-projection"
+  },
+  {
+    "id": "cosine",
+    "zh": "余弦相似度",
+    "en": "Cosine similarity",
+    "aliases": [
+      "余弦",
+      "Cosine"
+    ],
+    "definition": [
+      "把两个非零向量的点积除以两者长度的乘积，比较它们指向的方向。",
+      "Divide the dot product of two nonzero vectors by the product of their lengths to compare directions."
+    ],
+    "example": [
+      "(1, 0) 与 (3, 4) 的余弦相似度为 3/5。把 (3, 4) 换成 (6, 8)，仍是 3/5。",
+      "The cosine similarity of (1, 0) and (3, 4) is 3/5. Replacing (3, 4) with (6, 8) preserves it."
+    ],
+    "pitfall": [
+      "零向量没有方向。程序为避免除零给出的数值要按实现约定解读。",
+      "A zero vector has no direction. Any numerical fallback used to avoid division by zero is a convention."
+    ],
+    "link": "FOUNDATIONS/index.md#figure-projection"
+  },
+  {
+    "id": "conditional-probability",
+    "zh": "条件概率",
+    "en": "Conditional probability",
+    "aliases": [
+      "P(A|B)",
+      "P(B|A)"
+    ],
+    "definition": [
+      "已知某件事发生后，另一件事发生的概率。数次数时，先把范围缩到满足条件的样本。",
+      "The probability of one event given another. For a frequency estimate, first restrict the count to examples satisfying the condition."
+    ],
+    "example": [
+      "有猫的 100 张里选中 90 张。换成已选中的 1,080 张，有猫的仍是 90 张。",
+      "Of 100 cat photos, 90 are selected. Of 1,080 selected photos, the same 90 show cats."
+    ],
+    "pitfall": [
+      "交换条件会换分母。90/100 是 90%，90/1,080 却只有约 8.33%。",
+      "Reversing the condition changes the denominator. The two fractions are 90% and about 8.33%."
+    ],
+    "link": "BASICS/05.md#figure-b05"
+  },
+  {
+    "id": "bayes",
+    "zh": "贝叶斯公式",
+    "en": "Bayes’ rule",
+    "aliases": [
+      "贝叶斯定理",
+      "Bayes theorem",
+      "Bayes' rule"
+    ],
+    "definition": [
+      "用原来的概率和新证据在各种情形下出现的可能性，计算看到证据后的概率。",
+      "Update probabilities by combining prior probabilities with how likely the observed evidence is under each possibility."
+    ],
+    "example": [
+      "猫照占 1%，筛中率为 90%，其余照片误选率为 10%。入选后有猫的概率是 0.009/0.108。",
+      "Cats appear in 1% of photos. With a 90% hit rate and 10% false positive rate, the posterior is 0.009/0.108."
+    ],
+    "pitfall": [
+      "分母要把证据出现的所有途径加齐。没有猫也可能被选中。",
+      "The denominator must cover every way the evidence can occur. A photo without a cat can be selected too."
+    ],
+    "link": "BASICS/05.md#figure-b05"
+  },
+  {
+    "id": "independence",
+    "zh": "独立性",
+    "en": "Independence",
+    "aliases": [
+      "独立事件",
+      "条件独立",
+      "Conditional independence"
+    ],
+    "definition": [
+      "两个事件同时发生的概率等于各自概率的乘积，就称它们独立。限定条件后也可这样检查。",
+      "Two events are independent if their joint probability equals the product of their probabilities. The same check can be made within a given condition."
+    ],
+    "example": [
+      "只看非猫照。两个误选率为 10% 的筛选器若在这一组内独立，同时误选的概率为 1%。",
+      "Among non-cat photos, two independent filters with 10% false positive rates both err with probability 1%."
+    ],
+    "pitfall": [
+      "若第二次照抄第一次，同时误选的概率仍是 10%。两道筛不一定提供两份独立信息。",
+      "If the second filter copies the first, both err with probability 10%. Two filters need not supply independent evidence."
+    ],
+    "link": "BASICS/05.md#figure-b05a"
+  },
+  {
+    "id": "expectation",
+    "zh": "期望",
+    "en": "Expected value",
+    "aliases": [
+      "数学期望",
+      "期望值",
+      "Expectation",
+      "E[X]"
+    ],
+    "definition": [
+      "离散情形下，把每个可能数值乘上它的概率，再把乘积相加，得到概率加权的平均值。",
+      "For a discrete variable, multiply each possible value by its probability and sum to get the probability-weighted average, when it exists."
+    ],
+    "example": [
+      "第六次读 12 页和 15 页的机会各一半，期望为 (12 + 15)/2 = 13.5 页。",
+      "Equally likely outcomes of 12 and 15 pages give an expected value of (12 + 15)/2 = 13.5 pages."
+    ],
+    "pitfall": [
+      "这次只会发生 12 或 15。期望甚至可以是一次都不会出现的值。",
+      "Only 12 or 15 can occur. The expected value can be an outcome we never actually observe."
+    ],
+    "link": "BASICS/first-model.md#figure-forecast-risk"
+  },
+  {
+    "id": "variance",
+    "zh": "方差与标准差",
+    "en": "Variance and standard deviation",
+    "aliases": [
+      "方差",
+      "标准差",
+      "Variance",
+      "Standard deviation",
+      "Var(X)"
+    ],
+    "definition": [
+      "把数值与均值之差平方再取平均，得到总体方差。开平方得到与原数值同单位的标准差。",
+      "Population variance is the mean squared distance from the mean. Its square root, the standard deviation, has the original units."
+    ],
+    "example": [
+      "2、4、6 的均值为 4。总体方差为 (4 + 0 + 4)/3，标准差约为 1.633。",
+      "The mean of 2, 4 and 6 is 4. Population variance is (4 + 0 + 4)/3 and standard deviation about 1.633."
+    ],
+    "pitfall": [
+      "用样本估计总体方差时常见除以 n−1。复算前要确认分母用的是哪种约定。",
+      "Estimating population variance from a sample often uses n−1. Check the denominator before comparing results."
+    ],
+    "link": "BASICS/03.md#figure-b03"
+  },
+  {
+    "id": "derivative",
+    "zh": "导数",
+    "en": "Derivative",
+    "aliases": [
+      "切线斜率",
+      "瞬时变化率",
+      "Slope"
+    ],
+    "definition": [
+      "在一点附近取越来越短的间隔。若两侧平均变化率趋向同一个有限值，这就是该点的导数。",
+      "Shrink the interval around a point. When the rates from both sides converge to the same finite limit, that limit is the derivative."
+    ],
+    "example": [
+      "对平方函数，在 1 到 1.1 之间的平均变化率是 2.1。间隔趋近零时得到 2。",
+      "The average rate of change of the square function from 1 to 1.1 is 2.1. Its derivative at 1 is 2."
+    ],
+    "pitfall": [
+      "绝对值函数在 0 的左右斜率分别是 −1 和 1。只算中心差分会漏掉这个折角。",
+      "Absolute value has left and right slopes −1 and 1 at zero. A central difference alone misses the corner."
+    ],
+    "link": "BASICS/06.md#figure-b06"
+  },
+  {
+    "id": "gradient",
+    "zh": "梯度",
+    "en": "Gradient",
+    "aliases": [
+      "偏导数",
+      "偏导",
+      "Partial derivative",
+      "∇"
+    ],
+    "definition": [
+      "把标量函数对每个输入坐标的偏导数按顺序排起来。在可微点，它给出一阶变化的信息。",
+      "Collect the partial derivatives of a scalar function with respect to each coordinate. At a differentiable point this gives the first-order change."
+    ],
+    "example": [
+      "对 u² + 3v²，在 (1, 1) 的梯度是 (2, 6)。只把 v 增大 0.01，高度约增 0.06。",
+      "For u² + 3v² the gradient at (1, 1) is (2, 6). Increasing only v by 0.01 raises the value by about 0.06."
+    ],
+    "pitfall": [
+      "偏导只看一个坐标。可微且梯度非零时，沿负梯度走足够小的一步能保证下降。",
+      "A partial derivative looks at one coordinate. At a differentiable point with nonzero gradient, a sufficiently small step against it lowers the function."
+    ],
+    "link": "BASICS/06.md#figure-b06a"
+  },
+  {
+    "id": "chain-rule",
+    "zh": "链式法则",
+    "en": "Chain rule",
+    "aliases": [
+      "复合函数求导",
+      "链式求导"
+    ],
+    "definition": [
+      "输入先影响中间量，再影响结果。沿一条路径把各步的局部变化率相乘，多条路径的贡献相加。",
+      "When inputs affect results through intermediate values, multiply local derivatives along each path and add contributions from different paths."
+    ],
+    "example": [
+      "先算 u = 2w，再算 u²。在 w = 1 时，局部斜率依次为 2 和 4，总斜率为 8。",
+      "Compute u = 2w and then u². At w = 1 the local slopes are 2 and 4, giving a total of 8."
+    ],
+    "pitfall": [
+      "同一个数被用两次，就要追踪两条依赖。覆盖先算出的那一项会丢失一条路径。",
+      "If a value is used twice, follow both dependencies. Overwriting the first contribution loses a path."
+    ],
+    "link": "BASICS/autodiff.md#figure-autodiff-fork"
+  },
+  {
+    "id": "finite-difference",
+    "zh": "有限差分",
+    "en": "Finite difference",
+    "aliases": [
+      "差分法",
+      "中心差分",
+      "梯度检查",
+      "Central difference",
+      "Gradient check"
+    ],
+    "definition": [
+      "在附近几个点重新算函数值，用差值与步长估计变化率。可以用它检查写出的梯度。",
+      "Recompute a function at nearby points and use the differences and step size to estimate a derivative and check a gradient."
+    ],
+    "example": [
+      "对平方函数在 1 处取左右各 0.1，中心差分为 (1.21 − 0.81)/0.2 = 2。",
+      "For the square function at 1, move 0.1 each way. The central difference is (1.21 − 0.81)/0.2 = 2."
+    ],
+    "pitfall": [
+      "步长过小，浮点数可能无法分辨两次结果。试一段步长，看看是否出现稳定区间。",
+      "Very small steps can make two floating-point evaluations indistinguishable. Try a range of steps and look for stability."
+    ],
+    "link": "BASICS/autodiff.md#figure-autodiff-check"
+  }
+]

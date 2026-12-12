@@ -43,6 +43,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [Eight worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
+[Concept glossary](BASICS/terms.md)
 
 </div>
 

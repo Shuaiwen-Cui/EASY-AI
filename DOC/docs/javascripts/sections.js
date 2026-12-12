@@ -34,6 +34,7 @@
     const mark = edge + Math.min(125, innerHeight * .17);
     let heading = null;
     for (const el of targets) {
+      if (el.closest("[hidden]")) continue;
       const rect = el.getBoundingClientRect();
       if (rect.top > mark) continue;
       if (el.matches(headings)) heading = el;

@@ -52,8 +52,12 @@ theme:
         icon: material/weather-night
         name: Switch to system preference
 
+watch:
+  - glossary
+
 hooks:
   - course.py
+  - lexicon.py
   - redirects.py
 
 plugins:
@@ -79,6 +83,7 @@ plugins:
             Home: 首页
             Foundations: 基础篇
             Lesson index: 全部 36 讲
+            Concept glossary: 中英概念速查
             First prediction: 序章 · 第六次预测
             Deep dives: 专题篇
             Explore by question: 按问题选读
@@ -218,6 +223,7 @@ nav:
   - Foundations:
       - Lesson index: BASICS/index.md
       - First prediction: BASICS/first-model.md
+      - Concept glossary: BASICS/terms.md
       - "B01 · Data and tasks":
           - "01 · Problem definition": BASICS/01.md
           - "02 · Tensors and broadcasting": BASICS/02.md

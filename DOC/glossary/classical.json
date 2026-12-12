@@ -1,0 +1,778 @@
+[
+  {
+    "id": "linear-regression",
+    "zh": "线性回归",
+    "en": "Linear regression",
+    "aliases": [
+      "回归",
+      "Regression",
+      "最小二乘",
+      "Least squares"
+    ],
+    "definition": [
+      "回归用来预测数值。线性回归把每项输入乘以相应权重，求和后加上截距。",
+      "Regression predicts a number. Linear regression multiplies each input by its weight, adds the results and includes an intercept."
+    ],
+    "example": [
+      "若每个街区花 1 分钟，另加 2 分钟等灯，走 5 个街区就预测 7 分钟。",
+      "Allow 1 minute per block plus 2 minutes for traffic lights. The predicted time for 5 blocks is 7 minutes."
+    ],
+    "pitfall": [
+      "只有一个输入且所有训练样本的输入值相同时，许多条斜率不同的线都能拟合得一样好。",
+      "With one input that never varies in training, many lines with different slopes can fit equally well."
+    ],
+    "link": "EXPERIMENTS/two-lines.md#figure-b07"
+  },
+  {
+    "id": "loss",
+    "zh": "损失函数",
+    "en": "Loss function",
+    "aliases": [
+      "损失",
+      "Loss"
+    ],
+    "definition": [
+      "用一个数表示预测与目标不符的代价。训练时通常希望样本上的平均代价尽量小。",
+      "A loss function assigns a cost to the difference between a prediction and its target. Training often minimizes the average cost."
+    ],
+    "example": [
+      "实际走了 11 分钟，只猜 7 分钟。按绝对误差计损失是 4，按平方误差计则是 16。",
+      "A walk took 11 minutes and the forecast was 7. Absolute loss gives 4 and squared loss gives 16."
+    ],
+    "pitfall": [
+      "分类结果没变，损失也能下降。给正确类别分配更高概率就能降低单个样本的交叉熵。",
+      "The predicted class can stay the same while its loss falls. Raising the true class probability lowers cross-entropy for that label."
+    ],
+    "link": "EXPERIMENTS/two-lines.md#figure-lines"
+  },
+  {
+    "id": "mse",
+    "zh": "均方误差",
+    "en": "Mean squared error",
+    "aliases": [
+      "MSE",
+      "平均平方误差"
+    ],
+    "definition": [
+      "把每个预测与实际值的差先平方，再求平均。单个误差翻倍时，它的代价变成四倍。",
+      "Square each prediction error and take the mean. Doubling one error quadruples its contribution."
+    ],
+    "example": [
+      "六次散步中一次猜偏 5 分钟，其余五次的误差平方和为 4。均方误差是 29 ÷ 6，约 4.83。",
+      "One walk is off by 5 minutes. The other five squared errors total 4, so MSE is 29 ÷ 6, about 4.83."
+    ],
+    "pitfall": [
+      "时间用分钟记录，均方误差的单位就是分钟的平方。开平方后才回到分钟。",
+      "If time is in minutes, MSE is in minutes squared. Taking its square root restores the original unit."
+    ],
+    "link": "EXPERIMENTS/two-lines.md#figure-lines"
+  },
+  {
+    "id": "mae",
+    "zh": "平均绝对误差",
+    "en": "Mean absolute error",
+    "aliases": [
+      "MAE"
+    ],
+    "definition": [
+      "把每个预测与实际值之间的距离相加，再除以样本数，得到平均猜偏了多少。",
+      "Add the absolute gaps between predictions and observations, then divide by the number of observations."
+    ],
+    "example": [
+      "六次散步分别猜偏 0、1、1、1、5、1 分钟。总共偏了 9 分钟，平均偏 1.5 分钟。",
+      "Six walks have absolute errors of 0, 1, 1, 1, 5 and 1 minutes. The total is 9, averaging 1.5 minutes."
+    ],
+    "pitfall": [
+      "要先取绝对值。一次高估 3 分钟、一次低估 3 分钟，平均仍偏 3 分钟。",
+      "Take absolute values before averaging. An overestimate and an underestimate of 3 minutes each give an MAE of 3 minutes."
+    ],
+    "link": "EXPERIMENTS/two-lines.md#figure-lines"
+  },
+  {
+    "id": "gradient-descent",
+    "zh": "梯度下降",
+    "en": "Gradient descent",
+    "aliases": [
+      "GD",
+      "学习率",
+      "Learning rate",
+      "优化步长"
+    ],
+    "definition": [
+      "在当前位置计算损失的梯度，再从参数中减去梯度乘以学习率的结果，反复更新。",
+      "Compute the loss gradient at the current parameters. Subtract the gradient times the learning rate, then repeat."
+    ],
+    "example": [
+      "权重从 0 出发，梯度是 −2，学习率取 0.4。更新后权重为 0 − 0.4 × (−2) = 0.8。",
+      "Starting at weight 0 with gradient −2 and learning rate 0.4, the new weight is 0 − 0.4 × (−2) = 0.8."
+    ],
+    "pitfall": [
+      "学习率太大可能越走越远。每次更新后都要在新位置重算梯度。",
+      "An excessive learning rate can drive you farther from the minimum. Recompute the gradient after every update."
+    ],
+    "link": "MACHINE_LEARNING/descent.md#figure-descent"
+  },
+  {
+    "id": "entropy",
+    "zh": "信息熵",
+    "en": "Entropy",
+    "aliases": [
+      "熵",
+      "香农熵",
+      "Shannon entropy"
+    ],
+    "definition": [
+      "一个结果的信息量是它的概率的负对数。按出现概率加权平均就得到熵，取 2 为底时单位是比特。",
+      "Entropy averages the negative log probability of each outcome, weighted by how often it occurs. Base 2 gives bits."
+    ],
+    "example": [
+      "四张等可能的卡写着球、球、鱼、光。只看抽到的词，平均信息量是 1.5 比特。",
+      "Four equally likely cards say ball, ball, fish and light. The word drawn carries 1.5 bits of information on average."
+    ],
+    "pitfall": [
+      "区分四张卡的编号需要 2 比特。只区分词时，两张写着球的卡算同一种结果。",
+      "Identifying the card takes 2 bits. Identifying the word combines both ball cards into one outcome."
+    ],
+    "link": "BASICS/information.md#figure-information-cost"
+  },
+  {
+    "id": "cross-entropy",
+    "zh": "交叉熵",
+    "en": "Cross-entropy",
+    "aliases": [
+      "CE",
+      "交叉熵损失",
+      "Cross entropy loss"
+    ],
+    "definition": [
+      "对每个可能结果，取模型预测概率的负对数，再按目标分布加权平均。",
+      "Take the negative log of the predicted probability for each outcome and average using the target probabilities as weights."
+    ],
+    "example": [
+      "照片的唯一标签是猫，模型给猫约 66.5% 的概率。用自然对数算，交叉熵约为 0.408。",
+      "A photo is labeled cat. The model gives cat about 66.5% probability, so cross-entropy with natural logs is about 0.408."
+    ],
+    "pitfall": [
+      "只要目标分布赋予某结果正概率，模型却把它的概率设为零，交叉熵就会变成无穷大。",
+      "If an outcome has positive target probability but the model assigns it zero probability, cross-entropy is infinite."
+    ],
+    "link": "BASICS/09.md#figure-b09"
+  },
+  {
+    "id": "kl-divergence",
+    "zh": "KL 散度",
+    "en": "KL divergence",
+    "aliases": [
+      "KL",
+      "相对熵",
+      "Relative entropy",
+      "Kullback-Leibler divergence"
+    ],
+    "definition": [
+      "按分布 P 抽样，用分布 Q 给结果打分。比起用 P 打分，平均多付的负对数代价就是 KL 散度。",
+      "For draws from P, the KL divergence D(P‖Q) is the extra average negative log cost of using Q instead of P."
+    ],
+    "example": [
+      "P=(½,¼,¼)，Q=(¾,⅛,⅛)。交叉熵减去熵约为 1.708 − 1.5 = 0.208 比特。",
+      "For P = (½, ¼, ¼) and Q = (¾, ⅛, ⅛), cross-entropy minus entropy gives about 1.708 − 1.5 = 0.208 bits."
+    ],
+    "pitfall": [
+      "交换 P 和 Q 会改变抽样分布。这个例子反过来算约为 0.189 比特，两个方向通常不同。",
+      "Swapping P and Q changes the distribution supplying the draws. The reverse divergence in this example is about 0.189 bits."
+    ],
+    "link": "BASICS/information.md#figure-information-direction"
+  },
+  {
+    "id": "logistic-regression",
+    "zh": "逻辑回归",
+    "en": "Logistic regression",
+    "aliases": [
+      "二分类逻辑回归",
+      "Logit model",
+      "Binary logistic regression"
+    ],
+    "definition": [
+      "二分类时，把特征的加权和加上偏置，再用 Sigmoid 函数把这个分数映射为正类概率。",
+      "In binary classification, logistic regression adds a bias to a weighted sum of features and applies the sigmoid function to estimate positive-class probability."
+    ],
+    "example": [
+      "线性得分为 0 时，正类概率为 50%。得分升到 1 时，正类概率约为 73.1%。",
+      "A score of 0 gives a positive-class probability of 50%. A score of 1 gives about 73.1%."
+    ],
+    "pitfall": [
+      "模型先估计概率。是否判为正类还要选阈值，漏判代价较高时可考虑降低阈值。",
+      "A probability still needs a decision threshold. A lower threshold may help when missed positives are costly."
+    ],
+    "link": "BASICS/09.md#figure-b09"
+  },
+  {
+    "id": "confusion-matrix",
+    "zh": "混淆矩阵",
+    "en": "Confusion matrix",
+    "aliases": [
+      "TP",
+      "FP",
+      "TN",
+      "FN",
+      "真正例",
+      "假正例",
+      "真负例",
+      "假负例",
+      "真阳性",
+      "假阳性",
+      "真阴性",
+      "假阴性",
+      "True positive",
+      "False positive",
+      "True negative",
+      "False negative"
+    ],
+    "definition": [
+      "按真实类别与预测类别交叉计数。找猫时，选中有猫的是 TP，误选无猫的是 FP。",
+      "Count examples by actual and predicted class. In a cat search, hits are true positives (TP) and selected non-cats are false positives (FP)."
+    ],
+    "example": [
+      "100 张中选中 2 张猫照和 2 张无猫照，漏掉 0 张猫照，正确跳过 96 张。FN 为 0，TN 为 96。",
+      "Select 2 cats and 2 non-cats from 100 photos. Miss no cats (FN = 0) and correctly skip 96 non-cats (TN = 96)."
+    ],
+    "pitfall": [
+      "先看清横纵轴。缩写中的 T 或 F 表示判断对错，P 或 N 表示模型预测的类别。",
+      "Check which axis is which. T or F indicates a correct or incorrect decision. P or N indicates the predicted class."
+    ],
+    "link": "MACHINE_LEARNING/index.md#figure-classification"
+  },
+  {
+    "id": "decision-threshold",
+    "zh": "分类阈值",
+    "en": "Decision threshold",
+    "aliases": [
+      "阈值",
+      "分类门槛",
+      "Threshold",
+      "Classification threshold"
+    ],
+    "definition": [
+      "用来把分数转成类别的分界值。找猫时可以约定分数达到阈值就选中。",
+      "A cutoff turns a score into a decision. For example, select a photo if its score reaches the threshold."
+    ],
+    "example": [
+      "四张照片得分为 0.90、0.80、0.60、0.40。阈值从 0.85 降到 0.75，多选一张。",
+      "With scores 0.90, 0.80, 0.60 and 0.40, lowering the threshold from 0.85 to 0.75 selects one more photo."
+    ],
+    "pitfall": [
+      "要约定等于阈值时怎么办。若要求严格超过 0.40，就会跳过恰好得 0.40 的猫照。",
+      "Decide how to handle equality. A strict cutoff above 0.40 skips the cat photo scoring exactly 0.40."
+    ],
+    "link": "MACHINE_LEARNING/index.md#figure-classification"
+  },
+  {
+    "id": "accuracy",
+    "zh": "准确率",
+    "en": "Accuracy",
+    "aliases": [
+      "分类准确率",
+      "正确率",
+      "Classification accuracy"
+    ],
+    "definition": [
+      "在所有样本里，预测类别与真实类别一致的比例。正确选中和正确跳过都算对。",
+      "The fraction of all examples classified correctly. Correct selections and correct rejections both count."
+    ],
+    "example": [
+      "100 张照片中找到 2 张猫照，正确跳过 96 张无猫照，准确率为 98%。",
+      "Out of 100 photos, finding 2 cats and correctly skipping 96 non-cats gives 98% accuracy."
+    ],
+    "pitfall": [
+      "相册里只有两张猫照时，全部跳过也有 98% 的准确率，却一张猫都没找到。",
+      "If only 2 of 100 photos show cats, skipping every photo also achieves 98% accuracy while finding no cats."
+    ],
+    "link": "MACHINE_LEARNING/index.md#figure-classification"
+  },
+  {
+    "id": "precision",
+    "zh": "精确率",
+    "en": "Precision",
+    "aliases": [
+      "查准率",
+      "阳性预测值",
+      "Positive predictive value",
+      "PPV"
+    ],
+    "definition": [
+      "在所有被模型选为正类的样本里，真正属于正类的比例。分母是选中的总数。",
+      "Among all examples predicted positive, precision is the fraction that really are positive."
+    ],
+    "example": [
+      "阈值为 0.40 时，选中 4 张照片，其中 2 张有猫，精确率是 2 ÷ 4 = 50%。",
+      "At a threshold of 0.40, 2 of the 4 selected photos show cats, giving 50% precision."
+    ],
+    "pitfall": [
+      "一张都没选时分母为零，精确率没有定义。若工具显示零，要查看它的处理约定。",
+      "With no selections, the denominator is zero and precision is undefined. Check the convention if software reports zero."
+    ],
+    "link": "BASICS/11.md#figure-b11"
+  },
+  {
+    "id": "recall",
+    "zh": "召回率",
+    "en": "Recall",
+    "aliases": [
+      "查全率",
+      "真正率",
+      "真正例率",
+      "灵敏度",
+      "TPR",
+      "True positive rate",
+      "Sensitivity"
+    ],
+    "definition": [
+      "在所有真实的正类样本里，模型成功找出的比例。漏掉的正例也要计入分母。",
+      "Recall is the fraction of actual positives the model finds. Missed positives stay in the denominator."
+    ],
+    "example": [
+      "相册里共 2 张猫照。阈值为 0.85 时只找到 1 张，召回率为 50%。",
+      "Only 1 of the album's 2 cat photos clears a threshold of 0.85, giving 50% recall."
+    ],
+    "pitfall": [
+      "选中所有照片就能找齐所有猫照。召回率很高时，仍要检查选中了多少无猫照片。",
+      "Selecting every photo finds every cat. Even with perfect recall, check how many non-cats came along."
+    ],
+    "link": "MACHINE_LEARNING/index.md#figure-classification"
+  },
+  {
+    "id": "roc",
+    "zh": "ROC 曲线",
+    "en": "ROC curve",
+    "aliases": [
+      "ROC",
+      "受试者工作特征曲线",
+      "Receiver operating characteristic",
+      "假正例率",
+      "误选率",
+      "FPR",
+      "False positive rate"
+    ],
+    "definition": [
+      "改变阈值，横轴画真实负类里被误选的比例，纵轴画真实正类里被找到的比例。",
+      "Vary the threshold. Plot the fraction of negatives selected by mistake horizontally and the fraction of positives found vertically."
+    ],
+    "example": [
+      "阈值为 0.40，误选 98 张无猫照中的 2 张，找到全部猫照。横坐标约 2.04%，纵坐标 100%。",
+      "At 0.40, selecting 2 of 98 non-cats and finding both cats puts the point at about 2.04% horizontally and 100% vertically."
+    ],
+    "pitfall": [
+      "横轴的分母是全部负例。要从曲线上的点算出精确率，通常还要知道正例占比。",
+      "The horizontal denominator is all actual negatives. Recovering precision from a curve point usually requires the positive class proportion too."
+    ],
+    "link": "BASICS/11.md#figure-b11"
+  },
+  {
+    "id": "pr-curve",
+    "zh": "PR 曲线",
+    "en": "Precision-recall curve",
+    "aliases": [
+      "PR",
+      "PR curve",
+      "精确率召回率曲线",
+      "查准率查全率曲线"
+    ],
+    "definition": [
+      "横轴是召回率，纵轴是精确率。改变阈值，看看找到更多目标时，选中的样本里还有多少是真的。",
+      "Plot recall horizontally and precision vertically across thresholds. See how many selections are correct as you try to find more positives."
+    ],
+    "example": [
+      "把无猫照都复制到原来的十倍。仍找齐 2 张猫照，精确率却从 2/4 降到 2/22，约 9.1%。",
+      "With ten times as many non-cat photos, both cats are still found. Precision falls from 2/4 to 2/22, about 9.1%."
+    ],
+    "pitfall": [
+      "已找到部分正例时，若降低阈值只多选了负例，召回率就会保持不变，精确率却会下降。",
+      "If a lower threshold adds only false positives to a set containing positives, recall stays fixed while precision falls."
+    ],
+    "link": "BASICS/11.md#figure-b11"
+  },
+  {
+    "id": "calibration",
+    "zh": "概率校准",
+    "en": "Probability calibration",
+    "aliases": [
+      "校准",
+      "置信度校准",
+      "Calibration",
+      "Confidence calibration"
+    ],
+    "definition": [
+      "对每个预测概率，事件发生的比例应与这个概率一致。实际核对时可把相近的概率分组。",
+      "At each predicted probability, the event should occur at that rate. Estimate this by grouping similar predictions."
+    ],
+    "example": [
+      "100 张照片的有猫概率都报在 80% 附近，实际只有 50 张有猫。这一组预测偏高。",
+      "Among 100 photos scored near an 80% chance of a cat, only 50 contain one. The group appears overconfident."
+    ],
+    "pitfall": [
+      "把零到一之间的概率全部平方，排序不变，0.8 却变成 0.64。排序好不保证概率准。",
+      "Squaring probabilities preserves their ranking but changes 0.8 to 0.64. Good ranking alone cannot establish calibration."
+    ],
+    "link": "BASICS/11.md#figure-b11"
+  },
+  {
+    "id": "generalization",
+    "zh": "泛化能力",
+    "en": "Generalization",
+    "aliases": [
+      "泛化",
+      "Generalisation",
+      "样本外表现",
+      "Out-of-sample performance"
+    ],
+    "definition": [
+      "模型在新样本上完成同一任务的能力。评估前要说清楚这些新样本来自哪里。",
+      "Generalization describes performance on new examples. Specify which population those examples should come from."
+    ],
+    "example": [
+      "从同一来源另取 100 张未参与训练和选模型的照片，猜对 65 张，估计新照片准确率为 65%。",
+      "On 100 fresh photos from the same source, held out from training and selection, 65 correct labels suggest 65% accuracy."
+    ],
+    "pitfall": [
+      "只用一个人新拍的照片检验，不能直接推断模型在其他人拍的照片上表现如何。",
+      "Testing new photos from one person gives little evidence about performance on photos from people unseen during training."
+    ],
+    "link": "BASICS/09.md#figure-b09"
+  },
+  {
+    "id": "overfitting",
+    "zh": "过拟合",
+    "en": "Overfitting",
+    "aliases": [
+      "Overfit",
+      "过度拟合"
+    ],
+    "definition": [
+      "模型把训练样本里的偶然波动也学进去，训练时表现很好，换到新数据上反而吃亏。",
+      "A model learns chance variations in its training sample so closely that performance on new data suffers."
+    ],
+    "example": [
+      "三条线各自穿过训练点，训练误差为零。对真值 1 分别猜 0、1、2，平均平方误差仍为 2/3。",
+      "Three lines fit their own training points perfectly. Against a true value of 1, predictions of 0, 1 and 2 still have MSE 2/3."
+    ],
+    "pitfall": [
+      "验证误差一次升高也可能只是抽样波动。要检查两组数据是否可比，并复核趋势。",
+      "A single rise in validation error might be random. Check that the samples are comparable and the pattern persists."
+    ],
+    "link": "BASICS/12.md#figure-b12"
+  },
+  {
+    "id": "regularization",
+    "zh": "正则化",
+    "en": "Regularization",
+    "aliases": [
+      "L2",
+      "L2 正则化",
+      "L2 penalty",
+      "Ridge regression",
+      "岭回归"
+    ],
+    "definition": [
+      "在拟合数据之外再加约束或代价，限制模型的自由度，减少它追随偶然波动的机会。",
+      "Add a constraint or penalty to the fit to limit model flexibility and reduce sensitivity to random fluctuations."
+    ],
+    "example": [
+      "原本使 (w − 2)² 最小的斜率是 2。再加一项 w²，最佳斜率就变成 1。",
+      "The slope minimizing (w − 2)² is 2. Adding a penalty of w² moves the optimum to 1."
+    ],
+    "pitfall": [
+      "惩罚过强时，斜率可能被压得接近零，连稳定的变化趋势也跟着丢了。",
+      "An excessive penalty can shrink the slope almost to zero and erase a real trend."
+    ],
+    "link": "BASICS/12.md#figure-b12"
+  },
+  {
+    "id": "bias-variance",
+    "zh": "偏差与方差",
+    "en": "Bias and variance",
+    "aliases": [
+      "预测偏差",
+      "预测方差",
+      "偏差方差分解",
+      "Bias-variance tradeoff",
+      "Bias variance decomposition"
+    ],
+    "definition": [
+      "固定输入，换训练集反复预测。平均预测减真值是偏差，各次预测与平均预测的差先平方再平均就是方差。",
+      "At one input, refit on different samples. Bias is mean prediction minus truth. Variance averages squared deviations from the mean prediction."
+    ],
+    "example": [
+      "真值为 1，模型等可能地预测 0、0.5、1。平均预测为 0.5，偏差是 −0.5，方差是 1/6。",
+      "Against a true value of 1, equally likely predictions of 0, 0.5 and 1 have mean 0.5, bias −0.5 and variance 1/6."
+    ],
+    "pitfall": [
+      "偏差平方加方差衡量对真实均值的均方误差。若新标签还有独立零均值噪声，还要加噪声方差。",
+      "Squared bias plus variance gives mean squared error against the true mean. Independent zero-mean noise in new labels adds its own variance."
+    ],
+    "link": "BASICS/12.md#figure-b12"
+  },
+  {
+    "id": "conformal-prediction",
+    "zh": "共形预测",
+    "en": "Conformal prediction",
+    "aliases": [
+      "保形预测",
+      "分割共形预测",
+      "Split conformal",
+      "预测区间",
+      "Prediction interval"
+    ],
+    "definition": [
+      "分割共形预测给留出的校准误差排序，按目标覆盖率选出界限，为新观测划出预测范围。",
+      "In split conformal prediction, rank errors on held-out calibration examples and use the target coverage to set a range for a new observation."
+    ],
+    "example": [
+      "9 个校准误差，目标覆盖 80%，取第 8 小的误差 7。预测 20 页，就报 13 到 27 页。",
+      "With 9 calibration errors and 80% target coverage, use the eighth smallest error, 7. A 20-page forecast gives a range of 13 to 27 pages."
+    ],
+    "pitfall": [
+      "常用保证假设校准样本和新样本可交换，即调换顺序不改变联合分布。整体覆盖达标不代表每类人都达标。",
+      "The standard guarantee assumes exchangeability. Reordering calibration and new observations leaves their joint distribution unchanged. Coverage applies overall and can differ across groups."
+    ],
+    "link": "TOPICS/conformal.md#figure-conformal-rank"
+  },
+  {
+    "id": "knn",
+    "zh": "K 近邻",
+    "en": "K-nearest neighbors",
+    "aliases": [
+      "KNN",
+      "KNN 分类",
+      "K 近邻分类",
+      "K-nearest neighbours"
+    ],
+    "definition": [
+      "对一个新样本，先按距离找出最近的 K 个训练样本。做分类时可以让它们各投一票。",
+      "Find the K training examples closest to a new input. For classification, each neighbor can cast one vote."
+    ],
+    "example": [
+      "离 4.5 最近的是 6 处的 B。再算上 2 和 1 处的两个 A，三票中 A 占两票，结果改为 A。",
+      "The closest point to 4.5 is B at 6. Including A at 2 and 1 gives A two of three votes."
+    ],
+    "pitfall": [
+      "同一列从米换成厘米，数值放大一百倍，可能改变谁最近。先想清楚各列的尺度。",
+      "Converting one feature from meters to centimeters multiplies its values by 100 and can change which neighbors are closest."
+    ],
+    "link": "BASICS/13.md#figure-b13"
+  },
+  {
+    "id": "svm",
+    "zh": "支持向量机",
+    "en": "Support vector machine",
+    "aliases": [
+      "SVM",
+      "支持向量",
+      "支持向量分类",
+      "Hard-margin SVM",
+      "Support vector"
+    ],
+    "definition": [
+      "若两类能用直线分开，硬间隔支持向量机就挑一条分隔直线，让最近的样本尽量远离分界。",
+      "Among separating lines, a hard-margin SVM chooses the one farthest from the nearest training point. The classes must be linearly separable."
+    ],
+    "example": [
+      "数轴上两类边缘的支持向量是 2 和 6，分界放在 4，两侧最近距离都是 2。",
+      "On a line, support vectors at 2 and 6 put the boundary at 4, with a margin of 2 on each side."
+    ],
+    "pitfall": [
+      "到了平面，最近的一对点未必能单独决定分界。还得检查其他点是否挤进间隔。",
+      "In a plane, the closest pair alone may give the wrong boundary. Check whether other points intrude into the margin."
+    ],
+    "link": "BASICS/13.md#figure-b13a"
+  },
+  {
+    "id": "decision-tree",
+    "zh": "决策树",
+    "en": "Decision tree",
+    "aliases": [
+      "分类树",
+      "回归树",
+      "Classification tree",
+      "Regression tree"
+    ],
+    "definition": [
+      "根据特征依次提问，每个答案决定下一步走哪条分支，到叶子时给出类别或数值预测。",
+      "Each question about a feature sends an example down a branch. A leaf gives the final class or numerical prediction."
+    ],
+    "example": [
+      "按直径 3.5 切开 8 枚棋子，左边 3 枚全紫，右边 5 枚中有 4 枚青，按多数就猜青。",
+      "Split 8 pieces at diameter 3.5. All 3 on the left are purple. Four of 5 on the right are teal, so that leaf predicts teal."
+    ],
+    "pitfall": [
+      "只看一边是否纯净会漏掉另一边。用基尼不纯度比较切分时，要按两边样本数加权。",
+      "One pure branch can hide a mixed one. When comparing Gini impurity after a split, weight each branch by its sample count."
+    ],
+    "link": "BASICS/14.md#figure-b14"
+  },
+  {
+    "id": "bagging",
+    "zh": "装袋法",
+    "en": "Bagging",
+    "aliases": [
+      "自助聚合",
+      "Bootstrap aggregating",
+      "Bagged trees"
+    ],
+    "definition": [
+      "每次抽取训练样本后都放回。这样抽出多份数据，各训练一个模型，最后把预测平均或投票汇总。",
+      "Draw multiple training samples with replacement. Fit a model to each sample and combine predictions by averaging or voting."
+    ],
+    "example": [
+      "对同一个位置，两棵回归树分别预测 3 和 2。取两个预测的平均值，结果是 2.5。",
+      "Two regression trees predict 3 and 2 for the same input. Averaging them with equal weights gives 2.5."
+    ],
+    "pitfall": [
+      "若两棵树每次都犯同样的错，平均也消不掉误差。随机森林还会随机抽取候选特征。",
+      "Averaging identical mistakes leaves the error unchanged. Random forests also sample candidate features at splits."
+    ],
+    "link": "BASICS/15.md#figure-b15"
+  },
+  {
+    "id": "gradient-boosting",
+    "zh": "梯度提升",
+    "en": "Gradient boosting",
+    "aliases": [
+      "GBDT",
+      "梯度提升树",
+      "Gradient boosting decision trees",
+      "Boosting"
+    ],
+    "definition": [
+      "后来的模型专门学习怎样修正已有预测。修正目标是损失对当前预测的负梯度，更新时乘以步长。",
+      "Fit each new model to the negative loss gradient with respect to current predictions. Add its corrections scaled by the learning rate."
+    ],
+    "example": [
+      "原来猜 1.5，新树建议增加 2.5。步长取 0.5，更新后预测为 1.5 + 0.5 × 2.5 = 2.75。",
+      "Starting at 1.5, the next tree proposes adding 2.5. With a learning rate of 0.5, the updated prediction is 2.75."
+    ],
+    "pitfall": [
+      "用一半平方误差作损失时，修正目标恰好是真值减预测。换损失后应重新求负梯度。",
+      "With half the squared error as loss, the target correction is the residual. Other losses require their own gradients."
+    ],
+    "link": "BASICS/15.md#figure-b15"
+  },
+  {
+    "id": "k-means",
+    "zh": "K 均值聚类",
+    "en": "K-means clustering",
+    "aliases": [
+      "K-means",
+      "K均值",
+      "聚类"
+    ],
+    "definition": [
+      "把点分成 K 组，交替按最近中心分组和把中心移到组内均值，尽量降低所有点到各自中心的距离平方和。",
+      "Assign points to their nearest center, then replace each center by its group mean. The goal is to minimize total squared distance within K groups."
+    ],
+    "example": [
+      "长 6、宽 2 的矩形四角分两组。左右分时四点各离中心 1，总代价 4。上下分时代价为 36。",
+      "Group the corners of a 6-by-2 rectangle. Left and right groups cost 4 in total squared distance. Top and bottom groups cost 36."
+    ],
+    "pitfall": [
+      "两种分法都可能停止变化。分组稳定只说明这一轮不再改进，换初始中心可能更好。",
+      "Both partitions can stop changing. A stable assignment can still cost more than one reached from other starting centers."
+    ],
+    "link": "BASICS/16.md#figure-b16"
+  },
+  {
+    "id": "gmm",
+    "zh": "高斯混合模型",
+    "en": "Gaussian mixture model",
+    "aliases": [
+      "GMM",
+      "混合高斯",
+      "责任度",
+      "Gaussian mixture",
+      "Responsibility"
+    ],
+    "definition": [
+      "先按各组占比选一个来源，再从该来源的高斯分布抽样。观察到样本后能反推各来源的概率。",
+      "Choose a source using the mixture weights, then draw from its Gaussian distribution. An observation lets us estimate which source produced it."
+    ],
+    "example": [
+      "落点处两组加权密度约为 0.027 和 0.1995。右组占总高度约 88.1%，就是它的责任度。",
+      "At one point the weighted densities are 0.027 and 0.1995. The right group's share of their sum, called its responsibility, is about 88.1%."
+    ],
+    "pitfall": [
+      "两组的责任度各占一半，只说明难判断来自哪组。即使两条曲线都很低，也可能各占一半。",
+      "Equal responsibilities mean the source is uncertain. The observation can still be far out in both distributions."
+    ],
+    "link": "BASICS/17.md#figure-b17"
+  },
+  {
+    "id": "em",
+    "zh": "期望最大化算法",
+    "en": "Expectation-maximization",
+    "aliases": [
+      "EM",
+      "EM 算法",
+      "期望极大化"
+    ],
+    "definition": [
+      "来源未知时交替做两步。在高斯混合模型里，先估计每个样本属于各组的份额，再按份额更新参数。",
+      "EM alternates two steps. In a Gaussian mixture, estimate how much each example belongs to each group, then update parameters with those weights."
+    ],
+    "example": [
+      "三个落点 −1、0、1 给右组的权重约为 0.119、0.5、0.881。加权平均后右组中心约为 0.508。",
+      "Positions −1, 0 and 1 get right-group weights of 0.119, 0.5 and 0.881. Their weighted mean is about 0.508."
+    ],
+    "pitfall": [
+      "位置为零的点仍会影响新中心。它给加权总和贡献零，但给分母里的总权重增加了 0.5。",
+      "The point at zero contributes nothing to the weighted sum but adds 0.5 to the denominator, moving the center."
+    ],
+    "link": "BASICS/17.md#figure-b17"
+  },
+  {
+    "id": "pca",
+    "zh": "主成分分析",
+    "en": "Principal component analysis",
+    "aliases": [
+      "PCA",
+      "主成分",
+      "降维",
+      "Principal components"
+    ],
+    "definition": [
+      "先对每列减去均值，再选少数互相垂直的方向，让数据投影后的总方差尽量大。",
+      "Center each feature, then find perpendicular directions that preserve as much variance as possible in a smaller set of coordinates."
+    ],
+    "example": [
+      "四个点的总方差为 5。投到 45° 方向后方差为 4，一个坐标就保留了 80% 的方差。",
+      "Four points have total variance 5. Projecting onto the 45° direction keeps variance 4, preserving 80% with a single coordinate."
+    ],
+    "pitfall": [
+      "方差小的方向也可能刚好分开两个类别。只看保留方差比例，无法判断分类是否容易。",
+      "A low-variance direction may separate two classes perfectly. Explained variance alone cannot tell you how well a classifier will perform."
+    ],
+    "link": "BASICS/18.md#figure-b18"
+  },
+  {
+    "id": "svd",
+    "zh": "奇异值分解",
+    "en": "Singular value decomposition",
+    "aliases": [
+      "SVD",
+      "奇异值",
+      "截断 SVD",
+      "Singular value",
+      "Truncated SVD"
+    ],
+    "definition": [
+      "把矩阵的作用拆成三步，换到一组互相垂直的单位轴，沿各轴按非负倍数伸缩，再换到输出坐标。",
+      "Factor a matrix into an orthogonal change of coordinates, nonnegative scaling along axes and an orthogonal change to output coordinates."
+    ],
+    "example": [
+      "单位圆被变成半轴长 3 和 1 的椭圆，两个奇异值就是 3 和 1。只留长轴会舍掉短轴方向。",
+      "A unit circle becomes an ellipse with semiaxes 3 and 1. The singular values are 3 and 1. Keeping only the longer axis drops the shorter direction."
+    ],
+    "pitfall": [
+      "限定秩不超过 k，保留前 k 个最大奇异值能最小化矩阵元素的误差平方和。任务误差可能另有最优解。",
+      "Keeping the top k singular values minimizes total squared entry error among approximations of rank at most k. Task error may favor other directions."
+    ],
+    "link": "BASICS/svd.md#figure-svd-steps"
+  }
+]

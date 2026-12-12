@@ -5,6 +5,7 @@ You see a cat. A model gives you a score. What did the model learn, and what wou
 [Predict session six](first-model.md){ .md-button }
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [Learning map](../index.md#map){ .md-button }
+[Concept glossary](terms.md){ .md-button }
 
 ## Reading the animations
 

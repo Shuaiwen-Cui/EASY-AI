@@ -43,6 +43,7 @@ title: EASY-AI · 用动画理解人工智能
 [八个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
+[中英概念速查](BASICS/terms.md)
 
 </div>
 

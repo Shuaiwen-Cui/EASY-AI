@@ -1,0 +1,737 @@
+[
+  {
+    "id": "token",
+    "zh": "词元",
+    "en": "Token",
+    "aliases": [
+      "分词",
+      "词元化",
+      "Tokenization"
+    ],
+    "definition": [
+      "分词器把文本切成模型处理的小单位，每个单位在词表中有一个编号。",
+      "A tokenizer splits text into units the model can process. Each unit has an ID in the vocabulary."
+    ],
+    "example": [
+      "把“小猫追小猫”切成“小猫、追、小猫”，5 个汉字只占 3 个词元位置。",
+      "Splitting 小猫追小猫 into 小猫, 追 and 小猫 gives three tokens for five Chinese characters."
+    ],
+    "pitfall": [
+      "一个词元可以跨好几个字。改用逐字切分，同一句话就会占 5 个位置。",
+      "One token can span several characters. Splitting this sentence character by character gives five positions."
+    ],
+    "link": "BASICS/28.md#figure-b28"
+  },
+  {
+    "id": "embedding",
+    "zh": "嵌入",
+    "en": "Embedding",
+    "aliases": [
+      "词嵌入",
+      "嵌入表",
+      "Token embedding"
+    ],
+    "definition": [
+      "把离散的编号映射成一组数，让模型能对它们做计算。训练可以调整这些数。",
+      "An embedding maps a discrete ID to a vector the model can compute with. Training can adjust these numbers."
+    ],
+    "example": [
+      "“小猫”的编号 3 查到向量 (1, 2)。三个词元各查两个数，排成 3 行 2 列。",
+      "ID 3 for 小猫 gives the vector (1, 2). With three tokens, the resulting matrix has three rows and two columns."
+    ],
+    "pitfall": [
+      "编号相邻的词元未必意思相近。把编号和表中对应的行一起交换，查到的向量不变。",
+      "Consecutive IDs need not have related meanings. Swapping both IDs and their table rows preserves the retrieved vectors."
+    ],
+    "link": "BASICS/28.md#figure-b28"
+  },
+  {
+    "id": "position-encoding",
+    "zh": "位置编码",
+    "en": "Positional encoding",
+    "aliases": [
+      "位置信息",
+      "Position encoding"
+    ],
+    "definition": [
+      "给模型提供顺序线索，让同一个词元在不同位置可以有不同的表示。",
+      "Positional encoding supplies order information so the same token can have different representations at different positions."
+    ],
+    "example": [
+      "把从零开始的位置编号除以 2，加到第二个数。位置 2 的 (1, 2) 就变成 (1, 3)。",
+      "Divide the zero-based position by two and add it to the second coordinate. At position 2, (1, 2) becomes (1, 3)."
+    ],
+    "pitfall": [
+      "简单相加可能让不同输入得到相同结果。位置 4 的 (1, 0) 和位置 0 的 (1, 2) 都得到 (1, 2)。",
+      "Two inputs can collide. At position 4, (1, 0) gives the same result as (1, 2) at position 0."
+    ],
+    "link": "BASICS/28.md#figure-b28"
+  },
+  {
+    "id": "transformer",
+    "zh": "Transformer 架构",
+    "en": "Transformer",
+    "aliases": [
+      "变换器",
+      "Transformer block"
+    ],
+    "definition": [
+      "把注意力层和前馈网络逐层堆叠。注意力让不同位置交换信息，前馈网络分别加工每个位置的表示。",
+      "A Transformer stacks attention and feed-forward networks. Attention mixes information across positions, and the feed-forward network processes each position separately."
+    ],
+    "example": [
+      "训练“小猫追球”时，前两个词元分别预测“追”和“球”，一遍计算就能给出两组分数。",
+      "When training on “kitten chases ball”, the first two positions predict “chases” and “ball” in one forward pass."
+    ],
+    "pitfall": [
+      "训练时能同时给多个位置评分。逐词生成时，后一个位置还得等前一个词元确定。",
+      "Training can score many positions together. During autoregressive generation, the next step still depends on the chosen token."
+    ],
+    "link": "BASICS/30.md#figure-b30"
+  },
+  {
+    "id": "attention",
+    "zh": "注意力",
+    "en": "Attention",
+    "aliases": [
+      "注意力机制",
+      "QKV",
+      "Attention mechanism"
+    ],
+    "definition": [
+      "用当前位置的查询与各位置的键做匹配，把分数换成权重，再按权重加总各位置的值。",
+      "Compare a query with each key, convert the scores to weights and combine the values using those weights."
+    ],
+    "example": [
+      "用舍入后的权重 0.306、0.074、0.620 分别乘以 2、0、1，相加得到 1.232。",
+      "Multiply the rounded weights 0.306, 0.074 and 0.620 by 2, 0 and 1 respectively. The products sum to 1.232."
+    ],
+    "pitfall": [
+      "权重非零时，贡献仍可能为零。第二项的值为 0，乘以 0.074 后仍是 0。",
+      "A position can receive weight yet contribute zero. The second value is zero, so multiplying it by 0.074 gives zero."
+    ],
+    "link": "LLM/index.md#figure-attention"
+  },
+  {
+    "id": "causal-mask",
+    "zh": "因果掩码",
+    "en": "Causal mask",
+    "aliases": [
+      "因果注意力",
+      "Causal attention",
+      "Masked attention"
+    ],
+    "definition": [
+      "预测下一个词元时，限制当前位置只能读取自己和前文，挡住后面才会出现的内容。",
+      "For next-token prediction, a causal mask lets each position read itself and earlier positions while hiding future tokens."
+    ],
+    "example": [
+      "第 3 个位置看不到第 4 个。把第 4 个值从 9 改成 −9，第 3 个位置的输出仍约为 1.231。",
+      "Position 3 cannot see position 4. Changing the fourth value from 9 to −9 leaves the third output near 1.231."
+    ],
+    "pitfall": [
+      "若先分配权重再把未来项清零，剩下的权重之和可能小于 1，还要重新归一化。",
+      "Zeroing future weights after normalization can leave the rest summing to less than one. Normalize them again."
+    ],
+    "link": "LLM/index.md#figure-attention"
+  },
+  {
+    "id": "multi-head-attention",
+    "zh": "多头注意力",
+    "en": "Multi-head attention",
+    "aliases": [
+      "MHA",
+      "注意力头",
+      "Attention head"
+    ],
+    "definition": [
+      "让多个头各自计算注意力，再把各头读到的内容并排拼接，通过一次线性变换混合信息。",
+      "Several heads compute attention separately. The model concatenates their outputs and applies a projection to mix the information."
+    ],
+    "example": [
+      "4 个位置、2 个头，每头每个位置输出 3 个数。拼接后是 4 行 6 列。",
+      "For each of four positions, two heads each return three numbers. Joining the outputs gives four rows and six columns."
+    ],
+    "pitfall": [
+      "拼接增加的是每个位置的特征数。头数翻倍，原来的 4 个位置仍然只有 4 个。",
+      "Concatenation joins features within a position. Doubling the number of heads leaves the four token positions unchanged."
+    ],
+    "link": "LLM/index.md#figure-b29"
+  },
+  {
+    "id": "autoregressive-generation",
+    "zh": "自回归生成",
+    "en": "Autoregressive generation",
+    "aliases": [
+      "自回归解码",
+      "Autoregressive decoding",
+      "Next-token prediction"
+    ],
+    "definition": [
+      "根据已有内容预测下一个词元，选好后把它接到末尾，作为下一次预测的输入。",
+      "Predict the next token from the current text, choose one and append it to the input for the next prediction."
+    ],
+    "example": [
+      "读完“小猫”和“追”，模型给“球”约 57.3% 的概率。若选“球”，下一步可读的词元从 2 个增到 3 个。",
+      "After “Cats chase”, the model gives “balls” about 57.3% probability. Choosing it expands the prefix from two tokens to three."
+    ],
+    "pitfall": [
+      "预测时还没读到答案。把评分用的目标从“球”换成“虫”，遮挡正确时这次预测的概率不变。",
+      "With the answer properly masked, changing the grading target from “balls” to “bugs” leaves the predicted probabilities unchanged."
+    ],
+    "link": "BASICS/decoder.md#figure-decoder-trace"
+  },
+  {
+    "id": "sampling",
+    "zh": "词元采样",
+    "en": "Token sampling",
+    "aliases": [
+      "采样",
+      "随机解码",
+      "Sampling"
+    ],
+    "definition": [
+      "按候选词元各自的概率随机抽取一个，概率越大，被抽到的机会越多。",
+      "Draw a token at random according to the probabilities assigned to the candidates. Larger probabilities mean more frequent selections."
+    ],
+    "example": [
+      "球、鱼的概率约为 66.5% 和 24.5%。依次排列时，抽签值 0.70 落入鱼的区间。",
+      "Ball and fish have probabilities near 66.5% and 24.5%. In that order, a draw of 0.70 lands in the fish interval."
+    ],
+    "pitfall": [
+      "输入和分数相同，也可能抽出不同的词。贪心解码则总是选取分数最高的候选之一。",
+      "Identical inputs and scores can yield different samples. Greedy decoding always takes a candidate with the highest score."
+    ],
+    "link": "BASICS/30.md#figure-b30"
+  },
+  {
+    "id": "temperature",
+    "zh": "采样温度",
+    "en": "Sampling temperature",
+    "aliases": [
+      "温度",
+      "Temperature"
+    ],
+    "definition": [
+      "把候选分数除以一个正数，再转成概率。这个数越小，领先者的相对优势越大。",
+      "Divide candidate scores by a positive temperature before converting them to probabilities. Lower temperatures increase the leader’s relative advantage."
+    ],
+    "example": [
+      "分数为 2、1、0 时，温度从 1 降到 0.5，第一名的概率从约 66.5% 升到 86.7%。",
+      "With scores 2, 1 and 0, lowering temperature from 1 to 0.5 raises the leading probability from about 66.5% to 86.7%."
+    ],
+    "pitfall": [
+      "正温度不会改变排名。若正确答案排在最后，降温反而会让它更难被选中。",
+      "Positive temperatures preserve the ranking. If the correct answer ranks last, cooling makes it even less likely to be sampled."
+    ],
+    "link": "BASICS/30.md#figure-b30"
+  },
+  {
+    "id": "kv-cache",
+    "zh": "键值缓存",
+    "en": "KV cache",
+    "aliases": [
+      "KV 缓存",
+      "K/V cache",
+      "Key-value cache"
+    ],
+    "definition": [
+      "逐词生成时，把各层已经算出的键和值存起来，让新位置直接读取没有变化的前文。",
+      "During generation, store the keys and values already computed at each layer so new positions can reuse the unchanged prefix."
+    ],
+    "example": [
+      "一层一个头依次读入 3 个词元，缓存只需新算 3 对键值。从头重算需要 1 + 2 + 3 = 6 对。",
+      "One head reading three tokens sequentially computes three pairs with caching. Recomputing each prefix takes 1 + 2 + 3 = 6 pairs."
+    ],
+    "pitfall": [
+      "新查询仍要重新分配权重。接上“球”后，“小猫”的值仍为 1，权重却从 3/4 变成 1/3。",
+      "Each new query recomputes weights. After appending “balls”, the value for “Cats” stays at 1 but its weight falls from 3/4 to 1/3."
+    ],
+    "link": "TOPICS/kvcache.md#figure-kvcache-trace"
+  },
+  {
+    "id": "gqa",
+    "zh": "分组查询注意力",
+    "en": "Grouped-query attention",
+    "aliases": [
+      "GQA",
+      "分组查询"
+    ],
+    "definition": [
+      "把查询头分成几组，同组共用一套键和值，各个查询头仍能分配不同的注意力权重。",
+      "Query heads are grouped to share keys and values within each group. Every query head still computes its own attention weights."
+    ],
+    "example": [
+      "8 个查询头均分为 2 组，每 4 个头共用一套键值。其余条件不变，缓存数据量降到原来的 1/4。",
+      "Grouping eight query heads into two groups of four cuts cache data to one quarter of the unshared size, all else equal."
+    ],
+    "pitfall": [
+      "省了缓存，打分次数却未必变少。8 个查询头各读 1024 个位置，仍要算 8192 个分数。",
+      "A smaller cache need not mean fewer scores. Eight query heads attending to 1,024 positions still compute 8,192 scores."
+    ],
+    "link": "TOPICS/kvcache.md#figure-kvcache-heads"
+  },
+  {
+    "id": "blockwise-attention",
+    "zh": "分块注意力",
+    "en": "Blockwise attention",
+    "aliases": [
+      "在线归一化",
+      "Online softmax",
+      "Tiled attention",
+      "FlashAttention"
+    ],
+    "definition": [
+      "分批读取键和值，逐块更新最高分、权重总和与加权和，算完一行也不用保留整张分数表。",
+      "Process keys and values in blocks, updating the maximum score, weight sum and weighted sum without storing the entire score matrix."
+    ],
+    "example": [
+      "两个块换到同一刻度后，加权和约为 1.9861，权重和约为 1.6129，相除得到约 1.2314。",
+      "After rescaling both blocks to a common maximum, dividing the weighted sum of 1.9861 by the weight sum of 1.6129 gives about 1.2314."
+    ],
+    "pitfall": [
+      "两块的最高分不同，若不换到同一刻度就合并，结果约为 1.3374，高估了第一块的贡献。",
+      "Each block can have a different maximum. Adding unscaled totals gives about 1.3374 here and overweights the first block."
+    ],
+    "link": "TOPICS/attention.md#figure-streaming-row"
+  },
+  {
+    "id": "moe",
+    "zh": "混合专家",
+    "en": "Mixture of experts",
+    "aliases": [
+      "MoE",
+      "专家路由",
+      "Expert routing"
+    ],
+    "definition": [
+      "把多个子网络当作专家，由路由器根据输入打分。稀疏版本只运行选中的专家，再按权重合并结果。",
+      "A router scores subnetworks called experts for each input. Sparse variants run only selected experts and combine their outputs using weights."
+    ],
+    "example": [
+      "两名专家分别输出 3 和 −3，权重为 2/3 和 1/3。两项贡献为 2 和 −1，相加得到 1。",
+      "Two experts output 3 and −3 with weights 2/3 and 1/3. Their contributions are 2 and −1, totaling 1."
+    ],
+    "pitfall": [
+      "路由分数决定谁入选。第三名专家即使能输出 7，也可能因路由分数低而没有参与计算。",
+      "The router decides which experts run. Even an expert that would output 7 can be skipped for a low routing score."
+    ],
+    "link": "TOPICS/moe.md#figure-moe-mix"
+  },
+  {
+    "id": "rag",
+    "zh": "检索增强生成",
+    "en": "Retrieval-augmented generation",
+    "aliases": [
+      "RAG",
+      "检索增强"
+    ],
+    "definition": [
+      "先从外部资料中找出相关片段，再把选中的文字交给生成模型，让它依据这些内容回答。",
+      "Retrieve relevant passages from external sources, then give selected passages to a generative model as evidence for its answer."
+    ],
+    "example": [
+      "通知 B 说十点开课，C 要求带一张 A4 纸。两件事都答对却只引用 B，引用只支持其中 1 项。",
+      "Notice B says class starts at ten. Notice C requires one A4 sheet. Citing B alone supports only one of these two claims."
+    ],
+    "pitfall": [
+      "找到证据、把证据送进模型、回答时引用正确，是三件可以分别检查的事。",
+      "Check separately which evidence was retrieved, which passages reached the model and which claims the citations actually support."
+    ],
+    "link": "TOPICS/rag.md#figure-rag-evidence"
+  },
+  {
+    "id": "reranking",
+    "zh": "重排",
+    "en": "Reranking",
+    "aliases": [
+      "重排序",
+      "二次排序",
+      "Reranker"
+    ],
+    "definition": [
+      "在初次检索留下的候选中，用更细的条件重新打分，让更有用的内容排到前面。",
+      "Rescore the candidates from an initial search using more detailed criteria to bring useful documents closer to the top."
+    ],
+    "example": [
+      "4 张通知里，B 和 C 同时符合日期、场馆与课程，各加 2 分，分别从 4 分和 3 分升到 6 分和 5 分。",
+      "Among four notices, B and C match the date, venue and class. Two extra points raise their scores from 4 and 3 to 6 and 5."
+    ],
+    "pitfall": [
+      "如果初筛只留前三张，排第四的 C 已经出局。只在留下的候选中重排，找不回它。",
+      "Keeping only the first three candidates discards fourth-place C. Reordering the surviving candidates cannot recover it."
+    ],
+    "link": "TOPICS/rag.md#figure-rag-ranking"
+  },
+  {
+    "id": "pass-at-k",
+    "zh": "k 次内通过率",
+    "en": "pass@k",
+    "aliases": [
+      "pass at k",
+      "至少一次通过"
+    ],
+    "definition": [
+      "每道题给模型 k 次机会，只要有一个候选通过指定测试就算这题通过，再统计通过的题目比例。",
+      "Give the model k attempts per problem. Count the fraction of problems where at least one candidate passes the specified tests."
+    ],
+    "example": [
+      "6 张卡有 2 张正确。等可能抽两张且不放回，15 种组合中 9 种含正确答案，估计通过率为 60%。",
+      "Two of six cards are correct. Drawing two uniformly without replacement gives 9 successful pairs out of 15, estimating a 60% pass rate."
+    ],
+    "pitfall": [
+      "候选中有正确答案，最后却可能选错。按最高分挑一张时，15 种组合中只选对了 7 种。",
+      "Even when a correct answer is available, a scoring model can miss it. Picking the top score succeeds in only 7 of 15 pairs."
+    ],
+    "link": "TOPICS/passk.md#figure-passk-pool"
+  },
+  {
+    "id": "bfs",
+    "zh": "广度优先搜索",
+    "en": "Breadth-first search",
+    "aliases": [
+      "BFS",
+      "宽度优先搜索"
+    ],
+    "definition": [
+      "从起点出发，利用先进先出的队列，先查看一步能到的地方，再查看两步能到的地方。",
+      "Starting at the source, use a first-in, first-out queue to explore states in order of the number of steps needed to reach them."
+    ],
+    "example": [
+      "在迷宫里，连起点和终点共取出 36 格。沿记录的来路回溯，最短路线只有 11 步。",
+      "The search takes 36 cells from the queue, including both endpoints. Following the recorded path back takes just 11 steps."
+    ],
+    "pitfall": [
+      "它保证步数最少。若直达要花 9 分，绕行两步各花 2 分，步数更少的路反而更贵。",
+      "It minimizes the number of steps. A direct edge costing 9 is more expensive than two edges costing 2 each."
+    ],
+    "link": "BASICS/31.md#figure-b31"
+  },
+  {
+    "id": "a-star",
+    "zh": "A* 搜索",
+    "en": "A* search",
+    "aliases": [
+      "A 星搜索",
+      "A-star",
+      "启发式搜索"
+    ],
+    "definition": [
+      "把已走的代价和预计剩余代价相加，优先查看总和最小的候选位置。",
+      "Add the cost so far to an estimate of the remaining cost. Explore the candidate with the lowest total first."
+    ],
+    "example": [
+      "向右一步后估计还要 6 步，向下一步后估计还要 8 步。两项总分是 7 和 9，先看右边。",
+      "One step right leaves an estimated six steps. One step down leaves eight. The totals are seven and nine, so right comes first."
+    ],
+    "pitfall": [
+      "剩余代价若被高估，可能错过最优解。目标刚进队时也可能还有更便宜的路没找到。",
+      "Overestimation can hide the cheapest route. Stopping when the goal first enters the queue can also miss a better route."
+    ],
+    "link": "BASICS/31.md#figure-b31"
+  },
+  {
+    "id": "reinforcement-learning",
+    "zh": "强化学习",
+    "en": "Reinforcement learning",
+    "aliases": [
+      "RL"
+    ],
+    "definition": [
+      "学习者在环境里选择动作，观察奖励和后续变化，逐渐学会怎样选择才能提高期望回报。",
+      "A learner chooses actions, observes rewards and what happens next, and learns how to act to increase its expected return."
+    ],
+    "example": [
+      "回放中，A 每次给 2 分。B 前三次给 0、6、6 分，平均 4 分，第一次却看起来更差。",
+      "In the replay, A always pays 2. The first three rewards on B are 0, 6 and 6, averaging 4 despite a poor start."
+    ],
+    "pitfall": [
+      "学习者通常只看到自己所选动作的结果。一次尝试得 0 分，不能断定这条路总是更差。",
+      "The learner usually sees only the outcome of the action it took. One zero cannot establish that a route is always worse."
+    ],
+    "link": "BASICS/33.md#figure-b33"
+  },
+  {
+    "id": "discounted-return",
+    "zh": "折扣回报",
+    "en": "Discounted return",
+    "aliases": [
+      "回报",
+      "折扣因子",
+      "Discount factor",
+      "Return"
+    ],
+    "definition": [
+      "从当前出发，把以后各步奖励加起来。第一步按原值算，此后每多走一步就多乘一次折扣因子。",
+      "Sum rewards from the current point onward. Count the first reward in full and multiply by the discount factor once per additional step."
+    ],
+    "example": [
+      "连续三步得到 0、0、8 分，折扣因子为 0.8。折算到起点是 8 × 0.8 × 0.8 = 5.12 分。",
+      "With rewards 0, 0 and 8 and a discount factor of 0.8, the starting return is 8 × 0.8 × 0.8 = 5.12."
+    ],
+    "pitfall": [
+      "第三步的奖励只打两次折。若走一步就结束，即使折扣因子为零也保留这一步的奖励。",
+      "A third-step reward is discounted twice. Even a zero discount factor keeps the immediate reward of a one-step episode."
+    ],
+    "link": "BASICS/32.md#figure-b32"
+  },
+  {
+    "id": "bellman-optimality",
+    "zh": "贝尔曼最优方程",
+    "en": "Bellman optimality equation",
+    "aliases": [
+      "Bellman equation",
+      "贝尔曼方程",
+      "价值迭代",
+      "Value iteration"
+    ],
+    "definition": [
+      "把下一状态的最优价值打折，再加上本步奖励。对每个动作分别算出这个和的期望，取最大的一个。",
+      "For each action, average the immediate reward plus the discounted optimal value of the next state. The largest such expectation gives the current optimal value."
+    ],
+    "example": [
+      "立刻领 4 分，或先得 0 分去价值 6.4 的下一格。按 0.8 打折后，继续走能得 5.12 分。",
+      "Take 4 now or earn zero and move to a state worth 6.4. A discount factor of 0.8 makes continuing worth 5.12."
+    ],
+    "pitfall": [
+      "开奖前就得选路时，要先分别算各条路的期望。若每次先看开奖结果再选，就多用了信息。",
+      "When you must choose before the draw, compare expected returns. Picking a route after seeing each outcome assumes extra information."
+    ],
+    "link": "BASICS/32.md#figure-b32a"
+  },
+  {
+    "id": "q-learning",
+    "zh": "Q 学习",
+    "en": "Q-learning",
+    "aliases": [
+      "Q 值",
+      "动作价值",
+      "Action value"
+    ],
+    "definition": [
+      "用实际得到的奖励加上下一状态最高估值的折扣值作目标，让当前动作的估值向目标靠近。",
+      "Form a target from the observed reward plus the discounted best next action value. Move the current action estimate toward it."
+    ],
+    "example": [
+      "动作估值原为 2，本步得 1，下一格最高估值为 4。折扣 0.9 得目标 4.6，向它走一半得到 3.3。",
+      "With reward 1, discount 0.9 and best next value 4, the target is 1 + 0.9 × 4 = 4.6. Moving halfway from 2 gives 3.3."
+    ],
+    "pitfall": [
+      "若拿到 1 分后这局就结束，目标只有 1 分。从原估值 2 向它走一半，只能得到 1.5。",
+      "If the episode ends after reward 1, the target is just 1. Moving halfway from 2 gives 1.5."
+    ],
+    "link": "BASICS/33.md#section-5"
+  },
+  {
+    "id": "epsilon-greedy",
+    "zh": "ε 贪心策略",
+    "en": "Epsilon-greedy policy",
+    "aliases": [
+      "ε-greedy",
+      "探索与利用",
+      "Exploration and exploitation"
+    ],
+    "definition": [
+      "以概率 ε 随机尝试一个动作，其余时候选当前估值最高的动作。这里随机时各动作等可能。",
+      "With probability ε, pick an action at random. Otherwise pick one with the highest estimated value. Here every action is equally likely during exploration."
+    ],
+    "example": [
+      "若 A 的估值高于 B，探索概率为 20%，随机尝试有一半选 B，最终选 B 的概率就是 10%。",
+      "If A is rated above B, exploring 20% of the time and choosing uniformly gives B a 10% chance."
+    ],
+    "pitfall": [
+      "探索时也可能抽到原本最看好的动作。因此探索概率通常高于实际改选其他动作的概率。",
+      "Exploration can still pick the favorite, so the probability of exploring can exceed the chance of choosing another action."
+    ],
+    "link": "BASICS/33.md#figure-b33"
+  },
+  {
+    "id": "policy-gradient",
+    "zh": "策略梯度",
+    "en": "Policy gradient",
+    "aliases": [
+      "REINFORCE",
+      "策略优化",
+      "Policy optimization"
+    ],
+    "definition": [
+      "衡量策略参数略微变化时，期望回报随之变化的方向和快慢。可以用抽到的动作与奖励来估计。",
+      "A policy gradient measures how expected return changes with policy parameters. Sampled actions and rewards can provide an estimate."
+    ],
+    "example": [
+      "两路等概率，选 B 得 0 分。图中用基线 2.5，算得梯度估计 −2.5 × 0.5 = −1.25。",
+      "At even odds, choosing B and scoring zero against a baseline of 2.5 gives a gradient estimate of −2.5 × 0.5 = −1.25 here."
+    ],
+    "pitfall": [
+      "一次抽样可能指错方向。这个例子里，按所有结果的概率加权后，平均梯度反而是正的 0.25。",
+      "One sample can point downhill. Weighting all possible outcomes by their probabilities gives a positive mean gradient of 0.25 here."
+    ],
+    "link": "BASICS/policy.md#figure-policy-step"
+  },
+  {
+    "id": "policy-baseline",
+    "zh": "策略梯度基线",
+    "en": "Policy gradient baseline",
+    "aliases": [
+      "奖励基线",
+      "Reward baseline",
+      "Leave-one-out",
+      "留一法",
+      "RLOO"
+    ],
+    "definition": [
+      "从回报中减去的参照值。给定状态和策略，它若与本次动作独立，可保持梯度期望，有时还能减小方差。",
+      "Subtract a reference from the return. If independent of the sampled action given state and policy, it preserves the expected gradient and may reduce variance."
+    ],
+    "example": [
+      "两条路各占一半时，基线从 0 改为 2.5，平均梯度仍为 0.25，方差从 2.6875 降到 1.125。",
+      "At even odds, changing the baseline from 0 to 2.5 leaves the mean gradient at 0.25 and lowers variance from 2.6875 to 1.125."
+    ],
+    "pitfall": [
+      "同一策略下独立玩两局，若都减去含自己的均分，平均梯度会减半。只减另一局的分数可避免。",
+      "For two independent draws under one policy, subtracting their shared mean halves the expected gradient. Subtracting only the other reward avoids this bias."
+    ],
+    "link": "BASICS/policy.md#figure-policy-baseline"
+  },
+  {
+    "id": "feature-availability",
+    "zh": "特征可用时间",
+    "en": "Feature availability time",
+    "aliases": [
+      "数据到达时间",
+      "可用时刻",
+      "Available time",
+      "Point-in-time join"
+    ],
+    "definition": [
+      "模型第一次能读取某个特征值的时刻。事件已经发生，记录却可能还在传输或等待处理。",
+      "The earliest time a model can read a particular feature value. Records may still be in transit or awaiting processing after an event."
+    ],
+    "example": [
+      "第 7 分钟拿到 9 分，两分钟后才公布。第 8 分钟预测时，最近一条已公布的成绩仍是 6 分。",
+      "A score of 9 at minute 7 appears two minutes later. At minute 8, the latest available score is still 6."
+    ],
+    "pitfall": [
+      "还原过去的预测时，要先筛出当时已知的版本。事后更正的成绩也要按更正到达的时间算。",
+      "Reconstruct past predictions using versions available at that moment. A later correction counts only after it arrives."
+    ],
+    "link": "BASICS/34.md#figure-b34"
+  },
+  {
+    "id": "time-series",
+    "zh": "时间序列预测",
+    "en": "Time series forecasting",
+    "aliases": [
+      "时间序列",
+      "时序预测",
+      "预测步长",
+      "Forecast horizon"
+    ],
+    "definition": [
+      "把观测值按时间排列，用预测时已经知道的信息估计未来的值。预测起点和目标时点相隔多少步就是预测步长。",
+      "Use time-ordered observations and information available when making the forecast to estimate future values. The forecast horizon measures how many steps ahead the target lies."
+    ],
+    "example": [
+      "同样猜第 31 天的阅读量，第 28 天晚上要往前看 3 天，第 30 天晚上只需预测下一天。",
+      "Forecasting day 31 from day 28 requires looking three days ahead. From day 30, the same target is only one day away."
+    ],
+    "pitfall": [
+      "一次交齐七天计划时，不能使用随后几天才到的记录。每天更新的预测回答的是另一个问题。",
+      "A weekly plan submitted today cannot use records that arrive during the week. Daily updates answer a different forecasting question."
+    ],
+    "link": "BASICS/series.md#figure-series-horizon"
+  },
+  {
+    "id": "batch-inference",
+    "zh": "批量推理",
+    "en": "Batch inference",
+    "aliases": [
+      "推理",
+      "批处理",
+      "推理批量",
+      "Inference",
+      "Batching"
+    ],
+    "definition": [
+      "用已训练的模型把多条请求合在一起计算，各自得到预测，同时分摊每批都要付出的准备时间。",
+      "Run a trained model on several requests together. They share the batch setup cost and each receives its own prediction."
+    ],
+    "example": [
+      "每批准备 4 毫秒，每张照片再花 1 毫秒。四张分开算要 20 毫秒，合成一批只需 8 毫秒。",
+      "With 4 ms of setup per batch and 1 ms per photo, four separate runs take 20 ms. One batch takes 8 ms."
+    ],
+    "pitfall": [
+      "等到凑齐才开工会拖慢先到的请求。若一直凑不齐，可以设定最长等待时间再提交这一批。",
+      "Waiting for a full batch delays early arrivals. A timeout allows a partially filled batch to enter the queue."
+    ],
+    "link": "BASICS/35.md#figure-b35"
+  },
+  {
+    "id": "latency",
+    "zh": "延迟",
+    "en": "Latency",
+    "aliases": [
+      "请求延迟",
+      "响应时间",
+      "End-to-end latency"
+    ],
+    "definition": [
+      "一条请求从提交到拿到结果经过的时间。既要算实际执行，也要算凑批和排队等待。",
+      "Elapsed time from submitting a request to getting its result. It includes time spent forming a batch, queuing and running the model."
+    ],
+    "example": [
+      "四张照片每隔 1 毫秒到一张。第一张等 3 毫秒才开工，处理再花 8 毫秒，总延迟为 11 毫秒。",
+      "Four photos arrive 1 ms apart. The first waits 3 ms and takes another 8 ms to process, for 11 ms of latency."
+    ],
+    "pitfall": [
+      "同一批同时返回，各自的等待时间却不一样。最后一张抵达就能开工，延迟只有 8 毫秒。",
+      "Requests in one batch finish together but wait different amounts. The last photo starts immediately and has only 8 ms of latency."
+    ],
+    "link": "BASICS/35.md#figure-b35"
+  },
+  {
+    "id": "throughput",
+    "zh": "吞吐量",
+    "en": "Throughput",
+    "aliases": [
+      "请求吞吐量",
+      "Requests per second"
+    ],
+    "definition": [
+      "单位时间内完成的工作量。比较两个系统时，要用相同的计数单位和计时范围。",
+      "The amount of work completed per unit of time. Compare systems using the same units and timing boundaries."
+    ],
+    "example": [
+      "首张照片到达后 19 毫秒，8 张全处理完。每秒处理的张数为 8 ÷ 0.019 ≈ 421。",
+      "From first arrival to final result, eight photos take 19 ms. Throughput is 8 ÷ 0.019 ≈ 421 photos per second."
+    ],
+    "pitfall": [
+      "吞吐量提高时，第一位用户仍可能等得更久。四张一批让首条延迟从 5 毫秒增至 11 毫秒。",
+      "Higher throughput can still mean a longer wait for the first user. Batching four photos raises the first request’s latency from 5 to 11 ms."
+    ],
+    "link": "BASICS/35.md#figure-b35"
+  },
+  {
+    "id": "simpsons-paradox",
+    "zh": "辛普森悖论",
+    "en": "Simpson’s paradox",
+    "aliases": [
+      "辛普森反转",
+      "Simpson's paradox",
+      "Simpson reversal"
+    ],
+    "definition": [
+      "同一个方法在各组里都领先，合并后却落后。两边的样本构成不同就可能出现这种情况。",
+      "One method can lead within every group yet trail overall when the two methods face different mixtures of cases."
+    ],
+    "example": [
+      "两人各答 100 题。A 答对易题 72/80，难题 6/20。B 分别答对 19/20 和 28/80。",
+      "Each contestant answers 100 questions. A gets 72/80 easy and 6/20 hard questions right. B gets 19/20 easy and 28/80 hard questions right."
+    ],
+    "pitfall": [
+      "原卷 A 以 78 比 47 领先。若两人都按 80% 易题、20% 难题计算，B 就以 83% 对 78% 领先。",
+      "A wins 78 to 47 overall. Holding group rates fixed with 80% easy questions on both papers, B leads 83% to 78%."
+    ],
+    "link": "BASICS/36.md#figure-b36"
+  }
+]

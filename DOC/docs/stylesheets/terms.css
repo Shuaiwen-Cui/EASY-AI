@@ -1,0 +1,174 @@
+/* Understated, native links remain usable without loading the lookup dialog. */
+.md-typeset .lex-hint {
+  color:inherit;
+  text-decoration:underline dotted var(--md-typeset-a-color);
+  text-underline-offset:.22em;
+  text-decoration-thickness:.09em;
+}
+.md-typeset .lex-hint[aria-haspopup=dialog] {cursor:help}
+.md-typeset .lex-hint:is(:focus-visible,:hover) {color:var(--md-typeset-a-color);background:var(--ai-soft)}
+.md-typeset a.lex-launch {color:var(--md-accent-fg-color);font-weight:700}
+.lex-directory [hidden], .lex-tools [hidden] {display:none!important}
+.md-typeset .lex-directory h2 {
+  padding:.55rem 0;
+  font-size:1.25rem;
+  border-bottom:2px solid var(--md-typeset-a-color);
+  margin:1.3rem 0 0;
+}
+.md-typeset .lex-entry {
+  display:block;
+  padding:.98rem .25rem .78rem;
+  font-size:.8rem;
+  line-height:1.7;
+  border-bottom:1px solid var(--ai-border);
+  overflow-wrap:anywhere;
+}
+.md-typeset .lex-entry:has(h3:target) {
+  background:color-mix(in srgb,var(--md-typeset-a-color) 4%,transparent);
+  box-shadow:inset .15rem 0 var(--md-typeset-a-color);
+  padding-inline:.86rem;
+}
+.md-typeset .lex-entry h3 {
+  display:flex;align-items:baseline;gap:.14rem .55rem;flex-wrap:wrap;
+  margin:0 0 .25rem;
+  line-height:1.32;
+  font-size:1.08rem;
+  font-weight:730;
+  scroll-margin-top:5rem;
+  text-wrap:pretty;
+}
+.lex-entry h3 a:not(:hover,:focus-visible) {color:var(--ai-head)}
+.lex-entry h3 span {color:var(--md-typeset-a-color);font-size:.88rem;letter-spacing:0;font-weight:570}
+.md-typeset .lex-entry p {margin:.3rem 0}
+.md-typeset .lex-entry .lex-alias {
+  color:var(--md-default-fg-color--light);
+  font-size:.71rem;
+  margin:.22rem 0 .4rem;
+}
+.lex-alias:empty {display:none}
+.md-typeset .lex-entry .lex-def {margin:.42rem 0 .6rem}
+.lex-entry .lex-eg,.lex-entry .lex-note {font-size:.76rem}
+.lex-entry .lex-eg b,.lex-entry .lex-note b {
+  display:inline-block;
+  font-size:.69rem;
+  padding:.04rem .33rem;
+  border-radius:.3rem;
+  margin-right:.16rem;
+  color:var(--md-accent-fg-color);
+  background:color-mix(in srgb,var(--md-accent-fg-color) 10%,transparent);
+}
+.lex-entry .lex-note b {color:var(--md-typeset-a-color);background:var(--ai-soft)}
+.lex-entry .lex-go {display:inline-block;font-size:.72rem;font-weight:680;padding:.22rem 0}
+.lex-tools {display:flex;flex-wrap:wrap;gap:.42rem .7rem;align-items:center}
+.lex-search,.lex-search label,.lex-groups,.lex-top {display:flex;align-items:center;gap:.4rem}
+.lex-search {width:100%}
+.lex-search button,.lex-close {flex:none;white-space:nowrap}
+.lex-search label {
+  flex:1 1 auto;
+  min-width:0;
+  background:var(--md-code-bg-color);
+  border:1px solid var(--ai-border);
+  border-radius:.5rem;
+  padding-inline:.62rem;
+  color:var(--md-default-fg-color--light);
+}
+.lex-search label:focus-within {border-color:var(--md-typeset-a-color);box-shadow:0 0 0 2px var(--ai-soft)}
+.lex-search svg {width:1rem;height:1rem;flex:none}
+.lex-search input {
+  flex:1;
+  font-family:inherit;
+  font-size:max(.8rem,16px);
+  min-width:0;
+  background:none;
+  color:var(--md-default-fg-color);
+  height:2.28rem;
+  width:100%;
+  border:0;
+  outline:none;
+}
+.lex-search input::placeholder {color:var(--md-default-fg-color--light);opacity:1}
+.lex-tools button,.lex-top button {
+  cursor:pointer;
+  border-radius:.42rem;
+  padding:.28rem .57rem;
+  border:1px solid var(--ai-border);
+  color:var(--md-typeset-a-color);
+  font-size:.72rem;
+  font-weight:650;
+  line-height:1.4;
+  min-height:2rem;
+  overflow-wrap:anywhere;
+}
+.lex-groups {flex-basis:100%;flex-wrap:wrap;gap:.26rem}
+.lex-tools button:is(:hover,:focus-visible),.lex-top button:is(:hover,:focus-visible) {background:var(--ai-soft)}
+.lex-tools button[aria-pressed=true] {background:#5342bd;border-color:#5342bd;color:white}
+.lex-summary,.lex-first {font-size:.72rem}
+.lex-summary {color:var(--md-default-fg-color--light)}
+.lex-first {font-weight:650}
+/* Keep the text column fixed as the scrollbar disappears in the modal. */
+.lex-open {overflow:hidden;scrollbar-gutter:stable}
+dialog.lex-modal {
+  position:fixed;
+  inset:0;
+  width:min(32rem,94vw);
+  margin:min(7dvh,4rem) auto auto;
+  padding:0;
+  max-width:none;
+  max-height:none;
+  border:1px solid var(--ai-border);
+  border-radius:.92rem;
+  color:var(--md-default-fg-color);
+  background:var(--md-default-bg-color);
+  box-shadow:0 .8rem 4rem #060e2633;
+  --md-typeset-a-color:#5142c7;
+}
+[data-md-color-scheme=slate] dialog.lex-modal {--md-typeset-a-color:#bcafff}
+.lex-modal::backdrop {background:#080e28a6}
+.lex-window {
+  display:flex;
+  flex-direction:column;
+  max-height:min(36rem,86vh);
+  max-height:min(36rem,86dvh);
+  padding:0 .94rem;
+}
+.lex-top {padding:.75rem 0 .52rem;flex:none}
+.lex-top b {font-size:.91rem;letter-spacing:-.02em}
+.lex-top a {margin-left:auto;font-weight:650;font-size:.74rem}
+.lex-modal .lex-tools {padding-bottom:.36rem;flex-shrink:0}
+.lex-modal .lex-results {
+  overflow:auto;
+  scrollbar-gutter:stable;
+  overscroll-behavior:contain;
+  border-top:1px solid var(--ai-border);
+  padding-right:.28rem;
+  min-height:2rem;
+}
+.lex-modal .lex-entry:last-child {border-bottom:0}
+:is(.lex-modal,.lex-tools,.lex-entry) :is(a,button):focus-visible {
+  outline:2px solid var(--md-typeset-a-color);
+  outline-offset:2px;
+}
+@media(max-width:32em) {
+  .lex-window {padding-inline:.63rem}
+  .lex-top {gap:.23rem}
+  .lex-top b {font-size:.81rem}
+  .lex-top a {white-space:nowrap}
+  .lex-close span:first-child {display:none}
+  .lex-top .lex-close {min-width:2rem;font-size:1rem}
+  .lex-top a,.lex-top b {line-height:1.28}
+  .lex-top a,.lex-top button,.lex-tools button {font-size:.68rem;padding-inline:.34rem}
+  .lex-search label {padding-inline:.38rem}
+  .lex-modal .lex-entry {padding:.74rem .08rem}
+  .lex-modal .lex-results {padding-right:0}
+}
+@media(max-height:24em) {
+  .lex-window {max-height:94dvh}
+  .lex-top {padding:.16rem 0}
+  .lex-modal .lex-tools {gap:.1rem}
+}
+@media print {
+  .lex-tools,.lex-launch,.lex-modal,.lex-go {display:none!important}
+  .lex-directory [hidden] {display:block!important}
+  .lex-entry {break-inside:avoid}
+  .md-typeset .lex-hint {text-decoration:none}
+}

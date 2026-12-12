@@ -38,6 +38,14 @@
 
 编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。这些基础篇动画共用 [labs.js](docs/javascripts/labs.js) 播放器。小测由 [questions.js](docs/javascripts/questions.js) 处理。
 
+## 维护中英概念速查
+
+[四组词条](glossary/)按课文主题组织。每条包含永久不变的英文短标识、中文名、英文名、别名、定义、算例、易混点和课内链接。定义、例子和提醒各写成中文在前、英文在后的二元素数组，使用纯文字。链接相对于 `docs`，不写语言后缀，指向一幅具体动画或一段讲解，例如 `BASICS/06.md#figure-b06a`。
+
+[词表构建钩子](lexicon.py)把同一份 JSON 写入两种语言的完整词表。默认全部展开。正文中只给部分词语添加链接，每段最多一处，每页最多五处。一个词在不同领域里含义不同时，在 `CONTEXT` 指定能明确解释的页面，或加入 `BROAD` 只供主动搜索。
+
+完整词表和词条书签均可在无脚本时阅读。课文内的[速查窗口](docs/javascripts/terms.js)只在第一次查询时读取同站词表。关闭后保留阅读位置。修改数据会触发本地预览重建，调整 Python 钩子需要重启预览。运行 `node --test DOC/tests/terms.test.cjs` 可检查两种语言的词名与检索。浏览器回归还会核对导航、查词前后的滚动位置与跳转。
+
 ## 增加专题
 
 参考[序章](docs/BASICS/first-model.zh.md)的三个二级标题，保留同名锚点 `#intuition`、`#derive` 和 `#research`。[构建钩子](course.py)会自动加入页内跳转。让同一算例从直觉延续到推导，再用一个能复现的小对照说明原论文结论的适用范围。注明数据来自演示还是论文，直接链接原文对应章节。
