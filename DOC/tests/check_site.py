@@ -28,6 +28,7 @@ class Page(HTMLParser):
         self.lang = ""
         self.demos = []
         self.quizzes = []
+        self.feedback = set()
         self.scripts = []
         self.languages = {}
         self.math = 0
@@ -87,6 +88,10 @@ class Page(HTMLParser):
                 self.demos.append(markers[0])
         if "ai-quiz" in classes:
             self.quizzes.append([])
+        if tag == "output" and self.quizzes:
+            self.check(a.get("aria-live") == "polite", "quiz feedback needs a polite live region")
+            self.check(len(self.quizzes) not in self.feedback, "duplicate quiz output")
+            self.feedback.add(len(self.quizzes))
         if tag == "button" and ("data-why" in a or "data-correct" in a):
             self.check(a.get("data-why", "").strip(), "missing feedback")
             self.quizzes[-1].append(a.get("data-correct") == "true")
@@ -121,6 +126,7 @@ class Page(HTMLParser):
         if "mathjax.js" in self.scripts and "tex-svg.js" in self.scripts:
             self.check(self.scripts.index("mathjax.js") < self.scripts.index("tex-svg.js"),
                        "math configuration must precede the renderer")
+        self.check(len(self.feedback) == len(self.quizzes), "missing quiz output")
         self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
         self.check("sections.js" in self.scripts, "missing language navigation")
         expected = []

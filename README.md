@@ -6,7 +6,7 @@
 
 - [序章](DOC/docs/BASICS/first-model.zh.md)沿用首页的阅读数据。看过五次阅读记录，能猜准第六次吗？
 - [基础篇](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、49 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
-- [完整算例](DOC/docs/BASICS/index.zh.md#examples)从手算矩阵乘法、熵与 KL 散度、低秩近似，一路讲到[训练微型解码器](DOC/docs/BASICS/decoder.zh.md)。
+- [八个完整算例](DOC/docs/BASICS/index.zh.md#examples)涵盖矩阵相乘、熵与 KL 散度、低秩近似、[训练异或网络](DOC/docs/BASICS/xor.zh.md)、[自动微分](DOC/docs/BASICS/autodiff.zh.md)、[微型解码器](DOC/docs/BASICS/decoder.zh.md)、[策略梯度](DOC/docs/BASICS/policy.zh.md)和[时间序列预测](DOC/docs/BASICS/series.zh.md)。
 - [专题篇](DOC/docs/TOPICS/index.zh.md)从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
 
 | 想弄清的问题 | 可以先读 |

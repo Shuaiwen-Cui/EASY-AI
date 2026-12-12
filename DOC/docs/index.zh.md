@@ -40,7 +40,7 @@ title: EASY-AI · 用动画理解人工智能
 [02　模型与评估](#part-2)
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
-[四个完整算例](#examples)
+[八个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
 
@@ -360,7 +360,7 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-## 四个完整算例 { #examples }
+## 八个完整算例 { #examples }
 
 <div class="atlas-worked" markdown>
 
@@ -370,7 +370,15 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>学过 04、18</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
 
+[<b>学过 19–21</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](BASICS/xor.md)
+
+[<b>学过 06、21–22</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](BASICS/autodiff.md)
+
 [<b>学过 28–30</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](BASICS/decoder.md)
+
+[<b>学过 32–33</b> **策略梯度** <span>拿到 0 分的那一次，能让下一次选择更好吗？</span>](BASICS/policy.md)
+
+[<b>学过 03、34</b> **时间序列预测** <span>今晚一次猜完七天，和每天猜明天一样吗？</span>](BASICS/series.md)
 
 </div>
 

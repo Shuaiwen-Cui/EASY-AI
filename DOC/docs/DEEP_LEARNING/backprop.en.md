@@ -68,6 +68,8 @@ Keep the input and $w=0.75$ unchanged. Add a second observation with target 0. B
 
 **Deep dive**　[Two matrices multiply. One is all zeros. Which one gets a gradient first?](../TOPICS/lora.md#derive)
 
+**Worked example**　[Train two networks. Why do only the output weights move at first?](../BASICS/xor.md)
+
 ## Chapter practice · Trace a rhythm score { #practice }
 
 <div data-practice="7">Compute the hidden response to the beats. Trace back through the local slopes.</div>

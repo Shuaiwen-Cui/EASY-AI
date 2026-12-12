@@ -40,7 +40,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [02　Evaluating models](#part-2)
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
-[Four worked examples](#examples)
+[Eight worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
 
@@ -360,7 +360,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
-## Four worked examples { #examples }
+## Eight worked examples { #examples }
 
 <div class="atlas-worked" markdown>
 
@@ -370,7 +370,15 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>After 04 and 18</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
 
+[<b>After 19–21</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](BASICS/xor.md)
+
+[<b>After 06 and 21–22</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](BASICS/autodiff.md)
+
 [<b>After 28–30</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](BASICS/decoder.md)
+
+[<b>After 32–33</b> **Policy gradients** <span>Can a zero reward improve the next choice?</span>](BASICS/policy.md)
+
+[<b>After 03 and 34</b> **Time series forecasting** <span>Is forecasting a week tonight the same as predicting tomorrow every day?</span>](BASICS/series.md)
 
 </div>
 

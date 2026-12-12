@@ -137,6 +137,10 @@ plugins:
             "29 · Causal attention": "29 · 注意力与因果掩码"
             "30 · Sampling": "30 · 语言建模与采样"
             "Tiny decoder": "微型解码器"
+            "Training XOR": "训练异或网络"
+            "Automatic differentiation": "自动微分"
+            "Policy gradients": "策略梯度"
+            "Time series forecasting": "时间序列预测"
             "B11 · Search and reinforcement learning": "B11 · 搜索与强化学习"
             "31 · BFS and A*": "31 · BFS 与 A*"
             "32 · Values and returns": "32 · 价值与回报"
@@ -167,6 +171,10 @@ extra:
     information: standalone
     svd: standalone
     decoder: standalone
+    xor: standalone
+    autodiff: standalone
+    policy: standalone
+    series: standalone
 
 extra_javascript:
   - javascripts/sections.js
@@ -241,10 +249,12 @@ nav:
           - "19 · Perceptrons and XOR": BASICS/19.md
           - "20 · Activations": DEEP_LEARNING/index.md
           - "21 · Backpropagation": DEEP_LEARNING/backprop.md
+          - "Training XOR": BASICS/xor.md
       - "B08 · Training and debugging":
           - "22 · Training loops": BASICS/22.md
           - "23 · Optimizers": BASICS/23.md
           - "24 · Training stability": BASICS/24.md
+          - "Automatic differentiation": BASICS/autodiff.md
       - "B09 · Images and sequences":
           - "25 · Convolution": BASICS/25.md
           - "26 · CNNs and residual blocks": BASICS/26.md
@@ -258,10 +268,12 @@ nav:
           - "31 · BFS and A*": BASICS/31.md
           - "32 · Values and returns": BASICS/32.md
           - "33 · Exploration": BASICS/33.md
+          - "Policy gradients": BASICS/policy.md
       - "B12 · Engineering and experimentation":
           - "34 · Features in time": BASICS/34.md
           - "35 · Inference services": BASICS/35.md
           - "36 · Online evaluation": BASICS/36.md
+          - "Time series forecasting": BASICS/series.md
   - Deep dives:
       - Explore by question: TOPICS/index.md
       - Prediction intervals: TOPICS/conformal.md

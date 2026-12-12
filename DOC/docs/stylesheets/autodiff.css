@@ -1,0 +1,275 @@
+/* Keep the controls and their diagrams inside the same theme, including when enlarged. */
+[data-autodiff] {
+  --autodiff-purple: #6342bd;
+  --autodiff-teal: #00766e;
+  --autodiff-amber: #a65107;
+  --autodiff-red: #b51c44;
+  --autodiff-edge: var(--ai-border, var(--md-default-fg-color--lightest));
+  margin: 1.05rem 0 1.3rem;
+}
+[data-md-color-scheme="slate"] [data-autodiff] {
+  --autodiff-purple: #c4afff;
+  --autodiff-teal: #50dccb;
+  --autodiff-amber: #ffb970;
+  --autodiff-red: #ff85a1;
+}
+.autodiff-panel {
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--autodiff-edge);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  box-shadow: var(--ai-shadow);
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  container-type: inline-size;
+}
+.autodiff-head,
+.autodiff-run,
+.autodiff-run label,
+.autodiff-keys,
+.autodiff-options,
+.autodiff-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.44rem;
+}
+.autodiff-head {
+  justify-content: space-between;
+  padding: 0.44rem 0.7rem;
+  background: linear-gradient(110deg, var(--ai-soft, var(--md-code-bg-color)), var(--md-code-bg-color));
+}
+.autodiff-head strong {
+  font-size: 0.81rem;
+}
+.autodiff-panel button {
+  min-height: 1.95rem;
+  border: 1px solid var(--autodiff-edge);
+  border-radius: 0.42rem;
+  color: var(--autodiff-purple);
+  background: var(--md-default-bg-color);
+  padding: 0.25rem 0.56rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.15;
+}
+.autodiff-panel button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.autodiff-panel button[aria-pressed="true"],
+.autodiff-panel button:enabled:hover {
+  border-color: var(--autodiff-purple);
+  background: var(--ai-soft, var(--md-code-bg-color));
+}
+.autodiff-panel button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--autodiff-purple);
+}
+.autodiff-panel :is(input, button):focus-visible {
+  outline: 2px solid var(--autodiff-purple);
+  outline-offset: 2px;
+}
+.autodiff-panel button.autodiff-play {
+  color: white;
+  background: #5941b2;
+  min-width: 3.45rem;
+}
+.autodiff-panel button.autodiff-play:enabled:hover {
+  background: #392779;
+}
+.autodiff-run {
+  padding: 0.6rem 0.68rem 0.45rem;
+}
+.autodiff-run label {
+  flex: 1;
+  min-width: 0;
+}
+.autodiff-run b {
+  min-width: 4.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.autodiff-run input {
+  flex: 1;
+  min-width: 1.8rem;
+  width: 0;
+  min-height: 1.9rem;
+  accent-color: var(--autodiff-purple);
+  margin: 0;
+  cursor: ew-resize;
+}
+.autodiff-keys,
+.autodiff-options,
+.autodiff-key {
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.autodiff-announce {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.autodiff-options {
+  padding: 0.08rem 0.22rem 0.4rem;
+}
+.autodiff-key {
+  font-size: 0.69rem;
+  gap: 0.22rem 0.65rem;
+  padding: 0.25rem 0.2rem;
+  font-weight: 600;
+}
+.autodiff-keys {
+  padding: 0.14rem 0.26rem 0.64rem;
+}
+.autodiff-keys button {
+  font-size: 0.67rem;
+}
+.autodiff-art {
+  margin: auto;
+  max-width: 760px;
+}
+.autodiff-art svg {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+.autodiff-values {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  text-align: center;
+  border-top: 1px solid var(--autodiff-edge);
+}
+.autodiff-values > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.32rem 0.08rem;
+  font-size: 0.67rem;
+}
+.autodiff-values > div + div {
+  border-left: 1px solid var(--autodiff-edge);
+}
+.autodiff-values strong {
+  font-size: 0.89rem;
+}
+.autodiff-panel p.autodiff-caption {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.58rem;
+  background: var(--md-code-bg-color);
+  font-size: 0.69rem;
+  line-height: 1.45;
+  text-align: center;
+  min-height: 3.3rem;
+  overflow-wrap: anywhere;
+}
+.autodiff-modal {
+  color: inherit;
+  margin: auto;
+  border: none;
+  width: min(94vw, 44rem);
+  max-width: 98vw;
+  max-height: 94dvh;
+  background: transparent;
+  border-radius: 0.85rem;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.autodiff-modal::backdrop {
+  background: #090726aa;
+}
+@container (max-width:425px) {
+  .autodiff-panel button {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.34rem;
+  }
+  .autodiff-run,
+  .autodiff-head {
+    gap: 0.23rem;
+    padding: 0.38rem;
+  }
+  .autodiff-head strong {
+    font-size: 0.73rem;
+    overflow-wrap: anywhere;
+  }
+  .autodiff-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-autodiff="check"] .autodiff-options {
+    grid-template-columns: 0.72fr 1fr 1fr;
+  }
+  [data-autodiff="check"] .autodiff-options button {
+    padding-inline: 0.07rem;
+  }
+  .autodiff-run b {
+    min-width: 3.2rem;
+    font-size: 0.68rem;
+  }
+  .autodiff-key {
+    gap: 0.18rem 0.41rem;
+    font-size: 0.64rem;
+  }
+  .autodiff-values > div {
+    font-size: 0.62rem;
+    overflow-wrap: anywhere;
+  }
+  .autodiff-values strong {
+    font-size: 0.74rem;
+  }
+  .autodiff-keys button {
+    padding: 0.17rem 0.21rem;
+  }
+  .autodiff-keys {
+    gap: 0.16rem;
+  }
+  .autodiff-keys[role="group"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  .autodiff-keys button[data-n] {
+    padding-inline: 0;
+    font-size: 0.625rem;
+  }
+  .autodiff-panel p.autodiff-caption {
+    min-height: 5.25rem;
+  }
+  .autodiff-art svg {
+    font-size: 11.5px;
+  }
+}
+@media (pointer: coarse) {
+  .autodiff-panel button,
+  .autodiff-run input {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .autodiff-flow {
+    animation: autodiff-travel 0.85s linear infinite paused;
+  }
+  .autodiff-running .autodiff-flow {
+    animation-play-state: running;
+  }
+}
+@keyframes autodiff-travel {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@media print {
+  .autodiff-panel button,
+  .autodiff-panel input {
+    display: none;
+  }
+  .autodiff-panel button[aria-pressed="true"] {
+    display: block;
+  }
+}

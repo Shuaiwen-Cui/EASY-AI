@@ -45,6 +45,62 @@
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
     }
+    if (diagram.dataset.xor) {
+      const click = (name,i) => diagram.querySelector('[data-xr="'+name+'"][data-i="'+i+'"]').click();
+      const read = selector => diagram.querySelector(selector).textContent;
+      const reset = () => diagram.querySelector(".xr-reset").click();
+      reset();
+      if (diagram.dataset.xor === "train") {
+        click("at",2);
+        check(read(".xr-stats").includes("2 / 4") && read(".xr-keys").includes("0.5044"),"XOR step seven");
+        click("at",3);
+        check(read(".xr-stats").includes("4 / 4") && read(".xr-keys").includes("0.4997"),"XOR threshold");
+        click("at",5);
+        const ctx=diagram.querySelector("canvas").getContext("2d");
+        const center=()=>ctx.getImageData(130,130,1,1).data;
+        check(center()[1]>center()[2],"missing teal region");
+        click("net",1);
+        check(center()[1]<center()[2],"missing purple region");
+        click("net",3);
+        check(center()[3]===0 && read(".xr-stats").includes("0.6931"),"XOR zero init");
+      }
+      if (diagram.dataset.xor === "trace") {
+        check(read(".xr-sum").includes("0.06015"),"missing first readout update");
+        click("param",1);
+        check(Array.from(diagram.querySelectorAll(".xr-rows b")).every(b=>b.textContent==="0.00000"),
+              "XOR first batch used a new readout weight");
+        click("time",1);
+        check(read(".xr-sum").includes("0.50462"),"missing second update");
+      }
+      if (diagram.dataset.xor === "compare") {
+        check(read(".xr-score").includes("40")&&diagram.querySelectorAll(".xr-miss").length===40,
+              "XOR initial grid");
+        click("batch",1);
+        check(read(".xr-score").includes("52")&&diagram.querySelectorAll(".xr-miss").length===52,
+              "XOR expanded training set");
+        click("pair",1);
+        check(read(".xr-duo").includes("100 / 100")&&diagram.querySelectorAll(".xr-miss").length===26,
+              "XOR combined model");
+        diagram.querySelector(".xr-toggle").click();
+        check(!diagram.querySelector(".xr-miss"),"XOR error toggle");
+      }
+    }
+    if (diagram.dataset.vision === "swap") {
+      const tap = selector => diagram.querySelector(selector).click();
+      tap(".vt-reset");
+      tap('[data-vt=layout][data-index="2"]');
+      const score=()=>diagram.querySelector(".vt-stats").lastElementChild.textContent;
+      check(score().includes("−0.5"),"ViT roof swap");
+      tap('[data-vt=position][data-index="2"]');
+      check(score().includes("0.5") && !score().includes("−"),"ViT moving position labels");
+    }
+    if (diagram.dataset.vision === "census") {
+      diagram.querySelector(".vt-reset").click();
+      check(diagram.querySelector(".vt-same")?.dataset.order==="DBCA","ViT collision");
+      diagram.querySelector('[data-vt=place][data-index="3"]').click();
+      check(!diagram.querySelector(".vt-same") && diagram.querySelector(".vt-stats").textContent.includes("24 / 24"),
+            "ViT all layouts separated");
+    }
     if (diagram.dataset.decoder === "trace") {
       const click = id => diagram.querySelector('[data-dec="'+id+'"]').click();
       const read = () => diagram.querySelector('.dec-results').textContent;

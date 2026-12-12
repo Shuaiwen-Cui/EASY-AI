@@ -18,7 +18,7 @@ All animations run in your browser. The optional Python examples let you check t
 
 Each chapter ends with a calculation you can try on three sets of data. Check one answer or read its solution. Switching sets on the same page keeps your inputs. Answers are never stored by the site.
 
-## Four worked examples { #examples }
+## Eight worked examples { #examples }
 
 Read these alongside the numbered lessons. Change one condition, watch what stays fixed, then check your explanation by hand and in code.
 
@@ -28,7 +28,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 - **[Singular values](svd.md)**　Stretch a circle into an ellipse. Which direction would you keep? (After 04 and 18)
 
+- **[Training XOR](xor.md)**　Two networks fit the corners. What do they predict in the middle? (After 19–21)
+
+- **[Automatic differentiation](autodiff.md)**　One input takes two paths. Which gradient comes back? (After 06 and 21–22)
+
 - **[Tiny decoder](decoder.md)**　Can we catch a model peeking at the answer by training just one weight? (After 28–30)
+
+- **[Policy gradients](policy.md)**　Can a zero reward improve the next choice? (After 32–33)
+
+- **[Time series forecasting](series.md)**　Is forecasting a week tonight the same as predicting tomorrow every day? (After 03 and 34)
 
 ## 01　From examples to predictions
 

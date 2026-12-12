@@ -1,0 +1,411 @@
+/* Use the shared course palette, preserving the shapes and labels without colour. */
+.ai-act[data-series] {
+  --ts-p: var(--a-line, #6049cf);
+  --ts-t: var(--a-teal, #08776e);
+  --ts-o: var(--a-tan, #af4e0b);
+  --ts-r: var(--a-red, #b5254b);
+  --ts-bg: var(--md-default-bg-color, #fff);
+  --ts-muted: var(--md-code-bg-color, #f5f5fa);
+  --ts-edge: var(--ai-border, var(--a-grid, #ccd2df));
+  --ts-stripe: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--ts-t) 10%, transparent) 4px 7px
+  );
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: var(--md-default-fg-color, #252346);
+  background: var(--ts-bg);
+  border: 1px solid var(--ts-edge);
+  border-radius: 0.8rem;
+  margin: 1rem 0 1.2rem;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  overflow: hidden;
+}
+[data-md-color-scheme="slate"] .ai-act[data-series] {
+  --ts-p: var(--a-line, #bfafff);
+  --ts-t: var(--a-teal, #59dfca);
+  --ts-o: var(--a-tan, #ffb464);
+  --ts-r: var(--a-red, #ff7ea3);
+  --ts-bg: var(--md-default-bg-color, #1f1d2a);
+  --ts-muted: var(--md-code-bg-color, #2c2c38);
+  --ts-edge: var(--ai-border, var(--a-grid, #4b485a));
+  color: var(--md-default-fg-color, #eeeaf9);
+}
+.ai-act[data-series] button {
+  min-width: 0;
+  min-height: 1.72rem;
+  border: 1px solid var(--md-default-fg-color--lighter, var(--ts-edge));
+  border-radius: 0.36rem;
+  background: var(--ts-bg);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.2rem 0.45rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ai-act[data-series] :is(button, input):focus-visible {
+  outline: 2px solid var(--ts-p);
+  outline-offset: 2px;
+}
+.ai-act[data-series] button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--ts-p);
+}
+.ai-act[data-series] button[aria-pressed="true"] {
+  color: var(--ts-p);
+  background: color-mix(in srgb, var(--ts-p) 9%, transparent);
+}
+.ai-act[data-series] .ts-play {
+  background: #513bc1;
+  color: white;
+  min-width: 4.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+}
+.ai-act[data-series] .ts-play::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-block: 0.26rem solid transparent;
+  border-left: 0.37rem solid;
+}
+.ai-act[data-series] .ts-play[data-playing="true"]::before {
+  border: 0;
+  border-inline: 0.13rem solid;
+  width: 0.42rem;
+  height: 0.54rem;
+}
+.ai-act[data-series] .ts-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  padding: 0.54rem 0.65rem;
+  align-items: center;
+  background: linear-gradient(110deg, var(--ai-soft, var(--ts-muted)), var(--ts-muted));
+}
+.ai-act[data-series] label {
+  display: flex;
+  gap: 0.26rem;
+  min-width: 0;
+  align-items: center;
+}
+.ai-act[data-series] label b {
+  min-width: 4.1rem;
+  white-space: nowrap;
+}
+.ai-act[data-series] input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--ts-p);
+  cursor: pointer;
+}
+.ai-act[data-series] :is(.ts-controls, .ts-buttons, .ts-legend) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+}
+.ai-act[data-series] .ts-controls {
+  padding: 0.48rem;
+  gap: 0.36rem 0.82rem;
+  border-bottom: 1px solid var(--ts-edge);
+}
+.ai-act[data-series] .ts-plot {
+  padding: 0.45rem 0.5rem;
+}
+.ai-act[data-series] .ts-note {
+  padding: 0.25rem 0.4rem;
+  margin: 0;
+  text-align: center;
+  line-height: 1.52;
+  font-size: 0.72rem;
+}
+.ai-act[data-series] .ts-reading .ts-note {
+  border-top: 1px solid var(--ts-edge);
+  padding: 0.36rem 0.48rem;
+  background: var(--ts-muted);
+}
+.ai-act[data-series] .ts-legend {
+  margin: 0.2rem auto 0.35rem;
+  font-weight: 650;
+  gap: 0.13rem 0.68rem;
+}
+.ai-act[data-series] :is(.ts-calendar, .ts-pairs) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 24rem;
+  margin: auto;
+  gap: 0.23rem;
+  text-align: center;
+  align-items: stretch;
+  font-size: 0.68rem;
+}
+.ai-act[data-series] .ts-page,
+.ai-act[data-series] .ts-pairs div {
+  display: grid;
+  align-content: center;
+  line-height: 1.25;
+  min-height: 2.2rem;
+  padding: 0.15rem 0.02rem;
+  border-radius: 0.37rem;
+  background: var(--ts-muted);
+  border: 1px solid var(--ts-edge);
+}
+.ai-act[data-series] .ts-plot small {
+  font-size: 0.59rem;
+  font-weight: 500;
+}
+.ai-act[data-series] .ts-page b {
+  font-size: 0.85rem;
+}
+.ai-act[data-series] .ts-pair,
+.ai-act[data-series] .ts-pairs div {
+  color: var(--ts-t);
+  background: var(--ts-stripe);
+  border-color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.ai-act[data-series] .ts-pairs-label {
+  font-size: 0.67rem;
+  text-align: center;
+  line-height: 1.9;
+  margin-top: 0.24rem;
+}
+.ai-act[data-series] .ts-pairs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.14rem;
+}
+.ai-act[data-series] .ts-pairs div {
+  flex: 1;
+  max-width: 3.35rem;
+  min-height: 1.98rem;
+  font-size: 0.76rem;
+}
+.ai-act[data-series] .ts-unseen {
+  border-style: dashed;
+  background: none;
+}
+.ai-act[data-series] .ts-anchor {
+  border: 2px solid;
+  background: color-mix(in srgb, var(--ts-p) 9%, transparent);
+  color: var(--ts-p);
+}
+.ai-act[data-series] .ts-both {
+  background: var(--ts-stripe);
+  box-shadow: inset 0 -3px var(--ts-t);
+}
+.ai-act[data-series] .ts-target {
+  border: 2px dashed;
+  color: var(--ts-o);
+  background: color-mix(in srgb, var(--ts-o) 6%, transparent);
+}
+.ai-act[data-series] .ts-target:not(.ts-unseen) {
+  border-style: solid;
+}
+.ai-act[data-series] .ts-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ts-edge);
+}
+.ai-act[data-series] .ts-origin {
+  font-size: 0.65rem;
+  text-align: center;
+  margin: 0.18rem 0 0.32rem;
+}
+.ai-act[data-series] .ts-strip {
+  max-width: 24rem;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  margin: auto;
+  text-align: center;
+  line-height: 1.3;
+  gap: clamp(2px, 0.85cqw, 5px);
+}
+.ai-act[data-series] .ts-strip div {
+  display: grid;
+  font-size: clamp(12px, 4.4cqw, 15px);
+  padding: 0.22rem 0;
+  border: 1px solid var(--ts-edge);
+  border-radius: 0.28rem;
+  background: var(--ts-muted);
+}
+.ai-act[data-series] .ts-strip .ts-used {
+  border-color: var(--ts-t);
+  color: var(--ts-t);
+  background: var(--ts-stripe);
+}
+.ai-act[data-series] .ts-strip .ts-target {
+  border: 1px dashed currentColor;
+  color: var(--ts-o);
+}
+.ai-act[data-series] .ts-strip .ts-waiting {
+  border-color: currentColor;
+  color: var(--ts-r);
+}
+.ai-act[data-series] .ts-tiles div {
+  font-size: 0.69rem;
+  padding: 0.38rem 0.08rem;
+  text-align: center;
+}
+.ai-act[data-series] .ts-tiles div + div {
+  border-left: 1px solid var(--ts-edge);
+}
+.ai-act[data-series] .ts-tiles b {
+  display: block;
+  font-size: 0.98rem;
+}
+.ai-act[data-series] svg {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  margin: auto;
+  font-size: 12px;
+}
+.ai-act[data-series] svg text {
+  fill: currentColor;
+  opacity: 1;
+}
+.ai-act[data-series] .ts-score {
+  display: grid;
+  text-align: center;
+  font-size: 0.74rem;
+  margin: auto;
+  font-weight: 650;
+  max-width: 25rem;
+}
+.ai-act[data-series] .ts-score div {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  align-items: center;
+  padding: 0.32rem 0.14rem;
+  border-top: 1px solid var(--ts-edge);
+}
+.ai-act[data-series] .ts-score [role="columnheader"] {
+  font-size: 0.67rem;
+}
+.ai-act[data-series] .ts-note.ts-leak {
+  color: var(--ts-r);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--ts-r) 6%, transparent);
+}
+@container (max-width:420px) {
+  .ai-act[data-series] .ts-toolbar {
+    padding: 0.4rem;
+    gap: 0.36rem;
+  }
+  .ai-act[data-series] .ts-play {
+    min-width: 3.7rem;
+  }
+  .ai-act[data-series] label {
+    display: grid;
+    gap: 0;
+    font-size: 0.67rem;
+    line-height: 1.24;
+  }
+  .ai-act[data-series] input {
+    height: 1.4rem;
+  }
+  .ai-act[data-series] button {
+    padding-inline: 0.26rem;
+    min-height: 1.6rem;
+  }
+  .ai-act[data-series] .ts-controls {
+    padding: 0.4rem 0.18rem;
+    gap: 0.26rem;
+  }
+  .ai-act[data-series] .ts-buttons {
+    font-size: 0.64rem;
+    gap: 0.2rem;
+  }
+  .ai-act[data-series] .ts-plot {
+    padding: 0.36rem;
+  }
+  .ai-act[data-series] .ts-note {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.08rem;
+  }
+  .ai-act[data-series] .ts-legend {
+    gap: 0.15rem 0.4rem;
+    font-size: 0.64rem;
+  }
+  .ai-act[data-series] :is(.ts-calendar, .ts-pairs) {
+    gap: 0.16rem;
+    font-size: 0.62rem;
+  }
+  .ai-act[data-series] .ts-page b {
+    font-size: 0.78rem;
+  }
+  .ai-act[data-series] .ts-page {
+    min-height: 2.07rem;
+  }
+  .ai-act[data-series] .ts-pairs div {
+    font-size: 0.68rem;
+  }
+  .ai-act[data-series] .ts-tiles div {
+    font-size: 0.64rem;
+  }
+  .ai-act[data-series] .ts-tiles b {
+    font-size: 0.88rem;
+  }
+  .ai-act[data-series] .ts-score {
+    font-size: 0.68rem;
+  }
+  .ai-act[data-series] .ts-score [role="columnheader"] {
+    font-size: 0.63rem;
+  }
+}
+@container (max-width:300px) {
+  .ai-act[data-series] .ts-buttons button {
+    padding-inline: 0.18rem;
+  }
+  .ai-act[data-series] .ts-buttons {
+    font-size: 0.62rem;
+  }
+  .ai-act[data-series] .ts-toolbar {
+    gap: 0.28rem;
+  }
+  .ai-act[data-series] .ts-legend {
+    font-size: 0.61rem;
+  }
+}
+@media (pointer: coarse) {
+  .ai-act[data-series] :is(button, input) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ai-act[data-series][data-moving="true"] .ts-now {
+    transform-origin: center bottom;
+    transform-box: fill-box;
+    animation: ts-rise 0.45s ease-out backwards;
+  }
+  .ai-act[data-series][data-moving="true"] :is(.ts-target b, .ts-pairs div:last-child) {
+    animation: ts-appear 0.4s ease-out backwards;
+  }
+  .ai-act[data-series][data-moving="true"] polyline:nth-last-of-type(-n + 2) {
+    animation: ts-appear 0.33s ease-out backwards;
+  }
+}
+@keyframes ts-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ts-appear {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}
+@media print {
+  .ai-act[data-series] .ts-toolbar {
+    display: none;
+  }
+}
