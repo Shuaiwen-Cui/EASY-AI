@@ -55,6 +55,7 @@ theme:
 watch:
   - glossary
   - guides
+  - finder
   - readouts
   - tests/reviewed.json
 

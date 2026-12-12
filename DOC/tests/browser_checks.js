@@ -692,6 +692,56 @@
   for (const node of all('article :is(button,label,.step-note,.reading)')) {
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
   }
+  if (document.querySelector(".figure-finder")) {
+    const input=document.querySelector(".ff-query");
+    const refs=()=>all(".ff-results .ff-open").map(e=>e.hash);
+    const search=async q=>{
+      input.value=q;
+      input.dispatchEvent(new Event("input"));
+      for(let attempt=0;attempt<100;attempt++){
+        await new Promise(done=>setTimeout(done,10));
+        if(!/Loading|载入/.test(document.querySelector(".ff-count").textContent))break;
+      }
+    };
+    const pair=()=>all(".ff-pair a");
+    check(refs().length===3 && pair().length===6,"initial questions");
+    await search("attention");
+    check(refs()[0]==="#figure-attention" && pair()[1]?.search==="?lab=attention&x=3&mode=3" &&
+          pair()[1]?.pathname.includes("/zh/")===(html.lang==="zh"),"attention search");
+    await search("RAG");
+    check(refs().length===2 && refs().every(key=>key.startsWith("#figure-rag-")),"RAG exact match");
+    await search("Dropout");
+    check(!refs().length && document.querySelector(".ff-concept a")?.hash==="#term-dropout","glossary fallback");
+    await search("损失函数");
+    check(refs()[0]==="#figure-lines","loss lookup");
+    await search("ln");
+    check(refs().every(key=>!key.includes("norms-")) && refs().length,"logarithm versus layer norm");
+    await search("第 06 讲");
+    check(refs().length===2 && refs()[0]==="#figure-b06","lesson number");
+    await search("gradient");
+    check(refs().length===6,"gradient paging");
+    const before=refs();
+    all(".ff-pages button")[1].click();
+    await Promise.resolve();
+    check(refs().length && !before.includes(refs()[0]) && document.activeElement.matches(".ff-open"),"paging forward");
+    all(".ff-pages button")[0].click();
+    await Promise.resolve();
+    check(refs()[0]===before[0],"paging backward");
+    await search("<em>fictional</em>");
+    check(refs().length===0 && !document.querySelector(".ff-results em"),"unknown query");
+    await search("");
+    all(".ff-filters button")[3].click();
+    await Promise.resolve();
+    check(all(".ff-results .ff-open").length===6 && all(".ff-results .ff-open").every(a=>a.pathname.includes("/TOPICS/")),
+          "scope picker");
+    for(const term of ["矩阵","kv cache","SwiGLU","层归一化","主动学习","flow matching"]){
+      await search(term);
+      check(html.scrollWidth<=html.clientWidth+1,"figure search width "+term);
+    }
+    document.querySelector(".ff-reset").click();
+    check(refs().length===3 && document.activeElement===input,"restore starter questions");
+    scrollTo({top:0,behavior:"instant"});
+  }
   const scripts=all("article .py-source");
   for(const source of scripts){
     const out=source.nextElementSibling;

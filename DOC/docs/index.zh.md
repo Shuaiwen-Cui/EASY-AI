@@ -49,6 +49,8 @@ title: EASY-AI · 用动画理解人工智能
 
 初次接触 AI，可以先[猜第六次读几页](BASICS/first-model.md)。想弄懂计算过程，可以[推导最佳预测](BASICS/first-model.md#derive)。已有基础，就[从一个问题走到论文](#bridges)。下面是基础篇的 **12 章 36 讲**。
 
+<!-- easy-ai-finder -->
+
 ### 01　从样本到预测 { #part-1 }
 
 <div class="atlas-sequence" markdown>

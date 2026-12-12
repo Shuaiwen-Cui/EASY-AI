@@ -5,7 +5,7 @@
   const links = Array.from(document.querySelectorAll(".md-select__link[hreflang]"));
   if (!article || links.length === 0) return;
   const headings = "h2[id],h3[id],h4[id],h5[id]";
-  const examples = '[id^="figure-"],[id^="quiz"],[id^="run-example"],[id^="compare-"],[id^="read-output"]';
+  const examples = '#find,[id^="figure-"],[id^="quiz"],[id^="run-example"],[id^="compare-"],[id^="read-output"]';
   const targets = Array.from(article.querySelectorAll(headings + "," + examples));
   function idFor(node) {
     if (node?.id === "practice") return node.dataset.currentCase || node.id;

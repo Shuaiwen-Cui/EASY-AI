@@ -261,6 +261,33 @@ if __name__ == "__main__":
         if not download.is_file() or sha256(download.read_bytes()).hexdigest() != record["sha256"]:
             problems.append(f"unverified download {name}")
     pages = {p.name: p for p in map(Page, SITE.rglob("index.html"))}
+    guide_params = json.loads((SITE / "assets/figures.json").read_text(encoding="utf-8"))
+    diagrams = guide_params["diagrams"]
+    if len(diagrams) != len(set(d["key"] for d in diagrams)):
+        problems.append("Repeated diagram in the finder")
+    for lang in ("", "zh/"):
+        home = pages[lang + "index.html"]
+        home.check("find" in home.ids and "finder.js" in home.scripts, "missing diagram finder")
+        catalog = {d["key"] for d in diagrams}
+        all_keys = {s[7:] for p in pages.values() if p.lang == home.lang for s in p.stops if s.startswith("figure-")}
+        home.check(catalog == all_keys, "different diagram inventory "+str(catalog ^ all_keys))
+        for d in diagrams:
+            target = pages[lang + d["route"] + "index.html"]
+            key = d["key"]
+            home.check("figure-" + key in target.ids and len(d["cases"]) == 2, "bad figure path "+key)
+            for params, cn, en in d["cases"]:
+                query = parse_qs(params)
+                home.check(cn and en, "missing case labels")
+                if "-" in key:
+                    parts = query["scene"][0].split(".")
+                    home.check(parts[0] == key and ".".join(parts[1:]) in target.pair_scenes, "wrong scene "+key)
+                else:
+                    state = (query["x"][0], query.get("mode", ["0"])[0])
+                    home.check(query["lab"] == [key] and state in target.pair_frames, "wrong lab "+key)
+        for term in guide_params["terms"]:
+            dest, anchor = term["link"].split("#")
+            home.check(anchor in pages[lang+dest+"index.html"].ids and
+                       "term-"+term["id"] in pages[lang+"BASICS/terms/index.html"].ids, "unresolved term "+term["id"])
     for page in pages.values():
         page.validate(pages)
     counts = Counter(p.lang or "redirects" for p in pages.values())

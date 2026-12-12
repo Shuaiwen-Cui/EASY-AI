@@ -16,6 +16,7 @@ STOPS = (
 
 guides = {}
 scene_guides = {}
+finder = {}
 
 
 def on_config(config):
@@ -55,6 +56,113 @@ def on_config(config):
                 if not all((cn, en, result_cn, result_en)):
                     raise ValueError(f"Incomplete comparison for {name}")
             guides[name] = data
+    finder.clear()
+    finder.update(build_finder(config))
+
+
+
+def build_finder(config):
+    """Keep the map's labels and A/B links tied to the actual chapters."""
+    root = Path(config["docs_dir"])
+    listings = {}
+    for path in sorted(Path(__file__).with_name("finder").glob("*.json")):
+        for key, record in json.loads(path.read_text(encoding="utf-8")).items():
+            if key in listings or len(record) != 3 or not all(str(s).strip() for s in record):
+                raise ValueError(f"Invalid figure labels for {key} in {path}")
+            listings[key] = record
+    data = {**guides, **scene_guides}
+    if data.keys() != listings.keys():
+        raise ValueError(f"Different questions and figure labels: {listings.keys() ^ data.keys()}")
+
+    def lessons(language):
+        home = (root / f"index.{language}.md").read_text(encoding="utf-8")
+        topics = (root / f"TOPICS/index.{language}.md").read_text(encoding="utf-8")
+        yield "BASICS/first-model.md", 0, "00", "序章" if language == "zh" else "First prediction"
+        rows = re.findall(r'^\[<b>(.*?)</b> \*\*(.*?)\*\* <span>.*?</span>\]\(([^)]+)\)', home, re.M)
+        for number, title, url in rows:
+            course = number.isdigit()
+            yield url, 0 if course else 1, number if course else "", title.replace(r"\*", "*")
+        for title, url in re.findall(r'<span class="study-label">([^<]+)</span>\s*### \[.*?\]\(([^)]+)\)', topics):
+            yield "TOPICS/" + url, 2, "", title.split(maxsplit=1)[-1]
+
+    book, visited = [], set()
+    labels = list(lessons("zh")), list(lessons("en"))
+    if len(labels[0]) != len(labels[1]):
+        raise ValueError("Different lesson counts")
+    kinds = "|".join(re.escape(k) for k in ("ai-demo", *config["extra"]["course_components"]))
+    for cn, en in zip(*labels):
+        if cn[:3] != en[:3]:
+            raise ValueError(f"Map entries differ: {cn} and {en}")
+        source, stage, number, _ = cn
+        path = source.removesuffix(".md")
+        route = path.removesuffix("/index") + "/"
+        page = (root / (path + ".zh.md")).read_text(encoding="utf-8")
+        for kind, name in re.findall(rf'<div data-({kinds})="([a-z0-9-]+)"', page):
+            lab = kind == "ai-demo"
+            key = name if lab else kind + "-" + name
+            if key in visited:
+                raise ValueError(f"Repeated figure in the learning map: {key}")
+            visited.add(key)
+            question = data[key]
+            cases = []
+            for frame in question["frames"]:
+                if lab:
+                    x, mode, *names = frame
+                    params = f"lab={key}&x={x}" + (f"&mode={mode}" if mode else "")
+                else:
+                    values, *names = frame
+                    params = "scene=" + key + "." + ".".join(map(str, values))
+                cases.append([params, *names[:2]])
+            book.append(dict(key=key, route=route, stage=stage, number=number,
+                             chapter=[cn[3], en[3]], label=listings[key],
+                             question=question["question"], cases=cases))
+    if visited != data.keys():
+        raise ValueError(f"Check the learning map for {visited ^ data.keys()}")
+    terms = []
+    for path in sorted(Path(__file__).with_name("glossary").glob("*.json")):
+        for entry in json.loads(path.read_text(encoding="utf-8")):
+            name, anchor = entry["link"].split("#")
+            dest = name.removesuffix(".md").removesuffix("/index") + "/#" + anchor
+            terms.append(dict(id=entry["id"], link=dest,
+                              names=[entry["zh"], entry["en"], *entry["aliases"]]))
+    return {"diagrams": book, "terms": terms}
+
+
+def figure_finder(zh):
+    """Show three real questions, including clickable comparisons without JS."""
+    by_key = {item["key"]: item for item in finder["diagrams"]}
+    i = 0 if zh else 1
+    cards = []
+    for key in ("classification", "information-surprise", "dpo-trajectory"):
+        item = by_key[key]
+        path = item["route"]
+        prefix = item["number"] + " · " if item["number"] else ""
+        frames = "".join(
+            f'<a href="{path}?{escape(row[0])}#figure-{key}"><b>{letter}</b> {escape(row[i+1])}</a>'
+            for letter, row in zip("AB", item["cases"])
+        )
+        cards.append(
+            f'<li class="ff-card ff-s{item["stage"]}">'
+            f'<span>{prefix}{escape(item["chapter"][i])}</span>'
+            f'<a class="ff-open" href="{path}#figure-{key}">'
+            f'<strong>{escape(item["label"][i])}</strong>{escape(item["question"][i])}</a>'
+            f'<div class="ff-pair">{frames}</div></li>'
+        )
+    title = "找一幅图" if zh else "Find a diagram"
+    hint = "点问题看动画，选 A 或 B 看定格。" if zh else "Open a question to play, or A and B to compare."
+    path = "../" if zh else ""
+    return (
+        f'<section id="find" class="figure-finder" aria-labelledby="ff-title" '
+        f'data-index="{path}assets/figures.json">'
+        f'<div class="ff-heading"><strong id="ff-title">{title}</strong><span>{hint}</span></div>'
+        f'<ul class="ff-results" id="ff-results">{"".join(cards)}</ul></section>'
+    )
+
+
+def on_post_build(config):
+    destination = Path(config["site_dir"]) / "assets/figures.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(finder, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def comparison(name, zh):
@@ -137,7 +245,8 @@ def page_assets(html, extra):
                     scripts.append(bundle)
         scripts.append("labs")
     if reading:
-        scripts.append("reading")
+        scripts.extend(["reading", "finder"])
+        styles.append("finder")
     practice = re.search(r'<div data-practice="(\d+)">', html)
     if practice:
         chapter = int(practice[1])
@@ -249,6 +358,10 @@ def numbered_stops(html, page, zh, components):
 def on_page_content(html, *, page, config, **kwargs):
     """Add a compact route to each lesson. All text stays visible and printable."""
     zh = config.theme["language"] == "zh"
+    if "<!-- easy-ai-finder -->" in html:
+        html = html.replace("<!-- easy-ai-finder -->", figure_finder(zh))
+        if page.present_anchor_ids is not None:
+            page.present_anchor_ids.add("find")
     html = paired_headings(html, page)
     html, stops = numbered_stops(html, page, zh, config["extra"]["course_components"])
     long_lesson = all(f'<h2 id="{key}"' in html for key, *_ in STOPS)

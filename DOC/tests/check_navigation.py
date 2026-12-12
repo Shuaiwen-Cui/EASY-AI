@@ -40,7 +40,7 @@ def translate(browser, expected):
 def check(browser, base, width):
     # Page-by-page direct targets, including the second question of a lesson.
     pairs = [
-        "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
+        "#find", "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
         "#bridge-use", "TOPICS/#area-use", "TOPICS/flow/#figure-flow-solve",
         "TOPICS/flow/#compare-flow-solve", "MACHINE_LEARNING/descent/#compare-b08a",
         "TOPICS/physics/#figure-physics-grid", "TOPICS/agents/#figure-agents-retry",
@@ -136,6 +136,12 @@ def check(browser, base, width):
         .getAttribute('aria-pressed')==='true' &&
         document.querySelector('#figure-attention [data-scene]').textContent.includes('−6.118')"""):
         raise RuntimeError("Negative value comparison lost in translation")
+    # The discovery cards use real URLs that restore the intended frame.
+    browser.open(base+"zh/#find",width,False)
+    browser.js("""document.querySelectorAll(".ff-pair a")[5].click()""")
+    expected="TOPICS/dpo/?scene=dpo-trajectory.5.2.1#figure-dpo-trajectory"
+    wait_for_page(browser,base+"zh/"+expected)
+    translate(browser,base+expected)
     # Moving between quite short index sections must not rewrite the URL to
     # the preceding section, even when both remain visible in the viewport.
     browser.open(base + "TOPICS/", width, True)

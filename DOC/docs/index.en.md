@@ -49,6 +49,8 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 New to AI? [Predict session six](BASICS/first-model.md). Curious about the math? [Derive the best prediction](BASICS/first-model.md#derive). Ready to dig deeper? [Follow a question to a paper](#bridges). The **36 foundation lessons** span 12 chapters.
 
+<!-- easy-ai-finder -->
+
 ### 01　From examples to predictions { #part-1 }
 
 <div class="atlas-sequence" markdown>
