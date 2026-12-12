@@ -105,3 +105,5 @@ assert attend(True, 9) == attend(True, -9)
 [原论文第 3.2 节 · Attention Is All You Need](https://arxiv.org/html/1706.03762v7#S3.SS2)
 
 **专题延伸**　[把刚算的那行分块读，怎样得到相同结果？](../TOPICS/attention.md)
+
+**接着想一想**　[两个词一起往后挪，为什么注意力分数没变？](../TOPICS/rope.md)

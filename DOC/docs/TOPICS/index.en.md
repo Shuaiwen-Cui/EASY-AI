@@ -19,6 +19,8 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 **Modeling and applications** [Flow matching](#flow) [Physics-informed learning](#physics) [Recommender systems](#ranking) [Tool use](#agents)
 
+**Long sequences and generation** [Rotary position embeddings](#rope) [Selective state space models](#ssm) [Constrained decoding](#constrained) [Speculative decoding](#speculative)
+
 </div>
 
 ## Learning and generation { #area-learn }
@@ -332,6 +334,72 @@ Check the edition and the borrowing record. Let a lookup time out and decide whe
 [Explore →](agents.md#intuition) [Work out retry costs](agents.md#derive) [Audit the trace](agents.md#research)
 
 Review　[30 · Text generation](../BASICS/30.md)
+
+</div>
+
+## Long sequences and generation { #area-sequence }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rope.svg)
+
+<span class="study-label">20　Rotary position embeddings</span>
+
+### [Why can two tokens move together without changing their attention score?](rope.md) { #rope }
+
+Turn two hands together and cancel their shared angle. Stretch the window by four and find the hardest positions to tell apart.
+
+[Explore →](rope.md#intuition) [Derive the relative angle](rope.md#derive) [Check effective length](rope.md#research)
+
+Review　[28 · Tokens and positions](../BASICS/28.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/ssm.svg)
+
+<span class="study-label">21　Selective state space models</span>
+
+### [A missing beat or a real zero — does memory change?](ssm.md) { #ssm }
+
+Pass a series of readings through a memory cell. Track what remains of the first input, then combine updates in parallel.
+
+[Explore →](ssm.md#intuition) [Expand the weights](ssm.md#derive) [Check the parallel scan](ssm.md#research)
+
+Review　[27 · Recurrent networks](../BASICS/27.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/constrained.svg)
+
+<span class="study-label">22　Constrained decoding</span>
+
+### [Why so many cat cards when every card is valid?](constrained.md) { #constrained }
+
+Build cat and dog cards piece by piece. Compare allowing each legal next step with conditioning on a valid finished card.
+
+[Explore →](constrained.md#intuition) [Trace token boundaries](constrained.md#derive) [Compare card probabilities](constrained.md#research)
+
+Review　[28 · Tokenization](../BASICS/28.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/speculative.svg)
+
+<span class="study-label">23　Speculative decoding</span>
+
+### [Can a wrong draft still give the target distribution?](speculative.md) { #speculative }
+
+Split two models’ probabilities into ten pieces and recover the missing mass. Count the time cost of the first rejection.
+
+[Explore →](speculative.md#intuition) [Derive the correction](speculative.md#derive) [Estimate the speedup](speculative.md#research)
+
+Review　[30 · Language modeling](../BASICS/30.md)
 
 </div>
 

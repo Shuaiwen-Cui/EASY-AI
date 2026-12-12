@@ -44,6 +44,9 @@ def check(browser, base, width):
         "#bridge-use", "TOPICS/#area-use", "TOPICS/flow/#figure-flow-solve",
         "TOPICS/physics/#figure-physics-grid", "TOPICS/agents/#figure-agents-retry",
         "TOPICS/ranking/#figure-ranking-mmr",
+        "#bridge-sequence", "TOPICS/#area-sequence", "TOPICS/rope/#figure-rope-extend",
+        "TOPICS/constrained/#figure-constrained-token", "TOPICS/speculative/#figure-speculative-cost",
+        "TOPICS/ssm/#figure-ssm-scan",
         "TOPICS/clip/#figure-clip-labels", "TOPICS/dpo/#figure-dpo-trajectory",
         "TOPICS/causal/#figure-causal-worlds", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
         "BASICS/decoder/#research", "BASICS/decoder/#section-3",
@@ -59,6 +62,20 @@ def check(browser, base, width):
         translate(browser, base + route)
     if not browser.js("document.querySelectorAll('.pc-bar button')[2].getAttribute('aria-pressed')==='true'"):
         raise RuntimeError("Chapter practice case lost in translation")
+    path = "TOPICS/rope/"
+    browser.open(base + path + "#figure-rope-turn", width, False)
+    browser.js("""(() => {
+        const root=document.getElementById('figure-rope-turn');
+        root.querySelectorAll('.rp-select')[3].click();
+        root.querySelectorAll('.rp-start')[1].click();
+        root.querySelectorAll('.rp-jump')[3].click();
+        root.scrollIntoView({block:'center',behavior:'instant'});
+    })()""")
+    translate(browser,base + "zh/" + path + "?scene=rope-turn.4.3.1#figure-rope-turn")
+    if not browser.js("""document.querySelector('[data-rope=turn][data-bookmarked] .rp-outputs')
+                         ?.textContent.includes('−90°')"""):
+        raise RuntimeError("Lost rotary position or initial angle")
+
     # Combine a mode, a negative scale and a stepped budget, then leave the
     # saved figure. The next heading must drop all of the previous settings.
     path = "TOPICS/flow/"

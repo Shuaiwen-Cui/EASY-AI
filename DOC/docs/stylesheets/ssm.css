@@ -1,0 +1,131 @@
+[data-ssm] {
+  --ssm-main: #5640b7;
+  --ssm-good: #006c64;
+  --ssm-warm: #a34608;
+  --ssm-edge: var(--ai-border);
+  --ssm-tint: color-mix(in srgb, var(--ssm-main) 9%, var(--md-default-bg-color));
+  max-width: 35rem;
+  container-type: inline-size;
+  margin: 1rem auto 1.45rem;
+  border: 1px solid var(--ssm-edge);
+  border-radius: .85rem;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  box-shadow: var(--ai-shadow);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+[data-md-color-scheme="slate"] [data-ssm] {
+  --ssm-main: #c8b7ff;
+  --ssm-good: #6af2d4;
+  --ssm-warm: #ffb380;
+}
+.ssm-head, .ssm-head > div, .ssm-opts, .ssm-opt, .ssm-opt > div,
+.ssm-seek, .ssm-seek label, .ssm-meter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .3rem;
+  flex-wrap: wrap;
+}
+.ssm-head {
+  background: linear-gradient(114deg, var(--ssm-tint), var(--md-code-bg-color));
+  padding: .5rem .6rem;
+  justify-content: space-between;
+}
+.ssm-head strong { color: var(--ai-head); font-size: .81rem; }
+[data-ssm] button {
+  min-height: 1.82rem;
+  min-width: 1.9rem;
+  padding: .19rem .47rem;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 620;
+  line-height: 1.3;
+  border-radius: .42rem;
+  border: 1px solid var(--ssm-edge);
+  color: var(--ssm-main);
+  background: var(--md-default-bg-color);
+  cursor: pointer;
+}
+[data-ssm] button:hover { border-color: currentColor; }
+[data-ssm] button[data-ssm-action="play"] {
+  min-width: 3.22rem;
+  color: white;
+  background: #5341b0;
+}
+[data-ssm] button[aria-disabled="true"] { cursor: default; color: var(--md-default-fg-color--light); }
+[data-ssm] button[aria-pressed="true"] {
+  background: var(--ssm-tint);
+  border-color: var(--ssm-main);
+  box-shadow: inset 0 -.11rem var(--ssm-main);
+}
+[data-ssm] :is(button, input):focus-visible { outline: 2px solid var(--ssm-warm); outline-offset: 2px; }
+.ssm-opts { gap: .35rem .78rem; padding: .5rem .42rem .27rem; }
+.ssm-opt { font-size: .67rem; }
+.ssm-opt > div { gap: .2rem; }
+.ssm-opt button { padding-inline: .34rem; white-space: pre; }
+.ssm-seek { padding: .1rem .52rem .4rem; max-width: 26rem; margin: auto; flex-wrap: nowrap; }
+.ssm-seek label { flex: 1; min-width: 0; flex-wrap: nowrap; font-size: .67rem; }
+.ssm-seek input { accent-color: var(--ssm-main); height: 1.5rem; min-width: 1.5rem; flex: 1; margin: 0; }
+.ssm-art {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  gap: .38rem;
+  padding: .15rem .4rem .55rem;
+  max-width: 18rem;
+  margin: auto;
+}
+.ssm-art svg { display: block; width: 100%; font-size: 13px; }
+.ssm-data { display: grid; gap: .36rem; min-width: 0; }
+.ssm-main { --tone: var(--ssm-main); }
+.ssm-good { --tone: var(--ssm-good); }
+.ssm-warm { --tone: var(--ssm-warm); }
+.ssm-meter, .ssm-row {
+  border-radius: .48rem;
+  padding: .35rem .44rem;
+  background: color-mix(in srgb, var(--tone) 6%, var(--md-default-bg-color));
+  font-size: .7rem;
+  text-align: center;
+}
+.ssm-meter { justify-content: space-between; gap: .25rem .38rem; }
+.ssm-meter > strong, .ssm-row > strong { color: var(--tone); font-size: .67rem; }
+.ssm-meter > div {
+  width: 100%;
+  background: var(--ssm-edge);
+  border-radius: .24rem;
+}
+.ssm-meter i { display: block; border-radius: inherit; height: .36rem; background: var(--tone); }
+.ssm-row { display: grid; gap: .15rem; }
+.ssm-row > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .15rem; }
+.ssm-row span { border-radius: .3rem; font-weight: 630; }
+.ssm-row .ssm-mark { outline: 1.5px solid var(--tone); background: var(--md-default-bg-color); }
+.ssm-note {
+  padding: .48rem .65rem;
+  line-height: 1.48;
+  background: var(--md-code-bg-color);
+  text-align: start;
+  border-top: 1px solid var(--ssm-edge);
+}
+.ssm-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (min-width: 27rem) {
+  .ssm-art { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); max-width: none; gap: .64rem; padding: .25rem .8rem .66rem; }
+  .ssm-data { gap: .6rem; }
+  .ssm-meter { display: grid; grid-template-columns: minmax(0, 1fr); font-size: .81rem; gap: .33rem; }
+  .ssm-row { font-size: .78rem; }
+}
+@container (max-width: 16rem) {
+  .ssm-head { justify-content: center; }
+  .ssm-opt { gap: .1rem .24rem; }
+  .ssm-opt button { padding-inline: .28rem; }
+  .ssm-meter { justify-content: center; }
+}

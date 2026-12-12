@@ -640,4 +640,50 @@ Pick a question to open its animation. Use the links below each question to revi
 
 </div>
 
+### Long sequences and generation { #bridge-sequence }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rope.svg)
+
+[**Why can two tokens move together without changing their attention score?**](TOPICS/rope.md#intuition)
+
+[Tokens and positions](BASICS/28.md) → [Derive the relative angle](TOPICS/rope.md#derive) → [Check effective length](TOPICS/rope.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/ssm.svg)
+
+[**A missing beat or a real zero — does memory change?**](TOPICS/ssm.md#intuition)
+
+[Recurrent networks](BASICS/27.md) → [Expand the weights](TOPICS/ssm.md#derive) → [Check the parallel scan](TOPICS/ssm.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/constrained.svg)
+
+[**Why so many cat cards when every card is valid?**](TOPICS/constrained.md#intuition)
+
+[Tokenization](BASICS/28.md) → [Trace token boundaries](TOPICS/constrained.md#derive) → [Compare card probabilities](TOPICS/constrained.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/speculative.svg)
+
+[**Can a wrong draft still give the target distribution?**](TOPICS/speculative.md#intuition)
+
+[Language modeling](BASICS/30.md) → [Derive the correction](TOPICS/speculative.md#derive) → [Estimate the speedup](TOPICS/speculative.md#research)
+
+</div>
+
+</div>
+
 [Back to the map ↑](#map)　[Browse all deep dives →](TOPICS/index.md)

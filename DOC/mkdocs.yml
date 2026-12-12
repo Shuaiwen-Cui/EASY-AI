@@ -92,6 +92,11 @@ plugins:
             Evidence and causality: 证据与因果
             Efficient computation: 计算与效率
             Modeling and applications: 建模与应用
+            Long sequences and generation: 长序列与生成
+            Rotary position embeddings: 旋转位置编码
+            Selective state space models: 选择性状态空间模型
+            Constrained decoding: 约束解码
+            Speculative decoding: 推测解码
             Flow matching: 流匹配
             Physics-informed learning: 物理约束
             Recommender systems: 推荐系统
@@ -198,6 +203,10 @@ extra:
     physics: standalone
     ranking: standalone
     agents: standalone
+    rope: standalone
+    ssm: standalone
+    constrained: standalone
+    speculative: standalone
     matrices: standalone
     information: standalone
     svd: standalone
@@ -340,3 +349,8 @@ nav:
           - Physics-informed learning: TOPICS/physics.md
           - Recommender systems: TOPICS/ranking.md
           - Tool use: TOPICS/agents.md
+      - Long sequences and generation:
+          - Rotary position embeddings: TOPICS/rope.md
+          - Selective state space models: TOPICS/ssm.md
+          - Constrained decoding: TOPICS/constrained.md
+          - Speculative decoding: TOPICS/speculative.md

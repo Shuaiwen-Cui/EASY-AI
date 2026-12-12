@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>Two rejected draft tickets fill two gaps</title>
+  <rect width="160" height="120" rx="15" fill="#161f40"/>
+  <path d="M12 60H148M33 10V110M80 10V110M127 10V110" stroke="#aba0ff" opacity=".15"/>
+  <g fill="#203059" stroke="#bcb0ff" stroke-width="2.5">
+    <rect x="13" y="14" width="39" height="26" rx="7"/>
+    <rect x="60" y="14" width="40" height="26" rx="7"/>
+    <rect x="108" y="14" width="39" height="26" rx="7"/>
+  </g>
+  <path d="M23 27H41M118 27H136" stroke="#d5ceff" stroke-width="4"/>
+  <path d="M68 22L77 31M68 31L77 22M84 22L93 31M84 31L93 22" stroke="#ffb66f" stroke-width="3"/>
+  <path d="M74 41V49Q74 59 64 59H42Q32 59 32 69V76M25 69L32 76L39 69M86 41V49Q86 59 96 59H118Q128 59 128 69V76M121 69L128 76L135 69" stroke="#ffb66f" stroke-width="3.5"/>
+  <path d="M32 41V50M128 41V50" stroke="#c9bfff" stroke-width="3"/>
+  <g fill="#113f4e" stroke="#80ebd7" stroke-width="2.8">
+    <rect x="13" y="81" width="39" height="25" rx="7"/>
+    <rect x="60" y="81" width="40" height="25" rx="7"/>
+    <rect x="108" y="81" width="39" height="25" rx="7"/>
+  </g>
+  <path d="M24 93L30 99L41 88M72 93L78 99L89 88M119 93L125 99L136 88" stroke="#80ebd7" stroke-width="3.7"/>
+</svg>

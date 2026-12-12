@@ -19,6 +19,8 @@ hide:
 
 **建模与应用** [流匹配](#flow) [物理约束](#physics) [推荐系统](#ranking) [工具调用](#agents)
 
+**长序列与生成** [旋转位置编码](#rope) [选择性状态空间模型](#ssm) [约束解码](#constrained) [推测解码](#speculative)
+
 </div>
 
 ## 学习与生成 { #area-learn }
@@ -332,6 +334,72 @@ hide:
 [看动画 →](agents.md#intuition) [推算重试代价](agents.md#derive) [核对执行记录](agents.md#research)
 
 回顾基础　[30 · 文本生成](../BASICS/30.md)
+
+</div>
+
+## 长序列与生成 { #area-sequence }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rope.svg)
+
+<span class="study-label">20　旋转位置编码</span>
+
+### [两个词一起往后挪，为什么注意力分数没变？](rope.md) { #rope }
+
+一起转动两根指针，消去共同的角度。再把窗口拉长四倍，找出最难区分的两个位置。
+
+[看动画 →](rope.md#intuition) [推导相对位置](rope.md#derive) [核对有效长度](rope.md#research)
+
+回顾基础　[28 · 词元与位置](../BASICS/28.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/ssm.svg)
+
+<span class="study-label">21　选择性状态空间模型</span>
+
+### [空一拍和收到 0，记忆会一样吗？](ssm.md) { #ssm }
+
+让一串读数穿过记忆单元。看第一拍还剩多少，再把逐拍更新改成分段并行计算。
+
+[看动画 →](ssm.md#intuition) [展开记忆权重](ssm.md#derive) [检查并行计算](ssm.md#research)
+
+回顾基础　[27 · 循环网络](../BASICS/27.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/constrained.svg)
+
+<span class="study-label">22　约束解码</span>
+
+### [格式全对，为什么猫卡反而多了？](constrained.md) { #constrained }
+
+逐步拼出猫卡和狗卡。试着只保留合法的下一步，再算一次整张卡都合法时的概率。
+
+[看动画 →](constrained.md#intuition) [追踪词元边界](constrained.md#derive) [比较成品概率](constrained.md#research)
+
+回顾基础　[28 · 分词与词元](../BASICS/28.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/speculative.svg)
+
+<span class="study-label">23　推测解码</span>
+
+### [草稿猜错了，还能按大模型的概率生成吗？](speculative.md) { #speculative }
+
+把两个模型的概率分成十份，找出需要补回的部分。再从第一处拒绝开始算时间。
+
+[看动画 →](speculative.md#intuition) [计算拒绝后的分布](speculative.md#derive) [估算加速比](speculative.md#research)
+
+回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
 
 </div>
 

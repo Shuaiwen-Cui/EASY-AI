@@ -283,6 +283,10 @@
     "sha256": "d24fec88b6b758fcd1189d68f4cace2c46951afb68048a258206f2b9323b6c13",
     "stdout": "repeat (16, 16, 16, 0)\nholiday (8, 13, 15, 5)"
   },
+  "TOPICS/constrained:1": {
+    "sha256": "fd7da924ec4239515ca5d519582bf13868d3349739d38cd472b95ce9a17828ff",
+    "stdout": "1 3/10 3/5 1/5\n4 12/25 3/5 1/2\n6 3/5 3/5 3/5\nno allowed mass at [C"
+  },
   "TOPICS/diffusion:1": {
     "sha256": "886eabc2d0a22eb8ff91d7b3debc6ffe61de7113fba899431e6c0764502ad7ce",
     "stdout": "(0.75, 0.5)\n0.506 [1.0, 0.113]"
@@ -330,6 +334,18 @@
   "TOPICS/ranking:1": {
     "sha256": "c351a5831906deeff051cb468ddd9b90967d8c0d8c28511f414e41a6b4eff125",
     "stdout": "5 ABCDG 4 4 0.519\n6 ABCDF 5 5 0.761\n7 ABCDE 6 5 0.554\n6 0.554 0.753\n5 0.761 0.881\n4 0.784 0.895\n3 0.822 0.918\n2 0.868 0.939\n1 1.0 1.0\n100 ABCDE 1 5 0.554\n80 ABFCD 2 5 0.822\n75 AFBCD 2 5 0.868\n50 AFGBC 3 4 0.811"
+  },
+  "TOPICS/rope:1": {
+    "sha256": "37432f46816c2b892789b56ac9e0937968909a4802e5ca0e02b3d6335e4fcf78",
+    "stdout": "0.4619 [16, 32] 1.0000\n0.9595 [1] 0.9595\n0.4976 [4] 0.9619"
+  },
+  "TOPICS/speculative:1": {
+    "sha256": "5fb6d288c33726fe77d5aa067a8cd3c5e1d0340c105e8474dbd22bf5fe4484c5",
+    "stdout": "first 2/5 3/10 3/10\nlength 1/5 4/25 16/125 64/125\nmean 2.952 speed 1.845\nstrings 27 ABC 8/125 ACC 9/250"
+  },
+  "TOPICS/ssm:1": {
+    "sha256": "7dfa0744bc1528f46c94eddedd801317943d9a4fcee561c706c2a49456e5bb36",
+    "stdout": "[4.0, 2.0, 2.0, 1.0] [4.0, 4.0, 3.0, 1.5]\n0.5 0.25\n(0.5, 4.0) (0.25, 0.5)\n(0.125, 1.5) (0.125, 4.25)\n0.3677"
   },
   "TOPICS/vision:1": {
     "sha256": "528e04d7918c72e43f4cfbe6b91e87aee95d2cd515f9b2c2a581d5b65c0326c9",

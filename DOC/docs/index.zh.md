@@ -640,4 +640,50 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+### 长序列与生成 { #bridge-sequence }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rope.svg)
+
+[**两个词一起往后挪，为什么注意力分数没变？**](TOPICS/rope.md#intuition)
+
+[词元与位置](BASICS/28.md) → [推导相对位置](TOPICS/rope.md#derive) → [核对有效长度](TOPICS/rope.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/ssm.svg)
+
+[**空一拍和收到 0，记忆会一样吗？**](TOPICS/ssm.md#intuition)
+
+[循环网络](BASICS/27.md) → [展开记忆权重](TOPICS/ssm.md#derive) → [检查并行计算](TOPICS/ssm.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/constrained.svg)
+
+[**格式全对，为什么猫卡反而多了？**](TOPICS/constrained.md#intuition)
+
+[分词与词元](BASICS/28.md) → [追踪词元边界](TOPICS/constrained.md#derive) → [比较成品概率](TOPICS/constrained.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/speculative.svg)
+
+[**草稿猜错了，还能按大模型的概率生成吗？**](TOPICS/speculative.md#intuition)
+
+[语言建模与采样](BASICS/30.md) → [计算拒绝后的分布](TOPICS/speculative.md#derive) → [估算加速比](TOPICS/speculative.md#research)
+
+</div>
+
+</div>
+
 [回到学习地图 ↑](#map)　[浏览专题篇 →](TOPICS/index.md)

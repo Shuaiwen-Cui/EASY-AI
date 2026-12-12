@@ -8,7 +8,7 @@
 - [基础篇](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、72 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
 - [中英概念速查](http://127.0.0.1:9510/zh/BASICS/terms/)可按中文、英文、符号和缩写查询 192 个概念。打开课文中的“查概念”或点带虚线的词，可直接看定义、小例子与易混点。
 - [十二个完整算例](DOC/docs/BASICS/index.zh.md#examples)涵盖矩阵相乘、熵与 KL 散度、[概率校准](DOC/docs/BASICS/calibration.zh.md)、[二阶提升树](DOC/docs/BASICS/boost.zh.md)、低秩近似、[训练异或网络](DOC/docs/BASICS/xor.zh.md)、[自动微分](DOC/docs/BASICS/autodiff.zh.md)、[归一化](DOC/docs/BASICS/norms.zh.md)、[CTC 对齐](DOC/docs/BASICS/ctc.zh.md)、[微型解码器](DOC/docs/BASICS/decoder.zh.md)、[策略梯度](DOC/docs/BASICS/policy.zh.md)和[时间序列预测](DOC/docs/BASICS/series.zh.md)。
-- [专题篇](DOC/docs/TOPICS/index.zh.md)包含 **19 个专题**，从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
+- [专题篇](DOC/docs/TOPICS/index.zh.md)包含 **23 个专题**，从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
 
 | 想弄清的问题 | 可以先读 |
 | --- | --- |
@@ -20,6 +20,8 @@
 | 算得更快、更省空间，会改变结果吗？ | [分块注意力](DOC/docs/TOPICS/attention.zh.md) · [KV 缓存与 GQA](DOC/docs/TOPICS/kvcache.zh.md) · [低比特量化](DOC/docs/TOPICS/quantization.zh.md) |
 | 弹簧轨迹和生成路径怎样检验？ | [物理约束](DOC/docs/TOPICS/physics.zh.md) · [流匹配](DOC/docs/TOPICS/flow.zh.md) |
 | 一本书从哪里找，读到哪里了？ | [推荐系统](DOC/docs/TOPICS/ranking.zh.md) · [工具调用](DOC/docs/TOPICS/agents.zh.md) |
+| 长序列怎么定位、记忆？ | [旋转位置编码](DOC/docs/TOPICS/rope.zh.md) · [选择性状态空间模型](DOC/docs/TOPICS/ssm.zh.md) |
+| 生成时怎样保证格式、校正概率？ | [约束解码](DOC/docs/TOPICS/constrained.zh.md) · [推测解码](DOC/docs/TOPICS/speculative.zh.md) |
 
 预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。自动播放可按标签页关闭。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
 

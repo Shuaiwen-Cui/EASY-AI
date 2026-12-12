@@ -172,6 +172,83 @@
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
     }
+    if (diagram.dataset.rope) {
+      const press=(name,i=0)=>diagram.querySelectorAll(".rp-"+name)[i].click();
+      const values=()=>Array.from(diagram.querySelectorAll(".rp-outputs strong"),el=>el.textContent).join(" ");
+      press("reset");
+      if (diagram.dataset.rope==="turn") {
+        check(values()==="2 −90° 0","initial perpendicular vectors");
+        press("jump",3);
+        check(values()==="2 −90° 0","shift preserves the score");
+        press("start",1);
+        check(values()==="2 0° 1","K now catches up");
+      } else if (diagram.dataset.rope==="bands") {
+        check(values()==="0.4619 0.5 16","fast and slow bands");
+        press("select",0);
+        check(values()==="0 1 4, 8, 12, 16","both frequencies alias");
+      } else {
+        press("select",1);press("jump",1);
+        check(values()==="0.9595 0.9595 1","uniform interpolation");
+        press("select",2);press("jump",2);
+        check(values()==="0.4976 0.9619 4","preserving the fast rate");
+      }
+      press("reset");
+    }
+    if (diagram.dataset.ssm || diagram.dataset.constrained || diagram.dataset.speculative) {
+      const pick=selector=>diagram.querySelector(selector).click();
+      const seek=n=>{
+        const slider=diagram.querySelector("input");
+        slider.value=n;slider.dispatchEvent(new Event("input",{bubbles:true}));
+      };
+      if (diagram.dataset.ssm) {
+        const state=(key,n)=>pick('[data-ssm-key="'+key+'"][data-ssm-value="'+n+'"]');
+        const test=s=>diagram.querySelector(".ssm-live").textContent.includes(s);
+        pick('[data-ssm-action="reset"]');
+        if (diagram.dataset.ssm==="scan") {
+          state("mode",2);state("start",4);seek(5);
+          check(test("3, 1.5, 4.75, 4.75"),"order matters in a scan");
+        } else if (diagram.dataset.ssm==="kernel") {
+          state("skip",1);seek(3);
+          check(test("0, 0, 4, 2"),"pulse response depends on the pattern");
+        } else {
+          state("pattern",2);state("start",4);seek(3);
+          check(test("4, 6, 4, 4") && test("4, 6, 4, 2"),"separate zero and missing input");
+        }
+        pick('[data-ssm-action="reset"]');
+      }
+      if (diagram.dataset.constrained) {
+        const state=(group,n)=>diagram.querySelectorAll(".cgd-pick"+group)[n].click();
+        const test=s=>diagram.querySelector(".cgd-reader").textContent.includes(s);
+        pick(".cgd-reset");
+        if (diagram.dataset.constrained==="prefix") {
+          state(0,2);seek(6);
+          check(test("[CAT]?") && test("—"),"reject a trailing question mark");
+        } else if (diagram.dataset.constrained==="token") {
+          state(0,1);state(1,1);seek(3);
+          check(test("[D + OG") && test("—"),"unfinished token suffix");
+        } else {
+          state(0,1);seek(8);
+          check(test("50%") && test("40/70 = 57.1%"),"conditional mass differs");
+        }
+        pick(".cgd-reset");
+      }
+      if (diagram.dataset.speculative) {
+        const state=value=>pick('[data-spd="'+value+'"]');
+        const test=s=>diagram.textContent.includes(s);
+        state("reset");
+        if (diagram.dataset.speculative==="mass") {
+          state("0-1");state("1-1");seek(4);
+          check(test("48%") && test("36%") && test("16%"),"wrong redistribution");
+        } else if (diagram.dataset.speculative==="block") {
+          state("0-3");state("1-0");seek(8);
+          check(test("ABCA"),"bonus token depends on accepted prefix");
+        } else {
+          state("1-2");state("2-1");seek(5);
+          check(test("0.82×"),"expensive draft is slower");
+        }
+        state("reset");
+      }
+    }
     if (diagram.dataset.flow) {
       const press=(name,i=0)=>diagram.querySelectorAll(".fm-"+name)[i].click();
       const values=()=>Array.from(diagram.querySelectorAll(".fm-outputs strong"),el=>el.textContent).join(" ");

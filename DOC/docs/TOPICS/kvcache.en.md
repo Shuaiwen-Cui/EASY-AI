@@ -254,3 +254,5 @@ mean = (head(1, k1) + head(1, k2)) / 2
 assert isclose(mean, 0.7) and isclose(after[0], 0.75)
 assert not isclose(mean, after[0])
 ```
+
+**Another question**　[Can a wrong draft still give the target distribution?](speculative.md)

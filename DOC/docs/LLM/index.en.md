@@ -105,3 +105,5 @@ Hold the query, keys, mask and other values fixed. Subtract the outputs to cance
 [Attention Is All You Need, section 3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)
 
 **Deep dive**　[How can we get the same result one block at a time?](../TOPICS/attention.md)
+
+**Another question**　[Why can two tokens move together without changing their attention score?](../TOPICS/rope.md)

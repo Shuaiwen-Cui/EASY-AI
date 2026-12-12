@@ -254,3 +254,5 @@ mean = (head(1, k1) + head(1, k2)) / 2
 assert isclose(mean, 0.7) and isclose(after[0], 0.75)
 assert not isclose(mean, after[0])
 ```
+
+**接着想一想**　[草稿猜错了，还能按大模型的概率生成吗？](speculative.md)
