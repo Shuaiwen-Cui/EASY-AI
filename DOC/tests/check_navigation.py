@@ -40,7 +40,9 @@ def translate(browser, expected):
 def check(browser, base, width):
     # Page-by-page direct targets, including the second question of a lesson.
     pairs = [
-        "#examples", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
+        "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
+        "TOPICS/clip/#figure-clip-labels", "TOPICS/dpo/#figure-dpo-trajectory",
+        "TOPICS/causal/#figure-causal-worlds", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
         "BASICS/decoder/#research", "BASICS/decoder/#section-3",
         "BASICS/information/#figure-information-teacher", "BASICS/matrices/#quiz-2",
         "BASICS/06/#run-example", "TOPICS/rag/#derive", "BASICS/03/#practice-3",
@@ -66,7 +68,7 @@ def check(browser, base, width):
     # Moving between quite short index sections must not rewrite the URL to
     # the preceding section, even when both remain visible in the viewport.
     browser.open(base + "TOPICS/", width, True)
-    for key in ("rag", "attention", "activations"):
+    for key in ("dpo", "rag", "graph", "attention", "activations"):
         selector = json.dumps(f'.study-jumps a[href="#{key}"]')
         browser.js(f"document.querySelector({selector}).click()")
         wait_for_page(browser, base + "TOPICS/#" + key)

@@ -1,0 +1,499 @@
+/* Join the same observations three ways. The marks work without color. */
+[data-causal] {
+  --cs-teal: #046b63;
+  --cs-orange: #a54609;
+  --cs-sky: #5741bd;
+  --cs-ink: #fff;
+  --cs-hatch: color-mix(in srgb, var(--cs-sky) 14%, transparent);
+  --cs-soft: color-mix(in srgb, var(--cs-sky) 7%, var(--md-default-bg-color));
+  --cs-thin: color-mix(in srgb, currentColor 25%, transparent);
+  container-type: inline-size;
+  margin: 1.25rem auto 1.5rem;
+  max-width: 34rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--ai-border);
+  border-radius: 0.85rem;
+  box-shadow: var(--ai-shadow);
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+[data-md-color-scheme="slate"] [data-causal] {
+  --cs-teal: #61e6cd;
+  --cs-orange: #ffb578;
+  --cs-sky: #c6bbff;
+  --cs-ink: #16152a;
+}
+[data-causal] button {
+  background: var(--md-default-bg-color);
+  color: var(--cs-sky);
+  border-radius: 0.48rem;
+  border: 1px solid var(--ai-border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.22rem 0.58rem;
+}
+[data-causal] button:hover {
+  border-color: currentColor;
+}
+[data-causal] button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px currentColor;
+  border-color: currentColor;
+  background: var(--cs-soft);
+}
+[data-causal] button[data-cs-play] {
+  background: #5640c7;
+  color: white;
+  min-width: 3.35rem;
+}
+[data-causal] :is(button, input):focus-visible {
+  outline: 2px solid var(--cs-orange);
+  outline-offset: 2px;
+}
+.cs-header,
+.cs-header > div,
+.cs-key,
+.cs-key span,
+.cs-steps,
+.cs-rate,
+.cs-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+.cs-header {
+  background: linear-gradient(105deg, var(--ai-soft), var(--md-code-bg-color));
+  color: var(--ai-head);
+  justify-content: space-between;
+  padding: 0.5rem 0.77rem;
+  font-size: 0.8rem;
+}
+.cs-body {
+  padding: 0.72rem 0.85rem;
+}
+.cs-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.36rem;
+  max-width: 23rem;
+  margin: 0 auto 0.5rem;
+}
+.cs-note,
+.cs-description {
+  font-size: 0.7rem;
+  text-wrap: pretty;
+}
+.cs-description {
+  margin-top: 0.45rem;
+  min-height: 2.85em;
+}
+.cs-key {
+  gap: 1.25rem;
+  margin: 0.5rem auto 0.4rem;
+  font-weight: 650;
+}
+.cs-key span::before {
+  content: "";
+  width: 0.76rem;
+  aspect-ratio: 1;
+  background: currentColor;
+  border-radius: 0.14rem;
+}
+.cs-key .cs-a::before,
+.cs-people .cs-a {
+  border-radius: 50%;
+}
+.cs-a {
+  color: var(--cs-teal);
+}
+.cs-b {
+  color: var(--cs-orange);
+}
+.cs-steps {
+  gap: 0.68rem;
+  margin: 0.56rem auto 0;
+  flex-wrap: nowrap;
+}
+.cs-steps input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--cs-sky);
+  cursor: pointer;
+  min-height: 1.6rem;
+  max-width: 17rem;
+}
+.cs-steps button {
+  font-size: 1rem;
+  padding: 0.12rem;
+}
+.cs-steps span {
+  white-space: nowrap;
+  font-size: 0.72rem;
+}
+.cs-gap {
+  color: var(--cs-sky);
+  background: var(--cs-soft);
+  border-radius: 0.5rem;
+  padding: 0.26rem 0.35rem;
+  margin: 0.5rem auto 0;
+  font-size: 0.76rem;
+  gap: 0.8rem;
+}
+.cs-gap b {
+  font-size: 1.07rem;
+  letter-spacing: 0.012em;
+}
+.cs-readout {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Each row holds five players. Symbols stay in place while the filter changes. */
+.cs-pair {
+  max-width: 23rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  margin: 0 auto;
+}
+.cs-people {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4%;
+  margin: 0.42rem auto;
+  aspect-ratio: 1;
+}
+.cs-people i {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 17%;
+  border: 2px solid currentColor;
+}
+.cs-people .cs-won {
+  background: currentColor;
+}
+.cs-people .cs-won::after {
+  position: absolute;
+  content: "";
+  width: 30%;
+  height: 55%;
+  top: 13%;
+  left: 33%;
+  border-bottom: 2px solid var(--cs-ink);
+  border-right: 2px solid var(--cs-ink);
+  transform: rotate(42deg);
+}
+[data-causal="mix"][data-cs-step="1"] .cs-people .cs-b,
+[data-causal="mix"][data-cs-step="2"] .cs-people .cs-a {
+  opacity: 0.15;
+  transform: scale(0.74);
+  filter: grayscale(100%);
+}
+.cs-score {
+  display: block;
+  font-size: 1rem;
+  color: var(--cs-sky);
+}
+
+/* One square is 5% of a row times 20% of a column, or one point. */
+.cs-area {
+  margin: 0.5rem auto;
+}
+.cs-area + .cs-area {
+  border-top: 1px solid var(--ai-border);
+  padding-top: 0.5rem;
+}
+.cs-rate {
+  justify-content: space-between;
+  font-size: 0.77rem;
+}
+.cs-rate b {
+  color: var(--cs-sky);
+  font-size: 0.95rem;
+}
+.cs-board {
+  display: flex;
+  position: relative;
+  height: clamp(5.5rem, 24cqi, 7.4rem);
+  margin: 0.22rem auto;
+  background: var(--md-code-bg-color);
+  border-radius: 0.44rem;
+  overflow: hidden;
+}
+.cs-board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--cs-thin) 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--cs-thin) 0);
+  background-size: 5% 20%;
+  box-shadow: inset 1px 1px var(--cs-thin);
+}
+.cs-section {
+  display: flex;
+  align-items: flex-end;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.cs-section.cs-a {
+  width: var(--cs-q);
+}
+.cs-section.cs-b {
+  flex: 1;
+  box-shadow: inset 2px 0 currentColor;
+}
+.cs-section > div {
+  display: grid;
+  width: 100%;
+  background: currentColor;
+  place-items: center;
+}
+.cs-section.cs-b > div {
+  border-left: 2px solid var(--md-default-bg-color);
+}
+.cs-section b {
+  color: var(--cs-ink);
+  position: relative;
+  z-index: 1;
+  font-size: 0.77rem;
+  line-height: 1.15;
+  font-weight: 740;
+}
+.cs-math {
+  font-size: 0.71rem;
+  overflow-wrap: anywhere;
+}
+
+/* Counterfactual rows read horizontally. Labels have their own grid cells. */
+.cs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.09fr));
+  gap: 0.42rem;
+  align-items: center;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  padding: 0.2rem 0;
+}
+.cs-row > span:first-child {
+  text-align: left;
+  padding-left: 0.26rem;
+  font-size: 0.69rem;
+}
+.cs-heading {
+  margin-top: 0.35rem;
+}
+.cs-total,
+.cs-heading {
+  padding-block: 0.45rem;
+  color: var(--cs-sky);
+}
+.cs-cell {
+  border-radius: 0.37rem;
+  padding: 0.27rem 0.32rem 0.36rem;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  background: var(--md-code-bg-color);
+}
+.cs-cell > div {
+  background: var(--cs-thin);
+  height: 0.36rem;
+  border-radius: 0.18rem;
+  overflow: hidden;
+  margin-top: 0.18rem;
+}
+.cs-cell i {
+  display: block;
+  height: 100%;
+  background: var(--cs-teal);
+}
+.cs-fill {
+  color: var(--cs-orange);
+  border: 1px dashed currentColor;
+  background: transparent;
+}
+.cs-fill i {
+  background: repeating-linear-gradient(-45deg, var(--cs-orange) 0 3px, transparent 3px 5px);
+}
+.cs-total {
+  background: var(--cs-soft);
+  border-radius: 0.42rem;
+}
+.cs-guess {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 2.55rem;
+  column-gap: 0.3rem;
+  margin-top: 0.4rem;
+  padding: 0.33rem 0.5rem;
+  background: var(--md-code-bg-color);
+  border-radius: 0.42rem;
+  font-size: 0.71rem;
+}
+.cs-guess span {
+  grid-column: 1/-1;
+}
+.cs-guess input {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.8rem;
+  cursor: pointer;
+  accent-color: var(--cs-orange);
+}
+.cs-guess b {
+  color: var(--cs-orange);
+}
+.cs-guess input:disabled {
+  cursor: default;
+}
+[data-causal][data-cs-edited="true"] .cs-row:nth-child(3) .cs-fill {
+  background: color-mix(in srgb, var(--cs-orange) 10%, transparent);
+  box-shadow: 0 0 0 2px currentColor;
+}
+.cs-axis {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  font-size: 0.68rem;
+  padding-top: 0.65rem;
+}
+.cs-axis > div {
+  position: relative;
+  background: var(--cs-hatch);
+  grid-column: 1/-1;
+  height: 0.43rem;
+  border-radius: 1rem;
+  margin: 0 0.37rem 0.35rem;
+}
+.cs-axis > div::before {
+  content: "";
+  position: absolute;
+  left: var(--cs-zero);
+  height: 170%;
+  top: -35%;
+  width: 1px;
+  background: currentColor;
+}
+.cs-axis i {
+  position: absolute;
+  left: var(--cs-marker);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.72rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cs-sky);
+}
+[data-causal="worlds"][data-cs-step="0"] .cs-axis i {
+  opacity: 0;
+}
+.cs-axis span:nth-child(2) {
+  text-align: left;
+}
+.cs-axis span:nth-child(3) {
+  position: absolute;
+  bottom: 0;
+  left: var(--cs-zero);
+  transform: translateX(-50%);
+}
+.cs-axis span:last-child {
+  text-align: right;
+}
+@container (max-width:20rem) {
+  .cs-header {
+    justify-content: center;
+    flex-direction: column;
+    padding: 0.42rem 0.15rem;
+  }
+  .cs-body {
+    padding: 0.55rem 0.45rem;
+  }
+  .cs-picks {
+    gap: 0.25rem;
+  }
+  .cs-picks button {
+    padding: 0.17rem 0.08rem;
+    font-size: 0.66rem;
+  }
+  .cs-steps {
+    gap: 0.35rem;
+  }
+  .cs-row {
+    gap: 0.27rem;
+  }
+  .cs-row > span:first-child {
+    padding-left: 0;
+  }
+  .cs-rate {
+    font-size: 0.7rem;
+  }
+  .cs-rate b {
+    font-size: 0.85rem;
+  }
+  .cs-description {
+    min-height: 4.2em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-people i {
+    transition:
+      opacity 0.32s,
+      filter 0.32s,
+      transform 0.32s;
+  }
+  .cs-section.cs-a,
+  .cs-cell i {
+    transition: width 0.4s ease-in-out;
+  }
+  .cs-axis i {
+    transition:
+      left 0.45s ease-in-out,
+      opacity 0.2s;
+  }
+}
+@media (pointer: coarse) {
+  [data-causal] button,
+  [data-causal] input {
+    min-height: 44px;
+  }
+  [data-causal] .cs-steps button {
+    min-width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .cs-people .cs-won {
+    background: ButtonText;
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+  .cs-people .cs-won::after {
+    border-color: ButtonFace;
+  }
+  .cs-section > div,
+  .cs-cell i,
+  .cs-axis i {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+  .cs-section b {
+    color: ButtonFace;
+  }
+  .cs-section.cs-b > div {
+    border-color: ButtonFace;
+  }
+  .cs-people .cs-open {
+    border-style: dashed;
+  }
+}

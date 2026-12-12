@@ -1,0 +1,89 @@
+[data-graph] {
+  --gg-green:#007265; --gg-orange:#a74406;
+  --gg-wash:#dcf7f4; --gg-ice:#fff1d8;
+  container-type:inline-size;
+  max-width:35rem; margin:1.1rem auto 1.45rem; overflow:hidden;
+  border-radius:.85rem; border:1px solid var(--ai-border); box-shadow:var(--ai-shadow);
+  font-variant-numeric:tabular-nums; text-align:center; font-size:.75rem;
+  background:var(--md-default-bg-color); color:var(--md-default-fg-color); line-height:1.5;
+}
+[data-md-color-scheme=slate] [data-graph] {
+  --gg-green:#67ead5; --gg-orange:#ffb47f; --gg-wash:#153c42; --gg-ice:#51301f;
+}
+.gg-head,.gg-head>div,.gg-options,.gg-tools,.gg-tools label {
+  display:flex; align-items:center; justify-content:center; gap:.35rem; flex-wrap:wrap;
+}
+.gg-head {
+  padding:.48rem .65rem; justify-content:space-between;
+  background:linear-gradient(130deg,var(--ai-soft),var(--md-code-bg-color));
+}
+.gg-options {margin:.55rem .4rem .3rem}
+[data-graph] button {
+  display:inline-flex; align-items:center; justify-content:center; min-height:2rem;
+  border:1px solid var(--ai-border); color:var(--md-typeset-a-color); cursor:pointer;
+  background:var(--md-default-bg-color); padding:.27rem .55rem; font-size:.7rem;
+  border-radius:.44rem; font-weight:650; line-height:1.4;
+}
+[data-graph] button[aria-pressed=true], [data-graph] .gg-play {
+  background:var(--md-typeset-a-color); border-color:transparent; color:var(--md-default-bg-color);
+}
+[data-graph] .gg-play {min-width:3.4rem}
+[data-graph] button[aria-disabled=true] {opacity:.5; cursor:default}
+[data-graph] button:not([aria-disabled=true]):hover {border-color:var(--md-typeset-a-color)}
+[data-graph] :focus-visible {outline:2px solid var(--md-typeset-a-color);outline-offset:2px}
+.gg-stage,.gg-pair {display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:.45rem; margin:.4rem .55rem}
+.gg-in {position:relative; width:100%; max-width:17rem; margin:auto}
+.gg-in span {position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:.72rem}
+.gg-in b {display:block; font-size:1rem; color:var(--gg-orange)}
+.gg-out {background:var(--md-code-bg-color); border-radius:.66rem; padding:.55rem .35rem}
+.gg-out strong {font-weight:750; letter-spacing:.035em}
+.gg-out div {margin:.23rem 0}
+.gg-out b {color:var(--gg-orange); font-size:.87rem}
+.gg-scene svg {display:block; width:100%; font-weight:700; text-anchor:middle}
+.gg-scene text {fill:var(--md-default-fg-color); font-size:15px}
+.gg-scene text.gg-name {font-size:13px}
+.gg-edge {stroke:var(--md-default-fg-color--lighter);stroke-width:3.2;stroke-linecap:round}
+.gg-flow {stroke:var(--gg-green);stroke-width:2.6;stroke-dasharray:4 5}
+.gg-send {fill:var(--gg-green)}
+.gg-node {color:var(--md-typeset-a-color)}
+.gg-from {color:var(--gg-green)}
+.gg-receiver {color:var(--gg-orange)}
+.gg-halo {fill:none;stroke:currentColor;stroke-width:1.5}
+.gg-surface {fill:var(--md-default-bg-color);stroke:currentColor;stroke-width:2}
+@media (prefers-reduced-motion:no-preference) {
+  .gg-running .gg-send {animation:gg-pulse 1.35s ease-in-out infinite}
+  @keyframes gg-pulse {0%,100%{opacity:0}18%,76%{opacity:1}90%,100%{transform:translate(var(--gx),var(--gy))}}
+}
+.gg-select {color:var(--md-default-fg-color--light);font-size:.68rem;margin:.55rem 0 .26rem}
+.gg-picks {display:grid; grid-template-columns:repeat(6,1fr); gap:.16rem; margin:0 .55rem}
+.gg-picks .gg-nodepick {display:flex; flex-direction:column; padding:.3rem 0; gap:.14rem; min-width:0; font-size:.67rem}
+.gg-nodepick b {font-weight:500}
+.gg-card {display:grid; grid-template-columns:minmax(0,1fr); padding:.34rem .25rem; border-radius:.61rem; background:var(--md-code-bg-color)}
+.gg-card svg {margin:0 auto; max-width:16.5rem}
+.gg-card b {color:var(--gg-green); padding:.1rem; font-size:.8rem}
+.gg-note {padding:.36rem .35rem; background:var(--ai-soft); margin:.52rem .58rem; border-radius:.42rem}
+.gg-grid {margin:.4rem .48rem}
+.gg-row {display:grid; grid-template-columns:4.1em repeat(8,minmax(0,1fr)); font-size:.68rem; line-height:1.9}
+.gg-row b {display:flex; align-items:center; justify-content:flex-start; line-height:1.1; font-size:.61rem}
+.gg-hit {background:var(--gg-ice);color:var(--gg-orange);font-weight:750}
+.gg-current {outline:1.5px solid var(--md-typeset-a-color); outline-offset:-1px}
+.gg-tools {flex-wrap:nowrap; padding:.55rem .58rem; margin-top:.3rem}
+.gg-tools button {width:2.1rem; flex:none; font-size:1.1rem}
+.gg-tools label {flex:1; min-width:0; white-space:nowrap; font-weight:660}
+.gg-tools input {min-width:4rem; flex:1; accent-color:var(--md-typeset-a-color); height:1.55rem; cursor:ew-resize}
+.gg-status {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+@container(max-width:25rem) {
+  .gg-stage,.gg-pair {grid-template-columns:minmax(0,1fr); margin:.3rem .42rem}
+  .gg-card svg {max-width:12.7rem}
+  .gg-in {max-width:14rem}
+}
+@container(max-width:16rem) {
+  .gg-picks {margin-inline:.26rem}
+  .gg-picks .gg-nodepick {font-size:.62rem}
+  .gg-tools {gap:.25rem}
+  .gg-head {justify-content:center}
+}
+@media print {
+  [data-graph] {break-inside:avoid}
+  [data-graph] .gg-tools,.gg-head>div,.gg-options button[aria-pressed=false] {display:none}
+}

@@ -148,6 +148,67 @@
         check(!diagram.querySelector(".xr-miss"),"XOR error toggle");
       }
     }
+    if (diagram.dataset.graph) {
+      const pick = (selector,i=0)=>diagram.querySelectorAll(selector)[i].click();
+      const seek = k=>{
+        const range=diagram.querySelector("input");
+        range.value=k;
+        range.dispatchEvent(new Event("input",{bubbles:true}));
+      };
+      const text = ()=>diagram.querySelector(".gg-scene").textContent;
+      pick(".gg-reset");
+      if (diagram.dataset.graph==="send") {
+        check(text().includes("B = 2"),"graph synchronous layer");
+        pick(".gg-nodepick",3);seek(2);
+        check(text().includes("D ≈ 0.44"),"graph first arrival");
+        pick(".gg-mode",1);pick(".gg-nodepick");seek(1);
+        check(text().includes("A = 3"),"graph return without self");
+      } else if (diagram.dataset.graph==="read") {
+        check(text().includes("8.44") && text().includes("12"),"graph nonlinear readout");
+        pick(".gg-mode",0);seek(8);
+        check((text().match(/Σ h = 6/g)||[]).length===2,"graph tied readouts");
+      } else {
+        check(text().includes("2 / 8 = 25%"),"graph triangle");
+        pick(".gg-mode",2);seek(5);
+        check(text().includes("2 / 32 = 6.25%"),"graph pentagon");
+      }
+      pick(".gg-reset");
+    }
+    if (diagram.dataset.causal==="worlds") {
+      const step=i=>diagram.querySelector('[data-cs-pick="'+i+'"]').click();
+      const guess=diagram.querySelector("[data-cs-guess]");
+      const result=()=>diagram.querySelector(".cs-readout").textContent;
+      step(1);
+      check(guess.value==="16" && result().includes("+20 pp"),"causal matched rows");
+      guess.value="5";guess.dispatchEvent(new Event("input",{bubbles:true}));
+      check(result().includes("−2 pp"),"causal sign reversal");
+      step(4);check(result().includes("−52 pp"),"causal lower bound");
+      step(5);check(result().includes("+48 pp"),"causal upper bound");
+      step(0);check(guess.disabled,"missing outcomes left blank");
+    }
+    if (diagram.dataset.dpo==="trajectory") {
+      const first=()=>diagram.querySelector('[data-dop="first"]').click();
+      const loss=()=>diagram.querySelector(".dop-stats").lastElementChild.textContent;
+      first();
+      check(loss().includes("0.4055"),"DPO first step: "+loss());
+      diagram.querySelector('[data-dop="m0"]').click();
+      first();check(loss().includes("0.4055"),"DPO margin invariance");
+    }
+    if (diagram.dataset.clip) {
+      const cells=Array.from(diagram.querySelectorAll("[data-cell]"));
+      check(cells.length===9 && cells.every(c=>c.getAttribute("aria-label")),"CLIP pair matrix");
+      cells[0].click();
+      cells[0].dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));
+      check(document.activeElement===cells[3],"CLIP keyboard movement");
+      diagram.querySelector('[data-action="reset"]').click();
+      if(diagram.dataset.clip==="labels") {
+        const display=()=>diagram.querySelector(".clp-art").textContent;
+        check(display().includes("0.0922"),"CLIP initial gradient: "+display());
+        diagram.querySelector('[data-key="mask"][data-value="1"]').click();
+        check(display().includes("0.0745"),"CLIP corrected gradient: "+display());
+        diagram.querySelector('[data-action="reset"]').click();
+      }
+    }
     if (diagram.dataset.vision === "swap") {
       const tap = selector => diagram.querySelector(selector).click();
       tap(".vt-reset");

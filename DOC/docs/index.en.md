@@ -402,6 +402,8 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 Pick a question to open its animation. Each row links to a foundation lesson, the key derivation and an experiment to check against a paper.
 
+### Learning and generation { #bridge-learn }
+
 <div class="atlas-bridges" markdown>
 
 <div class="atlas-bridge" markdown>
@@ -411,26 +413,6 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 [**Why can a perfect fit miss the next point?**](BASICS/first-model.md#intuition)
 
 [Define the task](BASICS/01.md) → [Find the optimum](BASICS/first-model.md#derive) → [Retest on new data](BASICS/first-model.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/conformal.svg)
-
-[**Can we put a range around a prediction?**](TOPICS/conformal.md#intuition)
-
-[Count outcomes](BASICS/05.md) → [Rank errors](TOPICS/conformal.md#derive) → [Test for shifts](TOPICS/conformal.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/activations.svg)
-
-[**Both give 50% zeros. What changes?**](TOPICS/activations.md#intuition)
-
-[Read a slope](DEEP_LEARNING/index.md) → [Derive gate gradients](TOPICS/activations.md#derive) → [Test sparsity](TOPICS/activations.md#research)
 
 </div>
 
@@ -446,26 +428,6 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/attention.svg)
-
-[**Can we compute attention in blocks?**](TOPICS/attention.md#intuition)
-
-[Compute a row](LLM/index.md) → [Merge blocks](TOPICS/attention.md#derive) → [Check memory I/O](TOPICS/attention.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/rag.svg)
-
-[**Right sources, wrong answer. Why?**](TOPICS/rag.md#intuition)
-
-[Precision and recall](BASICS/11.md) → [Trace claims](TOPICS/rag.md#derive) → [Read the RAG paper](TOPICS/rag.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
 ![](static/images/topics/diffusion.svg)
 
 [**How can noise turn into two distinct peaks?**](TOPICS/diffusion.md#intuition)
@@ -476,11 +438,27 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/quantization.svg)
+![](static/images/topics/dpo.svg)
 
-[**Which errors grow when we use fewer bits?**](TOPICS/quantization.md#intuition)
+[**Will the model write the preferred answer more often?**](TOPICS/dpo.md#intuition)
 
-[Dot products](FOUNDATIONS/index.md) → [Split output error](TOPICS/quantization.md#derive) → [Check scaling](TOPICS/quantization.md#research)
+[Sampling](BASICS/30.md) → [Compare odds](TOPICS/dpo.md#derive) → [Check Cal-DPO](TOPICS/dpo.md#research)
+
+</div>
+
+</div>
+
+### Features and representations { #bridge-represent }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/activations.svg)
+
+[**Both give 50% zeros. What changes?**](TOPICS/activations.md#intuition)
+
+[Read a slope](DEEP_LEARNING/index.md) → [Derive gate gradients](TOPICS/activations.md#derive) → [Test sparsity](TOPICS/activations.md#research)
 
 </div>
 
@@ -496,11 +474,83 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/moe.svg)
+![](static/images/topics/clip.svg)
 
-[**Six slots. Why can’t six tokens fit?**](TOPICS/moe.md#intuition)
+[**Can one picture have two correct captions?**](TOPICS/clip.md#intuition)
 
-[Combine predictions](BASICS/15.md) → [Trace routing](TOPICS/moe.md#derive) → [Test routing bias](TOPICS/moe.md#research)
+[Cross-entropy](BASICS/09.md) → [Match both ways](TOPICS/clip.md#derive) → [Check negatives](TOPICS/clip.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/graph.svg)
+
+[**Can messages reveal the size of a cycle?**](TOPICS/graph.md#intuition)
+
+[Matrix products](BASICS/matrices.md) → [Pass messages](TOPICS/graph.md#derive) → [Encode returns](TOPICS/graph.md#research)
+
+</div>
+
+</div>
+
+### Evidence and causality { #bridge-evidence }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/conformal.svg)
+
+[**Can we put a range around a prediction?**](TOPICS/conformal.md#intuition)
+
+[Count outcomes](BASICS/05.md) → [Rank errors](TOPICS/conformal.md#derive) → [Test for shifts](TOPICS/conformal.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rag.svg)
+
+[**Right sources, wrong answer. Why?**](TOPICS/rag.md#intuition)
+
+[Precision and recall](BASICS/11.md) → [Trace claims](TOPICS/rag.md#derive) → [Read the RAG paper](TOPICS/rag.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/passk.svg)
+
+[**Why can one more candidate hurt?**](TOPICS/passk.md#intuition)
+
+[Sampling](BASICS/30.md) → [Count subsets](TOPICS/passk.md#derive) → [Test a verifier](TOPICS/passk.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/causal.svg)
+
+[**Can both groups improve while the total drops?**](TOPICS/causal.md#intuition)
+
+[Compare groups](BASICS/36.md) → [Match weights](TOPICS/causal.md#derive) → [Bound effects](TOPICS/causal.md#research)
+
+</div>
+
+</div>
+
+### Efficient computation { #bridge-compute }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/attention.svg)
+
+[**Can we compute attention in blocks?**](TOPICS/attention.md#intuition)
+
+[Compute a row](LLM/index.md) → [Merge blocks](TOPICS/attention.md#derive) → [Check memory I/O](TOPICS/attention.md#research)
 
 </div>
 
@@ -516,11 +566,21 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/passk.svg)
+![](static/images/topics/quantization.svg)
 
-[**Why can one more candidate hurt?**](TOPICS/passk.md#intuition)
+[**Which errors grow when we use fewer bits?**](TOPICS/quantization.md#intuition)
 
-[Sampling](BASICS/30.md) → [Count subsets](TOPICS/passk.md#derive) → [Test a verifier](TOPICS/passk.md#research)
+[Dot products](FOUNDATIONS/index.md) → [Split output error](TOPICS/quantization.md#derive) → [Check scaling](TOPICS/quantization.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/moe.svg)
+
+[**Six slots. Why can’t six tokens fit?**](TOPICS/moe.md#intuition)
+
+[Combine predictions](BASICS/15.md) → [Trace routing](TOPICS/moe.md#derive) → [Test routing bias](TOPICS/moe.md#research)
 
 </div>
 

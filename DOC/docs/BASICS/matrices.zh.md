@@ -287,3 +287,5 @@ check(W, dW, lambda w: loss(X, w))
   <button type="button" data-why="目标增加 1，实际输出没变，实际值减目标值会减少 1。">+3</button>
   <output aria-live="polite"></output>
 </div>
+
+**专题延伸**　[用同一张矩阵传递消息，六个人围成几个圈？](../TOPICS/graph.md)

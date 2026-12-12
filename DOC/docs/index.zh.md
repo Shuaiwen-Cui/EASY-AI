@@ -402,6 +402,8 @@ title: EASY-AI · 用动画理解人工智能
 
 选一个问题看动画。每行下面的三个入口，依次通向需要用到的基础知识、关键推导和论文中的实验。
 
+### 学习与生成 { #bridge-learn }
+
 <div class="atlas-bridges" markdown>
 
 <div class="atlas-bridge" markdown>
@@ -411,26 +413,6 @@ title: EASY-AI · 用动画理解人工智能
 [**为什么练习题全对，下一题却猜错了？**](BASICS/first-model.md#intuition)
 
 [定义任务](BASICS/01.md) → [求最佳猜测](BASICS/first-model.md#derive) → [换一批数据](BASICS/first-model.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/conformal.svg)
-
-[**怎样给不确定的答案画一个范围？**](TOPICS/conformal.md#intuition)
-
-[条件概率](BASICS/05.md) → [排误差的名次](TOPICS/conformal.md#derive) → [检验分布变化](TOPICS/conformal.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/activations.svg)
-
-[**两个函数都有一半的零，区别在哪？**](TOPICS/activations.md#intuition)
-
-[看切线](DEEP_LEARNING/index.md) → [推导门控梯度](TOPICS/activations.md#derive) → [检验稀疏性](TOPICS/activations.md#research)
 
 </div>
 
@@ -446,26 +428,6 @@ title: EASY-AI · 用动画理解人工智能
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/attention.svg)
-
-[**注意力表太长，一块一块算行吗？**](TOPICS/attention.md#intuition)
-
-[手算一行](LLM/index.md) → [合并两块](TOPICS/attention.md#derive) → [核对访存量](TOPICS/attention.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
-![](static/images/topics/rag.svg)
-
-[**资料找齐了，为什么回答依然不可靠？**](TOPICS/rag.md#intuition)
-
-[精确率与召回率](BASICS/11.md) → [核对每条引用](TOPICS/rag.md#derive) → [读 RAG 原文](TOPICS/rag.md#research)
-
-</div>
-
-<div class="atlas-bridge" markdown>
-
 ![](static/images/topics/diffusion.svg)
 
 [**一团噪声怎样生成两个不同的峰？**](TOPICS/diffusion.md#intuition)
@@ -476,11 +438,27 @@ title: EASY-AI · 用动画理解人工智能
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/quantization.svg)
+![](static/images/topics/dpo.svg)
 
-[**少用几位数，哪些误差会被放大？**](TOPICS/quantization.md#intuition)
+[**偏好损失降了，模型就会多写人喜欢的答案吗？**](TOPICS/dpo.md#intuition)
 
-[向量点积](FOUNDATIONS/index.md) → [分解输出误差](TOPICS/quantization.md#derive) → [验证通道缩放](TOPICS/quantization.md#research)
+[生成概率](BASICS/30.md) → [偏好比值](TOPICS/dpo.md#derive) → [核对 Cal-DPO](TOPICS/dpo.md#research)
+
+</div>
+
+</div>
+
+### 特征与表示 { #bridge-represent }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/activations.svg)
+
+[**两个函数都有一半的零，区别在哪？**](TOPICS/activations.md#intuition)
+
+[看切线](DEEP_LEARNING/index.md) → [推导门控梯度](TOPICS/activations.md#derive) → [检验稀疏性](TOPICS/activations.md#research)
 
 </div>
 
@@ -496,11 +474,83 @@ title: EASY-AI · 用动画理解人工智能
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/moe.svg)
+![](static/images/topics/clip.svg)
 
-[**六个名额，为什么放不下六个词元？**](TOPICS/moe.md#intuition)
+[**怎样教模型给一张图找出两句正确的描述？**](TOPICS/clip.md#intuition)
 
-[组合多种预测](BASICS/15.md) → [追踪路由负载](TOPICS/moe.md#derive) → [检验选择偏置](TOPICS/moe.md#research)
+[分类损失](BASICS/09.md) → [双向匹配](TOPICS/clip.md#derive) → [检查假负例](TOPICS/clip.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/graph.svg)
+
+[**传几轮消息，能知道自己在多大的圈里？**](TOPICS/graph.md#intuition)
+
+[矩阵相乘](BASICS/matrices.md) → [逐层传信](TOPICS/graph.md#derive) → [随机游走编码](TOPICS/graph.md#research)
+
+</div>
+
+</div>
+
+### 证据与因果 { #bridge-evidence }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/conformal.svg)
+
+[**怎样给不确定的答案画一个范围？**](TOPICS/conformal.md#intuition)
+
+[条件概率](BASICS/05.md) → [排误差的名次](TOPICS/conformal.md#derive) → [检验分布变化](TOPICS/conformal.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/rag.svg)
+
+[**资料找齐了，为什么回答依然不可靠？**](TOPICS/rag.md#intuition)
+
+[精确率与召回率](BASICS/11.md) → [核对每条引用](TOPICS/rag.md#derive) → [读 RAG 原文](TOPICS/rag.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/passk.svg)
+
+[**多一个候选，怎么反而更容易选错？**](TOPICS/passk.md#intuition)
+
+[采样](BASICS/30.md) → [穷举候选组合](TOPICS/passk.md#derive) → [检验验证器](TOPICS/passk.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/causal.svg)
+
+[**两组的完成率都更高，合起来怎么更低？**](TOPICS/causal.md#intuition)
+
+[分组比较](BASICS/36.md) → [统一权重](TOPICS/causal.md#derive) → [推算因果界限](TOPICS/causal.md#research)
+
+</div>
+
+</div>
+
+### 计算与效率 { #bridge-compute }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/attention.svg)
+
+[**注意力表太长，一块一块算行吗？**](TOPICS/attention.md#intuition)
+
+[手算一行](LLM/index.md) → [合并两块](TOPICS/attention.md#derive) → [核对访存量](TOPICS/attention.md#research)
 
 </div>
 
@@ -516,11 +566,21 @@ title: EASY-AI · 用动画理解人工智能
 
 <div class="atlas-bridge" markdown>
 
-![](static/images/topics/passk.svg)
+![](static/images/topics/quantization.svg)
 
-[**多一个候选，怎么反而更容易选错？**](TOPICS/passk.md#intuition)
+[**少用几位数，哪些误差会被放大？**](TOPICS/quantization.md#intuition)
 
-[采样](BASICS/30.md) → [穷举候选组合](TOPICS/passk.md#derive) → [检验验证器](TOPICS/passk.md#research)
+[向量点积](FOUNDATIONS/index.md) → [分解输出误差](TOPICS/quantization.md#derive) → [验证通道缩放](TOPICS/quantization.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/moe.svg)
+
+[**六个名额，为什么放不下六个词元？**](TOPICS/moe.md#intuition)
+
+[组合多种预测](BASICS/15.md) → [追踪路由负载](TOPICS/moe.md#derive) → [检验选择偏置](TOPICS/moe.md#research)
 
 </div>
 

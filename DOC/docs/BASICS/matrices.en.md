@@ -287,3 +287,5 @@ The final assertion runs 12 times. Each time, hold all other entries fixed and c
   <button type="button" data-why="The target rises by 1 and the actual output stays fixed. Actual minus target must decrease by 1.">+3</button>
   <output aria-live="polite"></output>
 </div>
+
+**Deep dive**　[Use a matrix to pass notes. How many cycles are there?](../TOPICS/graph.md)

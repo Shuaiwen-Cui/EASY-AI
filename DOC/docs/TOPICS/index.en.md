@@ -9,33 +9,25 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 <div class="study-jumps" markdown>
 
-[Conformal prediction](#conformal) [LoRA](#lora) [Block attention](#attention) [Activations](#activations) [Retrieval & citations](#rag) [Diffusion](#diffusion) [Quantization](#quantization) [Vision Transformer](#vision) [MoE](#moe) [KV cache](#kvcache) [pass@k](#passk)
+**Learning and generation** [LoRA](#lora) [Diffusion](#diffusion) [DPO](#dpo)
+
+**Features and representations** [Activations](#activations) [Vision Transformer](#vision) [CLIP](#clip) [GNNs](#graph)
+
+**Evidence and causality** [Conformal prediction](#conformal) [Retrieval & citations](#rag) [pass@k](#passk) [Causal inference](#causal)
+
+**Efficient computation** [Block attention](#attention) [KV cache](#kvcache) [Quantization](#quantization) [MoE](#moe)
 
 </div>
 
-<div class="study-topic" markdown>
-
-![](../static/images/topics/conformal.svg)
-
-<span class="study-label">01　Intervals · Conformal prediction</span>
-
-## [You predicted 20 pages. Is 28 surprising?](conformal.md) { #conformal }
-
-Hide one card at a time. Watch the same prediction go from a miss to a hit as you change the coverage target.
-
-[Explore →](conformal.md#intuition) [Why the eighth score?](conformal.md#derive) [What if the group changes?](conformal.md#research)
-
-Review　[07 · Errors](../EXPERIMENTS/two-lines.md)
-
-</div>
+## Learning and generation { #area-learn }
 
 <div class="study-topic" markdown>
 
 ![](../static/images/topics/lora.svg)
 
-<span class="study-label">02　Fine-tuning · LoRA</span>
+<span class="study-label">01　Fine-tuning · LoRA</span>
 
-## [What can two small matrices teach a model?](lora.md) { #lora }
+### [What can two small matrices teach a model?](lora.md) { #lora }
 
 Move a pen along a tangent. Give it a second direction and see which targets come within reach and when training still stalls.
 
@@ -47,59 +39,11 @@ Review　[18 · Matrix rank](../BASICS/18.md)
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/attention.svg)
-
-<span class="study-label">03　Inference · FlashAttention</span>
-
-## [Can you erase half the scores and still get attention right?](attention.md) { #attention }
-
-Read one block at a time. Let the largest score arrive late and watch earlier contributions change.
-
-[Explore →](attention.md#intuition) [How do we rescale?](attention.md#derive) [What gets cheaper?](attention.md#research)
-
-Review　[29 · Attention](../LLM/index.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
-![](../static/images/topics/activations.svg)
-
-<span class="study-label">04　Activations · Sparsity</span>
-
-## [Eight activations, one batch of numbers](activations.md) { #activations }
-
-Follow one probe from input to output. Why might the same 128 zeros have very different implications for computation?
-
-[Explore →](activations.md#intuition) [What happens at zero?](activations.md#derive) [Can we drop tiny outputs?](activations.md#research)
-
-Review　[20 · Activations](../DEEP_LEARNING/index.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
-![](../static/images/topics/rag.svg)
-
-<span class="study-label">05　Retrieval · RAG</span>
-
-## [Why can RAG find the right sources and still get the answer wrong?](rag.md) { #rag }
-
-Find two facts in five notices. Track them into the final answer and check what each citation actually supports.
-
-[Explore →](rag.md#intuition) [Is recall enough?](rag.md#derive) [How did the original RAG work?](rag.md#research)
-
-Review　[11 · Recall and precision](../BASICS/11.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
 ![](../static/images/topics/diffusion.svg)
 
-<span class="study-label">06　Generation · Diffusion</span>
+<span class="study-label">02　Generation · Diffusion</span>
 
-## [How do we reverse the noise?](diffusion.md) { #diffusion }
+### [How do we reverse the noise?](diffusion.md) { #diffusion }
 
 Watch two peaks blur into one. Step backward using a mean or a random draw and compare the outcomes.
 
@@ -111,17 +55,35 @@ Review　[17 · Gaussian mixtures](../BASICS/17.md)
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/quantization.svg)
+![](../static/images/topics/dpo.svg)
 
-<span class="study-label">07　Compression · Quantization</span>
+<span class="study-label">03　Direct preference optimization · DPO</span>
 
-## [Why can one drumbeat silence four quiet notes?](quantization.md) { #quantization }
+### [Can a lower loss make a preferred answer rarer?](dpo.md) { #dpo }
 
-Give a sound a limited set of levels. Follow rounding errors through one layer to see whether they grow or cancel.
+A model can give three answers. A reader compares two. Track the share that goes to the third.
 
-[Explore →](quantization.md#intuition) [Measure layer error](quantization.md#derive) [Choose the scale](quantization.md#research)
+[Explore →](dpo.md#intuition) [Take a gradient step](dpo.md#derive) [Check Cal-DPO](dpo.md#research)
 
-Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
+Review　[30 · Language modeling and sampling](../BASICS/30.md)
+
+</div>
+
+## Features and representations { #area-represent }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/activations.svg)
+
+<span class="study-label">04　Activations · Sparsity</span>
+
+### [Eight activations, one batch of numbers](activations.md) { #activations }
+
+Follow one probe from input to output. Why might the same 128 zeros have very different implications for computation?
+
+[Explore →](activations.md#intuition) [What happens at zero?](activations.md#derive) [Can we drop tiny outputs?](activations.md#research)
+
+Review　[20 · Activations](../DEEP_LEARNING/index.md)
 
 </div>
 
@@ -129,9 +91,9 @@ Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
 
 ![](../static/images/topics/vision.svg)
 
-<span class="study-label">08　Vision Transformer · ViT</span>
+<span class="study-label">05　Vision Transformer · ViT</span>
 
-## [Can a model tell when the roof is on the ground?](vision.md) { #vision }
+### [Can a model tell when the roof is on the ground?](vision.md) { #vision }
 
 Rearrange four patches of a house. Move the labels with them or keep the labels fixed and compare all 24 layouts.
 
@@ -143,17 +105,117 @@ Review　[26 · CNNs and pooling](../BASICS/26.md)
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/moe.svg)
+![](../static/images/topics/clip.svg)
 
-<span class="study-label">09　Mixture of experts · MoE</span>
+<span class="study-label">06　Image–text contrast · CLIP</span>
 
-## [Will two uses of “ball” reach the same expert?](moe.md) { #moe }
+### [Why can another correct caption get penalized?](clip.md) { #clip }
 
-Follow a router as it chooses experts. With six tokens and six slots, find out why some tokens still miss out.
+Arrange three images and three captions in a grid. Read the same cell as an image search and as a caption search.
 
-[Explore →](moe.md#intuition) [Count assignments](moe.md#derive) [Where does bias go?](moe.md#research)
+[Explore →](clip.md#intuition) [Average both losses](clip.md#derive) [Fix false negatives](clip.md#research)
 
-Review　[15 · Ensembles](../BASICS/15.md)
+Review　[09 · Cross-entropy](../BASICS/09.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/graph.svg)
+
+<span class="study-label">07　Graph neural networks · GNN</span>
+
+### [Can a model tell one hexagon from two triangles?](graph.md) { #graph }
+
+Exchange notes along the edges. Start every node at 1 and trace where the difference disappears.
+
+[Explore →](graph.md#intuition) [Trace a message](graph.md#derive) [Count return walks](graph.md#research)
+
+Review　[Matrix products](../BASICS/matrices.md)
+
+</div>
+
+## Evidence and causality { #area-evidence }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/conformal.svg)
+
+<span class="study-label">08　Intervals · Conformal prediction</span>
+
+### [You predicted 20 pages. Is 28 surprising?](conformal.md) { #conformal }
+
+Hide one card at a time. Watch the same prediction go from a miss to a hit as you change the coverage target.
+
+[Explore →](conformal.md#intuition) [Why the eighth score?](conformal.md#derive) [What if the group changes?](conformal.md#research)
+
+Review　[07 · Errors](../EXPERIMENTS/two-lines.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rag.svg)
+
+<span class="study-label">09　Retrieval · RAG</span>
+
+### [Why can RAG find the right sources and still get the answer wrong?](rag.md) { #rag }
+
+Find two facts in five notices. Track them into the final answer and check what each citation actually supports.
+
+[Explore →](rag.md#intuition) [Is recall enough?](rag.md#derive) [How did the original RAG work?](rag.md#research)
+
+Review　[11 · Recall and precision](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/passk.svg)
+
+<span class="study-label">10　Generation evaluation · pass@k</span>
+
+### [More attempts, fewer correct submissions?](passk.md) { #passk }
+
+The right answer is on the table. Turn over another card and compare the verifier’s choice with the vote.
+
+[Explore →](passk.md#intuition) [Count subsets](passk.md#derive) [When does it hurt?](passk.md#research)
+
+Review　[30 · Sampling](../BASICS/30.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/causal.svg)
+
+<span class="study-label">11　Causal inference · Confounding</span>
+
+### [Why do fewer players finish with a hint?](causal.md) { #causal }
+
+Compare easy and hard puzzles separately. Change just their proportions to reverse the overall gap.
+
+[Explore →](causal.md#intuition) [Match difficulty](causal.md#derive) [Test assumptions](causal.md#research)
+
+Review　[36 · Group comparisons](../BASICS/36.md)
+
+</div>
+
+## Efficient computation { #area-compute }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/attention.svg)
+
+<span class="study-label">12　Inference · FlashAttention</span>
+
+### [Can you erase half the scores and still get attention right?](attention.md) { #attention }
+
+Read one block at a time. Let the largest score arrive late and watch earlier contributions change.
+
+[Explore →](attention.md#intuition) [How do we rescale?](attention.md#derive) [What gets cheaper?](attention.md#research)
+
+Review　[29 · Attention](../LLM/index.md)
 
 </div>
 
@@ -161,9 +223,9 @@ Review　[15 · Ensembles](../BASICS/15.md)
 
 ![](../static/images/topics/kvcache.svg)
 
-<span class="study-label">10　Inference · KV cache and GQA</span>
+<span class="study-label">13　Inference · KV cache and GQA</span>
 
-## [What can we reuse for the next token?](kvcache.md) { #kvcache }
+### [What can we reuse for the next token?](kvcache.md) { #kvcache }
 
 Let the tiny decoder read a sentence, then edit the beginning. Trace the first error caused by a stale cache.
 
@@ -175,17 +237,33 @@ Review　[29 · Causal attention](../LLM/index.md)
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/passk.svg)
+![](../static/images/topics/quantization.svg)
 
-<span class="study-label">11　Generation evaluation · pass@k</span>
+<span class="study-label">14　Compression · Quantization</span>
 
-## [More attempts, fewer correct submissions?](passk.md) { #passk }
+### [Why can one drumbeat silence four quiet notes?](quantization.md) { #quantization }
 
-The right answer is on the table. Turn over another card and compare the verifier’s choice with the vote.
+Give a sound a limited set of levels. Follow rounding errors through one layer to see whether they grow or cancel.
 
-[Explore →](passk.md#intuition) [Count subsets](passk.md#derive) [When does it hurt?](passk.md#research)
+[Explore →](quantization.md#intuition) [Measure layer error](quantization.md#derive) [Choose the scale](quantization.md#research)
 
-Review　[30 · Sampling](../BASICS/30.md)
+Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/moe.svg)
+
+<span class="study-label">15　Mixture of experts · MoE</span>
+
+### [Will two uses of “ball” reach the same expert?](moe.md) { #moe }
+
+Follow a router as it chooses experts. With six tokens and six slots, find out why some tokens still miss out.
+
+[Explore →](moe.md#intuition) [Count assignments](moe.md#derive) [Where does bias go?](moe.md#research)
+
+Review　[15 · Ensembles](../BASICS/15.md)
 
 </div>
 

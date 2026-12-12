@@ -9,33 +9,25 @@ hide:
 
 <div class="study-jumps" markdown>
 
-[共形预测](#conformal) [LoRA](#lora) [分块注意力](#attention) [激活函数](#activations) [检索与引用](#rag) [扩散模型](#diffusion) [低比特量化](#quantization) [视觉 Transformer](#vision) [混合专家](#moe) [KV 缓存](#kvcache) [多次抽样](#passk)
+**学习与生成** [LoRA](#lora) [扩散模型](#diffusion) [偏好优化](#dpo)
+
+**特征与表示** [激活函数](#activations) [视觉 Transformer](#vision) [图文对比](#clip) [图神经网络](#graph)
+
+**证据与因果** [共形预测](#conformal) [检索与引用](#rag) [多次抽样](#passk) [因果推断](#causal)
+
+**计算与效率** [分块注意力](#attention) [KV 缓存](#kvcache) [低比特量化](#quantization) [混合专家](#moe)
 
 </div>
 
-<div class="study-topic" markdown>
-
-![](../static/images/topics/conformal.svg)
-
-<span class="study-label">01　预测区间 · 共形预测</span>
-
-## [猜 20 页，读了 28 页，算意外吗？](conformal.md) { #conformal }
-
-把十张卡片轮流藏起来。改变覆盖目标，看同一个预测为什么有时算命中，有时算漏掉。
-
-[看动画 →](conformal.md#intuition) [为什么算第八个？](conformal.md#derive) [换一群人还准吗？](conformal.md#research)
-
-回顾基础　[07 · 误差](../EXPERIMENTS/two-lines.md)
-
-</div>
+## 学习与生成 { #area-learn }
 
 <div class="study-topic" markdown>
 
 ![](../static/images/topics/lora.svg)
 
-<span class="study-label">02　微调 · LoRA</span>
+<span class="study-label">01　微调 · LoRA</span>
 
-## [两张小表能教会模型什么？](lora.md) { #lora }
+### [两张小表能教会模型什么？](lora.md) { #lora }
 
 让一支笔沿圆的切线移动。给它第二个方向，看哪些目标终于够得着，哪些更新仍然学不会。
 
@@ -47,59 +39,11 @@ hide:
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/attention.svg)
-
-<span class="study-label">03　推理 · FlashAttention</span>
-
-## [擦掉一半分数，还能算对注意力吗？](attention.md) { #attention }
-
-一行分数只准看一小块。让更大的分数晚点出现，观察前一块的贡献如何被修正。
-
-[看动画 →](attention.md#intuition) [如何修正旧结果？](attention.md#derive) [究竟省了什么？](attention.md#research)
-
-回顾基础　[29 · 注意力](../LLM/index.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
-![](../static/images/topics/activations.svg)
-
-<span class="study-label">04　激活函数 · 稀疏性</span>
-
-## [八种激活函数，怎样改变同一批数？](activations.md) { #activations }
-
-沿着一枚探针，从输入走到输出。看同样的 128 个零，为什么对计算量的影响可能完全不同。
-
-[看动画 →](activations.md#intuition) [零点有没有导数？](activations.md#derive) [小输出可以删吗？](activations.md#research)
-
-回顾基础　[20 · 激活函数](../DEEP_LEARNING/index.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
-![](../static/images/topics/rag.svg)
-
-<span class="study-label">05　检索增强生成 · RAG</span>
-
-## [找到了资料，为什么还会答错？](rag.md) { #rag }
-
-从五张通知里找两条事实，追踪它们有没有出现在最终回答和引用里。
-
-[看动画 →](rag.md#intuition) [找全了就够吗？](rag.md#derive) [原始 RAG 怎么算？](rag.md#research)
-
-回顾基础　[11 · 召回与精确率](../BASICS/11.md)
-
-</div>
-
-<div class="study-topic" markdown>
-
 ![](../static/images/topics/diffusion.svg)
 
-<span class="study-label">06　生成模型 · 扩散</span>
+<span class="study-label">02　生成模型 · 扩散</span>
 
-## [给数据加噪之后，怎样走回去？](diffusion.md) { #diffusion }
+### [给数据加噪之后，怎样走回去？](diffusion.md) { #diffusion }
 
 从两个位置出发，看它们逐渐混成一团。倒放时，对比选平均位置和随机抽样。
 
@@ -111,17 +55,35 @@ hide:
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/quantization.svg)
+![](../static/images/topics/dpo.svg)
 
-<span class="study-label">07　模型压缩 · 低比特量化</span>
+<span class="study-label">03　直接偏好优化 · DPO</span>
 
-## [一声鼓点，为什么能让四个轻音消失？](quantization.md) { #quantization }
+### [偏好损失更低，喜欢的回答反而更少了？](dpo.md) { #dpo }
 
-给声音分配有限的刻度，再看同样的取整误差经过一层网络后是放大还是抵消。
+模型可以写出三种回答，人只比较两种。跟踪第三种回答分走了多少概率。
 
-[看动画 →](quantization.md#intuition) [一层会错多少？](quantization.md#derive) [怎样选缩放倍数？](quantization.md#research)
+[看动画 →](dpo.md#intuition) [沿梯度走一步](dpo.md#derive) [复核 Cal-DPO](dpo.md#research)
 
-回顾基础　[04 · 向量与点积](../FOUNDATIONS/index.md)
+回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+
+</div>
+
+## 特征与表示 { #area-represent }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/activations.svg)
+
+<span class="study-label">04　激活函数 · 稀疏性</span>
+
+### [八种激活函数，怎样改变同一批数？](activations.md) { #activations }
+
+沿着一枚探针，从输入走到输出。看同样的 128 个零，为什么对计算量的影响可能完全不同。
+
+[看动画 →](activations.md#intuition) [零点有没有导数？](activations.md#derive) [小输出可以删吗？](activations.md#research)
+
+回顾基础　[20 · 激活函数](../DEEP_LEARNING/index.md)
 
 </div>
 
@@ -129,9 +91,9 @@ hide:
 
 ![](../static/images/topics/vision.svg)
 
-<span class="study-label">08　视觉 Transformer · ViT</span>
+<span class="study-label">05　视觉 Transformer · ViT</span>
 
-## [把屋顶搬到地面，模型看得出来吗？](vision.md) { #vision }
+### [把屋顶搬到地面，模型看得出来吗？](vision.md) { #vision }
 
 交换小屋的四块拼图。让位置标签跟着图块走，或留在原地，比较 24 种摆法。
 
@@ -143,17 +105,117 @@ hide:
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/moe.svg)
+![](../static/images/topics/clip.svg)
 
-<span class="study-label">09　混合专家 · MoE</span>
+<span class="study-label">06　图文对比学习 · CLIP</span>
 
-## [两个“球”字会走进同一个专家吗？](moe.md) { #moe }
+### [为什么另一句正确的描述会受罚？](clip.md) { #clip }
 
-看路由器挑选专家。给六个词元留六个名额，找出有人排不上队的原因。
+把三幅图和三句话排成九格。先按行找描述，再按列选图，看看同一格的概率会不会变。
 
-[看动画 →](moe.md#intuition) [算各专家的负载](moe.md#derive) [偏置加在哪里？](moe.md#research)
+[看动画 →](clip.md#intuition) [手算双向损失](clip.md#derive) [修正假负例](clip.md#research)
 
-回顾基础　[15 · 集成学习](../BASICS/15.md)
+回顾基础　[09 · 交叉熵](../BASICS/09.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/graph.svg)
+
+<span class="study-label">07　图神经网络 · GNN</span>
+
+### [一个六边形和两个三角形，模型能分清吗？](graph.md) { #graph }
+
+沿着边传递纸条。把每个点的数都改成 1，看看差别消失在哪一层。
+
+[看动画 →](graph.md#intuition) [算消息和读出](graph.md#derive) [随机走几步？](graph.md#research)
+
+回顾基础　[矩阵乘法](../BASICS/matrices.md)
+
+</div>
+
+## 证据与因果 { #area-evidence }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/conformal.svg)
+
+<span class="study-label">08　预测区间 · 共形预测</span>
+
+### [猜 20 页，读了 28 页，算意外吗？](conformal.md) { #conformal }
+
+把十张卡片轮流藏起来。改变覆盖目标，看同一个预测为什么有时算命中，有时算漏掉。
+
+[看动画 →](conformal.md#intuition) [为什么算第八个？](conformal.md#derive) [换一群人还准吗？](conformal.md#research)
+
+回顾基础　[07 · 误差](../EXPERIMENTS/two-lines.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/rag.svg)
+
+<span class="study-label">09　检索增强生成 · RAG</span>
+
+### [找到了资料，为什么还会答错？](rag.md) { #rag }
+
+从五张通知里找两条事实，追踪它们有没有出现在最终回答和引用里。
+
+[看动画 →](rag.md#intuition) [找全了就够吗？](rag.md#derive) [原始 RAG 怎么算？](rag.md#research)
+
+回顾基础　[11 · 召回与精确率](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/passk.svg)
+
+<span class="study-label">10　生成评估 · pass@k</span>
+
+### [多答几次，交卷时反而更容易错？](passk.md) { #passk }
+
+桌上已有正确答案。再翻一张卡，看验证器和多数票会把哪张选出来。
+
+[看动画 →](passk.md#intuition) [穷举所有组合](passk.md#derive) [多试何时有害？](passk.md#research)
+
+回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/causal.svg)
+
+<span class="study-label">11　因果推断 · 混杂</span>
+
+### [用了提示，怎么反而更少人拼完拼图？](causal.md) { #causal }
+
+分别比较简单和困难两组。只改两组的比例，看看总体差距何时反转。
+
+[看动画 →](causal.md#intuition) [统一难度构成](causal.md#derive) [检验因果假设](causal.md#research)
+
+回顾基础　[36 · 评估与分组](../BASICS/36.md)
+
+</div>
+
+## 计算与效率 { #area-compute }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/attention.svg)
+
+<span class="study-label">12　推理 · FlashAttention</span>
+
+### [擦掉一半分数，还能算对注意力吗？](attention.md) { #attention }
+
+一行分数只准看一小块。让更大的分数晚点出现，观察前一块的贡献如何被修正。
+
+[看动画 →](attention.md#intuition) [如何修正旧结果？](attention.md#derive) [究竟省了什么？](attention.md#research)
+
+回顾基础　[29 · 注意力](../LLM/index.md)
 
 </div>
 
@@ -161,9 +223,9 @@ hide:
 
 ![](../static/images/topics/kvcache.svg)
 
-<span class="study-label">10　推理加速 · KV 缓存与 GQA</span>
+<span class="study-label">13　推理加速 · KV 缓存与 GQA</span>
 
-## [接着写一个词，前面还要重算吗？](kvcache.md) { #kvcache }
+### [接着写一个词，前面还要重算吗？](kvcache.md) { #kvcache }
 
 让微型解码器读完一句话，再改掉开头。找出缓存里哪一项最先带来错误。
 
@@ -175,17 +237,33 @@ hide:
 
 <div class="study-topic" markdown>
 
-![](../static/images/topics/passk.svg)
+![](../static/images/topics/quantization.svg)
 
-<span class="study-label">11　生成评估 · pass@k</span>
+<span class="study-label">14　模型压缩 · 低比特量化</span>
 
-## [多答几次，交卷时反而更容易错？](passk.md) { #passk }
+### [一声鼓点，为什么能让四个轻音消失？](quantization.md) { #quantization }
 
-桌上已有正确答案。再翻一张卡，看验证器和多数票会把哪张选出来。
+给声音分配有限的刻度，再看同样的取整误差经过一层网络后是放大还是抵消。
 
-[看动画 →](passk.md#intuition) [穷举所有组合](passk.md#derive) [多试何时有害？](passk.md#research)
+[看动画 →](quantization.md#intuition) [一层会错多少？](quantization.md#derive) [怎样选缩放倍数？](quantization.md#research)
 
-回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+回顾基础　[04 · 向量与点积](../FOUNDATIONS/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/moe.svg)
+
+<span class="study-label">15　混合专家 · MoE</span>
+
+### [两个“球”字会走进同一个专家吗？](moe.md) { #moe }
+
+看路由器挑选专家。给六个词元留六个名额，找出有人排不上队的原因。
+
+[看动画 →](moe.md#intuition) [算各专家的负载](moe.md#derive) [偏置加在哪里？](moe.md#research)
+
+回顾基础　[15 · 集成学习](../BASICS/15.md)
 
 </div>
 

@@ -23,7 +23,7 @@
 .study-jumps p { display:flex; flex-wrap:wrap; gap:.38rem; }
 .study-jumps a { padding:.35rem .6rem; font-size:.7rem; font-weight:650; border-radius:.42rem; background:var(--ai-soft); }
 .study-jumps a:is(:hover,:focus-visible) { color:white; background:#5745cc; }
-.study-topic:has(h2:target) .study-label { text-decoration:underline; text-underline-offset:.2rem; }
+.study-topic:has(h3:target) .study-label { text-decoration:underline; text-underline-offset:.2rem; }
 .md-typeset .study-topic {
   display: flow-root;
   position: relative;
@@ -47,8 +47,8 @@
   color: var(--md-typeset-a-color);
   letter-spacing: .015em;
 }
-.md-typeset .study-topic h2 { margin: .32rem 0 .48rem; font-size: 1.15rem; line-height: 1.36; }
-.md-typeset .study-topic h2 a:not(:hover,:focus-visible) { color: var(--ai-head); }
+.md-typeset .study-topic h3 { margin: .32rem 0 .48rem; font-size: 1.15rem; line-height: 1.36; }
+.md-typeset .study-topic h3 a:not(:hover,:focus-visible) { color: var(--ai-head); }
 .md-typeset .study-topic p:nth-last-child(2) {
   display: flex;
   flex-wrap: wrap;
@@ -64,8 +64,8 @@
 @media (max-width: 40em) {
   .md-typeset .study-topic { padding-left: 0; }
   .md-typeset .study-topic > p:first-child { position: static; float: right; width: clamp(4.2rem, 26%, 6rem); margin: 0 0 .48rem .6rem; }
-  .md-typeset .study-topic h2 { margin-bottom: .7rem; font-size: 1.02rem; }
-  .study-topic h2 + p { clear: both; }
+  .md-typeset .study-topic h3 { margin-bottom: .7rem; font-size: 1.02rem; }
+  .study-topic h3 + p { clear: both; }
   .md-typeset .study-path { gap: .2rem; }
   .md-typeset .study-path a { flex-direction: column; font-size: .67rem; gap: .1rem; text-align: center; min-height: 2.6rem; }
 }
@@ -87,4 +87,17 @@
 @media(max-width:33em) {
   .md-typeset .study-shortcuts { gap:.1rem .14rem; }
   .study-shortcuts a { padding-inline:.36rem; }
+}
+
+.md-typeset .study-jumps {margin:1.2rem 0 1.9rem}
+.md-typeset .study-jumps p {
+  margin:0; border-bottom:1px solid var(--ai-border);
+  padding:.54rem 0; align-items:center;
+}
+.study-jumps strong {min-width:7.2rem; font-size:.76rem; color:var(--ai-head)}
+html[lang=en] .study-jumps strong {min-width:11.9rem}
+.md-typeset h2[id^=area-] {font-weight:740; margin:1.9rem 0 .4rem}
+@media(max-width:45em) {
+  .study-jumps strong {width:100%}
+  .md-typeset .study-jumps p {padding:.62rem 0}
 }
