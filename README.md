@@ -1,0 +1,2 @@
+# EASY-AI
+AI BASICS
