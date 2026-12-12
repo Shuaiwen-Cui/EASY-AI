@@ -605,6 +605,20 @@
     observer?.observe(root);
     paint();
     sync();
+    // The launch speed uses half units. The other settings already use indices.
+    const fields = Object.keys(initial(kind));
+    const scale = key => key === "launch" ? 2 : 1;
+    globalThis.EasyScenes?.register(root, {
+      read: () => fields.map(key => state[key] * scale(key)),
+      valid: values => fields.every((key,i) => key === "tick"
+        ? values[i] >= 0 && values[i] <= end[kind]
+        : choices.some(el => el.dataset.phyKey === key && +el.dataset.phyValue * scale(key) === values[i])),
+      restore: values => {
+        pause();
+        fields.forEach((key,i) => { state[key] = values[i] / scale(key); });
+        paint(true);
+      },
+    });
     return () => {
       clearInterval(timer);
       observer?.disconnect();

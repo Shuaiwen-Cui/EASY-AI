@@ -321,7 +321,7 @@
         get(".lo-head label b").textContent + " · " + get(".lo-info").textContent
       );
     }
-    function select(key) {
+    function select(key, value = training ? 0 : step) {
       mode = key;
       for (const btn of modes) btn.setAttribute("aria-pressed", String(key === btn.dataset.mode));
       if (training) path = train(mode, 10);
@@ -329,7 +329,7 @@
         panel
           .querySelectorAll(".lo-scaffold")
           .forEach((el, i) => (el.innerHTML = orbitBackground(mode, i === 1)));
-      draw(training ? 0 : step);
+      draw(value);
     }
     function animate(now) {
       raf = 0;
@@ -414,6 +414,14 @@
     select(mode);
     sync();
     observer.observe(root);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [step, modes.findIndex((btn) => btn.dataset.mode === mode)],
+      valid: ([x, m]) => x >= 0 && x <= +slider.max && m >= 0 && m < modes.length,
+      restore: ([x, m]) => {
+        pause();
+        select(modes[m].dataset.mode, x);
+      },
+    });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", pause);
     return () => {

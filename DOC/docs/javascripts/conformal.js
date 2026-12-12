@@ -179,6 +179,7 @@
     const initial = rank ? 9 : 1;
     const max = rank ? 10 : 20;
     const view = rank ? rankView : driftView;
+    const targets = [50, 75, 80, 90, 95];
     const state = { frame: initial, alt: false, target: 80 };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const name = rank ? t("留出的卡片", "Held-out card") : t("回放天数", "Day");
@@ -204,7 +205,7 @@
       <div><button type="button" data-step="-1" aria-label="${t("上一步", "Previous")}">←</button>
       <button type="button" data-step="1" aria-label="${t("下一步", "Next")}">→</button>
       <button type="button" data-reset>${t("重置", "Reset")}</button></div>
-      ${rank ? `<label>${t("目标", "Target")}<select>${[50, 75, 80, 90, 95].map((v) => `<option value="${v}">${v}%</option>`).join("")}</select></label>` : ""}
+      ${rank ? `<label>${t("目标", "Target")}<select>${targets.map((v) => `<option value="${v}">${v}%</option>`).join("")}</select></label>` : ""}
       <div>${modes.map((v, i) => `<button type="button" data-mode="${i}">${v}</button>`).join("")}</div>
     </div>
     <div class="stage"></div>`;
@@ -306,6 +307,16 @@
     motion.addEventListener("change", pause);
     draw();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => rank ? [state.frame, +state.alt, state.target] : [state.frame, +state.alt],
+      valid: ([frame, alt, target]) =>
+        frame >= 1 && frame <= max && (alt === 0 || alt === 1) && (!rank || targets.includes(target)),
+      restore([frame, alt, target = 80]) {
+        pause();
+        Object.assign(state, { frame, alt: Boolean(alt), target });
+        draw();
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);

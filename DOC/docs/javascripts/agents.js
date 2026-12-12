@@ -636,6 +636,17 @@
     media.addEventListener("change", pause);
     document.addEventListener("visibilitychange", sync);
     draw();
+    const unpack = ([tick, a, b]) => ({ tick, [controls[0][0]]: a, [controls[1][0]]: b });
+    globalThis.EasyScenes?.register(root, {
+      read: () => [state.tick, ...controls.map(([key]) => state[key])],
+      valid: (values) =>
+        controls.every(([, , choices], i) => values[i + 1] >= 0 && values[i + 1] < choices.length) &&
+        values[0] >= 1 && values[0] <= last(kind, unpack(values)),
+      restore: (values) => {
+        state = unpack(values);
+        draw(true);
+      },
+    });
     if (typeof IntersectionObserver === "undefined") {
       visible = true;
       sync();

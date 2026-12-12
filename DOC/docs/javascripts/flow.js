@@ -237,6 +237,12 @@
     document.addEventListener("visibilitychange",sync);
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(root);
     show();sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [tick, mode, tracked],
+      valid: ([i,m,s]) => i>=0 && i<=max && m>=0 && m<modes.length &&
+        (kind==="field" ? s>=0 && s<starts.length : s===3),
+      restore: ([i,m,s]) => { mode=m; tracked=s; manual(i); },
+    });
   }
   document.querySelectorAll("[data-flow]").forEach(mount);
 })();

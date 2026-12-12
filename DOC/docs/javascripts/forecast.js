@@ -161,6 +161,11 @@
       if (action.startsWith("frame-")) show(Number(action.slice(6)));
       else show(2,action==="answer-null"?null:Number(action.slice(7)));
     });
+    globalThis.EasyScenes?.register(root, {
+      read: () => [phase, answers.indexOf(answer)],
+      valid: ([i,a]) => i>=0 && i<phases.length && a>=0 && a<answers.length && (i===2 || a===0),
+      restore: ([i,a]) => { pause(); show(i,answers[a]); },
+    });
     root.querySelector('[data-action="play"]').addEventListener('click', () => status.removeAttribute("aria-live"));
   }
 
@@ -228,6 +233,16 @@
       probability.value=Math.min(100,Math.max(0,p+delta));
       draw();
     },draw,3400);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [Number(probability.value), Math.round(100*Number(guess.value))],
+      valid: ([p,a]) => p>=0 && p<=100 && a>=1100 && a<=1600,
+      restore: ([p,a]) => {
+        pause();
+        probability.value=p;
+        guess.value=a/100;
+        draw();
+      },
+    });
     root.querySelectorAll("input").forEach(input=>{
       input.addEventListener("pointerdown",pause);
       input.addEventListener("input",()=>{pause();draw();});

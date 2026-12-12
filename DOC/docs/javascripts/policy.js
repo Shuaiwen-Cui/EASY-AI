@@ -593,6 +593,16 @@
     document.addEventListener("visibilitychange", sync);
     userMotion.addEventListener("change", motion);
     render();
+    const settings = one ? ["which", "base"] : base ? ["policy", "zoom"] : ["method", "copy"];
+    const pack = ([frame,i,j]) => ({frame, [settings[0]]: i, [settings[1]]: one ? j : Boolean(j)});
+    globalThis.EasyScenes?.register(root, {
+      read: () => [s.frame, s[settings[0]], Number(s[settings[1]])],
+      valid: ([frame,i,j]) => {
+        const [low,high] = bounds(kind, pack([frame,i,j]));
+        return frame>=low && frame<=high && i>=0 && i<(two ? 4 : 3) && j>=0 && j<(one ? 3 : 2);
+      },
+      restore: values => { Object.assign(s, pack(values)); render(true); },
+    });
     observer.observe(root);
     return () => {
       destroyed = true;

@@ -751,6 +751,15 @@
     media.addEventListener("change", reduce);
     render();
     observer.observe(root);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [state.frame, state.choice],
+      valid: ([frame, choice]) =>
+        choice >= 0 && choice < choices[kind].length && frame >= 0 && frame <= last(kind, { choice }),
+      restore: ([frame, choice]) => {
+        state = { frame, choice };
+        render(true);
+      },
+    });
     return () => {
       disposed = true;
       clearTimeout(timer);

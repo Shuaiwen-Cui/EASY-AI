@@ -115,6 +115,12 @@
     const name = diagram.dataset.aiDemo || diagram.getAttributeNames().find(k => k.startsWith('data-'));
     check(diagram.querySelector("button"), name+' not mounted');
     check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows');
+    if (diagram.id.startsWith("figure-") && !diagram.dataset.aiDemo) {
+      const address = globalThis.EasyScenes?.link(diagram,location.href);
+      check(address && new URL(address).hash === "#"+diagram.id, "missing state for "+diagram.id);
+      check(diagram.nextElementSibling?.querySelector(".scene-copy")?.getAttribute("aria-controls")===diagram.id,
+            "missing scene link for "+diagram.id);
+    }
     if (diagram.dataset.aiDemo) {
       check(diagram.querySelector('[data-scene]')?.childElementCount > 0, name+' missing initial frame');
       check(diagram.querySelector('.play-toggle')?.dataset.playing === 'false', name+' ignores reduced motion');

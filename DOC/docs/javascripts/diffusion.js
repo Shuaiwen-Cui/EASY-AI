@@ -496,6 +496,16 @@
     });
     draw();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [n, index, batch],
+      valid: ([x,i,b]) => x>=min && x<=max && i>=0 && i<Math.max(1,choices.length)
+        && b>=0 && b<seeds.length,
+      restore: ([x,i,b]) => {
+        pause();
+        n=x; index=i; batch=b;
+        draw();
+      },
+    });
     viewport.observe(root);
     size.observe(art);
     reduced.addEventListener("change", pause);

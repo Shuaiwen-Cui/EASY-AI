@@ -314,6 +314,20 @@
       bind,
       index,
       select,
+      // Cell mode shows every term. A negative term index distinguishes it
+      // from the last accumulation step, even though both sums are complete.
+      read: () => [2 * row + col, terms ? part : -1, parameters.indexOf(p), value],
+      valid: ([cell, term, param, v]) =>
+        cell >= 0 && cell < 4 && term >= -1 && term < 3 &&
+        param >= 0 && param < parameters.length && v >= Number(edit.min) && v <= Number(edit.max),
+      restore([cell, term, param, v]) {
+        terms = false;
+        select(cell);
+        terms = term >= 0;
+        if (terms) select(term);
+        p = parameters[param];
+        value = v;
+      },
       count: () => (terms ? 3 : 4),
       delay: () => (terms ? 1700 : 2850),
       progress: () => tr(terms ? "累加步骤" : "结果格", terms ? "Accumulation step" : "Output cell"),
@@ -409,6 +423,12 @@
       reset,
       index: () => step,
       select: (i) => (step = i),
+      read: () => [step, parameters.findIndex((p) => p.id === dropdown.value)],
+      valid: ([s, param]) => s >= 0 && s < 20 && param >= 0 && param < parameters.length,
+      restore([s, param]) {
+        step = s;
+        dropdown.value = parameters[param].id;
+      },
       count: () => 20,
       delay: () => (step === 19 || step === 0 ? 2600 : 620),
       progress: () => tr("左右距离 h", "Probe distance h"),
@@ -531,6 +551,14 @@
     observer.observe(root);
     motion.addEventListener("change", onMotion);
     document.addEventListener("visibilitychange", sync);
+    globalThis.EasyScenes?.register(root, {
+      read: scene.read,
+      valid: scene.valid,
+      restore(values) {
+        scene.restore(values);
+        render();
+      },
+    });
     return () => {
       disposed = true;
       clearTimeout(timer);

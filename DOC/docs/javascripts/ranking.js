@@ -314,6 +314,11 @@
     new IntersectionObserver(([event]) => { visible = event.isIntersecting; sync(); }).observe(root);
     draw();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [step, mode],
+      valid: ([v,m]) => v>=o.min && v<=o.max && m>=0 && m<modes.length,
+      restore: ([v,m]) => { mode=m; manual(v); },
+    });
   }
 
   if (typeof module !== "undefined") module.exports = {

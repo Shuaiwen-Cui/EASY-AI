@@ -571,6 +571,20 @@
     motion.addEventListener("change", onMotion);
     document.addEventListener("visibilitychange", sync);
     render();
+    globalThis.EasyScenes?.register(root, {
+      read: () => name === "heads"
+        ? [state.frame, state.n, state.batch, state.query]
+        : [state.frame, state.mode],
+      valid: ([x, a, b, query]) =>
+        x >= 0 && x <= limit && (name === "heads"
+          ? lengths.includes(a) && batches.includes(b) && query >= 0 && query < 8
+          : a >= 0 && a < choices.length),
+      restore: ([frame, a, batch, query]) => {
+        if (name === "heads") Object.assign(state, { frame, n: a, batch, query });
+        else Object.assign(state, { frame, mode: a });
+        render(true);
+      },
+    });
     observer.observe(root);
     return () => {
       disposed = true;

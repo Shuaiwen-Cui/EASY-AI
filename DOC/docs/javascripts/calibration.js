@@ -502,6 +502,15 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => flip ? [step, +oneMiss] : [step],
+      valid: ([s, miss]) => s >= 0 && s < scene.steps && (!flip || miss === 0 || miss === 1),
+      restore([s, miss]) {
+        oneMiss = Boolean(miss);
+        previous = s;
+        move(s);
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);

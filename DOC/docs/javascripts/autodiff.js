@@ -674,6 +674,11 @@
     sync();
     viewport.observe(root);
     size.observe(art);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [n, mode],
+      valid: ([x, m]) => x >= 0 && x <= max && m >= 0 && m < options.length,
+      restore: (values) => manually(() => { [n, mode] = values; })(),
+    });
     reduced.addEventListener("change", pause);
     document.addEventListener("visibilitychange", sync);
     return () => {

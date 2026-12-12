@@ -84,6 +84,8 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 
 正文二至五级标题请保持中英顺序和级别一致。[课程钩子](course.py)保留原始标题链接，并为自动生成的标题加上跨语言的小节编号。长期引用的段落建议两版都显式写相同的标识，例如 `## 从误差走到梯度 { #derive }`。语言菜单将读者带到对应小节。定格图仍可同时传递当前参数。
 
+在独立动画第一次绘制后调用 `globalThis.EasyScenes?.register(root, {read, valid, restore})`。参考[流匹配](docs/javascripts/flow.js)和[扩散模型](docs/javascripts/diffusion.js)。`read()` 用固定长度的整数数组记录当前选择、步数和随机种子编号。最多 16 项，每个数的绝对值不超过一亿。小数用步数或整数倍记录。`valid(values)` 检查每项取值和组合限制，检查时保持原状态。`restore(values)` 暂停并根据校验过的值恢复所有控件和图形。已发布的数组顺序要保持兼容。将一组有辨识度的非默认值写到 [scene_cases.json](tests/scene_cases.json)，键用图号去掉 `figure-`。测试脚本会在临时浏览器中打开两种语言，核查复制、手动选取和定格状态。
+
 [站点检查](tests/check_site.py)会核对两种语言的小节与图表顺序。课内图的标识形如 `#figure-b06a`，算例和专题图形如 `#figure-decoder-training`。第一个自测用 `#quiz`，同页第二个用 `#quiz-2`。Python 复算用 `#run-example`，其余按同样规则编号。
 
 ## 浏览器回归
@@ -95,6 +97,7 @@ python DOC/tests/check_browser.py
 python DOC/tests/check_browser.py --width 1280 zh/BASICS/06/ TOPICS/activations/
 python DOC/tests/check_navigation.py
 python DOC/tests/check_motion.py
+python DOC/tests/check_scenes.py
 ```
 
 MathJax 的本地来源与授权见[第三方文件](THIRD-PARTY.md)。语言选择器直接指向对应文章，语言关系同时保存在站点根目录的 `sitemap.xml`。修改部署地址后检查生成的 canonical 链接。

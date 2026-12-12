@@ -118,6 +118,9 @@ def page_assets(html, extra):
         track = ("intro", "classical", "neural", "systems")[(chapter - 1) // 3]
         styles.append("practice")
         scripts.extend([f"practice/{track}", "practice"])
+    if components:
+        styles.append("scenes")
+        scripts.append("scenes")
     styles.extend(components)
     scripts.extend(components)
     return styles, scripts

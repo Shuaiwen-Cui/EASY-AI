@@ -59,6 +59,25 @@ def check(browser, base, width):
         translate(browser, base + route)
     if not browser.js("document.querySelectorAll('.pc-bar button')[2].getAttribute('aria-pressed')==='true'"):
         raise RuntimeError("Chapter practice case lost in translation")
+    # Combine a mode, a negative scale and a stepped budget, then leave the
+    # saved figure. The next heading must drop all of the previous settings.
+    path = "TOPICS/flow/"
+    browser.open(base + "zh/" + path + "#figure-flow-solve", width, False)
+    browser.js("""(() => {
+        const root=document.getElementById('figure-flow-solve');
+        root.querySelectorAll('.fm-select')[2].click();
+        root.querySelectorAll('.fm-jump')[1].click();
+        root.scrollIntoView({block:'center',behavior:'instant'});
+    })()""")
+    translate(browser,base + path + "?scene=flow-solve.1.2.3#figure-flow-solve")
+    if not browser.js("""document.querySelector('[data-flow=solve][data-bookmarked]')
+                          ?.textContent.includes('x = 1.38')"""):
+        raise RuntimeError("Lost reflected trajectory")
+    browser.js("""(() => {
+        location.hash = '#intuition';
+        document.getElementById('intuition').scrollIntoView({block:'start',behavior:'instant'});
+    })()""")
+    translate(browser,base + "zh/" + path + "#intuition")
     # The language switch must follow the actual row after a control change.
     browser.open(base + "zh/LLM/#figure-attention", width, True)
     browser.js("""(() => {

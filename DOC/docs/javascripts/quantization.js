@@ -382,6 +382,23 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    // Encode the slider as an integer count of half units or whole units.
+    globalThis.EasyScenes?.register(root, {
+      read: () => signalScene
+        ? [state.v / stride, state.bits, +state.peak, state.sample]
+        : [state.v, state.first],
+      valid: ([x, a, high, index]) =>
+        x * stride >= min && x * stride <= max && (signalScene
+          ? [2, 3, 4].includes(a) && [0, 1].includes(high) && index >= 0 && index < 9
+          : [8, 2, -2].includes(a)),
+      restore: ([x, a, high, index]) => {
+        pause();
+        state.v = x * stride;
+        if (signalScene) Object.assign(state, { bits: a, peak: Boolean(high), sample: index });
+        else state.first = a;
+        render();
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);

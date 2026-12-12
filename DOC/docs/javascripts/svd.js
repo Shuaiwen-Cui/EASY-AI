@@ -401,6 +401,16 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => extra.length ? [state.v, state.extra] : [state.v],
+      valid: ([v, option]) => v >= 0 && v <= max && (!extra.length || extra.includes(option)),
+      restore([v, option]) {
+        pause();
+        state.v = v;
+        state.extra = option;
+        render();
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);

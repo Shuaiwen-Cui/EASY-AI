@@ -359,6 +359,19 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      // At step 0 the counterfactual is unknown. Zero is a real guess on later steps.
+      read: () => guessInput ? [step, second ?? missing[step]?.[1] ?? -1] : [step],
+      valid: ([s, guess]) =>
+        s >= 0 && s < scene.steps &&
+        (!guessInput || (s === 0 ? guess === -1 : guess >= 0 && guess <= facts[1].n)),
+      restore([s, guess]) {
+        pause();
+        step = s;
+        second = s === 0 ? undefined : guess;
+        render();
+      },
+    });
     return () => {
       alive = false;
       clearTimeout(timer);

@@ -312,6 +312,7 @@
       info = config(t)[key];
     if (!info) return () => {};
     const state = { ...info.start };
+    let focus = -1;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
@@ -352,6 +353,7 @@
         b.disabled = b.dataset.pk === "k" && +b.dataset.num > max;
         b.setAttribute("aria-pressed", String(state[b.dataset.pk] === +b.dataset.num));
       });
+      focus = -1;
       frame = info.draw(t, state, plot.clientWidth - 22);
       plot.innerHTML = frame.plot;
       details.innerHTML = frame.details;
@@ -397,21 +399,25 @@
       Object.assign(state, info.start);
       render();
     };
+    function highlight(index) {
+      focus = index;
+      const selected = frame.data.groups[index];
+      plot.querySelectorAll("[data-set]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(+b.dataset.set === index))
+      );
+      plot.querySelectorAll("[data-id]").forEach((c) => {
+        c.classList.toggle("pk-active", selected.ids.includes(+c.dataset.id));
+        c.classList.toggle("pk-winner", selected.pick.id === +c.dataset.id);
+      });
+      get(".pk-focus").textContent = subsetMsg(t, selected);
+    }
     if (key === "pool") {
       plot.onfocusin = plot.onpointerdown = pause;
       plot.onclick = (e) => {
         const target = e.target.closest("[data-set]");
         if (!target) return;
         pause();
-        const selected = frame.data.groups[+target.dataset.set];
-        plot
-          .querySelectorAll("[data-set]")
-          .forEach((b) => b.setAttribute("aria-pressed", String(b === target)));
-        plot.querySelectorAll("[data-id]").forEach((c) => {
-          c.classList.toggle("pk-active", selected.ids.includes(+c.dataset.id));
-          c.classList.toggle("pk-winner", selected.pick.id === +c.dataset.id);
-        });
-        get(".pk-focus").textContent = subsetMsg(t, selected);
+        highlight(+target.dataset.set);
       };
     }
     const observer = new IntersectionObserver((entries) => {
@@ -432,6 +438,30 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    // Store probabilities in eighths and the copy rate in halves. The pool
+    // has a separate, optional selected subset, indexed within the given k.
+    globalThis.EasyScenes?.register(root, {
+      read: () => key === "tickets" ? [state.k, state.mode] :
+        key === "pool" ? [state.k, state.batch, focus] :
+        [state.k, 8 * state.p, 8 * state.q, 2 * state.rho],
+      valid: ([k, a, b, r]) => {
+        if (k < 1) return false;
+        if (key === "pool") return a >= 0 && a < records.length && k <= records[a].length &&
+          b >= -1 && b < pool(k, a).groups.length;
+        if (k > info.max()) return false;
+        return key === "tickets" ? a >= 0 && a <= 2 :
+          [1, 2, 4].includes(a) && [0, 1, 2, 4].includes(b) && r >= 0 && r <= 2;
+      },
+      restore: ([k, a, b, r]) => {
+        pause();
+        state.k = k;
+        if (key === "tickets") state.mode = a;
+        else if (key === "pool") state.batch = a;
+        else Object.assign(state, { p: a / 8, q: b / 8, rho: r / 2 });
+        render();
+        if (key === "pool" && b >= 0) highlight(b);
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);

@@ -150,6 +150,12 @@ class Page(HTMLParser):
         self.check(("motion.js" in self.scripts) == bool(self.demos), "autoplay preference loader mismatch")
         expected = []
         basics = [name for kind, name in self.demos if kind == "data-ai-demo"]
+        standalone = [kind[5:] for kind, _ in self.demos if kind not in {"data-reading", "data-ai-demo"}]
+        self.check(("scenes.js" in self.scripts) == bool(standalone), "frame links loader mismatch")
+        for bundle in standalone:
+            if "scenes.js" in self.scripts and bundle + ".js" in self.scripts:
+                self.check(self.scripts.index("scenes.js") < self.scripts.index(bundle + ".js"),
+                           "frame links must load before " + bundle)
         self.check(len(self.pair_frames) == 2*len(basics), "need two static cases per lab")
         self.check(all("compare-"+name in self.ids for name in basics), "missing comparison")
         for kind, name in self.demos:

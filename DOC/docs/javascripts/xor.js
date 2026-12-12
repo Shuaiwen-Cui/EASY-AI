@@ -170,6 +170,9 @@
       return label+", "+tr("损失","Loss")+" "+fmt(state.loss);
     }
     return {render,next(){step=(step+1)%61},reset(){mode=step=0},
+      read:()=>[step,mode],
+      valid:([k,m])=>k>=0 && k<=60 && m>=0 && m<keys.length,
+      restore(values){[step,mode]=values},
       interval:()=>step===60||step===0?2400:step===7||step===8?1400:step<10?510:180};
   }
 
@@ -212,7 +215,11 @@
       area.querySelector(".xr-sum").textContent=eq;
       return param+" · "+step+" → "+(step+1)+" · ("+item.x+", "+item.y+") "+fmt(g[sample],5)+" · "+eq;
     }
-    return {render,next(){sample=(sample+1)%4},reset(){idx=which=sample=0},interval:()=>3000};
+    return {render,next(){sample=(sample+1)%4},reset(){idx=which=sample=0},interval:()=>3000,
+      read:()=>[idx,which,sample],
+      valid:([i,w,s])=>i>=0 && i<times.length && (w===0 || w===1) && s>=0 && s<corners.length,
+      restore(values){[idx,which,sample]=values},
+    };
   }
 
   function compare(area,control) {
@@ -274,6 +281,10 @@
       return "("+probe.join(", ")+") "+target+". "+reports.join(". ")+". "+note;
     }
     return {render,next(){probe=probes[(selected()+1)%probes.length].slice()},
+      read:()=>[Math.round(probe[0]*20),Math.round(probe[1]*20),count,pair,Number(show)],
+      valid:([x,y,n,p,s])=>Math.abs(x)<=20 && Math.abs(y)<=20 && (n===4 || n===8) &&
+        (p===0 || p===1) && (s===0 || s===1),
+      restore([x,y,n,p,s]){probe=[x/20,y/20];count=n;pair=p;show=Boolean(s)},
       reset(){count=4;pair=0;probe=probes[0].slice();show=true},interval:()=>3900};
   }
 
@@ -299,6 +310,7 @@
       running=false;
       fn();
       play.textContent=tr("播放","Play");
+      play.dataset.playing=String(running);
       live.textContent=scene.render();
       schedule();
     }
@@ -316,6 +328,11 @@
     const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()});
     observer.observe(node);
     update();
+    globalThis.EasyScenes?.register(node, {
+      read: scene.read,
+      valid: scene.valid,
+      restore: values => control(() => scene.restore(values)),
+    });
   }
   document.querySelectorAll("[data-xor]").forEach(mount);
 })();

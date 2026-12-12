@@ -333,9 +333,8 @@
         (b) =>
           (b.onclick = () => render((step + Number(b.dataset.move) + scene.count()) % scene.count(), true))
       );
-    root
-      .querySelectorAll(".st-options select")
-      .forEach((s) => (s.onchange = () => render(row ? step : 0, true)));
+    const settings = root.querySelectorAll(".st-options select");
+    settings.forEach((s) => (s.onchange = () => render(row ? step : 0, true)));
     speed.onchange = sync;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -348,6 +347,19 @@
       }
     };
     render(0, false);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [step + 1, +settings[0].value, +settings[1].value, 2 * Number(speed.value)],
+      valid: ([x, a, b, rate]) =>
+        [1, 2, 4].includes(rate) && x >= 1 && (row
+          ? [0, 1].includes(a) && [0, 1000].includes(b) && x <= scene.count()
+          : [256, 512, 1024].includes(a) && [64, 128].includes(b) && x <= tileAt(a, b, 0).steps),
+      restore: ([x, a, b, rate]) => {
+        settings[0].value = String(a);
+        settings[1].value = String(b);
+        speed.value = String(rate / 2);
+        render(x - 1, true);
+      },
+    });
     observer.observe(root);
     document.addEventListener("visibilitychange", sync);
     media.addEventListener("change", respectMotion);

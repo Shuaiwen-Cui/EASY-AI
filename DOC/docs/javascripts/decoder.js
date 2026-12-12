@@ -221,10 +221,10 @@
     const btn = key => a(`[data-dec="${key}"]`);
     const range = a("input");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let subject, target, peek, w, step, n, exc, rows;
+    let subject, target, peek, w, step, n, tape, exc, rows;
     let playing = !reduced.matches && !globalThis.EasyMotion?.paused, visible = false, id;
     function initialize() {
-      subject = 0; target = 3; peek = false; w = 1; step = 0; n = 0; exc = 1;
+      subject = 0; target = 3; peek = false; w = 1; step = 0; n = 0; tape = 0; exc = 1;
       if (!demo) rows = train(exc);
     }
     function pressed(key, length, active) {
@@ -279,6 +279,13 @@
         }, demo ? 4400 : 440);
       }
     }
+    // Each update can use a different sentence and mask. Replay the three
+    // choices as one base-8 digit, preserving leading zeros via the count.
+    function update(s, t, p) {
+      w -= forward(s,t,p,w).grad;
+      tape = tape*8 + 4*s + 2*(t-3) + Number(p);
+      n++;
+    }
     function act(action) {
       if (action==="play") {
         playing = !playing;
@@ -292,8 +299,7 @@
       if (action==="more") step = Math.min(steps,step+1);
       if (action==="less") step = Math.max(0,step-1);
       if (action==="apply" && n<5) {
-        w -= forward(subject,target,peek,w).grad;
-        n++;
+        update(subject,target,peek);
         step = 3;
       }
       if (action.startsWith("step")) step = +action.slice(-1);
@@ -314,6 +320,30 @@
     reduced.addEventListener("change",()=>{ playing = false; timer(); });
     new IntersectionObserver(([entry])=>{ visible = entry.isIntersecting; timer(); }).observe(root);
     timer();
+    globalThis.EasyScenes?.register(root,{
+      read: () => demo ? [step,subject,target-3,+peek,n,tape] : [step,exc],
+      valid: ([x,a,b,p,count,history]) => x>=0 && (demo ?
+        x<=4 && [a,b,p].every(v=>v===0 || v===1) && count>=0 && count<=5 &&
+        history>=0 && history<8**count :
+        x<=steps && a>=0 && a<=2),
+      restore: ([x,a,b,p,count,history]) => {
+        playing = false;
+        timer();
+        step = x;
+        if (demo) {
+          subject = a; target = 3+b; peek = Boolean(p);
+          n = 0; tape = 0; w = 1;
+          for (let i=count-1; i>=0; i--) {
+            const digit = Math.floor(history / 8**i) % 8;
+            update(digit>>2,3+((digit>>1)&1),Boolean(digit&1));
+          }
+        } else {
+          exc = a;
+          rows = train(exc);
+        }
+        paint(true);
+      }
+    });
   }
   document.querySelectorAll("[data-decoder]").forEach(mount);
 })();

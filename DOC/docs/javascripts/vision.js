@@ -109,7 +109,11 @@
       b.onclick=()=>control(()=>{current=i});
     });
     details.forEach((b,i)=>b.onclick=()=>control(()=>{detail=i}));
-    return {render, next(){current=(current+1)%4}, reset(){current=detail=0}};
+    return {render, next(){current=(current+1)%4}, reset(){current=detail=0},
+      read:()=>[current,detail],
+      valid:([i,d])=>i>=0 && i<tiles.length && d>=0 && d<detailOptions.length,
+      restore(values){[current,detail]=values},
+    };
   }
 
   function compare(area,control) {
@@ -160,7 +164,13 @@
     }));
     return {render,next(){
       order=layouts[(layouts.indexOf(order)+1)%layouts.length];selected=-1;
-    },reset(){order=letters;code=1;bias=0;selected=-1}};
+    },reset(){order=letters;code=1;bias=0;selected=-1},
+      // Manual swaps can reach all 24 orders, including a pending first tile.
+      read:()=>[orders.indexOf(order),code,bias,selected],
+      valid:([i,c,b,s])=>i>=0 && i<orders.length && c>=0 && c<keys.length &&
+        b>=0 && b<biases.length && s>=-1 && s<squares.length,
+      restore([i,c,b,s]){order=orders[i];code=c;bias=b;selected=s},
+    };
   }
 
   function survey(area,control) {
@@ -214,7 +224,11 @@
     return {render,next(){
       const i=series.findIndex(([p,d])=>key===p&&detail===d);
       [key,detail]=series[(i+1)%series.length];
-    },reset(){key=2;detail=1;focus="CADB"}};
+    },reset(){key=2;detail=1;focus="CADB"},
+      read:()=>[orders.indexOf(focus),key,detail],
+      valid:([i,k,d])=>i>=0 && i<orders.length && k>=0 && k<modes.length && d>=0 && d<detailOptions.length,
+      restore([i,k,d]){focus=orders[i];key=k;detail=d},
+    };
   }
 
   function mount(node) {
@@ -252,6 +266,11 @@
     document.addEventListener("visibilitychange",refresh);
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(node);
     scene.render();refresh();
+    globalThis.EasyScenes?.register(node, {
+      read: scene.read,
+      valid: scene.valid,
+      restore: values => control(() => scene.restore(values)),
+    });
   }
   document.querySelectorAll("[data-vision]").forEach(mount);
 })();

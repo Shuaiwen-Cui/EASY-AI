@@ -557,6 +557,16 @@
     });
     draw();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [n, mode, unit],
+      valid: ([x,m,u]) => x>=min && x<=max && m>=0 && m<(options?.length ?? 1)
+        && u>=0 && u<(units?.length ?? 1),
+      restore: ([x,m,u]) => {
+        pause();
+        n=x; mode=m; unit=u;
+        draw();
+      },
+    });
     viewport.observe(root);
     size.observe(art);
     reduced.addEventListener("change", pause);

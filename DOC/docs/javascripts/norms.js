@@ -502,6 +502,19 @@
     observer?.observe(root);
     paint();
     sync();
+    const fields = Object.keys(s);
+    const scale = (key) => key === "shift" ? 10 : 1;
+    globalThis.EasyScenes?.register(root, {
+      read: () => fields.map((key) => Math.round(s[key] * scale(key))),
+      valid: (values) => fields.every((key, i) => {
+        const n = values[i];
+        if (key === "cell") return n >= 0 && n < cells.length;
+        if (key === "shift") return n >= -40 && n <= 40;
+        return options.some((el) => el.dataset.key === key && +el.dataset.value * scale(key) === n);
+      }),
+      restore: (values) =>
+        change(Object.fromEntries(fields.map((key, i) => [key, values[i] / scale(key)]))),
+    });
     return () => {
       clearInterval(timer);
       observer?.disconnect();

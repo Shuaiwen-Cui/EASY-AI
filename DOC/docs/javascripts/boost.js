@@ -153,6 +153,11 @@
     document.addEventListener("visibilitychange",sync);
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(root);
     show();sync();
+    globalThis.EasyScenes?.register(root,{
+      read:()=>[tick,mode],
+      valid:([n,m])=>n>=min && n<=max && m>=0 && m<options.length,
+      restore([n,m]) { mode=m; manual(n); }
+    });
   }
   document.querySelectorAll("[data-boost]").forEach(mount);
 })();

@@ -17,6 +17,8 @@ The numbered lessons pair two frames, **A and B**, below each animation. Read th
 
 Use the **link icon** on a diagram to copy the current frame. Bookmark it to reopen the same input and settings, paused. Try the frame where [a downhill step goes too far](06.md?lab=b06a&x=0&mode=2#figure-b06a).
 
+In worked examples and deep dives, **Copy frame link** also preserves settings and draws. Open [a flow that reverses order after two evaluations](../TOPICS/flow.md?scene=flow-solve.1.2.3#figure-flow-solve). Which side of the center holds the point marked +1? Switch to Chinese and check whether it still lands at 1.38.
+
 In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an observation and $\hat{y}$ is a prediction. Predict six pages and read five, and $\hat{y}-y=1$. The positive sign tells you the prediction was one page too high.
 
 All animations run in your browser. The optional Python examples let you check the calculations with different numbers.

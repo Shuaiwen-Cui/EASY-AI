@@ -221,11 +221,14 @@
       render();
     }
     const pause = watch(root,play,step,() => filling()?54:58);
-    function choose(value) {
-      pause();
+    function position(value) {
       range.value = value;
       dir = +range.value === 3 ? -1 : 1;
       pausedFor = 0;
+    }
+    function choose(value) {
+      pause();
+      position(value);
       render();
     }
     jump.addEventListener("click", e => {
@@ -238,6 +241,20 @@
     branch.addEventListener("change",() => { pause(); refreshCards(); });
     resetInput();
     refreshCards();
+    globalThis.EasyScenes?.register(root, {
+      // The probe moves by 0.05. The fill slider counts actual samples.
+      read: () => [Math.round(+range.value * (filling() ? 1 : 20)), mode.selectedIndex, branch.selectedIndex],
+      valid: ([x, m, b]) => b >= 0 && b < branch.options.length &&
+        (m === 0 ? Math.abs(x) <= 60 : m === 1 && x >= 1 && x <= batch.length),
+      restore: ([x, m, b]) => {
+        pause();
+        mode.selectedIndex = m;
+        branch.selectedIndex = b;
+        resetInput();
+        position(filling() ? x : x / 20);
+        refreshCards();
+      },
+    });
   }
 
   function watch(root, play, tick, delay) {
@@ -295,6 +312,14 @@
     branch.addEventListener("change",()=>choose(i));
     root.querySelector("button").addEventListener("click",()=>explain.removeAttribute("aria-live"));
     render();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [i, branch.selectedIndex],
+      valid: ([j, b]) => j >= 0 && j < weights.length && b >= 0 && b < branch.options.length,
+      restore: ([j, b]) => {
+        branch.selectedIndex = b;
+        choose(j);
+      },
+    });
   }
   document.querySelectorAll('[data-gallery="trim"]').forEach(trim);
 

@@ -225,6 +225,12 @@
     document.addEventListener("visibilitychange",sync);
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(root);
     show();sync();
+    globalThis.EasyScenes?.register(root,{
+      read:()=>kind==="send" ? [tick,mode,target] : [tick,mode],
+      valid:([n,m,node])=>n>=min && n<=max && m>=0 && m<options.length &&
+        (kind!=="send" || (node>=0 && node<picks.length)),
+      restore([n,m,node=1]) { mode=m; target=node; manual(n); }
+    });
   }
   document.querySelectorAll("[data-graph]").forEach(mount);
 })();

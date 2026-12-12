@@ -21,7 +21,8 @@
     const edge = document.querySelector(".md-header")?.getBoundingClientRect().bottom || 0;
     // During close inspection of a paused lesson, keep the exact frame.
     const active = document.getElementById(new URL(links[0].href).hash.slice(1));
-    if (active?.matches("[data-ai-demo]") && new URL(links[0].href).searchParams.has("lab")) {
+    if ((active?.matches("[data-ai-demo]") && new URL(links[0].href).searchParams.has("lab")) ||
+        globalThis.EasyScenes?.isPaused(active)) {
       const box = active.getBoundingClientRect();
       if (box.bottom > edge && box.top < innerHeight) return active;
     }
@@ -47,7 +48,15 @@
     const id = idFor(node);
     for (const link of links) {
       const url = new URL(link.href);
-      if (url.hash === "#" + id) continue; // Includes any paused frame settings.
+      if (globalThis.EasyScenes?.isPaused(node)) {
+        const frozen = EasyScenes.link(node, link.href);
+        if (frozen) {
+          if (frozen !== link.href) link.href = frozen;
+          continue;
+        }
+      }
+      if (url.hash === "#" + id && !url.searchParams.has("scene")) continue;
+      url.searchParams.delete("scene");
       if (url.searchParams.has("lab")) {
         for (const key of ["lab","x","mode"]) url.searchParams.delete(key);
       }

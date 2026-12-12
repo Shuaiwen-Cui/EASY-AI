@@ -525,6 +525,15 @@
     document.addEventListener("visibilitychange", sync);
     media.addEventListener("change", change);
     render();
+    const fields = first ? ["frame", "ref", "policy"] : second ? ["frame", "m", "beta"] : ["frame", "ratio"];
+    const limits = {ref: refs.length, policy: policies.length, m: 3, beta: rates.length, ratio: ratios.length};
+    const unpack = values => Object.fromEntries(fields.map((key,i) => [key,values[i]]));
+    globalThis.EasyScenes?.register(root, {
+      read: () => fields.map(key => state[key]),
+      valid: values => fields.slice(1).every((key,i) => values[i+1] >= 0 && values[i+1] < limits[key])
+        && values[0] >= 0 && values[0] <= last(kind,unpack(values)),
+      restore: values => { Object.assign(state,unpack(values)); render(true); },
+    });
     observer.observe(root);
     return () => {
       disposed = true;

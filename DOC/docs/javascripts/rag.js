@@ -139,6 +139,9 @@
     return passage.replace(regex, "<mark>$1</mark>");
   }
 
+  const validSettings = (k, m, boost) =>
+    k >= 1 && k <= texts.length && m >= 1 && m <= texts.length && (boost === 0 || boost === 1);
+
   function rankScene(root, send) {
     const headings = tr(
       ["按词组打分", "截取候选", "只在候选里重排", "装入上下文"],
@@ -260,6 +263,15 @@
       draw,
       reset,
       headings,
+      read: () => [+k.value, +m.value, +rerank.value, docs.findIndex((d) => d.id === selected)],
+      valid: ([limit, slots, boost, doc]) =>
+        validSettings(limit, slots, boost) && doc >= 0 && doc < docs.length,
+      restore([limit, slots, boost, doc]) {
+        k.value = String(limit);
+        m.value = String(slots);
+        rerank.value = String(boost);
+        selected = docs[doc].id;
+      },
       bind(jump, refresh) {
         controls.forEach((el) => (el.onchange = () => jump(3)));
         const buttons = Array.from(root.querySelectorAll("[data-doc]"));
@@ -322,9 +334,10 @@
     const contextControl = q("[name=context]"),
       rule = q("[name=rule]");
     let custom = null;
+    const presetFor = (sequence) => presets.findIndex((p) => ids(retrieve(...p).context) === sequence);
     function accept(params) {
       const sequence = ids(retrieve(...params).context);
-      const existing = presets.findIndex((p) => ids(retrieve(...p).context) === sequence);
+      const existing = presetFor(sequence);
       if (existing >= 0) {
         contextControl.value = String(existing);
         return;
@@ -463,6 +476,23 @@
       reset,
       headings,
       accept,
+      // A transferred context stays in the menu even when a preset is selected.
+      read: () => [
+        contextControl.value === "custom" ? presets.length : +contextControl.value,
+        modes.findIndex(([key]) => key === rule.value),
+        ...(custom ? custom.map(Number) : [0, 0, 0]),
+      ],
+      valid: ([context, mode, k, m, boost]) => {
+        if (context < 0 || context > presets.length || mode < 0 || mode >= modes.length) return false;
+        if (!k) return !m && !boost && context < presets.length;
+        return validSettings(k, m, boost) && presetFor(ids(retrieve(k, m, Boolean(boost)).context)) < 0;
+      },
+      restore([context, mode, k, m, boost]) {
+        reset();
+        if (k) accept([k, m, Boolean(boost)]);
+        if (context < presets.length) contextControl.value = String(context);
+        rule.value = modes[mode][0];
+      },
       bind(jump) {
         contextControl.onchange = () => jump(3);
         rule.onchange = () => jump(3);
@@ -546,6 +576,14 @@
     };
     scene.reset();
     render(0, false);
+    globalThis.EasyScenes?.register(root, {
+      read: () => [step + 1, ...scene.read()],
+      valid: ([x, ...rest]) => x >= 1 && x <= scene.headings.length && scene.valid(rest),
+      restore: ([x, ...rest]) => {
+        scene.restore(rest);
+        render(x - 1, true);
+      },
+    });
     observer.observe(root);
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", respect);

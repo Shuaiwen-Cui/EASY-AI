@@ -571,6 +571,18 @@
     motion.addEventListener("change", pause);
     render();
     sync();
+    globalThis.EasyScenes?.register(root, {
+      read: () => [state.step, ...scene.groups.map(([name]) => state[name])],
+      valid: ([step, ...values]) =>
+        step >= 1 && step <= 7 &&
+        scene.groups.every(([, , options], i) => options.some(([n]) => n === values[i])),
+      restore([step, ...values]) {
+        pause();
+        state.step = step;
+        scene.groups.forEach(([name], i) => (state[name] = values[i]));
+        render();
+      },
+    });
     return () => {
       active = false;
       clearTimeout(timer);
