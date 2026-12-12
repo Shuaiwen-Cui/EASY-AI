@@ -229,7 +229,7 @@
       <div class="vt-area"></div><span class="vt-live" role="status" aria-live="polite"></span>`;
     const run=node.querySelector(".vt-run"), status=node.querySelector(".vt-live");
     const preference=matchMedia("(prefers-reduced-motion: reduce)");
-    let visible=false, playing=!preference.matches, handle;
+    let visible=false, playing=!preference.matches && !globalThis.EasyMotion?.paused, handle;
     const scene=({patch:projector,swap:compare,census:survey})[kind](node.querySelector(".vt-area"),control);
     function refresh() {
       clearInterval(handle);

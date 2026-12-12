@@ -284,7 +284,7 @@
       <button type="button" class="xr-reset">${tr("复位","Reset")}</button></div></div>
       <div class="xr-body"></div><div class="xr-live" aria-live="polite" aria-atomic="true"></div>`;
     const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-    let running=!reduce.matches,visible=false,timer=0;
+    let running=!reduce.matches && !globalThis.EasyMotion?.paused,visible=false,timer=0;
     const play=node.querySelector(".xr-play"), live=node.querySelector(".xr-live");
     const scene=({train:trainer,trace,compare})[kind](node.querySelector(".xr-body"),control);
     function schedule() {
@@ -304,6 +304,7 @@
     }
     function update() {
       play.textContent=running?tr("暂停","Pause"):tr("播放","Play");
+      play.dataset.playing = String(running);
       const result=scene.render();
       if (!running&&visible) live.textContent=result;
       schedule();

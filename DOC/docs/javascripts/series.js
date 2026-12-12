@@ -467,7 +467,7 @@
     if (!scene) return () => {};
     const state = { ...scene.start };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       active = true,
       visible = false,
       timer;

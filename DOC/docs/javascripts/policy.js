@@ -416,7 +416,7 @@
     const range = q("input"),
       play = btn("play");
     let s = initial(kind),
-      playing = !userMotion.matches,
+      playing = !userMotion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       destroyed = false,
       timer;

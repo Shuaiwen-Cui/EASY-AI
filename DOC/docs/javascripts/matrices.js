@@ -434,7 +434,7 @@
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const slider = q(".mx-position input"),
       toggle = q(".mx-play");
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       once = false,
       visible = false,
       disposed = false,

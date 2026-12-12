@@ -308,7 +308,7 @@
     const max = marks[marks.length - 1],
       state = { v: 0, extra: info.start };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       active = true,
       timer;

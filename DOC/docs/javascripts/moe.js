@@ -605,7 +605,7 @@
     let n = 0,
       mode = 0,
       width = 0,
-      playing = !reduced.matches,
+      playing = !reduced.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer = null;
     const plotWidth = () => Math.max(240, Math.min(760, art.clientWidth));
@@ -629,6 +629,7 @@
     function sync() {
       clearTimeout(timer);
       play.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      play.dataset.playing = String(playing);
       expand.textContent = modal.open ? tr("收起", "Close") : tr("放大", "Enlarge");
       const active = playing && (visible || modal.open) && !document.hidden && root.isConnected;
       panel.classList.toggle("moe-running", active);

@@ -274,7 +274,7 @@
       path,
       step = 0,
       elapsed = 0,
-      playing = !reduced.matches,
+      playing = !reduced.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       raf = 0,
       last = 0;
@@ -353,6 +353,7 @@
       cancelAnimationFrame(raf);
       last = 0;
       play.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      play.dataset.playing = String(playing);
       play.dataset.active = String(playing);
       zoom.textContent = modal.open ? tr("收起", "Close") : tr("放大", "Expand");
       if (playing && (visible || modal.open) && !document.hidden) raf = requestAnimationFrame(animate);

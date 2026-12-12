@@ -494,7 +494,7 @@
     const play = q(".rg-play"),
       slider = q("input");
     let visible = false,
-      playing = !motion.matches,
+      playing = !motion.matches && !globalThis.EasyMotion?.paused,
       timer = null,
       step = 0;
     let disposed = false;

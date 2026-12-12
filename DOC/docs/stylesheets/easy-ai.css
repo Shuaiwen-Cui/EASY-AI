@@ -188,3 +188,41 @@ body[data-md-color-scheme="slate"] {
 
 .md-typeset .ai-chapter .book-practice { font-weight:650; color:var(--md-accent-fg-color); }
 .md-typeset .lesson-path a[href="#practice"] { color:var(--md-accent-fg-color); background:var(--md-code-bg-color); }
+
+/* Per-tab animation preference, adjacent to lesson shortcuts or the home plot. */
+.md-typeset .motion-switch {
+  --switch-on: var(--md-accent-fg-color);
+  --switch-off: var(--md-default-fg-color--light);
+  --knob: var(--md-default-bg-color);
+  display:inline-flex; gap:.38rem; align-items:center; align-self:center;
+  min-height:1.9rem; padding:.27rem .4rem;
+  font:inherit; font-size:.7rem; line-height:1.2; font-weight:650;
+  cursor:pointer; border-radius:.38rem; color:var(--md-default-fg-color);
+  white-space:nowrap;
+}
+.md-typeset .motion-switch > span:first-child {
+  width:1.55rem; height:.9rem; padding:.14rem;
+  border-radius:2rem; background:var(--switch-off); display:flex; align-items:center;
+}
+.md-typeset .motion-switch > span:first-child::before {
+  content:""; width:.62rem; height:.62rem; border-radius:50%; background:var(--knob);
+}
+.md-typeset .motion-switch[aria-checked=true] > span:first-child {
+  background:var(--switch-on); justify-content:flex-end;
+}
+.md-typeset .motion-switch:focus-visible { outline:2px solid currentColor; outline-offset:1px; }
+.md-typeset .motion-switch:not(:disabled):hover { background:var(--ai-soft); }
+.md-typeset .motion-switch:disabled { cursor:help; color:var(--md-default-fg-color--light); }
+.md-typeset .atlas-plot .motion-switch {
+  --switch-on:#71f1d5; --switch-off:#b0b9d8; --knob:#182046;
+  display:flex; margin:.26rem auto 0; color:#eff3ff;
+}
+.md-typeset .atlas-plot .motion-switch:not(:disabled):hover { background:#ffffff15; }
+.motion-info {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+@media (forced-colors:active) {
+  .md-typeset .motion-switch > span:first-child { forced-color-adjust:none; background:CanvasText!important; }
+  .md-typeset .motion-switch > span:first-child::before { background:Canvas; }
+}
+@media print { .md-typeset .motion-switch, .motion-info { display:none!important; } }

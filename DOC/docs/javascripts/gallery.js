@@ -242,10 +242,11 @@
 
   function watch(root, play, tick, delay) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let playing = !reduced.matches, visible = false, handle;
+    let playing = !reduced.matches && !globalThis.EasyMotion?.paused, visible = false, handle;
     function sync() {
       clearInterval(handle);
       play.textContent = playing ? t("暂停","Pause") : t("播放","Play");
+      play.dataset.playing = String(playing);
       if (playing && visible && !document.hidden) handle = setInterval(tick, delay());
     }
     function pause() { playing = false; sync(); }

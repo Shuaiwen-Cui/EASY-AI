@@ -480,7 +480,7 @@
     const range = q("input"),
       play = btn("play");
     let state = initial();
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       disposed = false,
       id;
@@ -489,6 +489,7 @@
       clearTimeout(id);
       if (disposed) return;
       play.textContent = playing ? t("暂停", "Pause") : t("播放", "Play");
+      play.dataset.playing = String(playing);
       play.dataset.active = String(playing);
       if (!playing || !visible || document.hidden || !root.isConnected) return;
       id = setTimeout(

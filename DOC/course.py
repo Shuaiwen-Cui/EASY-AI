@@ -31,6 +31,8 @@ def page_assets(html, extra):
         key: dependency for key, dependency in extra["course_components"].items()
         if re.search(rf'\bdata-{re.escape(key)}(?=[\s=>])', html)
     }
+    if demos or reading or components:
+        scripts.append("motion")
     if "arithmatex" in html:
         scripts.append("mathjax")
         if extra.get("math_bundle"):

@@ -197,8 +197,9 @@
     hint.setAttribute("role", "status");
     root.querySelector(".adjust").after(hint);
     const saved = EasyAI.frames.read(location.search, key, o);
+    root.toggleAttribute("data-bookmarked", Boolean(saved));
     if (saved && select) select.selectedIndex = saved.mode;
-    let playing = !saved && root.dataset.autoplay !== "false" && !reduced.matches;
+    let playing = !saved && root.dataset.autoplay !== "false" && !reduced.matches && !globalThis.EasyMotion?.paused;
     let frame = null,
       visible = false,
       lastTime = null,

@@ -42,10 +42,11 @@
   function player(root, advance, draw, delay) {
     const play = root.querySelector("[data-action='play']");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false, playing = !reduced.matches, handle;
+    let visible = false, playing = !reduced.matches && !globalThis.EasyMotion?.paused, handle;
     function update() {
       clearInterval(handle);
       play.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      play.dataset.playing = String(playing);
       play.dataset.active = String(playing);
       if (visible && playing && !document.hidden) handle = setInterval(advance, delay);
     }

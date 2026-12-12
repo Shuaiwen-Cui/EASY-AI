@@ -443,7 +443,7 @@
       mode = 0,
       unit = 0,
       width = 0;
-    let playing = !reduced.matches,
+    let playing = !reduced.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer = null;
     const plotWidth = () => Math.max(236, Math.min(820, art.clientWidth));
@@ -469,6 +469,7 @@
     function sync() {
       clearTimeout(timer);
       play.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      play.dataset.playing = String(playing);
       expand.textContent = modal.open ? tr("收起", "Close") : tr("放大", "Expand");
       if (!playing || !(visible || modal.open) || document.hidden || !root.isConnected) return;
       const delay =

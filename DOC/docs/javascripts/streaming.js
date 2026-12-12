@@ -294,7 +294,7 @@
     const speed = find('[name="speed"]');
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let step = 0,
-      playing = !media.matches,
+      playing = !media.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer;
     function sync() {

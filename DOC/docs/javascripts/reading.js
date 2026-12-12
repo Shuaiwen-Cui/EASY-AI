@@ -49,7 +49,7 @@
   const gaps = root.querySelectorAll(".fit-gap");
   const predictions = root.querySelectorAll(".fit-prediction");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let playing = !motion.matches, visible = false, frame = 0, last = 0;
+  let playing = !motion.matches && !globalThis.EasyMotion?.paused, visible = false, frame = 0, last = 0;
   let origin = 0.5, progress = 0, weight = origin;
   function render(w) {
     weight = Math.round(w * 100) / 100;

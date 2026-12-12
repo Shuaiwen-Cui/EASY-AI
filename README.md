@@ -17,7 +17,7 @@
 | 哪些参数需要修改，哪些专家会被选中？ | [LoRA](DOC/docs/TOPICS/lora.zh.md) · [混合专家](DOC/docs/TOPICS/moe.zh.md) |
 | 算得更快、更省空间，会改变结果吗？ | [分块注意力](DOC/docs/TOPICS/attention.zh.md) · [KV 缓存与 GQA](DOC/docs/TOPICS/kvcache.zh.md) · [低比特量化](DOC/docs/TOPICS/quantization.zh.md) |
 
-预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
+预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。自动播放可按标签页关闭。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
 
 ## 本地预览
 

@@ -313,7 +313,7 @@
     if (!info) return () => {};
     const state = { ...info.start };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       active = true,
       timer,

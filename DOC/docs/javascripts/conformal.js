@@ -182,7 +182,7 @@
     const state = { frame: initial, alt: false, target: 80 };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const name = rank ? t("留出的卡片", "Held-out card") : t("回放天数", "Day");
-    let playing = !motion.matches,
+    let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer;
     root.classList.add("ai-act");

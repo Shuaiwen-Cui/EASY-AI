@@ -26,6 +26,8 @@
 
 `data-x` 省略时使用实验的初始值。将 `data-autoplay` 改成 `false` 可以从静止画面开始。读者操作滑块、预设值或选项时播放暂停。画面滚出视窗或切换标签页后停止刷新，系统开启减少动态效果时默认静止。
 
+[动画偏好](docs/javascripts/motion.js)只在带动画的页面加载。新播放器启动前同时检查系统设置和 `!globalThis.EasyMotion?.paused`。播放按钮每次刷新都要设置 `button.dataset.playing = String(playing)`，以便读者批量暂停并保留自己调整过的画面。关闭自动播放后仅在当前标签页的 `sessionStorage` 保存 `easy-ai.autoplay=off`。不记录页面、帧或答题过程，存储不可用时退回单页设置。
+
 用图中的链接按钮复制当前状态。基础篇正文还可链接到预设画面，如 `[切线方向](?lab=b06a&x=90&mode=0#figure-b06a)`。参数 x 使用滑块原始值，mode 是从 0 开始的选项序号。图的标识和选项顺序关系到旧书签，新增选项时尽量追加到末尾。
 
 | 实验标识 | 主控变量 |
@@ -86,6 +88,7 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 python DOC/tests/check_browser.py
 python DOC/tests/check_browser.py --width 1280 zh/BASICS/06/ TOPICS/activations/
 python DOC/tests/check_navigation.py
+python DOC/tests/check_motion.py
 ```
 
 MathJax 的本地来源与授权见[第三方文件](THIRD-PARTY.md)。语言选择器直接指向对应文章，语言关系同时保存在站点根目录的 `sitemap.xml`。修改部署地址后检查生成的 canonical 链接。

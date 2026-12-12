@@ -80,7 +80,16 @@
     check(rect.width <= item.clientWidth+1, 'wide math: '+label);
     if (item.tagName === 'DIV') check(item.scrollWidth <= item.clientWidth+3, 'display scroll: '+label);
   }
+  const switches=all("article .motion-switch");
+  check(switches.length===Number(diagrams.length>0),"autoplay switch missing or duplicated");
+  if (switches.length) {
+    const toggle=switches[0];
+    check(toggle.disabled && toggle.getAttribute("role")==="switch" &&
+          toggle.getAttribute("aria-checked")==="false","autoplay switch ignores system setting");
+  }
   for (const diagram of diagrams) {
+    const play=diagram.querySelectorAll("button[data-playing]");
+    check(play.length===1 && play[0].dataset.playing==="false",diagram.id+" running despite reduced motion");
     const name = diagram.dataset.aiDemo || diagram.getAttributeNames().find(k => k.startsWith('data-'));
     check(diagram.querySelector("button"), name+' not mounted');
     check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows');

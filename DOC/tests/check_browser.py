@@ -67,12 +67,12 @@ class Browser:
             raise RuntimeError(value["exceptionDetails"])
         return value["result"].get("value")
 
-    def open(self, url, width, dark):
+    def open(self, url, width, dark, *, reduced=True):
         self.errors.clear()
         self.send("Emulation.setDeviceMetricsOverride", width=width, height=850,
                   deviceScaleFactor=1, mobile=False)
         self.send("Emulation.setEmulatedMedia", features=[
-            dict(name="prefers-reduced-motion", value="reduce"),
+            dict(name="prefers-reduced-motion", value="reduce" if reduced else "no-preference"),
             dict(name="prefers-color-scheme", value="dark" if dark else "light"),
         ])
         self.send("Page.navigate", url=url)

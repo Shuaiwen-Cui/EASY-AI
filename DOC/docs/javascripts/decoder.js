@@ -222,7 +222,7 @@
     const range = a("input");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let subject, target, peek, w, step, n, exc, rows;
-    let playing = !reduced.matches, visible = false, id;
+    let playing = !reduced.matches && !globalThis.EasyMotion?.paused, visible = false, id;
     function initialize() {
       subject = 0; target = 3; peek = false; w = 1; step = 0; n = 0; exc = 1;
       if (!demo) rows = train(exc);

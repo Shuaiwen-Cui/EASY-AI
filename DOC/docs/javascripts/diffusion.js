@@ -384,7 +384,7 @@
       batch = 0,
       direction = 1,
       width = 0;
-    let playing = !reduced.matches,
+    let playing = !reduced.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer = null;
     function draw() {
@@ -417,6 +417,7 @@
     function sync() {
       clearTimeout(timer);
       play.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      play.dataset.playing = String(playing);
       expand.textContent = modal.open ? tr("收起", "Close") : tr("放大", "Expand");
       const active = playing && (visible || modal.open) && !document.hidden && root.isConnected;
       panel.classList.toggle("df-running", active);

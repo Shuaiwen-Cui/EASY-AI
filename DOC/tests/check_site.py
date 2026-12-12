@@ -129,6 +129,7 @@ class Page(HTMLParser):
         self.check(len(self.feedback) == len(self.quizzes), "missing quiz output")
         self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
         self.check("sections.js" in self.scripts, "missing language navigation")
+        self.check(("motion.js" in self.scripts) == bool(self.demos), "autoplay preference loader mismatch")
         expected = []
         for kind, name in self.demos:
             if kind == "data-reading":
@@ -149,6 +150,9 @@ class Page(HTMLParser):
         for kind, name in self.demos:
             script = "labs" if kind == "data-ai-demo" else kind[5:]
             self.check(script + ".js" in self.scripts, f"missing {script} for {name}")
+            if "motion.js" in self.scripts and script + ".js" in self.scripts:
+                self.check(self.scripts.index("motion.js") < self.scripts.index(script + ".js"),
+                           f"autoplay setting must precede {script}")
         if any(kind != "data-reading" for kind, _ in self.demos):
             self.check(bool(self.quizzes), "diagram has no comprehension check")
         if not zh:
