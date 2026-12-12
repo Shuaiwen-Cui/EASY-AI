@@ -142,17 +142,25 @@
 
 [第 04 讲](docs/FOUNDATIONS/index.zh.md)先把点积画成投影。[第 28 讲](docs/BASICS/28.zh.md)把文字变成可以计算的向量。[第 29 讲](docs/LLM/index.zh.md)比较哪些词可以互相看见，最后在[第 30 讲](docs/BASICS/30.zh.md)把分数变成一次抽签。
 
-### 八个完整算例
+### 十二个完整算例
 
 - [矩阵相乘](docs/BASICS/matrices.zh.md)　学过 02、04 后可读。改一格游戏得分，哪些结果会跟着变？
 
 - [熵与 KL 散度](docs/BASICS/information.zh.md)　学过 05、09 后可读。最常出现的词猜对了，为什么还要付出额外代价？
+
+- [概率校准](docs/BASICS/calibration.zh.md)　学过 09、11 后可读。说有八成把握，十张照片就必须猜对八张吗？
+
+- [二阶提升树](docs/BASICS/boost.zh.md)　学过 09、15 后可读。三粒发芽、三粒没发芽，树为什么只挑出最后一粒？
 
 - [奇异值分解](docs/BASICS/svd.zh.md)　学过 04、18 后可读。把圆拉成椭圆，如果只能留一个方向，应该留哪一个？
 
 - [训练异或网络](docs/BASICS/xor.zh.md)　学过 19–21 后可读。同样学对四个角，两个网络为什么会在中间意见相反？
 
 - [自动微分](docs/BASICS/autodiff.zh.md)　学过 06、21–22 后可读。同一个数走了两条路，反传时该接住哪一路？
+
+- [归一化的范围](docs/BASICS/norms.zh.md)　学过 02、24 后可读。只改下一帧，第一帧的输出也会变吗？
+
+- [CTC 序列对齐](docs/BASICS/ctc.zh.md)　学过 09、27 后可读。只听见两声鼓，怎样知道哪一帧该写字？
 
 - [微型解码器](docs/BASICS/decoder.zh.md)　学过 28–30 后可读。只训练一个参数，能看出模型有没有偷看答案吗？
 

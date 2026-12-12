@@ -174,6 +174,85 @@
         check(!diagram.querySelector(".xr-miss"),"XOR error toggle");
       }
     }
+    if (diagram.dataset.calibration) {
+      const choose = (i,group=0) => diagram.querySelector('[data-cal-item="'+group+'-'+i+'"]').click();
+      const see = () => diagram.querySelector('.cal-visual').textContent;
+      if (diagram.dataset.calibration==='reliability') {
+        choose(0);check(see().includes("7/10"),"calibration first ten");
+        choose(1);check(see().includes("15/20"),"calibration another ten");
+      } else if (diagram.dataset.calibration==='bins') {
+        choose(0);check(see().includes("12%") && see().includes("0.1600"),"ECE in four bins");
+        diagram.querySelector("[data-cal-flip]").click();
+        check(see().includes("10%") && see().includes("0.1760"),"ECE and Brier diverge");
+        diagram.querySelector("[data-cal-flip]").click();
+        choose(1);check(see().includes("0 / 50") && see().includes("0.1600"),"ECE cancellation");
+        choose(0,1);check(see().includes("4 / 50"),"ECE expose an error");
+      } else {
+        choose(2);check(see().includes("0.5919 → 0.5604"),"temperature helps A");
+        choose(3);check(see().includes("0.4127 → 0.4708"),"temperature hurts B");
+      }
+    }
+    if (diagram.dataset.boost) {
+      const choose=i=>diagram.querySelectorAll('.bst-mode')[i].click();
+      const scene=()=>diagram.querySelector('.bst-scene').textContent;
+      const tick=v=>{
+        const s=diagram.querySelector("input");
+        s.value=v;
+        s.dispatchEvent(new Event("input"));
+      };
+      if(diagram.dataset.boost==="rows") {
+        tick(3);
+        check(scene().includes("−1.40") && scene().includes("0.56"),"boost leaf stats");
+        choose(1);check(scene().includes("−1.50") && scene().includes("0.75"),"boost even prior");
+      } else if(diagram.dataset.boost==="gain") {
+        tick(5);
+        check(scene().includes("4.9551") && scene().includes("−10.000"),"boost isolate seed six");
+        choose(2);check(scene().includes("k = 3") && scene().includes("1.3183"),"boost shrink leaves");
+        choose(0);check(scene().includes("k = 3") && scene().includes("0.6533"),"boost residuals");
+      } else {
+        tick(20);
+        check(scene().includes("6.5322") && scene().includes("−1.2161"),"boost overshoot");
+        tick(6);check(scene().includes("1.3889"),"boost damped Newton");
+      }
+    }
+    if (diagram.dataset.norms) {
+      const pick=(key,i)=>diagram.querySelector('[data-key="'+key+'"][data-value="'+i+'"]').click();
+      const art=()=>diagram.querySelector('.nrm-art').textContent;
+      if(diagram.dataset.norms==="axes"){
+        pick("batch",0);check(art().includes("−1.3416"),"norms batch U");
+        pick("batch",1);check(!art().includes("−1.3416"),"norms batch V");
+        pick("mode",2);check(art().includes("0.4472"),"norms RMS axis");
+      } else if (diagram.dataset.norms==="geometry") {
+        pick("example",1);check(art().includes("0.822"),"norms translation");
+        pick("example",0);
+        const shift=diagram.querySelector(".nrm-shift input");
+        shift.value="4";shift.dispatchEvent(new Event("input"));
+        check(art().includes("0.822"),"norms translation slider");
+        pick("example",7);check(art().includes("0.2582"),"norms small input");
+      } else {
+        pick("phase",3);check(art().includes("−0.0958"),"norms eval");
+        pick("reverse",1);check(art().includes("−0.3101"),"norms train order");
+      }
+    }
+    if (diagram.dataset.ctc) {
+      const choose=op=>diagram.querySelector('[data-ctc-op="'+op+'"]').click();
+      const art=()=>diagram.textContent;
+      if (diagram.dataset.ctc==="collapse"){
+        choose("choose0");check(art().includes("AA"),"CTC blank keeps duplicate");
+        choose("choose3");check(art().includes("∅"),"CTC only blanks");
+      } else if(diagram.dataset.ctc==="forward") {
+        choose("choose0");choose("jump3");choose("next");
+        check(art().includes("39.84"),"CTC gradient step");
+        choose("jump2");
+        for(const [i,v] of ["342","180","120"].entries()){
+          choose("choose"+i);check(art().includes(v),"CTC target "+i);
+        }
+      } else {
+        choose("jump2");
+        check(art().includes("342") && art().includes("180"),"CTC sum by string");
+        choose("choose2");check(art().includes("320"),"CTC altered frames");
+      }
+    }
     if (diagram.dataset.graph) {
       const pick = (selector,i=0)=>diagram.querySelectorAll(selector)[i].click();
       const seek = k=>{

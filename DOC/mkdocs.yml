@@ -151,6 +151,10 @@ plugins:
             "30 · Sampling": "30 · 语言建模与采样"
             "Tiny decoder": "微型解码器"
             "Training XOR": "训练异或网络"
+            "CTC alignment": "CTC 序列对齐"
+            "Normalization axes": "归一化的范围"
+            "Second-order boosting": "二阶提升树"
+            "Probability calibration": "概率校准"
             "Automatic differentiation": "自动微分"
             "Policy gradients": "策略梯度"
             "Time series forecasting": "时间序列预测"
@@ -192,6 +196,10 @@ extra:
     autodiff: standalone
     policy: standalone
     series: standalone
+    ctc: standalone
+    norms: standalone
+    boost: standalone
+    calibration: standalone
 
 extra_javascript:
   - javascripts/sections.js
@@ -254,10 +262,12 @@ nav:
           - "10 · Confusion matrix": MACHINE_LEARNING/index.md
           - "11 · ROC, PR and calibration": BASICS/11.md
           - "12 · Generalization": BASICS/12.md
+          - "Probability calibration": BASICS/calibration.md
       - "B05 · Classical supervised learning":
           - "13 · KNN and SVM": BASICS/13.md
           - "14 · Trees": BASICS/14.md
           - "15 · Ensembles": BASICS/15.md
+          - "Second-order boosting": BASICS/boost.md
       - "B06 · Unsupervised learning":
           - "16 · K-means": BASICS/16.md
           - "17 · Mixtures and EM": BASICS/17.md
@@ -272,11 +282,13 @@ nav:
           - "22 · Training loops": BASICS/22.md
           - "23 · Optimizers": BASICS/23.md
           - "24 · Training stability": BASICS/24.md
+          - "Normalization axes": BASICS/norms.md
           - "Automatic differentiation": BASICS/autodiff.md
       - "B09 · Images and sequences":
           - "25 · Convolution": BASICS/25.md
           - "26 · CNNs and residual blocks": BASICS/26.md
           - "27 · Recurrent networks": BASICS/27.md
+          - "CTC alignment": BASICS/ctc.md
       - "B10 · Transformers and language models":
           - "28 · Tokens and embeddings": BASICS/28.md
           - "29 · Causal attention": LLM/index.md

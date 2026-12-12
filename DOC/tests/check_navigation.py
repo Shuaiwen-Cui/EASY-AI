@@ -44,6 +44,8 @@ def check(browser, base, width):
         "TOPICS/clip/#figure-clip-labels", "TOPICS/dpo/#figure-dpo-trajectory",
         "TOPICS/causal/#figure-causal-worlds", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
         "BASICS/decoder/#research", "BASICS/decoder/#section-3",
+        "BASICS/boost/#figure-boost-gain", "BASICS/ctc/#figure-ctc-forward",
+        "BASICS/calibration/#figure-calibration-bins", "BASICS/norms/#figure-norms-geometry",
         "BASICS/information/#figure-information-teacher", "BASICS/matrices/#quiz-2",
         "BASICS/06/#run-example", "TOPICS/rag/#derive", "BASICS/03/#practice-3",
     ]

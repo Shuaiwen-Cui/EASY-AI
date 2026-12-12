@@ -1,0 +1,500 @@
+[data-calibration] {
+  --cal-ink: #5141bc;
+  --cal-good: #006f61;
+  --cal-warn: #a3490d;
+  --cal-faint: color-mix(in srgb, var(--cal-ink) 8%, var(--md-default-bg-color));
+  --cal-grid: color-mix(in srgb, var(--md-default-fg-color) 16%, transparent);
+  container-type: inline-size;
+  max-width: 36rem;
+  margin: 1.25rem auto 1.55rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  box-shadow: var(--ai-shadow);
+  border-radius: 0.84rem;
+  border: 1px solid var(--ai-border);
+  overflow: hidden;
+  font-size: 0.76rem;
+  text-align: center;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+[data-md-color-scheme="slate"] [data-calibration] {
+  --cal-ink: #c4b9ff;
+  --cal-good: #69e5d1;
+  --cal-warn: #ffb67a;
+}
+[data-calibration] button {
+  min-height: 2rem;
+  padding: 0.21rem 0.54rem;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--ai-border);
+  font-size: 0.71rem;
+  border-radius: 0.45rem;
+  color: var(--cal-ink);
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.28;
+}
+[data-calibration] button[aria-pressed="true"] {
+  background: var(--cal-faint);
+  box-shadow: inset 0 -2px currentColor;
+  border-color: currentColor;
+}
+[data-calibration] button:hover {
+  border-color: currentColor;
+}
+[data-calibration] :is(button, input):focus-visible {
+  outline: 2px solid var(--cal-warn);
+  outline-offset: 2px;
+}
+[data-calibration] button[data-cal-play] {
+  background: #5640c7;
+  min-width: 3.3rem;
+  color: white;
+}
+.cal-bar,
+.cal-bar > div,
+.cal-walk,
+.cal-band > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.42rem;
+}
+.cal-bar {
+  padding: 0.5rem 0.77rem;
+  background: linear-gradient(105deg, var(--ai-soft), var(--md-code-bg-color));
+  color: var(--ai-head);
+  font-size: 0.82rem;
+}
+.cal-content {
+  padding: 0.66rem 0.85rem 0.78rem;
+}
+.cal-choice {
+  margin: 0 auto 0.5rem;
+  max-width: 23rem;
+}
+.cal-choice > span,
+.cal-explain {
+  font-size: 0.7rem;
+  text-wrap: pretty;
+}
+.cal-choice > div {
+  display: grid;
+  grid-template-columns: repeat(var(--cal-columns), minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.23rem;
+}
+.cal-range {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) 2.2rem;
+  gap: 0.48rem;
+  align-items: center;
+  max-width: 20rem;
+  margin: auto auto 0.42rem;
+  color: var(--cal-ink);
+  font-size: 0.76rem;
+  font-weight: 680;
+}
+.cal-range input {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.6rem;
+  accent-color: var(--cal-ink);
+  cursor: pointer;
+}
+.cal-range input:disabled {
+  cursor: default;
+}
+.cal-walk {
+  justify-content: center;
+  gap: 0.64rem;
+  margin: 0.52rem auto 0.3rem;
+}
+.cal-walk span {
+  font-size: 0.71rem;
+}
+.cal-walk button {
+  font-size: 1rem;
+  min-width: 2rem;
+  padding: 0.1rem 0.26rem;
+}
+.cal-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cal-explain[data-cal-note] {
+  min-height: 2.9em;
+}
+.cal-visual {
+  margin-top: 0.72rem;
+}
+.cal-split {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.cal-split > div {
+  min-width: 0;
+}
+.cal-stats,
+.cal-results {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.35rem;
+}
+.cal-stats > span,
+.cal-results > span {
+  display: block;
+  border-radius: 0.42rem;
+  padding: 0.38rem 0.12rem;
+  background: var(--md-code-bg-color);
+  font-size: 0.66rem;
+}
+.cal-stats b,
+.cal-results b {
+  color: var(--cal-ink);
+  display: block;
+  font-size: 0.77rem;
+}
+.cal-rolls {
+  margin: 0.48rem auto 0.58rem;
+}
+.cal-roll {
+  display: grid;
+  grid-template-columns: 1.82rem repeat(10, minmax(0, 1fr)) 2.2rem;
+  gap: 0.11rem;
+  align-items: center;
+  font-size: 0.69rem;
+  margin: 0.14rem auto;
+  padding: 0.16rem 0.07rem;
+  border-radius: 0.37rem;
+}
+.cal-roll.cal-active {
+  background: var(--cal-faint);
+  outline: 1px solid var(--cal-ink);
+}
+.cal-roll i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  font-weight: 760;
+  line-height: 1.1;
+  height: 1.25rem;
+  border-radius: 0.21rem;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.cal-check,
+.cal-under {
+  color: var(--cal-good);
+}
+.cal-cross,
+.cal-over {
+  color: var(--cal-warn);
+}
+.cal-hidden {
+  opacity: 0.42;
+}
+.cal-zero {
+  color: var(--cal-ink);
+}
+.cal-graph {
+  font-size: 0.69rem;
+  max-width: 16.5rem;
+  margin-inline: auto;
+  width: 100%;
+}
+.cal-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cal-graph svg text {
+  fill: currentColor;
+  font-size: 16px;
+}
+.cal-graph .cal-line {
+  stroke: var(--cal-grid);
+  stroke-width: 1.1;
+}
+.cal-ref {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.cal-stick {
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.cal-graph svg rect {
+  fill: var(--md-default-bg-color);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.cal-graph svg circle {
+  fill: currentColor;
+  stroke: var(--md-default-bg-color);
+  stroke-width: 1;
+}
+.cal-graph svg .cal-ring {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+.cal-book,
+.cal-compare {
+  max-width: 25rem;
+  margin-inline: auto;
+}
+.cal-numbers {
+  display: grid;
+  grid-template-columns: 2.86rem repeat(4, minmax(0, 1fr));
+  gap: 0.22rem;
+  align-items: center;
+  font-size: 0.77rem;
+  padding-block: 0.24rem;
+  border-bottom: 1px solid var(--ai-border);
+}
+.cal-numbers > span {
+  font-size: 0.69rem;
+  text-align: left;
+}
+.cal-numbers:first-child {
+  color: var(--cal-ink);
+  padding-block: 0.35rem;
+  border-radius: 0.32rem;
+  background: var(--cal-faint);
+}
+.cal-joins {
+  border-bottom: none;
+}
+.cal-joined {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-top: 3px solid currentColor;
+  border-radius: 0.27rem;
+  font-size: 0.68rem;
+  padding-block: 0.22rem;
+  min-width: 0;
+}
+.cal-joined b,
+.cal-calc b {
+  display: block;
+  font-size: 0.85rem;
+}
+.cal-joined span {
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color);
+}
+.cal-calc {
+  font-size: 0.71rem;
+  margin: 0.5rem auto 0.24rem;
+}
+.cal-total {
+  color: var(--cal-ink);
+  font-size: 0.9rem;
+  font-weight: 750;
+  margin-bottom: 0.5rem;
+}
+.cal-compare {
+  display: grid;
+  grid-template-columns: 1.25fr 0.72fr 1fr;
+  align-items: center;
+  gap: 0.16rem;
+  font-size: 0.72rem;
+}
+.cal-compare > * {
+  padding: 0.15rem 0.02rem;
+}
+.cal-compare > span {
+  text-align: left;
+}
+.cal-compare strong {
+  background: var(--md-code-bg-color);
+  border-radius: 0.3rem;
+}
+.cal-compare b {
+  color: var(--cal-ink);
+}
+[data-calibration] button[data-cal-flip] {
+  margin-top: 0.62rem;
+}
+.cal-band {
+  border-radius: 0.42rem;
+  padding: 0.42rem 0.5rem 0.56rem;
+  background: var(--md-code-bg-color);
+  margin: 0.42rem 0;
+  font-size: 0.71rem;
+}
+.cal-band > div:first-child {
+  row-gap: 0.1rem;
+}
+.cal-band strong {
+  color: var(--cal-ink);
+}
+.cal-track {
+  position: relative;
+  margin-top: 0.4rem;
+  height: 0.76rem;
+  border-radius: 0.18rem;
+  background: var(--cal-grid);
+}
+.cal-track i {
+  display: block;
+  background: var(--cal-ink);
+  height: 100%;
+  border-radius: 0.18rem;
+}
+.cal-track b {
+  position: absolute;
+  width: 3px;
+  background: var(--md-default-fg-color);
+  box-shadow: 0 0 0 1.5px var(--md-default-bg-color);
+  height: 150%;
+  top: -25%;
+  margin-left: -1.5px;
+}
+.cal-results {
+  grid-template-columns: 1.85fr 1fr;
+}
+.cal-results > span {
+  background: var(--cal-faint);
+}
+.cal-curve {
+  stroke: var(--cal-ink);
+  stroke-width: 3;
+  fill: none;
+  stroke-linejoin: round;
+}
+.cal-pointer {
+  color: var(--cal-warn);
+}
+@container (max-width:30rem) {
+  .cal-split {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .cal-split > div:first-child {
+    max-width: 20rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+@container (max-width:20rem) {
+  .cal-bar {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.4rem 0.12rem;
+  }
+  .cal-content {
+    padding: 0.52rem 0.42rem;
+  }
+  .cal-choice > div {
+    gap: 0.26rem;
+  }
+  .cal-choice button {
+    font-size: 0.65rem;
+    padding-inline: 0.06rem;
+  }
+  .cal-explain[data-cal-note] {
+    min-height: 4.35em;
+  }
+  .cal-numbers {
+    font-size: 0.71rem;
+    gap: 0.15rem;
+    grid-template-columns: 2.31rem repeat(4, minmax(0, 1fr));
+  }
+  .cal-numbers > span {
+    font-size: 0.62rem;
+  }
+  .cal-roll {
+    gap: 0.077rem;
+    font-size: 0.64rem;
+  }
+  .cal-stats b,
+  .cal-results b {
+    font-size: 0.71rem;
+  }
+  .cal-band {
+    font-size: 0.65rem;
+    padding-inline: 0.24rem;
+  }
+  .cal-compare {
+    font-size: 0.68rem;
+  }
+}
+@media (pointer: coarse) {
+  [data-calibration] button,
+  [data-calibration] input {
+    min-height: 44px;
+  }
+  .cal-walk button {
+    min-width: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-cal-moving="true"] .cal-active i {
+    animation: cal-turn 0.36s both;
+    animation-delay: calc(var(--cal-index) * 64ms);
+  }
+  [data-cal-moving="true"] .cal-joined {
+    animation: cal-join 0.38s both;
+  }
+  [data-cal-moving="true"] .cal-track i {
+    animation: cal-fill 0.48s both;
+  }
+  [data-cal-moving="true"] .cal-latest .cal-ring {
+    animation: cal-ring 0.66s 0.55s both;
+  }
+}
+@keyframes cal-turn {
+  from {
+    opacity: 0.28;
+    transform: perspective(4rem) rotateY(70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cal-join {
+  from {
+    opacity: 0.4;
+    transform: translateY(-0.32rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cal-fill {
+  from {
+    width: var(--cal-previous);
+  }
+}
+@keyframes cal-ring {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .cal-track i {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+  .cal-track b {
+    background: ButtonFace;
+    outline: 2px solid ButtonText;
+  }
+  .cal-curve {
+    stroke: ButtonText;
+  }
+}

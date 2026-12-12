@@ -40,7 +40,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [02　Evaluating models](#part-2)
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
-[Eight worked examples](#examples)
+[Twelve worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
 [Concept glossary](BASICS/terms.md)
@@ -361,7 +361,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
-## Eight worked examples { #examples }
+## Twelve worked examples { #examples }
 
 <div class="atlas-worked" markdown>
 
@@ -369,11 +369,19 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>After 05 and 09</b> **Entropy and KL** <span>What does a wrong distribution cost, even if the top choice is right?</span>](BASICS/information.md)
 
+[<b>After 09 and 11</b> **Probability calibration** <span>Does 80% confidence require eight correct answers in every ten?</span>](BASICS/calibration.md)
+
+[<b>After 09 and 15</b> **Second-order boosting** <span>Three seeds sprout and three do not. Why isolate only the last seed?</span>](BASICS/boost.md)
+
 [<b>After 04 and 18</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
 
 [<b>After 19–21</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](BASICS/xor.md)
 
 [<b>After 06 and 21–22</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](BASICS/autodiff.md)
+
+[<b>After 02 and 24</b> **Normalization axes** <span>Can the next frame change the output for the first one?</span>](BASICS/norms.md)
+
+[<b>After 09 and 27</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](BASICS/ctc.md)
 
 [<b>After 28–30</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](BASICS/decoder.md)
 

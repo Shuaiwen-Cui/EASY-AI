@@ -40,7 +40,7 @@ title: EASY-AI · 用动画理解人工智能
 [02　模型与评估](#part-2)
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
-[八个完整算例](#examples)
+[十二个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
 [中英概念速查](BASICS/terms.md)
@@ -361,7 +361,7 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-## 八个完整算例 { #examples }
+## 十二个完整算例 { #examples }
 
 <div class="atlas-worked" markdown>
 
@@ -369,11 +369,19 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>学过 05、09</b> **熵与 KL 散度** <span>最常出现的词猜对了，为什么还要付出额外代价？</span>](BASICS/information.md)
 
+[<b>学过 09、11</b> **概率校准** <span>说有八成把握，十张照片就必须猜对八张吗？</span>](BASICS/calibration.md)
+
+[<b>学过 09、15</b> **二阶提升树** <span>三粒发芽、三粒没发芽，树为什么只挑出最后一粒？</span>](BASICS/boost.md)
+
 [<b>学过 04、18</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
 
 [<b>学过 19–21</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](BASICS/xor.md)
 
 [<b>学过 06、21–22</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](BASICS/autodiff.md)
+
+[<b>学过 02、24</b> **归一化的范围** <span>只改下一帧，第一帧的输出也会变吗？</span>](BASICS/norms.md)
+
+[<b>学过 09、27</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](BASICS/ctc.md)
 
 [<b>学过 28–30</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](BASICS/decoder.md)
 
