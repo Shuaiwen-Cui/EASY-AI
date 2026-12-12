@@ -3,3 +3,4 @@ linux-upload.sh text eol=lf
 mac-upload.sh text eol=lf
 preview.bat text eol=crlf
 preview.sh text eol=lf
+Ops.sh text eol=lf

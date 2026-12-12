@@ -7,6 +7,17 @@ function close(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 }
 
+test("the home plot and lesson 08 agree for every slider value", () => {
+  const { loss, gradient, step, pages, predict } = model.reading;
+  assert.deepEqual(pages.map((y, i) => predict(2, i) - y), [0, -1, 1, 1, -1]);
+  for (let i = 0; i <= 300; i++) {
+    const w = i / 100;
+    close(loss(w), 0.8 + 11 * (w - 2) ** 2);
+    close(gradient(w), 22 * (w - 2));
+    close(step(w) - 2, (w - 2) / 2);
+  }
+});
+
 test("positive rescaling preserves the angle, reversing the projection flips its sign", () => {
   const unit = model.projection(60, 1);
   const long = model.projection(60, 3);

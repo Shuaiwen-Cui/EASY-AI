@@ -183,7 +183,8 @@
     expand.textContent = tr("放大", "Enlarge");
     const dialog = document.createElement("dialog");
     dialog.className = "ai-viewer";
-    dialog.setAttribute("aria-label", tr("放大实验", "Expanded experiment"));
+    dialog.setAttribute("aria-label", tr("放大动画", "Enlarged animation"));
+    button.className = "play-toggle";
     controls.append(rate, reset, expand);
     root.querySelector(".adjust").append(controls);
     let playing = root.dataset.autoplay !== "false" && !reduced.matches;
@@ -246,6 +247,7 @@
     }
     function sync() {
       button.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
+      button.dataset.playing = String(playing);
       if (playing && visible && !document.hidden) {
         if (frame === null) frame = requestAnimationFrame(advance);
       } else {

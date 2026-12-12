@@ -1,16 +1,17 @@
 # Foundations
 
-**12 chapters · 36 lessons**　Start from a vibration reading and follow the model into production. Read in order or jump to an experiment.
+You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Follow the **36 lessons across 12 chapters** in order or start with a picture that catches your eye.
 
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
-[Choose a path](../MAP/index.md){ .md-button }
+[Learning map](../index.md#map){ .md-button }
 
-??? tip "How do I use the diagrams?"
-    Predict the answer before watching. Choose **Reset** to pause at the original example. Drag the slider to isolate a variable or use **Back** and **Next** for calculations. Choose **0.5×** for slow motion or **Enlarge** to inspect the diagram.
+## Reading the animations
 
-    The text and graphs use the same examples. Read $x_i$ as item $i$, $\sum$ as an instruction to add terms, $\hat y$ as a prediction and $y$ as the observation. Try the quiz, then explain the interview problem with the plot hidden.
+Choose **Reset** to pause at the example in the text. Move one slider and watch what changes and what stays fixed. Step through a calculation with **Back** and **Next**, play it at **0.5×**, or use **Enlarge** on a small screen.
 
-    No Python installation is needed for the visuals. The optional code uses NumPy in 02 and 20, PyTorch in 20 and 22–24, and the standard library elsewhere.
+In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an observation and $\hat{y}$ is a prediction. Predict six pages and read five, and $\hat{y}-y=1$. The positive sign tells you the prediction was one page too high.
+
+All animations run in your browser. The optional Python examples let you check the calculations with different numbers.
 
 ## 01　From examples to predictions
 

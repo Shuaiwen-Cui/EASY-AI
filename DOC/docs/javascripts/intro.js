@@ -56,8 +56,8 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       for (const v of [0, 3, 6, 9]) g += line(20, Y(v), w - 10, Y(v)) + txt(13, Y(v) + 4, v, "end");
       g +=
         line(cut, 35, cut, 213, O, 1.6, "4 3") +
-        txt(18, 21, t("紫色 · 最近三次", "Recent inputs"), "start", V, true) +
-        txt(w - 13, 21, t("橙色 · 下一次", "Next reading"), "end", O, true);
+        txt(18, 21, t("紫色 · 最近三轮", "Last three rounds"), "start", V, true) +
+        txt(w - 13, 21, t("橙色 · 下一轮", "Next round"), "end", O, true);
       if (mode === 1 || mode === 3) g += line(20, Y(6), w - 10, Y(6), T, 1.7, "5 3");
       g += poly(
         taskValues.slice(0, k).map((v, i) => [X(i + 1), Y(v)]),
@@ -77,7 +77,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           last,
           t("实际值", "Actual"),
           next,
-          t("沿用上次读数。绝对误差", "Carry the last reading forward. Absolute error") +
+          t("沿用本轮雨量。绝对误差", "Repeat this round’s rainfall. Absolute error") +
             " = " +
             Math.abs(next - last),
         ],
@@ -86,7 +86,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           p,
           t("实际类别", "Actual"),
           actual,
-          t("绿线为阈值 6。等于阈值也算高振动。", "The teal line marks 6. A tie counts as high."),
+          t("青色虚线是游戏分界线。雨量达到 6 就算大雨。", "The game counts 6 or more as heavy rain."),
         ],
         [
           t("窗口均值", "Mean"),
@@ -104,17 +104,22 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
         ],
         [
           t("行动", "Action"),
-          p ? t("检查", "Inspect") : t("等待", "Wait"),
+          p ? t("收衣服", "Bring inside") : t("等待", "Wait"),
           t("事后代价", "Cost"),
           p ? 1 : actual * 5,
           t(
-            "检查花 1，等待遇到高振动花 5，其他情况为 0。",
-            "Inspection costs 1. Waiting costs 5 for high vibration and 0 otherwise."
+            "收衣服扣 1 分，等待遇到大雨扣 5 分，小雨不扣分。",
+            "Bringing clothes inside costs 1 point. Waiting costs 5 in heavy rain, 0 otherwise."
           ),
         ],
       ][mode];
       return (
-        svg(w, 237, t("输入窗口和留作核对的下一次读数", "Input window and held-out reading"), g) +
+        svg(
+          w,
+          237,
+          t("最近三轮雨量和下一轮结果", "Rainfall in the last three rounds and the next outcome"),
+          g
+        ) +
         stats(["X", "[" + xs.join(", ") + "]"], results.slice(0, 2), results.slice(2, 4)) +
         note(results[4])
       );
@@ -213,6 +218,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           sd = Math.sqrt(sum(data.map((v) => (v - mu) ** 2)) / data.length);
         return (
           txt(16, y - 36, label, "start", c, true) +
+          txt(16, y + 45, "σ = " + f(sd, 3), "start", c) +
           txt(w - 16, y - 36, "μ = " + f(mu, 2), "end", c, true) +
           rect(X(mu - sd), y - 12, 2 * (X(sd) - X(0)), 24, c, 3, 0.13) +
           line(X(0), y, X(22), y, K) +
@@ -272,7 +278,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
 
   const b05 = {
     options: {
-      label: t("异常率", "Prior"),
+      label: t("猫照占比", "Cats"),
       min: 1,
       max: 50,
       initial: 10,
@@ -280,7 +286,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       speed: 7,
       stops: [1, 10, 50],
       display: (x) => x + "%",
-      choice: t("误报率", "False alarm rate"),
+      choice: t("误选率", "False positive rate"),
       choices: [
         ["10%", 10],
         ["1%", 1],
@@ -296,10 +302,10 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       const bar = (x, y, L, v) => rect(x, y, L, 19, O) + rect(x, y, L * v, 19, T);
       const m = w / 2,
         L = w - 44;
-      let g = txt(m, 20, t("10 000 条记录", "10,000 records"), "middle", K, true) + bar(22, 32, L, p / 100);
+      let g = txt(m, 20, t("10 000 张照片", "10,000 photos"), "middle", K, true) + bar(22, 32, L, p / 100);
       [
-        [pos, tp, T, t("异常", "Anomalies"), 90],
-        [neg, fp, O, t("正常", "Normal"), q],
+        [pos, tp, T, t("有猫", "With cats"), 90],
+        [neg, fp, O, t("无猫", "No cats"), q],
       ].forEach(([n, hit, c, title, rate], i) => {
         const x = w * (i ? 0.75 : 0.25),
           a = 22 + L * (i ? (1 + p / 100) / 2 : p / 200);
@@ -309,7 +315,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           line(x, 102, x, 137, c, 2) +
           rect(x - 26, 109, 52, 20, B) +
           txt(x, 123, "× " + rate + "%", "middle", c) +
-          txt(x, 153, t("报警 ", "Alerts ") + hit, "middle", c, true) +
+          txt(x, 153, t("选中 ", "Picked ") + hit, "middle", c, true) +
           line(x, 161, 22 + L * (i ? (1 + fraction) / 2 : fraction / 2), 191, c, 1.5);
       });
       g +=
@@ -317,17 +323,24 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
         txt(
           m,
           235,
-          t("只看报警", "Among alerts") + "   " + tp + " / " + (tp + fp) + " = " + f(100 * fraction, 1) + "%",
+          t("选中后有猫", "Cats in picks") +
+            "   " +
+            tp +
+            " / " +
+            (tp + fp) +
+            " = " +
+            f(100 * fraction, 1) +
+            "%",
           "middle",
           T,
           true
         );
       return (
-        svg(w, 248, t("从总人群筛出报警样本", "Conditioning on alerts"), g) +
+        svg(w, 248, t("从相册中选出可能有猫的照片", "Filtering a photo album for cats"), g) +
         note(
           t(
-            "上条代表所有记录，下条只代表报警。两条各占 100%。",
-            "The top bar includes everyone. The bottom bar rescales only the alerts to 100%."
+            "上条是整个相册，下条只看入选照片。两条各占 100%。",
+            "The top bar covers all photos. The bottom bar rescales the selected photos to 100%."
           )
         )
       );
@@ -379,6 +392,7 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
       }
       g +=
         dot(X(a), Y(F(a)), K, 4) +
+        txt(w / 2, 17, "h = " + f(h, 2)) +
         txt(12, 17, t("左割线", "Left secant"), "start", T, true) +
         txt(w - 12, 17, t("右割线", "Right secant"), "end", O, true);
       return (
@@ -415,7 +429,16 @@ function introLabs({ tr: t, fmt: f }, model = EasyAI) {
           line(X(i + 1), Y(v), X(i + 1), Y(v - residuals[i]), O, 2.5) + dot(X(i + 1), Y(v), i === 4 ? O : K);
       });
       return (
-        svg(w, 216, t("每次都重新求最小二乘直线", "Refit by least squares"), g) +
+        svg(
+          w,
+          216,
+          t("每次都重新求最小二乘直线", "Refit by least squares"),
+          g +
+            line(X(3.5), Y(ym), X(3.5), Y(0), T, 1, "3 3") +
+            line(X(0), Y(ym), X(3.5), Y(ym), T, 1, "3 3") +
+            dot(X(3.5), Y(ym), T, 6) +
+            txt(23, 18, t("样本中心", "Center") + " (3.5, " + f(ym, 2) + ")", "start", T, true)
+        ) +
         stats(
           [t("斜率", "Slope"), f(m)],
           [t("截距", "Intercept"), f(c)],

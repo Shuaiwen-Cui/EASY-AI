@@ -1,38 +1,60 @@
-# Ask a question the reader can test
+# How much should a larger mistake count?
 
-<!-- Name the fixed inputs and the one variable to change. Ask for a prediction and point to the control. -->
+<!-- This example works as written. When changing topics, update the scene, values, code and sources in both languages. -->
+<!-- Start with a familiar situation. Name the fixed conditions and the control to change, then ask for a prediction. -->
 
-<!-- Replace lines with the scene in DOC/README.md. -->
-<div data-ai-demo="lines" data-autoplay="true"></div>
+Two lines predict the same quantity. The solid line predicts 10 and the dashed line predicts 7. With an actual value of **11**, how far off is each one? What happens to the gap when we square the errors?
 
-## What changed in the diagram?
+<!-- Keep the animation container on its own line. This example uses lines from lesson 07. Check the input range when switching scenes. -->
+<div data-ai-demo="lines" data-x="11" data-autoplay="true"></div>
 
-<!-- Explain axes, units and marks. Give numbers at two reproducible settings so a still page also works. -->
+## Follow the fifth point
 
-## Why does this happen?
+<!-- Pair color with position, shape or line style. Explain axes, units, two reproducible settings and the readouts. -->
 
-<!-- Compute one step by hand, then derive the general rule. Include assumptions, boundaries and a counterexample. -->
+The horizontal axis shows sample number and the vertical axis shows value. Only the fifth point, in orange, moves. The other five points and both lines stay fixed. Choose **11.0**. The solid line misses by 1 and the dashed line by 4. Choose **7.0**. The dashed line hits the point and the solid line misses by 3.
+
+The MSE and MAE readings below the chart average all six points. Focusing on the orange point helps separate one error from the whole average.
+
+## How does a factor of four become sixteen?
+
+<!-- Connect the numbers to a general rule. Define symbols and include a boundary or counterexample. -->
+
+Call the actual value $y$ and the prediction $\hat y$. Their difference is $e=y-\hat y$. Absolute error uses $|e|$ and squared error uses $e^2$. At 11 the absolute errors are 1 and 4. The squared errors are 1 and 16.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
-  <strong>What changes under one new condition?</strong>
-  <button type="button" data-why="Identify the mix-up and give a hint about where to look.">A common misconception</button>
-  <button type="button" data-correct="true" data-why="Show one step that checks the prediction.">Correct answer</button>
+  <strong>Move the fifth point to 8.5. Which line has a smaller squared error at this point?</strong>
+  <button type="button" data-why="The solid line is 1.5 above the point. Check the dashed line as well.">Solid</button>
+  <button type="button" data-correct="true" data-why="Both lines miss by 1.5, so both squared errors are 2.25.">Equal</button>
+  <button type="button" data-why="The dashed line is 1.5 below the point. Squaring removes the sign.">Dashed</button>
   <output aria-live="polite"></output>
 </div>
 
-## Check independently
+<!-- Show the full solution in the text so the reader can follow it without selecting an answer. -->
+
+The actual value 8.5 sits halfway between the predictions. The errors are −1.5 and +1.5. Both square to 2.25. The two lines tie on this point while the other five can still decide the overall result.
+
+## Check three values
+
+<!-- Use a standalone example. State dependencies, expected output and an assertion for a meaningful case. -->
+
+Python alone is enough. Each row gives the actual value followed by the squared errors for the solid and dashed lines.
 
 ```python
-# State dependencies, reproduce the example and assert a boundary case.
+for y in (11, 7, 8.5):
+    solid = (y - 10) ** 2
+    dashed = (y - 7) ** 2
+    print(y, solid, dashed)
+    if y == 8.5:
+        assert solid == dashed == 2.25
 ```
 
-<!-- Give expected output, rounding and another input to try. -->
+The first row is `11 1 16`. The second is `7 9 0`. The last shows equal errors.
 
-## One-minute interview practice
+## What if we multiply every value by ten?
 
-<!-- Ask for a prediction and explanation in a new case with the diagram hidden. -->
+<!-- Change one condition and explain the result directly. Link a related lesson or a reliable source for the main idea. -->
 
-??? question "Explain it first, then check"
-    Explain the reasoning and how to test it.
+Scaling both targets and predictions by 10 also scales their differences by 10. Absolute error grows tenfold and squared error grows a hundredfold. Check the units and the scoring rule when interpreting an error value.
 
-<!-- Link the next experiment and a source for the key result. -->
+Read more in [scikit-learn on regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html).

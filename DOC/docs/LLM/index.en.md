@@ -4,7 +4,9 @@ At position three, “chasing”, the model is about to predict the next token. 
 
 <div data-ai-demo="attention" data-autoplay="true"></div>
 
-## 1. Compare the query to each key
+## Compare the query to each key
+
+A **query Q** describes what the current position seeks. Each position offers a **key K** for matching and a **value V** containing what can be retrieved. Queries and keys set the shares, while values supply the content.
 
 We follow one row of a single attention head. The projected queries and keys have two coordinates. Each value is a scalar. The numbers were chosen for hand calculations.
 
@@ -17,7 +19,7 @@ We follow one row of a single attention head. The projected queries and keys hav
 
 The third query is $q=(1,1)$. Its [dot products](../FOUNDATIONS/index.md) with the four keys are $[1,-1,2,4]$. Divide each by $\sqrt{2}$ since $d_k=2$. If the coordinate products are independent with zero mean and unit variance, the variance of their sum grows with dimension. Dividing by $\sqrt{d_k}$ controls the scale.
 
-## 2. Why mask before softmax?
+## Why mask before softmax?
 
 The fourth key scores highest, but belongs to the future. Replace its score with $-\infty$ to remove its contribution to both numerator and denominator. The code subtracts the same maximum from the allowed scores for numerical stability.
 
@@ -28,7 +30,11 @@ $$
 
 The masked weights round to $[0.306,0.074,0.620,0]$. Multiplying the rounded numbers gives $0.306\times2+0.074\times0+0.620\times1=1.232$. Full precision gives **1.231** to three decimals. This is a component of a contextual representation. Further layers produce token predictions.
 
-## 3. Test the causal boundary
+## Does the token with 62% of the weight supply most of the output?
+
+Compare the last two columns. “Chasing” contributes about $0.620\times1=0.620$. “Cat” has only about 0.306 of the weight but its value is 2, so it contributes about 0.612, nearly as much. “Is” receives some weight and supplies zero because its value is zero. Removing it can still change the other shares through normalization.
+
+## Test the causal boundary
 
 Keep the query and keys fixed. With masking on, changing the fourth value from 9 to −9 leaves the output at 1.231. Turn masking off and repeat. The output moves from 6.812 to −6.118. For a fixed mask, the weights stay the same when you edit only the value.
 
@@ -39,7 +45,7 @@ Keep the query and keys fixed. With masking on, changing the fourth value from 9
   <output aria-live="polite"></output>
 </div>
 
-## 4. From a row to multiple heads
+## From a row to multiple heads
 
 Each **row asks a question**. Each column is a key it might read. Set each query equal to the corresponding key for this example, preserving row three above. Teal highlights the active row. Darker cells carry more weight and crosses mark blocked positions. Watch the upper right as you turn masking off.
 
@@ -49,7 +55,7 @@ Actual heads use three learned [matrix products](../FOUNDATIONS/index.md), $Q=XW
 
 [Further reading · Self-attention and multiple heads](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)
 
-## 5. Write a test for future information
+## Write a test for future information
 
 ```python
 from math import exp, sqrt
@@ -70,11 +76,8 @@ assert attend(True, 9) == attend(True, -9)
 
 Now change the fourth key to $(5,5)$. With the mask on, the third output should remain fixed. For an end-to-end model test, keep the prefix fixed and disable stochastic behavior.
 
-## One-minute interview practice
+## Can two outputs reveal the weight on the fourth value?
 
-Can two outputs reveal the weight on the fourth value?
-
-??? question "Explain it first, then check"
-    Hold the query, keys, mask and other values fixed. Subtract the outputs to cancel the first three contributions, giving $o(9)-o(-9)=18p_4$. With the mask off, $p_4\approx(6.812+6.118)/18\approx0.718$. With the mask on the difference is zero. Changing a key could also change every other weight and break the argument.
+Hold the query, keys, mask and other values fixed. Subtract the outputs to cancel the first three contributions, giving $o(9)-o(-9)=18p_4$. With the mask off, $p_4\approx(6.812+6.118)/18\approx0.718$. With the mask on the difference is zero. Changing a key could also change every other weight and break the argument.
 
 [Attention Is All You Need, section 3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)

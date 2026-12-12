@@ -9,6 +9,14 @@ const EasyAI = (() => {
   ];
   const sum = (a) => a.reduce((s, x) => s + x, 0);
   const mean = (a) => sum(a) / a.length;
+  // The same five reading sessions appear on the home page and in lesson 08.
+  const reading = {
+    pages: [2, 5, 5, 7, 11],
+    predict: (w, i) => w * (i + 1),
+    loss: (w) => mean(reading.pages.map((y, i) => (reading.predict(w, i) - y) ** 2)),
+    gradient: (w) => mean(reading.pages.map((y, i) => 2 * (reading.predict(w, i) - y) * (i + 1))),
+    step: (w) => w - reading.gradient(w) / 44,
+  };
   function std(a) {
     const m = mean(a);
     return Math.sqrt(mean(a.map((x) => (x - m) ** 2)));
@@ -114,6 +122,7 @@ const EasyAI = (() => {
   }
   return {
     activations,
+    reading,
     projection,
     regression,
     descent,

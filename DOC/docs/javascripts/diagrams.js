@@ -122,9 +122,9 @@ function diagrams() {
           : `<circle cx="${x}" cy="${y}" r="5.2" fill="${palette[s]}"/>`;
     });
     const rows = [
-      ["tp", "检出", "Hit"],
-      ["fn", "漏报", "Miss"],
-      ["fp", "误报", "False alarm"],
+      ["tp", "找到猫", "Cat found"],
+      ["fn", "漏掉猫", "Cat missed"],
+      ["fp", "认错猫", "False match"],
       ["tn", "正确排除", "Correct rejection"],
     ];
     const matrix = rows
@@ -147,13 +147,13 @@ function diagrams() {
       line += dot(X(o.recall), Y(o.precision), 3.5, teal);
     });
     if (c.precision !== null) line += dot(X(c.recall), Y(c.precision), 6.5, orange);
-    else line += text(w * 0.54, 61, tr("未报警，精确率无定义", "No alerts · precision undefined"));
+    else line += text(w * 0.54, 61, tr("未选中，精确率无定义", "No matches · precision undefined"));
     return (
       '<div class="confusion">' +
       svg(
         142,
         142,
-        tr("按分数排序的 100 个样本，方形为异常", "100 samples by score. Squares are anomalies."),
+        tr("按分数排序的 100 张照片，方形表示有猫", "100 photos by score. Squares show photos with a cat."),
         cells
       ) +
       '<div class="matrix">' +
@@ -315,9 +315,9 @@ function diagrams() {
       text(5, 23, tr("训练窗", "Training") + "  [0, 8)", "start") +
       text(5, 92, tr("测试窗", "Test") + "  [" + s + ", " + (s + 8) + ")", "start");
     return (
-      svg(w, 165, tr("橙色表示两窗重用的原始采样点", "Orange marks samples shared by both windows"), g) +
+      svg(w, 165, tr("橙色表示两组都用到的日期", "Orange marks days shared by both windows"), g) +
       values(
-        [tr("重合采样点", "Shared"), overlap + " / 8"],
+        [tr("重合天数", "Shared"), overlap + " / 8"],
         [tr("重合比例", "Overlap"), fmt((100 * overlap) / 8, 1) + "%"],
         [tr("空隙", "Gap"), gap]
       )

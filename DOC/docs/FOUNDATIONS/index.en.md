@@ -1,6 +1,6 @@
 # Does a longer vector point in a more similar direction?
 
-A signal triples in amplitude without changing shape. Should it score higher against a template? Take a unit template $u=(1,0)$ pointing right. Rotate the purple vector $v$ and watch its teal projection onto the horizontal axis.
+Draw an arrow pointing up and to the right. If you make it three times as long, does it point any more to the right? Take a unit vector $u=(1,0)$ pointing right. Rotate the purple vector $v$ and watch its teal projection onto the horizontal axis.
 
 <div data-ai-demo="projection" data-autoplay="true"></div>
 
@@ -16,10 +16,11 @@ $$
 
 ## What do we discard?
 
+For example, $u=(1,0)$ and $v=(3,4)$ give a dot product of $1\times3+0\times4=3$. The length of $v$ is $\sqrt{3^2+4^2}=5$. Divide by both lengths to get cosine similarity $3/(1\times5)=0.6$.
+
 At **60°**, shorten the vector from 3 to 1. The dot product drops to 0.5, but cosine similarity stays at 0.5 because the denominator shrinks by the same factor. Normalizing both vectors removes magnitude information.
 
-- That can help when matching the shape of vibration signals.
-- For an amplitude alarm, cosine alone loses important information. Keep a separate feature such as the root mean square.
+One playlist has 3 pop songs and 4 rock songs. Another has 6 pop and 8 rock. They point the same way and their cosine similarity is 1. This captures the genre mix. To find a playlist long enough for a trip, also keep the song count.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>Replace v by −2v. If the original cosine was 0.5, what is it now?</strong>
@@ -47,13 +48,12 @@ for angle in (60, 90, 120):
     print(angle, round(3*c, 2), round(c, 2))
 ```
 
-A zero vector has no direction. The cosine formula would divide by zero, so decide how to handle silent inputs.
+A zero vector has no direction. The cosine formula would divide by zero, so an empty playlist cannot be ranked by its genre mix.
 
-## One-minute interview practice
+## Can dot product and cosine pick different winners?
 
-Can dot product and cosine pick different winners?
+Use $u=(1,0)$ with candidates $a=(2,2)$ and $b=(1,0)$. Dot products of 2 and 1 favor $a$. Cosines of $2/\sqrt8\approx0.707$ and 1 favor $b$. Draw a long tilted vector and a shorter aligned one. The first has a longer projection, the second a smaller angle.
 
-??? question "Explain it first, then check"
-    Use $u=(1,0)$ with candidates $a=(2,2)$ and $b=(1,0)$. Dot products of 2 and 1 favor $a$. Cosines of about 0.707 and 1 favor $b$. Draw a long tilted vector and a shorter aligned vector. The first has a longer projection, the second a smaller angle. Normalize each nonzero candidate to unit length and both rankings agree for a fixed nonzero query.
+Scale every nonzero candidate to unit length. For a fixed nonzero query the denominator of the cosine formula is now the same for all candidates. Both rankings agree.
 
-[Use dot products in attention →](../LLM/index.md) · [Calculate mean squared error](../EXPERIMENTS/two-lines.md) · [Linear algebra](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
+[Use dot products in attention →](../LLM/index.md) · [Lesson 07 · Comparing two lines](../EXPERIMENTS/two-lines.md) · [Linear algebra](https://d2l.ai/chapter_preliminaries/linear-algebra.html)

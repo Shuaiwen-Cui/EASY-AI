@@ -4,14 +4,14 @@
 
 ## 新增一篇笔记
 
-1. 把[中文模板](templates/note.zh.md)和[英文模板](templates/note.en.md)复制到相应目录。以实验为例，使用 `docs/EXPERIMENTS/example.zh.md` 和 `docs/EXPERIMENTS/example.en.md`。
-2. 写明要预测的量、操作步骤、关键参数、可手算的例子和一个换条件的追问。检查两种语言使用相同的样本。
-3. 在 [mkdocs.yml](mkdocs.yml) 的 `nav` 中给 `Experiments` 增加 `- Example: EXPERIMENTS/example.md`，在中文的 `nav_translations` 中添加 `Example: 实验示例`。其他普通站内链接也省略语言后缀。
-4. 将基础课程加入[基础篇目录](docs/BASICS/index.zh.md)和[学习地图](docs/MAP/index.zh.md)，同步英文页。第 04、07、08、10、20、21、29 讲保留旧网址，其余讲次在 `docs/BASICS/`。
+1. 从[中文模板](templates/note.zh.md)和[英文模板](templates/note.en.md)起步，使用相同文件名及不同语言后缀，例如 `docs/BASICS/example.zh.md` 和 `docs/BASICS/example.en.md`。
+2. 用一个具体的问题引出图。解释每个坐标、颜色和记号，给出可手算的数值和一个换条件的追问。两种语言使用相同样本，正文直接展示关键推导、反例和答案。
+3. 在 [mkdocs.yml](mkdocs.yml) 对应章节的 `nav` 加入新页面，中文的 `nav_translations` 加入译名。普通站内链接及导航省略语言后缀。
+4. 同步更新[基础篇目录](docs/BASICS/index.zh.md)、[首页的学习地图](docs/index.zh.md#map)和对应的英文页面。第 04、07、08、10、20、21、29 讲保留原网址，其余讲次在 `docs/BASICS/`。第 03 讲已包括[滑窗与数据重合](docs/BASICS/03.zh.md#windows)。[旧地址跳转](redirects.py)用于保留已有书签。
 
 ## 常用写法
 
-- 首页内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。共用插图放在 `docs/static/images/`。
+- 首页内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。首页拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
 - 数学公式用 `$...$` 或 `$$...$$`，流程图用 `mermaid` 代码块。浏览器首次加载 MathJax 和 Mermaid 时需要联网。
 - [比较两条直线](docs/EXPERIMENTS/two-lines.zh.md)展示如何让同一组数据贯穿动画、手算与 Python。[激活函数](docs/DEEP_LEARNING/index.zh.md)展示如何从一个输入过渡到一批样本。
 - 查看动画只需要浏览器。独立执行第 02、20 讲的部分代码需要 NumPy，第 20、22、23、24 讲还会用到 PyTorch。其余 Python 示例只依赖标准库。文档构建不依赖机器学习库。

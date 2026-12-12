@@ -15,6 +15,8 @@ Choose **0**. All three functions output zero. A small increase in the input pro
 | ReLU | $\max(0,x)$ | 0 to the left, 1 to the right | Undefined |
 | SiLU | $x\,s$ | $s+x\,s(1-s)$ | $1/2$ |
 
+Move from 0 to 0.01. Multiply the slope by 0.01 to estimate the **change** in output. Sigmoid has slope 0.25 at zero, so its output should rise from 0.5 to about 0.5025. Tanh should change by about 0.01. Move to 4 and examine the nearly flat parts of the curves. The same small input change has much less effect there.
+
 Why add a nonlinearity? Two affine layers collapse into one because $W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)$. Inserting ReLU between them allows different inputs to activate different units, so the slope can change across input regions.
 
 ## 2. How can the gradient change sign?
@@ -35,6 +37,8 @@ $$
 
 Increasing the input slightly reduces the SiLU output here. With a negative upstream gradient, that reduction raises the loss. The input gradient is positive, about **+0.182**. ReLU is flat at the same input, so this path passes back zero.
 
+At −2, switch $g$ to zero. Points and tangents stay put while all four input gradients become zero. Each slope depends on the activation and input. The later calculation determines how sensitive the loss is to that output.
+
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>Try a new point. What does SiLU pass back at x = 0 with g = −2?</strong>
   <button type="button" data-why="That is the output. Multiply by the local slope instead.">0</button>
@@ -42,6 +46,8 @@ Increasing the input slightly reduces the SiLU output here. With a negative upst
   <button type="button" data-why="At zero the slope is positive, preserving the negative sign of g.">+1</button>
   <output aria-live="polite"></output>
 </div>
+
+At zero, $s=1/2$. The second product-rule term vanishes because it contains $x$, leaving the first term at $1/2$. The input gradient is $(-2)\times(1/2)=-1$. Reading the point's height alone would miss it.
 
 ## 3. What happens to a batch?
 
@@ -55,7 +61,7 @@ The horizontal axis shows output values. Each vertical scale runs from zero to t
 
 We pair 128 fixed normal draws with their negatives, rescale to a population standard deviation of one and then shift the mean. At mean 0, ReLU gives exactly 128 zeros. At −2, that count grows to 248. Sigmoid still gives no exact zeros, yet 52 points have a small slope.
 
-??? question "Does one zero ReLU output imply a dead neuron?"
+!!! question "Does one zero ReLU output imply a dead neuron?"
     A negative input gives zero even if other examples activate the unit. Track the same neuron across batches and training steps, checking both activations and parameter gradients. These histograms cover only one batch.
 
 ## 4. Check the arithmetic independently
@@ -87,16 +93,22 @@ y.backward(torch.tensor(-2.0))
 print(round(x.grad.item(), 4))
 ```
 
-??? warning "Central differences give 0.5 at the ReLU corner. Is that the derivative?"
+!!! warning "Central differences give 0.5 at the ReLU corner. Is that the derivative?"
     The symmetric difference averages the left and right behavior. The two one-sided limits are 0 and 1, so there is no unique derivative.
 
-## One-minute interview practice
+## Do two sigmoid layers always shrink a gradient to at most 1/16?
 
-Do two sigmoid layers always shrink a gradient to at most 1/16?
+Each sigmoid slope is bounded by $1/4$ because $s(1-s)=1/4-(s-1/2)^2$. For two sigmoids connected directly, their product really is bounded by $1/16$.
 
-??? question "Explain it first, then check"
-    Draw the full path. For $a=\sigma(x)$ and $y=\sigma(wa+b)$ we get $dy/dx=y(1-y)\,w\,a(1-a)$. Each sigmoid derivative is bounded by $1/4$, so the full bound is $|w|/16$. Set $x=0,w=16,b=-8$. Both sigmoids receive zero and the full derivative is exactly 1.
+Include a trainable weight in between. With $a=\sigma(x)$ and $y=\sigma(wa+b)$,
 
-[Next experiment · How does a weight get its gradient? →](backprop.md)
+$$
+\frac{dy}{dx}=y(1-y)\,w\,a(1-a),\qquad
+\left|\frac{dy}{dx}\right|\le\frac{|w|}{16}.
+$$
+
+Take $x=0,w=16,b=-8$. The first output is 0.5. The second input is $16\times0.5-8=0$. Both slopes are at their maximum and the derivative of the full path equals 1.
+
+[Next lesson · How does a weight get its gradient? →](backprop.md)
 
 For more detail see [Dive into Deep Learning on activations](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) and the [SiLU paper](https://arxiv.org/abs/1702.03118).

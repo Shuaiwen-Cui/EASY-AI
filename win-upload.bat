@@ -36,7 +36,7 @@ git add -A
 if errorlevel 1 exit /b 1
 
 rem Preserve executable permissions when the first upload is from Windows.
-for %%F in (linux-upload.sh mac-upload.sh preview.sh) do if exist "%%F" (
+for %%F in (linux-upload.sh mac-upload.sh preview.sh Ops.sh) do if exist "%%F" (
     git update-index --chmod=+x -- "%%F"
     if errorlevel 1 exit /b 1
 )

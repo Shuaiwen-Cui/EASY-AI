@@ -1,5 +1,7 @@
 # Comparing two lines
 
+Estimate a walking time in minutes from the number of city blocks. One friend suggests two minutes per block. Another suggests one minute per block plus two minutes for traffic lights. Compare the rules on six invented walks.
+
 Move only the fifth observation in orange. Keep the lines and five other observations fixed. **Where do two error metrics prefer different lines?** The solid line predicts 10 and the dashed line predicts 7. Short vertical segments show the residual distances.
 
 <div data-ai-demo="lines" data-autoplay="true"></div>
@@ -12,6 +14,8 @@ $$
 \mathrm{MAE}=\frac1n\sum_i |y_i-\hat y_i|,\qquad
 \mathrm{MSE}=\frac1n\sum_i (y_i-\hat y_i)^2
 $$
+
+Here $y_i$ is the observed time and $\hat y_i$ the prediction. If one estimate is two minutes early and another two minutes late, their signed errors cancel. Mean absolute error counts two minutes for each mistake. Mean squared error counts four squared minutes for each.
 
 ## Find the reversal
 
@@ -36,7 +40,9 @@ Keep the same six observations. The teal dashed line stays at $2x$. The purple l
 
 <div data-ai-demo="b07" data-autoplay="true"></div>
 
-At a fixed slope, shift the line vertically until signed residuals sum to zero. This gives $b=\bar y-w\bar x$, so the line passes through the centroid. Substitute the intercept into the sum of squares, differentiate with respect to the slope and set the result to zero.
+The teal point is the mean position of the six observations. Its horizontal coordinate stays at 3.5. Let $r_i=y_i-wx_i-b$. Increasing the intercept reduces each residual by the same amount. The derivative of the sum of squares with respect to the intercept is $-2\sum_i r_i$.
+
+At a fixed slope, shift the line vertically until signed residuals sum to zero. This gives $b=\bar y-w\bar x$, so the line passes through the centroid. Define $u_i=x_i-\bar x$ and $v_i=y_i-\bar y$. Substitute the intercept to obtain residuals $v_i-wu_i$. The slope derivative of the sum of squares is $-2\sum_i u_i(v_i-wu_i)$. Set it to zero and rearrange.
 
 $$
 w=\frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}.
@@ -76,11 +82,10 @@ b = mean(y) - w*mean(x)
 print(round(w, 3), round(b, 3))
 ```
 
-## One-minute interview practice
+## What if the model can choose only a constant prediction?
 
-What if the model can choose only a constant prediction?
+Take targets 0, 0 and 9. The sum of squares is $2c^2+(9-c)^2$, with derivative $6c-18$. The derivative switches from negative to positive at the mean, 3.
 
-??? question "Explain it first, then check"
-    Take targets 0, 0 and 9. The sum of squares is $2c^2+(9-c)^2$, with derivative $6c-18$. The minimum is at the mean, 3. For $0\le c\le 9$ the absolute errors sum to $9+c$. Moving left of zero also increases their sum, so the median, 0, minimizes MAE. Replace 9 with 90 and predict which optimum moves.
+For $0\le c\le9$ the absolute errors sum to $9+c$. Each step right increases both distances to zero and decreases only the distance to 9. A step left from zero increases all three distances. The median, 0, minimizes MAE. Replace 9 with 90 and the mean moves to 30 while the median stays at 0.
 
-[Next experiment · How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
+[Lesson 08 · How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)

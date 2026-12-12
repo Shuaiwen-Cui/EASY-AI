@@ -322,7 +322,7 @@ function systemsLabs({ tr, fmt }) {
   }
   function snapshot(delay, cut, w) {
     const X = (t) => 38 + (t * (w - 65)) / 14;
-    let g = text(12, 20, tr("● 采集　◆ 可读取", "● Event　◆ Available"), ink, "start", true);
+    let g = text(12, 20, tr("● 关卡结束　◆ 分数公布", "● Round ends　◆ Score appears"), ink, "start", true);
     for (let t = 0; t <= 14; t += 2) {
       g += line(X(t), 41, X(t), 207) + text(X(t), 224, t);
     }
@@ -348,15 +348,15 @@ function systemsLabs({ tr, fmt }) {
     return plot(
       w,
       234,
-      tr("预测时刻决定哪些读数已可用", "Feature availability at prediction time"),
+      tr("预测时刻能看到哪些关卡的成绩", "Scores available at prediction time"),
       g,
       tr(
-        `读数 9 到达时刻为 ${7 + delay}，${available === 9 ? "可用" : "仍在路上"}`,
-        `Reading 9 arrives at ${7 + delay}, ${available === 9 ? "available" : "too late"}`
+        `9 分在第 ${7 + delay} 分钟公布，${available === 9 ? "已可见" : "预测时还看不到"}`,
+        `Score 9 appears at minute ${7 + delay}, ${available === 9 ? "in time" : "too late"}`
       ),
       [
-        [tr("只查采集", "Event only"), naive],
-        [tr("在线可见", "Online"), available],
+        [tr("只看结束时间", "Round end only"), naive],
+        [tr("当时可见", "Visible then"), available],
         [tr("差值", "Gap"), naive - available],
       ]
     );
@@ -401,7 +401,7 @@ function systemsLabs({ tr, fmt }) {
     return plot(
       w,
       276,
-      tr("八条请求的服务时间图", "Timeline of eight requests"),
+      tr("八张照片的处理时间图", "Timeline of eight photos"),
       g,
       tr(
         `已完成 ${done}/8　全程 ${end} ms，整轮均值如下`,
@@ -410,7 +410,7 @@ function systemsLabs({ tr, fmt }) {
       [
         [tr("等待 ms", "Wait ms"), fmt(wait / 8, 1)],
         [tr("延迟 ms", "Latency ms"), fmt(latency / 8, 1)],
-        [tr("吞吐 / 秒", "Requests/s"), fmt(8000 / end, 1)],
+        [tr("每秒张数", "Photos/s"), fmt(8000 / end, 1)],
       ]
     );
   }
@@ -419,7 +419,9 @@ function systemsLabs({ tr, fmt }) {
     const b = k / 100,
       rateA = 0.3 + 0.6 * a,
       rateB = 0.35 + 0.6 * b;
-    let g = text(12, 20, tr("流量组成 · 易组与难组", "Traffic mix · easy and hard"), ink, "start", true);
+    // One decimal place keeps the narrow crossover at 72% visible.
+    const percent = (v) => Math.round(1000 * v) / 10;
+    let g = text(12, 20, tr("试题组成 · 简单题与难题", "Quiz mix · easy and hard"), ink, "start", true);
     [
       [a, "A"],
       [b, "B"],
@@ -432,7 +434,7 @@ function systemsLabs({ tr, fmt }) {
       g += text(40 + ((w - 55) * p) / 2, y + 16, Math.round(p * 100) + "%", purple);
       g += text(40 + ((w - 55) * (1 + p)) / 2, y + 16, Math.round(100 - p * 100) + "%", teal);
     });
-    g += text(12, 115, tr("成功率 · 深色 B，浅色 A", "Success · dark B, light A"), ink, "start", true);
+    g += text(12, 115, tr("答对率 · 深色 B，浅色 A", "Accuracy · dark B, light A"), ink, "start", true);
     [
       [tr("易组", "Easy"), 0.9, 0.95, purple],
       [tr("难组", "Hard"), 0.3, 0.35, teal],
@@ -446,16 +448,16 @@ function systemsLabs({ tr, fmt }) {
       ]) {
         g +=
           rect(56, y + 17 * j, (w - 127) * v, 13, c, j ? 0.95 : 0.32) +
-          text(w - 11, y + 11 + 17 * j, `${j ? "B" : "A"} ${Math.round(v * 100)}%`, ink, "end");
+          text(w - 11, y + 11 + 17 * j, `${j ? "B" : "A"} ${percent(v)}%`, ink, "end");
       }
     });
-    const delta = (r) => (r > 0 ? "+" : "") + Math.round(100 * r) + " pp";
+    const delta = (r) => (r > 0 ? "+" : "") + percent(r) + " pp";
     return plot(
       w,
       268,
       tr("分组与总体成功率对照", "Group and aggregate success"),
       g,
-      `B = ${k}% × 95% + ${100 - k}% × 35% = ${Math.round(rateB * 100)}%`,
+      `B = ${k}% × 95% + ${100 - k}% × 35% = ${percent(rateB)}%`,
       [
         [tr("总体 B − A", "Overall B − A"), delta(rateB - rateA)],
         [tr("同构成 B − A", "Same mix B − A"), delta(0.05)],
@@ -555,7 +557,7 @@ function systemsLabs({ tr, fmt }) {
     },
     b36: {
       options: {
-        ...series(20, 80, 20, 10, [20, 50, 70, 80]),
+        ...series(20, 80, 20, 10, [20, 50, 70, 72, 80]),
         label: tr("B 易组 %", "B easy %"),
         choice: tr("A 易组", "A easy"),
         choices: [

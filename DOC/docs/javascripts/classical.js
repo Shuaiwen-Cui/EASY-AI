@@ -114,7 +114,7 @@ function classicalLabs({ tr, fmt }) {
     options: {
       ...slide(tr("阈值", "Cutoff"), 0, 100, 85, 1, 10, [20, 40, 75, 85, 95]),
       display: (t) => fmt(t / 100, 2),
-      choice: tr("正常样本数", "Negatives"),
+      choice: tr("无猫照片数", "Photos without cats"),
       choices: [
         ["98", 1],
         ["980", 10],
@@ -134,7 +134,7 @@ function classicalLabs({ tr, fmt }) {
           Y = (y) => 145 - 128 * y;
         let g =
           label(30, 11, pr ? tr("精确率", "Precision") : tr("召回率", "Recall"), "start") +
-          label(155, 181, pr ? tr("召回率", "Recall") : tr("误报率", "False positive rate"));
+          label(155, 181, pr ? tr("召回率", "Recall") : tr("误选率", "False positive rate"));
         for (const u of [0, 0.5, 1])
           g +=
             line(X(u), Y(0), X(u), Y(1)) +
@@ -151,16 +151,16 @@ function classicalLabs({ tr, fmt }) {
           const [x, y] = coords(now);
           g +=
             line(x, Y(0), x, y, amber, 1, true) + line(X(0), y, x, y, amber, 1, true) + dot(x, y, amber, 6);
-        } else g += label(152, 44, tr("零报警，精确率未定义", "No alerts · undefined precision"));
+        } else g += label(152, 44, tr("未选中，精确率未定义", "No matches · undefined precision"));
         return panel(pr ? "PR" : "ROC", g);
       }
       return pair(
         chart(false),
         chart(true),
-        tr("检出 ", "Hits ") +
+        tr("找到猫 ", "Cats found ") +
           now.tp +
           " / 2　·　" +
-          tr("误报 ", "False alarms ") +
+          tr("认错猫 ", "False matches ") +
           now.fp +
           " / " +
           98 * mult,
