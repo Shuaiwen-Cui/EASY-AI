@@ -102,6 +102,16 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 
 [站点检查](tests/check_site.py)会核对两种语言的小节与图表顺序。课内图的标识形如 `#figure-b06a`，算例和专题图形如 `#figure-decoder-training`。第一个自测用 `#quiz`，同页第二个用 `#quiz-2`。Python 复算用 `#run-example`，其余按同样规则编号。
 
+## 检查整本离线包
+
+运行 `python DOC/package_offline.py` 将在临时目录严格构建和检查双语站点，再打包为 `DOC/.cache/EASY-AI-offline.zip`。离线包使用本机端口 9511，独立于 9510 预览站。解压后按 `START.txt` 阅读。用下面的命令可以直接测试解压后的文件。请使用新的解压目录，避免混入旧版文件。
+
+```bash
+python -m zipfile -e DOC/.cache/EASY-AI-offline.zip DOC/.cache/unpacked
+python DOC/tests/check_site.py --site DOC/.cache/unpacked/EASY-AI/site
+python DOC/tests/check_browser.py --site DOC/.cache/unpacked/EASY-AI/site --width 320
+```
+
 ## 浏览器回归
 
 装有 Chrome 或 Chromium 及 Python 的 `websocket-client` 包时，可在严格构建后运行下列可选测试。脚本使用一次性浏览器配置和仅绑定到本机的静态服务器，检查双语离线公式、页面宽度、读屏数学标记、动画、减少动态效果与反馈按钮。测试还检查站外请求及资源错误。可用 `--chrome` 指定浏览器程序。

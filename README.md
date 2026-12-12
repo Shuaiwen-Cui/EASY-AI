@@ -42,6 +42,16 @@ Windows 双击 [preview.bat](preview.bat)，Linux 和 macOS 运行 `sh preview.s
 
 打开 [中文首页](http://127.0.0.1:9510/zh/) 或 [English](http://127.0.0.1:9510/)。保存 Markdown 后页面会自动刷新。按 `Ctrl+C` 停止预览。
 
+## 整本离线阅读
+
+安装好文档依赖后，在仓库根目录运行 `python DOC/package_offline.py`。将 `DOC/.cache/EASY-AI-offline.zip` 解压，在 `START.txt` 所在目录运行下方命令，然后打开[中文首页](http://127.0.0.1:9511/zh/)或[英文首页](http://127.0.0.1:9511/)。读完按 Ctrl+C 停止。
+
+```bash
+python -m http.server 9511 --bind 127.0.0.1 --directory site
+```
+
+离线阅读只需要 Python 3.8 或更新版本和浏览器。公式、找图、自测和动画都在本机运行。访问原论文及 GitHub 需要网络，运行个别 Python 示例另需手册中列出的库。
+
 ## Linux 服务器自动更新
 
 将仓库克隆到服务器，例如 `/srv/EASY-AI`。服务器需安装 Git、Python 3 和 venv。用可写入本地项目目录、能免交互拉取上游分支的普通账户运行 [Ops.sh](Ops.sh)。首次运行会创建 `.venv` 并安装文档依赖。将 Nginx 或 Apache 的站点目录指向 **`/srv/EASY-AI/DOC/site/`**，该目录每次发布都会被整体替换。

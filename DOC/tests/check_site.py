@@ -1,5 +1,6 @@
 """Check the generated bilingual site without a browser, network or extra packages."""
 
+import argparse
 from collections import Counter
 from functools import lru_cache
 from hashlib import sha256
@@ -259,6 +260,9 @@ class Page(HTMLParser):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, default=SITE, help="Check a separate build directory")
+    SITE = parser.parse_args().site.resolve()
     if not (SITE / "index.html").exists():
         raise SystemExit("Run python -m mkdocs build --strict --config-file DOC/mkdocs.yml first.")
     renderer = SITE / "javascripts" / "vendor" / "mathjax-3.2.2"

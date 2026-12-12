@@ -736,6 +736,18 @@
     check(document.querySelector(".ff-concept a")?.hash==="#term-cdf","capital phi with space");
     await search("ｌｎ");
     check(refs().every(key=>!key.includes("norms-")) && refs().length,"logarithm versus layer norm");
+    for(const q of ["1","１"]){
+      await search(q);
+      check(!document.querySelector(".ff-concept a") && refs().join(",")==="#figure-b01,#figure-b01a",
+            "numeric lesson "+q);
+    }
+    await search("𝟙");
+    check(document.querySelector(".ff-concept a")?.hash==="#term-indicator" &&
+          refs().join(",")==="#figure-classification","indicator rather than lesson one");
+    for(const q of ["Leaky ReLU","LeakyReLU","ReLU²","Swish"]){
+      await search(q);
+      check(refs().includes("#figure-gallery-flow"),"activation alias "+q);
+    }
     await search("第 06 讲");
     check(refs().length===2 && refs()[0]==="#figure-b06","lesson number");
     await search("gradient");

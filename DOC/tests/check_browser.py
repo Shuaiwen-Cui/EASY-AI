@@ -101,8 +101,8 @@ def find_chrome():
 
 
 @contextmanager
-def preview(executable):
-    with PreviewServer(("127.0.0.1", 0), partial(LocalFiles, directory=str(SITE))) as srv, \
+def preview(executable, site=SITE):
+    with PreviewServer(("127.0.0.1", 0), partial(LocalFiles, directory=str(site))) as srv, \
             tempfile.TemporaryDirectory(prefix="easy-ai-test-", ignore_cleanup_errors=True) as tmp:
         Thread(target=srv.serve_forever, daemon=True).start()
         proc = subprocess.Popen([
@@ -138,18 +138,20 @@ def preview(executable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, default=SITE, help="Serve a separate build directory")
     parser.add_argument("--chrome")
     parser.add_argument("--width", default=340, type=int)
     parser.add_argument("paths", nargs="*", help="Optional routes, e.g. zh/BASICS/06/ TOPICS/lora/")
     args = parser.parse_args()
-    if not (SITE / "index.html").is_file():
+    site = args.site.resolve()
+    if not (site / "index.html").is_file():
         parser.error("Build the site first.")
-    routes = args.paths or [p.relative_to(SITE).as_posix().removesuffix("index.html")
-                            for p in sorted(SITE.rglob("index.html"))
+    routes = args.paths or [p.relative_to(site).as_posix().removesuffix("index.html")
+                            for p in sorted(site.rglob("index.html"))
                             if "<article" in p.read_text(encoding="utf-8")]
     totals = Counter()
     failures = []
-    with preview(args.chrome or find_chrome()) as (browser, base):
+    with preview(args.chrome or find_chrome(), site) as (browser, base):
         for route in routes:
             url = base + route.strip("/") + ("/" if route.strip("/") else "")
             browser.open(url, args.width, not route.startswith("zh/"))
