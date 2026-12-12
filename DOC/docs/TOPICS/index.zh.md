@@ -9,7 +9,7 @@ hide:
 
 <div class="study-jumps" markdown>
 
-[共形预测](#conformal) [LoRA](#lora) [分块注意力](#attention) [激活函数](#activations) [检索与引用](#rag) [扩散模型](#diffusion) [低比特量化](#quantization)
+[共形预测](#conformal) [LoRA](#lora) [分块注意力](#attention) [激活函数](#activations) [检索与引用](#rag) [扩散模型](#diffusion) [低比特量化](#quantization) [视觉 Transformer](#vision) [混合专家](#moe) [KV 缓存](#kvcache) [多次抽样](#passk)
 
 </div>
 
@@ -122,6 +122,70 @@ hide:
 [看动画 →](quantization.md#intuition) [一层会错多少？](quantization.md#derive) [怎样选缩放倍数？](quantization.md#research)
 
 回顾基础　[04 · 向量与点积](../FOUNDATIONS/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/vision.svg)
+
+<span class="study-label">08　视觉 Transformer · ViT</span>
+
+## [把屋顶搬到地面，模型看得出来吗？](vision.md) { #vision }
+
+交换小屋的四块拼图。让位置标签跟着图块走，或留在原地，比较 24 种摆法。
+
+[看动画 →](vision.md#intuition) [算一行注意力](vision.md#derive) [哪些排法同分？](vision.md#research)
+
+回顾基础　[26 · CNN 与池化](../BASICS/26.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/moe.svg)
+
+<span class="study-label">09　混合专家 · MoE</span>
+
+## [两个“球”字会走进同一个专家吗？](moe.md) { #moe }
+
+看路由器挑选专家。给六个词元留六个名额，找出有人排不上队的原因。
+
+[看动画 →](moe.md#intuition) [算各专家的负载](moe.md#derive) [偏置加在哪里？](moe.md#research)
+
+回顾基础　[15 · 集成学习](../BASICS/15.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/kvcache.svg)
+
+<span class="study-label">10　推理加速 · KV 缓存与 GQA</span>
+
+## [接着写一个词，前面还要重算吗？](kvcache.md) { #kvcache }
+
+让微型解码器读完一句话，再改掉开头。找出缓存里哪一项最先带来错误。
+
+[看动画 →](kvcache.md#intuition) [算缓存大小](kvcache.md#derive) [合并头有何代价？](kvcache.md#research)
+
+回顾基础　[29 · 因果注意力](../LLM/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/passk.svg)
+
+<span class="study-label">11　生成评估 · pass@k</span>
+
+## [多答几次，交卷时反而更容易错？](passk.md) { #passk }
+
+桌上已有正确答案。再翻一张卡，看验证器和多数票会把哪张选出来。
+
+[看动画 →](passk.md#intuition) [穷举所有组合](passk.md#derive) [多试何时有害？](passk.md#research)
+
+回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
 
 </div>
 

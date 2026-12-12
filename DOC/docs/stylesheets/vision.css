@@ -1,0 +1,141 @@
+[data-vision] {
+  --vt-teal:#007264;
+  --vt-warm:#a84d0b;
+  --vt-cream:#fff5dd;
+  --vt-pale:#c9f4ef;
+  container-type:inline-size;
+  margin:1.05rem auto 1.55rem;
+  box-shadow:var(--ai-shadow);
+  max-width:35rem;
+  background:var(--md-default-bg-color);
+  border:1px solid var(--ai-border);
+  border-radius:.88rem;
+  font-size:.76rem;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  line-height:1.5;
+  overflow:hidden;
+}
+[data-md-color-scheme=slate] [data-vision] {
+  --vt-teal:#60e6ce;
+  --vt-warm:#ffba81;
+  --vt-cream:#51321c;
+  --vt-pale:#123d41;
+}
+.vt-roof {fill:#ff9249}
+.vt-wall {fill:#1ec2b3}
+.vt-bar,.vt-bar > div,.vt-options {
+  display:flex; align-items:center; justify-content:center; gap:.34rem; flex-wrap:wrap;
+}
+.vt-bar {padding:.42rem .75rem; background:linear-gradient(120deg,var(--ai-soft),var(--md-code-bg-color)); justify-content:space-between}
+.vt-bar strong {font-size:.79rem; color:var(--ai-head)}
+.vt-area {padding:.65rem .88rem .85rem}
+[data-vision] button {
+  border:1px solid var(--ai-border);
+  padding:.28rem .55rem; border-radius:.43rem; cursor:pointer;
+  min-height:2.02rem; font-size:.7rem; font-weight:680;
+  background:var(--md-default-bg-color); color:var(--md-typeset-a-color);
+}
+[data-vision] button[aria-pressed=true] {
+  border-color:currentColor; box-shadow:inset 0 -2px; background:var(--ai-soft);
+}
+[data-vision] button:hover {border-color:var(--md-accent-fg-color)}
+[data-vision] button:focus-visible {outline:2px solid var(--vt-warm); outline-offset:2px}
+[data-vision] .vt-run {min-width:3.3rem; background:#5640c7; color:white}
+.vt-options+.vt-options {margin-top:.38rem}
+.vt-project,.vt-compare {
+  display:grid;
+  align-items:center;
+  grid-template-columns:1fr 1.04fr;
+  gap:1.12rem;
+  max-width:24rem; margin:.94rem auto .58rem;
+}
+.vt-board,.vt-pixels,.vt-mini {
+  --vt-dot:color-mix(in srgb,var(--ai-border) 60%,transparent);
+  background-image:radial-gradient(circle at 1px 1px,var(--vt-dot) 1px,transparent 1.25px);
+  background-color:var(--md-code-bg-color);
+  background-size:.55rem .55rem;
+  display:grid; gap:.16rem;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  border-radius:.64rem;
+  padding:.4rem;
+  width:100%;
+}
+.vt-board button {
+  cursor:pointer; padding:0;
+  position:relative; border-radius:.16rem; background:var(--md-default-bg-color);
+  border:1px solid var(--ai-border);
+}
+.vt-board button[aria-pressed=true],.vt-mini button[aria-pressed=true] {
+  outline:2px solid currentColor; outline-offset:0; box-shadow:none;
+}
+.vt-board b {
+  position:absolute; z-index:1; top:2px; left:2px;
+  color:#fff; background:#222249; border-radius:.17rem;
+  padding:.03rem .24rem; font-size:.66rem;
+}
+.vt-board svg,.vt-mini svg {display:block; width:100%}
+.vt-pixels {grid-template-columns:repeat(4,minmax(0,1fr)); padding:.3rem; gap:.15rem}
+.vt-pixels > span {
+  aspect-ratio:1; display:grid; place-items:center; font-size:.78rem;
+  font-weight:650; color:var(--md-default-fg-color--light);
+  background:var(--md-default-bg-color); border-radius:.25rem;
+}
+.vt-pixels .vt-plus {background:var(--vt-cream); color:var(--vt-warm)}
+.vt-pixels .vt-minus {background:var(--vt-pale); color:var(--vt-teal)}
+.vt-halves {display:grid; grid-template-columns:1fr 1fr; gap:.24rem; font-size:.7rem}
+.vt-halves b {padding-top:.12rem; border-top:2px solid var(--md-typeset-a-color)}
+.vt-stats {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.27rem; margin-top:.62rem}
+.vt-stats > span {background:var(--md-code-bg-color); border-radius:.43rem; padding:.38rem .12rem; font-size:.69rem}
+.vt-stats b {display:block; font-size:.93rem; color:var(--md-typeset-a-color)}
+.vt-stats > span:last-child {color:var(--vt-teal); background:color-mix(in srgb,#24bcac 10%,var(--md-default-bg-color))}
+.vt-stats > span:last-child b {color:inherit}
+.vt-equation,.vt-factors {font-size:.77rem; font-weight:650; margin:.58rem 0 0; overflow-wrap:anywhere}
+.vt-caption,.vt-legend {font-size:.71rem; color:var(--md-default-fg-color--light); margin:.5rem 0}
+.vt-compare {grid-template-columns:36% 1fr; max-width:none; gap:.76rem}
+.vt-table {width:100%; border-spacing:0; font-size:.71rem; line-height:1.4}
+.vt-table :is(th,td) {padding:.24rem .05rem; border-bottom:1px solid var(--ai-border)}
+.vt-table tr > :last-child {color:var(--vt-teal); font-weight:700}
+.vt-table tr.vt-active {background:var(--ai-soft); color:var(--md-typeset-a-color)}
+.vt-mini {margin-top:.68rem; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.38rem}
+.vt-mini button {padding:.13rem; font-size:.64rem; border-radius:.28rem; color:var(--md-default-fg-color--light)}
+.vt-mini .vt-same {background:var(--vt-pale); color:var(--vt-teal); border-color:currentColor}
+.vt-mini svg {max-width:2.94rem; margin:.05rem auto .11rem}
+.vt-mini button[aria-pressed=true] {color:var(--md-typeset-a-color)}
+.vt-mini button[aria-pressed=true] span {text-decoration:underline}
+.vt-mini .vt-same span::before {content:"="}
+.vt-live {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+@container (max-width:26rem) {
+  .vt-compare {grid-template-columns:1fr; gap:.32rem}
+  .vt-compare .vt-board {width:8.85rem; margin:auto}
+  .vt-project {gap:.58rem}
+  .vt-area {padding:.6rem}
+  .vt-mini {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vt-pixels > span {font-size:.68rem}
+  .vt-caption,.vt-legend {font-size:.7rem}
+}
+@container (max-width:19rem) {
+  .vt-bar {justify-content:center; gap:.5rem; padding:.42rem .22rem}
+  .vt-options {gap:.24rem}
+  .vt-bar strong {font-size:.73rem}
+  .vt-project {gap:.32rem; grid-template-columns: .91fr 1.09fr}
+  .vt-pixels {padding:.14rem; gap:.09rem}
+  .vt-pixels > span,.vt-halves b {font-size:.63rem}
+  .vt-board {padding:.18rem}
+  .vt-board b {font-size:.58rem; padding:.01rem .18rem}
+  .vt-options button {padding-inline:.3rem; font-size:.68rem}
+  .vt-mini {padding:.26rem; gap:.29rem}
+  .vt-mini button {font-size:.58rem}
+  .vt-stats b {font-size:.77rem; overflow-wrap:anywhere}
+  .vt-area {padding:.5rem .4rem}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .vt-board button {transition:background-color .18s}
+  .vt-mini button {transition:background-color .22s,box-shadow .22s}
+}
+@media(pointer:coarse) { [data-vision] button {min-height:44px} }
+@media(forced-colors:active) {
+  [data-vision] button[aria-pressed=true] {outline:2px solid Highlight}
+  .vt-roof {fill:CanvasText}
+  .vt-wall {stroke:CanvasText;fill:Canvas}
+}

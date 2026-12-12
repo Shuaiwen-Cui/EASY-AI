@@ -9,7 +9,7 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 <div class="study-jumps" markdown>
 
-[Conformal prediction](#conformal) [LoRA](#lora) [Block attention](#attention) [Activations](#activations) [Retrieval & citations](#rag) [Diffusion](#diffusion) [Quantization](#quantization)
+[Conformal prediction](#conformal) [LoRA](#lora) [Block attention](#attention) [Activations](#activations) [Retrieval & citations](#rag) [Diffusion](#diffusion) [Quantization](#quantization) [Vision Transformer](#vision) [MoE](#moe) [KV cache](#kvcache) [pass@k](#passk)
 
 </div>
 
@@ -122,6 +122,70 @@ Give a sound a limited set of levels. Follow rounding errors through one layer t
 [Explore →](quantization.md#intuition) [Measure layer error](quantization.md#derive) [Choose the scale](quantization.md#research)
 
 Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/vision.svg)
+
+<span class="study-label">08　Vision Transformer · ViT</span>
+
+## [Can a model tell when the roof is on the ground?](vision.md) { #vision }
+
+Rearrange four patches of a house. Move the labels with them or keep the labels fixed and compare all 24 layouts.
+
+[Explore →](vision.md#intuition) [Compute a row](vision.md#derive) [Which layouts tie?](vision.md#research)
+
+Review　[26 · CNNs and pooling](../BASICS/26.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/moe.svg)
+
+<span class="study-label">09　Mixture of experts · MoE</span>
+
+## [Will two uses of “ball” reach the same expert?](moe.md) { #moe }
+
+Follow a router as it chooses experts. With six tokens and six slots, find out why some tokens still miss out.
+
+[Explore →](moe.md#intuition) [Count assignments](moe.md#derive) [Where does bias go?](moe.md#research)
+
+Review　[15 · Ensembles](../BASICS/15.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/kvcache.svg)
+
+<span class="study-label">10　Inference · KV cache and GQA</span>
+
+## [What can we reuse for the next token?](kvcache.md) { #kvcache }
+
+Let the tiny decoder read a sentence, then edit the beginning. Trace the first error caused by a stale cache.
+
+[Explore →](kvcache.md#intuition) [Size the cache](kvcache.md#derive) [What changes with GQA?](kvcache.md#research)
+
+Review　[29 · Causal attention](../LLM/index.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/passk.svg)
+
+<span class="study-label">11　Generation evaluation · pass@k</span>
+
+## [More attempts, fewer correct submissions?](passk.md) { #passk }
+
+The right answer is on the table. Turn over another card and compare the verifier’s choice with the vote.
+
+[Explore →](passk.md#intuition) [Count subsets](passk.md#derive) [When does it hurt?](passk.md#research)
+
+Review　[30 · Sampling](../BASICS/30.md)
 
 </div>
 

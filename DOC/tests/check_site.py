@@ -78,12 +78,13 @@ class Page(HTMLParser):
             if "data-practice" in a:
                 self.check(self.practice is None, "two chapter exercises on one page")
                 self.practice = int(a["data-practice"])
-            for name, value in attrs:
-                if name in ("data-ai-demo", "data-reading", "data-forecast", "data-conformal",
-                            "data-streaming", "data-lora", "data-gallery",
-                            "data-rag", "data-diffusion", "data-quantization",
-                            "data-matrices", "data-information", "data-svd", "data-decoder"):
-                    self.demos.append((name, value))
+            # Every lesson component has one primary data marker. Include new
+            # diagrams automatically, even if their build registration is missing.
+            markers = [(k, v) for k, v in attrs if k.startswith("data-") and
+                       k not in ("data-autoplay", "data-practice")]
+            if markers:
+                self.check(len(markers) == 1, f"ambiguous diagram markers {markers}")
+                self.demos.append(markers[0])
         if "ai-quiz" in classes:
             self.quizzes.append([])
         if tag == "button" and ("data-why" in a or "data-correct" in a):

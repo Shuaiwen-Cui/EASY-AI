@@ -2,7 +2,19 @@
 
 用动画理解人工智能。把直线转一点，误差会变小吗？相册找猫的准确率达到 98%，怎么会一只猫也没找到？从可以亲手改变的图开始，沿着具体数字走到公式，再用反例检验直觉。
 
-基础篇包含 **12 章 36 讲、49 个课内交互演示**，提供中文和英文两版。12 组章末练习各有 3 套数据、2 个递进问题，可以用小数或分数作答，核对解法和常见误区。首页另有一个会自己学习阅读速度的模型。每讲都可以直接阅读推导、尝试即时自测，或用 Python 复算。[序章](DOC/docs/BASICS/first-model.zh.md)紧接首页，从五次阅读记录走到第六次预测。[四个完整算例](DOC/docs/BASICS/index.zh.md#examples)从手算矩阵乘法、熵与 KL 散度、低秩近似，一路讲到[训练微型解码器](DOC/docs/BASICS/decoder.zh.md)。[专题篇](DOC/docs/TOPICS/index.zh.md)覆盖共形预测、LoRA、分块注意力、[八种激活函数](DOC/docs/TOPICS/activations.zh.md)、[检索与引用](DOC/docs/TOPICS/rag.zh.md)、[扩散模型](DOC/docs/TOPICS/diffusion.zh.md)和[低比特量化](DOC/docs/TOPICS/quantization.zh.md)。在首页[从基础读到论文](http://127.0.0.1:9510/zh/#bridges)可直接走到每个问题的基础、推导和验证。更多选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
+教材提供中文和英文两版，在浏览器里可以直接操作图形、改参数、验证猜测。完整选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
+
+- [序章](DOC/docs/BASICS/first-model.zh.md)沿用首页的阅读数据。看过五次阅读记录，能猜准第六次吗？
+- [基础篇](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、49 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
+- [完整算例](DOC/docs/BASICS/index.zh.md#examples)从手算矩阵乘法、熵与 KL 散度、低秩近似，一路讲到[训练微型解码器](DOC/docs/BASICS/decoder.zh.md)。
+- [专题篇](DOC/docs/TOPICS/index.zh.md)从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
+
+| 想弄清的问题 | 可以先读 |
+| --- | --- |
+| 一个可靠的答案要通过哪些检验？ | [共形预测](DOC/docs/TOPICS/conformal.zh.md) · [检索与引用](DOC/docs/TOPICS/rag.zh.md) · [多次抽样与 pass@k](DOC/docs/TOPICS/passk.zh.md) |
+| 模型怎样处理输入、生成图像？ | [八种激活函数](DOC/docs/TOPICS/activations.zh.md) · [视觉 Transformer](DOC/docs/TOPICS/vision.zh.md) · [扩散模型](DOC/docs/TOPICS/diffusion.zh.md) |
+| 哪些参数需要修改，哪些专家会被选中？ | [LoRA](DOC/docs/TOPICS/lora.zh.md) · [混合专家](DOC/docs/TOPICS/moe.zh.md) |
+| 算得更快、更省空间，会改变结果吗？ | [分块注意力](DOC/docs/TOPICS/attention.zh.md) · [KV 缓存与 GQA](DOC/docs/TOPICS/kvcache.zh.md) · [低比特量化](DOC/docs/TOPICS/quantization.zh.md) |
 
 预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
 

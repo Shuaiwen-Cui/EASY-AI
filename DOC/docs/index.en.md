@@ -475,6 +475,46 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/vision.svg)
+
+[**Can a model detect a rearranged house?**](TOPICS/vision.md#intuition)
+
+[Pooling](BASICS/26.md) → [Add positions](TOPICS/vision.md#derive) → [Check the ViT ablation](TOPICS/vision.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/moe.svg)
+
+[**Six slots. Why can’t six tokens fit?**](TOPICS/moe.md#intuition)
+
+[Combine predictions](BASICS/15.md) → [Trace routing](TOPICS/moe.md#derive) → [Test routing bias](TOPICS/moe.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/kvcache.svg)
+
+[**What can the next decoding step reuse?**](TOPICS/kvcache.md#intuition)
+
+[Tiny decoder](BASICS/decoder.md) → [Size a cache](TOPICS/kvcache.md#derive) → [Test shared keys](TOPICS/kvcache.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/passk.svg)
+
+[**Why can one more candidate hurt?**](TOPICS/passk.md#intuition)
+
+[Sampling](BASICS/30.md) → [Count subsets](TOPICS/passk.md#derive) → [Test a verifier](TOPICS/passk.md#research)
+
+</div>
+
 </div>
 
 [Back to the map ↑](#map)　[Browse all deep dives →](TOPICS/index.md)

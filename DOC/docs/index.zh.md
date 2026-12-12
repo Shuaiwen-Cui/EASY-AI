@@ -475,6 +475,46 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/vision.svg)
+
+[**交换拼图，模型还能认出原来的小屋吗？**](TOPICS/vision.md#intuition)
+
+[位置与池化](BASICS/26.md) → [给图块加位置](TOPICS/vision.md#derive) → [复核 ViT 消融](TOPICS/vision.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/moe.svg)
+
+[**六个名额，为什么放不下六个词元？**](TOPICS/moe.md#intuition)
+
+[组合多种预测](BASICS/15.md) → [追踪路由负载](TOPICS/moe.md#derive) → [检验选择偏置](TOPICS/moe.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/kvcache.svg)
+
+[**生成下一个词时，哪些计算能省下来？**](TOPICS/kvcache.md#intuition)
+
+[微型解码器](BASICS/decoder.md) → [估算缓存用量](TOPICS/kvcache.md#derive) → [比较共享键值](TOPICS/kvcache.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/passk.svg)
+
+[**多一个候选，怎么反而更容易选错？**](TOPICS/passk.md#intuition)
+
+[采样](BASICS/30.md) → [穷举候选组合](TOPICS/passk.md#derive) → [检验验证器](TOPICS/passk.md#research)
+
+</div>
+
 </div>
 
 [回到学习地图 ↑](#map)　[浏览专题篇 →](TOPICS/index.md)

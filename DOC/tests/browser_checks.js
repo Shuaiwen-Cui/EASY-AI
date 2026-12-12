@@ -8,7 +8,7 @@
   const html = document.documentElement;
   const math = all('article .arithmatex');
   const quizzes = all('article .ai-quiz');
-  const diagrams = all('article [data-ai-demo], article [data-reading], article [data-forecast], article [data-lora], article [data-streaming], article [data-conformal], article [data-gallery], article [data-rag], article [data-diffusion], article [data-quantization], article [data-matrices], article [data-information], article [data-svd], article [data-decoder]');
+  const diagrams = all('article div[id^="figure-"], article [data-reading]');
   check(html.scrollWidth <= html.clientWidth + 1, 'page overflows');
   check(!all('article details:not([open])').length, 'folded explanation');
   check(!all('article img').some(img => img.loading !== 'lazy' && !img.naturalWidth), 'broken illustration');

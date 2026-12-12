@@ -46,7 +46,7 @@ def collect(docs, manifest):
                     deps.update(a.name.split(".")[0] for a in node.names)
                 elif isinstance(node, ast.ImportFrom):
                     deps.add(node.module.split(".")[0])
-            if deps - {"math", "random", "statistics", "numpy", "torch"}:
+            if deps - {"math", "random", "statistics", "itertools", "fractions", "numpy", "torch"}:
                 raise ValueError(f"Unexpected dependencies at {label}")
             codes.setdefault(key, {})[lang] = (label, body, deps)
     if not codes or set(codes) != set(manifest):

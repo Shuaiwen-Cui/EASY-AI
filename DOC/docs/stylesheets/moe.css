@@ -1,0 +1,255 @@
+/* Keep the controls and their diagrams inside the same theme, including when enlarged. */
+[data-moe] {
+  --moe-purple: #6342bd;
+  --moe-teal: #00766e;
+  --moe-amber: #a65107;
+  --moe-red: #b51c44;
+  --moe-edge: var(--ai-border, var(--md-default-fg-color--lightest));
+  margin: 1.05rem 0 1.3rem;
+}
+[data-md-color-scheme="slate"] [data-moe] {
+  --moe-purple: #c4afff;
+  --moe-teal: #50dccb;
+  --moe-amber: #ffb970;
+  --moe-red: #ff85a1;
+}
+.moe-panel {
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--moe-edge);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  box-shadow: var(--ai-shadow);
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  container-type: inline-size;
+}
+.moe-head,
+.moe-run,
+.moe-run label,
+.moe-keys,
+.moe-options,
+.moe-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.44rem;
+}
+.moe-head {
+  justify-content: space-between;
+  padding: 0.44rem 0.7rem;
+  background: linear-gradient(110deg, var(--ai-soft, var(--md-code-bg-color)), var(--md-code-bg-color));
+}
+.moe-head strong {
+  font-size: 0.81rem;
+}
+.moe-panel button {
+  min-height: 1.95rem;
+  border: 1px solid var(--moe-edge);
+  border-radius: 0.42rem;
+  color: var(--moe-purple);
+  background: var(--md-default-bg-color);
+  padding: 0.25rem 0.56rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.15;
+}
+.moe-panel button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.moe-panel button[aria-pressed="true"],
+.moe-panel button:enabled:hover {
+  border-color: var(--moe-purple);
+  background: var(--ai-soft, var(--md-code-bg-color));
+}
+.moe-panel button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--moe-purple);
+}
+.moe-panel :is(input, button):focus-visible {
+  outline: 2px solid var(--moe-purple);
+  outline-offset: 2px;
+}
+.moe-panel button.moe-play {
+  color: white;
+  background: #5941b2;
+  min-width: 3.45rem;
+}
+.moe-panel button.moe-play:enabled:hover {
+  background: #392779;
+}
+.moe-run {
+  padding: 0.6rem 0.68rem 0.45rem;
+}
+.moe-run label {
+  flex: 1;
+  min-width: 0;
+}
+.moe-run b {
+  min-width: 5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.moe-run input {
+  flex: 1;
+  min-width: 1.8rem;
+  width: 0;
+  min-height: 1.9rem;
+  accent-color: var(--moe-purple);
+  margin: 0;
+  cursor: ew-resize;
+}
+.moe-keys,
+.moe-options,
+.moe-key {
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.moe-announce {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.moe-options {
+  padding: 0.08rem 0.22rem 0.4rem;
+}
+.moe-key {
+  font-size: 0.69rem;
+  gap: 0.22rem 0.65rem;
+  padding: 0.25rem 0.2rem;
+  font-weight: 600;
+}
+.moe-keys {
+  padding: 0.14rem 0.26rem 0.64rem;
+}
+.moe-keys button {
+  font-size: 0.67rem;
+}
+.moe-art {
+  margin: auto;
+  max-width: 760px;
+}
+.moe-art svg {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+}
+.moe-values {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  text-align: center;
+  border-top: 1px solid var(--moe-edge);
+}
+.moe-values > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.32rem 0.08rem;
+  font-size: 0.67rem;
+}
+.moe-values > div + div {
+  border-left: 1px solid var(--moe-edge);
+}
+.moe-values strong {
+  font-size: 0.89rem;
+}
+.moe-panel p.moe-caption {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.58rem;
+  background: var(--md-code-bg-color);
+  font-size: 0.69rem;
+  line-height: 1.45;
+  text-align: center;
+  min-height: 3rem;
+}
+.moe-modal {
+  color: inherit;
+  margin: auto;
+  border: none;
+  width: min(94vw, 44rem);
+  max-width: 98vw;
+  max-height: 94dvh;
+  background: transparent;
+  border-radius: 0.85rem;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.moe-modal::backdrop {
+  background: #090726aa;
+}
+@container (max-width:425px) {
+  .moe-panel button {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.34rem;
+  }
+  .moe-run,
+  .moe-head {
+    gap: 0.23rem;
+    padding: 0.38rem;
+  }
+  .moe-head strong {
+    font-size: 0.73rem;
+  }
+  .moe-run b {
+    min-width: 3.2rem;
+    font-size: 0.68rem;
+  }
+  .moe-key {
+    gap: 0.18rem 0.41rem;
+    font-size: 0.64rem;
+  }
+  .moe-values > div {
+    font-size: 0.62rem;
+    overflow-wrap: anywhere;
+  }
+  .moe-values strong {
+    font-size: 0.74rem;
+  }
+  .moe-keys button {
+    min-width: 1.75rem;
+    padding: 0.17rem 0.21rem;
+  }
+  .moe-keys {
+    gap: 0.16rem;
+  }
+  .moe-panel p.moe-caption {
+    min-height: 4.2rem;
+  }
+  .moe-art svg {
+    font-size: 11.5px;
+  }
+}
+@media (pointer: coarse) {
+  .moe-panel button,
+  .moe-run input {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moe-flow {
+    animation: moe-travel 0.85s linear infinite paused;
+  }
+  .moe-running .moe-flow {
+    animation-play-state: running;
+  }
+}
+@keyframes moe-travel {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@media print {
+  .moe-panel button,
+  .moe-panel input {
+    display: none;
+  }
+  .moe-panel button[aria-pressed="true"] {
+    display: block;
+  }
+}

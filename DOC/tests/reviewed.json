@@ -195,9 +195,21 @@
     "sha256": "886eabc2d0a22eb8ff91d7b3debc6ffe61de7113fba899431e6c0764502ad7ce",
     "stdout": "(0.75, 0.5)\n0.506 [1.0, 0.113]"
   },
+  "TOPICS/kvcache:1": {
+    "sha256": "1be3183e380ca3858f3ff11d0c7ac2c9fb4e3cb9fac6ae1e41aadf76f14ca8fa",
+    "stdout": "rows [1.0, 0.75, 1.0]\nrows [1.0, 0.75, -0.3333]\nedit 1.0 0.3333\nMiB [32.0, 16.0, 8.0, 4.0]\nheads [0.9, 0.5, 0.75, 0.25]"
+  },
   "TOPICS/lora:1": {
     "sha256": "48e84f401de51158a8c9b913487cf12375b49fd674f9fd25d827e5e53e69a3f4",
     "stdout": "[(1, 0), (1, 1)] 0.5\n[(1, -1), (1, 1)] 0.0\n[(1, 0), (1, 2)] 1.0\n0.9973 4e-06\n0.0 0.5\n0.9973 4e-06\n0.9382 0.00191"
+  },
+  "TOPICS/moe:1": {
+    "sha256": "4b5c94a1e7a15db30c85a5d32800ff355427fd13a89e64bd046f5d34bf99ac1f",
+    "stdout": "0 AB 1.0 1.0\n4 AB 1.0 1.186\n5 AB 1.0 1.2353\n6 AC 4.0 4.2093\n10 AC 4.0 4.3333\n[4, 1, 1] 2 1.0 0.06\n[2, 2, 2] 0 1.0 0.0"
+  },
+  "TOPICS/passk:1": {
+    "sha256": "506d21186faea42899a69c6326ea544b731ec45eb40cb076cbc46b36193afacc",
+    "stdout": "1 6 2 2\n2 15 9 7\n3 20 16 9\n4 15 14 5\n5 6 6 1\n6 1 1 0\n2 43.75 37.5\n4 68.36 43.36\n8 89.99 32.03\n16 99.0 11.75"
   },
   "TOPICS/quantization:1": {
     "sha256": "91d8177f049ac93b42776aeabd00e4f4e569ce2894c1cc34e4c3a24b9a7d2676",
@@ -206,5 +218,9 @@
   "TOPICS/rag:1": {
     "sha256": "6793176b307627ca099381575a6810c70a157bce0be3c1899d3cf0eaabe8b68d",
     "stdout": "ABD BA 1 1\nABDC AB 2 1\nABDC BC 2 2\nABDC ABDC 2 2"
+  },
+  "TOPICS/vision:1": {
+    "sha256": "528e04d7918c72e43f4cfbe6b91e87aee95d2cd515f9b2c2a581d5b65c0326c9",
+    "stdout": "[100, 100, -100, -100] [1, 3, 6, 6]\n['CADB', 'DBCA'] -0.3125\n[104, 96, -102, -98] [1, 6, 23, 24]\n224 16 197 38809\n224 8 785 616225\n448 16 785 616225"
   }
 }

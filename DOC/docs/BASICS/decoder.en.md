@@ -182,3 +182,5 @@ for peek in (False, True):
 The first line gives 0.5732, 0.5564 and −0.416. The next lines train with and without the mask. The final column always scores with the target hidden. Change `j < 3` to `j < 2` and set exceptions to 2 in the second diagram. Neither ending is favored by the prefix now. The purple model's $w$ approaches zero. Its loss stays above $\ln 2$. Find the probability taken by the other three words in the denominator.
 
 [Review masking in lesson 29](../LLM/index.md) · [Sample in lesson 30](30.md) · [Compare blockwise attention](../TOPICS/attention.md)
+
+**Deep dive**　[Which numbers can we reuse from the first two rows when we get to “ball”?](../TOPICS/kvcache.md)

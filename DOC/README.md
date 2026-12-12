@@ -42,7 +42,7 @@
 
 参考[序章](docs/BASICS/first-model.zh.md)的三个二级标题，保留同名锚点 `#intuition`、`#derive` 和 `#research`。[构建钩子](course.py)会自动加入页内跳转。让同一算例从直觉延续到推导，再用一个能复现的小对照说明原论文结论的适用范围。注明数据来自演示还是论文，直接链接原文对应章节。
 
-独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供看图、推导、原论文三个入口。记得同步目录页的快速定位链接、首页的“从基础读到论文”和相关基础讲末尾的追问。在浏览器检查与站点检查中登记新组件，便于发现移动端溢出、资源缺失和语言切换问题。修改 Python 构建钩子后需重启本地预览。
+独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供看图、推导、原论文三个入口。记得同步目录页的快速定位链接、首页的“从基础读到论文”和相关基础讲末尾的追问。每幅图的容器只用一个主数据属性，站点检查会自动核对图号、双语顺序和资源加载，浏览器检查会遍历所有带图号的组件。修改 Python 构建钩子后需重启本地预览。
 
 ## 检查构建
 
