@@ -164,8 +164,8 @@ body[data-md-color-scheme="slate"] {
 }
 
 /* Sections with localized slugs also have a language-neutral native target. */
-.md-content :is(h2,h3,h4,h5):has(> .section-alias) { position:relative; }
-.section-alias {
+.md-content :is(h2,h3,h4,h5):has(> :is(.section-alias,.practice-alias)) { position:relative; }
+.section-alias, .practice-alias {
   position:absolute; top:0; left:0; width:1px; height:1px;
   scroll-margin-top:4.1rem; pointer-events:none;
 }
@@ -185,3 +185,6 @@ body[data-md-color-scheme="slate"] {
     body:has(article :focus-visible) .md-top { opacity:0; pointer-events:none; }
   }
 }
+
+.md-typeset .ai-chapter .book-practice { font-weight:650; color:var(--md-accent-fg-color); }
+.md-typeset .lesson-path a[href="#practice"] { color:var(--md-accent-fg-color); background:var(--md-code-bg-color); }

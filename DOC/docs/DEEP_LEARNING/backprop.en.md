@@ -67,3 +67,9 @@ Keep the input and $w=0.75$ unchanged. Add a second observation with target 0. B
 [Revisit activations](index.md) · [Chain rule and backpropagation](https://d2l.ai/chapter_multilayer-perceptrons/backprop.html)
 
 **Deep dive**　[Two matrices multiply. One is all zeros. Which one gets a gradient first?](../TOPICS/lora.md#derive)
+
+## Chapter practice · Trace a rhythm score { #practice }
+
+<div data-practice="7">Compute the hidden response to the beats. Trace back through the local slopes.</div>
+
+[Review Activation slopes](index.md)

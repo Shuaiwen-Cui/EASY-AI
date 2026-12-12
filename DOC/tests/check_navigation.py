@@ -42,13 +42,15 @@ def check(browser, base, width):
     pairs = [
         "#examples", "BASICS/decoder/#research", "BASICS/decoder/#section-3",
         "BASICS/information/#figure-information-teacher", "BASICS/matrices/#quiz-2",
-        "BASICS/06/#run-example", "TOPICS/rag/#derive",
+        "BASICS/06/#run-example", "TOPICS/rag/#derive", "BASICS/03/#practice-3",
     ]
     for route in pairs:
         url = base + "zh/" + route
         browser.open(url, width, False)
         wait_for_page(browser, url)
         translate(browser, base + route)
+    if not browser.js("document.querySelectorAll('.pc-bar button')[2].getAttribute('aria-pressed')==='true'"):
+        raise RuntimeError("Chapter practice case lost in translation")
     # The language switch must follow the actual row after a control change.
     browser.open(base + "zh/LLM/#figure-attention", width, True)
     browser.js("""(() => {

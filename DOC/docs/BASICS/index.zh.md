@@ -16,6 +16,8 @@
 
 浏览动画只需浏览器。每讲的 Python 代码都可选读，适合想换一组数字自己验证的人。
 
+每章末尾都有一组可以换数字的练习。先自己算，再核对答案。若想检查某一步，可以只查看这一步的解法。切到另一组数据再切回来，原先的输入仍在。离开页面后不保存作答记录。
+
 ## 四个完整算例 { #examples }
 
 按需插在主线里读。每次只改一个条件，看哪些量变、哪些量不动，再用手算和代码解释原因。
@@ -44,6 +46,8 @@
 
 [03　数据划分](03.md)
 
+[练习 · 两列阅读记录](03.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -58,6 +62,8 @@
 
 [06　导数与梯度](06.md)
 
+[练习 · 晴雨天的损失](06.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -71,6 +77,8 @@
 [08　梯度下降](../MACHINE_LEARNING/descent.md)
 
 [09　分类与交叉熵](09.md)
+
+[练习 · 四张卡的梯度](09.md#practice){ .book-practice }
 
 </div>
 
@@ -92,6 +100,8 @@
 
 [12　泛化与正则化](12.md)
 
+[练习 · 筛选流星照片](12.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -106,6 +116,8 @@
 
 [15　集成学习](15.md)
 
+[练习 · 给豆苗预测加一棵树](15.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -119,6 +131,8 @@
 [17　高斯混合与 EM](17.md)
 
 [18　PCA 与 SVD](18.md)
+
+[练习 · 压缩公园地图](18.md#practice){ .book-practice }
 
 </div>
 
@@ -140,6 +154,8 @@
 
 [21　反向传播](../DEEP_LEARNING/backprop.md)
 
+[练习 · 追踪节奏得分](../DEEP_LEARNING/backprop.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -154,6 +170,8 @@
 
 [24　训练稳定性](24.md)
 
+[练习 · 一次亮度修正](24.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -167,6 +185,8 @@
 [26　CNN 与残差块](26.md)
 
 [27　RNN、LSTM 与 GRU](27.md)
+
+[练习 · 读两帧像素](27.md#practice){ .book-practice }
 
 </div>
 
@@ -188,6 +208,8 @@
 
 [30　语言建模与采样](30.md)
 
+[练习 · 猜下一个词](30.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -202,6 +224,8 @@
 
 [33　探索与策略](33.md)
 
+[练习 · 桥头寻宝](33.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -215,6 +239,8 @@
 [35　推理服务](35.md)
 
 [36　线上评估](36.md)
+
+[练习 · 比较两版滤镜](36.md#practice){ .book-practice }
 
 </div>
 

@@ -68,6 +68,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>03</b> **Splitting data** <span>Move a held-out point. Can it change standardized training values?</span>](BASICS/03.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Center two columns](BASICS/03.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -86,6 +92,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>06</b> **Derivatives** <span>Bring two points closer. When will a secant approach a tangent?</span>](BASICS/06.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Weather and loss](BASICS/06.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -103,6 +115,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 [<b>08</b> **Gradient descent** <span>Which steps cross the minimum and still converge?</span>](MACHINE_LEARNING/descent.md)
 
 [<b>09</b> **Classification losses** <span>Shift all logits together. Do probabilities or cross-entropy change?</span>](BASICS/09.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Four cards, one step](BASICS/09.md#practice)
+
+</div>
 
 </div>
 
@@ -128,6 +146,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>12</b> **Generalization** <span>Resample the training set. How much do the fitted curves move?</span>](BASICS/12.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Pick meteor photos](BASICS/12.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -146,6 +170,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>15</b> **Ensembles** <span>Add one tree at a time. Compare voting with fitting negative gradients.</span>](BASICS/15.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · A second tree for seedlings](BASICS/15.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -163,6 +193,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 [<b>17</b> **Mixtures and EM** <span>Separate two distributions. How do assignment probabilities change?</span>](BASICS/17.md)
 
 [<b>18</b> **PCA and SVD** <span>Rotate one axis. What happens to reconstruction error when projected variance peaks?</span>](BASICS/18.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Compress a park map](BASICS/18.md#practice)
+
+</div>
 
 </div>
 
@@ -188,6 +224,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>21</b> **Backpropagation** <span>Walk backward. Which local multiplier blocks the gradient?</span>](DEEP_LEARNING/backprop.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Trace a rhythm score](DEEP_LEARNING/backprop.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -206,6 +248,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>24</b> **Training stability** <span>How does a shortcut change the paths a gradient can take?</span>](BASICS/24.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · A brightness update](BASICS/24.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -223,6 +271,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 [<b>26</b> **CNNs and residual blocks** <span>Change stride and pooling. Which details are lost?</span>](BASICS/26.md)
 
 [<b>27</b> **Recurrent networks** <span>Move a cue to the beginning. How long does its effect remain?</span>](BASICS/27.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Read two pixel frames](BASICS/27.md#practice)
+
+</div>
 
 </div>
 
@@ -248,6 +302,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>30</b> **Sampling** <span>Change temperature for fixed logits. What happens to rare tokens?</span>](BASICS/30.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Predict the next word](BASICS/30.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -266,6 +326,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 [<b>33</b> **Exploration** <span>Change exploration probability. When does a better route appear?</span>](BASICS/33.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Treasure by the bridge](BASICS/33.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -283,6 +349,12 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 [<b>35</b> **Inference services** <span>Increase batch size. Do throughput and latency move together?</span>](BASICS/35.md)
 
 [<b>36</b> **Online evaluation** <span>Can you do better on both easy and hard questions and still score lower overall?</span>](BASICS/36.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: Practice · Compare two filters](BASICS/36.md#practice)
+
+</div>
 
 </div>
 

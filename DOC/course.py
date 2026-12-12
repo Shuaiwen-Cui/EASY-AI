@@ -57,6 +57,14 @@ def page_assets(html, extra):
         scripts.append("labs")
     if reading:
         scripts.append("reading")
+    practice = re.search(r'<div data-practice="(\d+)">', html)
+    if practice:
+        chapter = int(practice[1])
+        if not 1 <= chapter <= 12:
+            raise ValueError(f"Unknown chapter {chapter}")
+        track = ("intro", "classical", "neural", "systems")[(chapter - 1) // 3]
+        styles.append("practice")
+        scripts.extend([f"practice/{track}", "practice"])
     styles.extend(components)
     scripts.extend(components)
     return styles, scripts
@@ -120,6 +128,17 @@ def numbered_stops(html, page, zh, components):
             links.append((stop, (cn if zh else en) + number))
             parts[i] = f'<div id="{stop}" class="{css}"' + parts[i]
         html = "".join(parts)
+    if '<div data-practice="' in html:
+        if '<h2 id="practice">' not in html:
+            raise ValueError(f"Missing #practice heading on {page.url}")
+        links.append(("practice", "章末练习" if zh else "Practice"))
+        variants = ("practice-2", "practice-3")
+        aliases = "".join(
+            f'<span class="practice-alias" aria-hidden="true" id="{key}"></span>' for key in variants
+        )
+        html = html.replace('<h2 id="practice">', '<h2 id="practice">' + aliases, 1)
+        if page.present_anchor_ids is not None:
+            page.present_anchor_ids.update(variants)
     if page.present_anchor_ids is not None:
         page.present_anchor_ids.update(key for key, _ in links)
     stops = "".join(f'<a href="#{key}">{text}</a>' for key, text in links)

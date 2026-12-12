@@ -68,6 +68,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>03</b> **数据划分** <span>先标准化再划分，测试集的信息怎样进入了训练集？</span>](BASICS/03.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 两列阅读记录](BASICS/03.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -86,6 +92,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>06</b> **导数与梯度** <span>移动两个采样点，何时割线能逼近切线？</span>](BASICS/06.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 晴雨天的损失](BASICS/06.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -103,6 +115,12 @@ title: EASY-AI · 用动画理解人工智能
 [<b>08</b> **梯度下降** <span>沿同一条曲线，何时跨过谷底反而越走越远？</span>](MACHINE_LEARNING/descent.md)
 
 [<b>09</b> **分类与交叉熵** <span>给全部分数加同一个常量，Softmax 和交叉熵会变吗？</span>](BASICS/09.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 四张卡的梯度](BASICS/09.md#practice)
+
+</div>
 
 </div>
 
@@ -128,6 +146,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>12</b> **泛化与正则化** <span>反复换训练集，模型曲线的摆动能告诉你什么？</span>](BASICS/12.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 筛选流星照片](BASICS/12.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -146,6 +170,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>15</b> **集成学习** <span>逐棵加入决策树，对比森林投票与逐轮拟合负梯度。</span>](BASICS/15.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 给豆苗预测加一棵树](BASICS/15.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -163,6 +193,12 @@ title: EASY-AI · 用动画理解人工智能
 [<b>17</b> **高斯混合与 EM** <span>拉开两个分布，边界上的样本怎样改变归属概率？</span>](BASICS/17.md)
 
 [<b>18</b> **PCA 与 SVD** <span>旋转投影轴，方差最大时，重建误差怎样变化？</span>](BASICS/18.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 压缩公园地图](BASICS/18.md#practice)
+
+</div>
 
 </div>
 
@@ -188,6 +224,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>21</b> **反向传播** <span>沿计算图反向走，哪个乘数会让权重收不到梯度？</span>](DEEP_LEARNING/backprop.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 追踪节奏得分](DEEP_LEARNING/backprop.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -206,6 +248,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>24</b> **训练稳定性** <span>为什么多加一条捷径，梯度就多了一条路？</span>](BASICS/24.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 一次亮度修正](BASICS/24.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -223,6 +271,12 @@ title: EASY-AI · 用动画理解人工智能
 [<b>26</b> **CNN 与残差块** <span>改变步幅和池化，哪些细节不能恢复？</span>](BASICS/26.md)
 
 [<b>27</b> **RNN、LSTM 与 GRU** <span>把关键信号放到序列开头，跟踪记忆随时间怎样变化。</span>](BASICS/27.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 读两帧像素](BASICS/27.md#practice)
+
+</div>
 
 </div>
 
@@ -248,6 +302,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>30</b> **语言建模与采样** <span>让同一组分数经过不同温度，低概率词元会怎样？</span>](BASICS/30.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 猜下一个词](BASICS/30.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -266,6 +326,12 @@ title: EASY-AI · 用动画理解人工智能
 
 [<b>33</b> **探索与策略** <span>调节探索概率，短期奖励和长期发现如何权衡？</span>](BASICS/33.md)
 
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 桥头寻宝](BASICS/33.md#practice)
+
+</div>
+
 </div>
 
 <div class="atlas-chapter" markdown>
@@ -283,6 +349,12 @@ title: EASY-AI · 用动画理解人工智能
 [<b>35</b> **推理服务** <span>增大批次，吞吐量和单次请求等待时间如何变化？</span>](BASICS/35.md)
 
 [<b>36</b> **线上评估** <span>简单题和难题都答得更好，总分为什么反而低了？</span>](BASICS/36.md)
+
+<div class="atlas-challenge" markdown>
+
+[:material-pencil-outline: 练习 · 比较两版滤镜](BASICS/36.md#practice)
+
+</div>
 
 </div>
 

@@ -33,6 +33,7 @@ class Page(HTMLParser):
         self.math = 0
         self.heading = 0
         self.sections = []
+        self.practice = None
         self.stops = set()
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
@@ -54,7 +55,8 @@ class Page(HTMLParser):
         if tag == "a" and "md-select__link" in classes and a.get("hreflang"):
             self.languages[a["hreflang"]] = urlsplit(urljoin(BASE + self.name, a["href"])).path
         if tag == "script" and a.get("src") and "javascripts/" in a["src"]:
-            self.scripts.append(a["src"].split("/")[-1])
+            name = a["src"].split("/")[-1]
+            self.scripts.append("practice/" + name if "/practice/" in a["src"] else name)
         if tag in ("a", "script", "img", "source", "link"):
             url = a.get("href", a.get("src"))
             if url:
@@ -73,6 +75,9 @@ class Page(HTMLParser):
         if "arithmatex" in classes:
             self.math += 1
         if tag == "div":
+            if "data-practice" in a:
+                self.check(self.practice is None, "two chapter exercises on one page")
+                self.practice = int(a["data-practice"])
             for name, value in attrs:
                 if name in ("data-ai-demo", "data-reading", "data-forecast", "data-conformal",
                             "data-streaming", "data-lora", "data-gallery",
@@ -127,6 +132,11 @@ class Page(HTMLParser):
         self.check(set(expected) <= self.stops, "missing figure or quiz anchor")
         for anchor in self.stops:
             self.check("#" + anchor in self.links, f"no shortcut to {anchor}")
+        self.check(("practice.js" in self.scripts) == bool(self.practice), "unexpected exercise loader")
+        if self.practice:
+            bank = ("intro", "classical", "neural", "systems")[(self.practice-1)//3]
+            self.check(f"practice/{bank}.js" in self.scripts, "wrong chapter case bank")
+            self.check("practice" in self.ids and "#practice" in self.links, "no exercise shortcut")
         for answers in self.quizzes:
             self.check(len(answers) > 1 and sum(answers) == 1, f"ambiguous quiz {answers}")
         for kind, name in self.demos:
@@ -140,6 +150,7 @@ class Page(HTMLParser):
             if other:
                 self.check(self.sections == other.sections, "different section order or shared anchors")
                 self.check(self.stops == other.stops, "different lesson shortcuts")
+                self.check(self.practice == other.practice, "different exercise")
                 self.check(self.demos == other.demos, "different diagrams")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
                 self.check(self.scripts == other.scripts, "different scripts")
@@ -166,6 +177,9 @@ if __name__ == "__main__":
     counts = Counter(p.lang or "redirects" for p in pages.values())
     if counts["en"] < 38 or counts["en"] != counts["zh"]:
         problems.append(f"unexpected page counts: {counts}")
+    chapter_ids = sorted(p.practice for p in pages.values() if p.lang == "en" and p.practice)
+    if chapter_ids != list(range(1,13)):
+        problems.append(f"unexpected chapter exercises: {chapter_ids}")
     if problems:
         raise SystemExit("\n".join(problems))
     print(f"OK {counts['en']} pairs, {counts['redirects']} redirects, "

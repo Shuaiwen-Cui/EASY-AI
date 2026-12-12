@@ -16,6 +16,8 @@ In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an ob
 
 All animations run in your browser. The optional Python examples let you check the calculations with different numbers.
 
+Each chapter ends with a calculation you can try on three sets of data. Check one answer or read its solution. Switching sets on the same page keeps your inputs. Answers are never stored by the site.
+
 ## Four worked examples { #examples }
 
 Read these alongside the numbered lessons. Change one condition, watch what stays fixed, then check your explanation by hand and in code.
@@ -44,6 +46,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [03　Splitting data](03.md)
 
+[Practice · Center two columns](03.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -58,6 +62,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [06　Derivatives](06.md)
 
+[Practice · Weather and loss](06.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -71,6 +77,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 [08　Gradient descent](../MACHINE_LEARNING/descent.md)
 
 [09　Classification losses](09.md)
+
+[Practice · Four cards, one step](09.md#practice){ .book-practice }
 
 </div>
 
@@ -92,6 +100,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [12　Generalization](12.md)
 
+[Practice · Pick meteor photos](12.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -106,6 +116,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [15　Ensembles](15.md)
 
+[Practice · A second tree for seedlings](15.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -119,6 +131,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 [17　Mixtures and EM](17.md)
 
 [18　PCA and SVD](18.md)
+
+[Practice · Compress a park map](18.md#practice){ .book-practice }
 
 </div>
 
@@ -140,6 +154,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [21　Backpropagation](../DEEP_LEARNING/backprop.md)
 
+[Practice · Trace a rhythm score](../DEEP_LEARNING/backprop.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -154,6 +170,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [24　Training stability](24.md)
 
+[Practice · A brightness update](24.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -167,6 +185,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 [26　CNNs and residual blocks](26.md)
 
 [27　Recurrent networks](27.md)
+
+[Practice · Read two pixel frames](27.md#practice){ .book-practice }
 
 </div>
 
@@ -188,6 +208,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [30　Sampling](30.md)
 
+[Practice · Predict the next word](30.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -202,6 +224,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 [33　Exploration](33.md)
 
+[Practice · Treasure by the bridge](33.md#practice){ .book-practice }
+
 </div>
 
 <div class="ai-chapter" markdown>
@@ -215,6 +239,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 [35　Inference services](35.md)
 
 [36　Online evaluation](36.md)
+
+[Practice · Compare two filters](36.md#practice){ .book-practice }
 
 </div>
 

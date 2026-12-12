@@ -120,6 +120,13 @@
 .atlas-worked b { font-size:.65rem; color:var(--md-default-fg-color--light); }
 .atlas-worked strong { display:block; margin:.2rem 0 .35rem; font-size:.89rem; }
 .atlas-worked span { display:block; color:var(--md-default-fg-color); font-size:.75rem; }
+.atlas-challenge { border-top:1px solid var(--md-default-fg-color--lightest); }
+.atlas-chapter .atlas-challenge a {
+  display:flex; align-items:center; gap:.5rem; padding:.56rem .85rem; line-height:1.5;
+  font-size:.73rem; font-weight:650; color:var(--md-accent-fg-color);
+}
+.atlas-challenge a::after { content:"→"; margin-left:auto; }
+.atlas-challenge .twemoji { font-size:.88rem; }
 .atlas-routes p { padding:.22rem .9rem; border-left:3px solid #6752db; }
 .atlas-routes p:nth-child(2) { border-color:#1fae99; }
 .atlas-routes p:nth-child(3) { border-color:#ef9946; }

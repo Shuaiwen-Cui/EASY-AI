@@ -7,11 +7,14 @@
   const headings = "h2[id],h3[id],h4[id],h5[id]";
   const examples = '[id^="figure-"],[id^="quiz"],[id^="run-example"]';
   const targets = Array.from(article.querySelectorAll(headings + "," + examples));
-  const idFor = node => node?.querySelector(":scope > .section-alias")?.id || node?.id || "";
+  function idFor(node) {
+    if (node?.id === "practice") return node.dataset.currentCase || node.id;
+    return node?.querySelector(":scope > .section-alias")?.id || node?.id || "";
+  }
   function explicit() {
     const target = document.getElementById(location.hash.slice(1));
     if (!target || !article.contains(target)) return null;
-    if (target.matches(".section-alias")) return target.parentElement;
+    if (target.matches(".section-alias,.practice-alias")) return target.parentElement;
     return targets.includes(target) ? target : null;
   }
   function position() {
@@ -58,6 +61,7 @@
       control.addEventListener(event, () => pointTo(position()), true);
     }
   }
+  addEventListener("practicechange", () => pointTo(document.getElementById("practice")));
   addEventListener("hashchange", () => pointTo(explicit()));
   if (explicit()) pointTo(explicit());
 })();

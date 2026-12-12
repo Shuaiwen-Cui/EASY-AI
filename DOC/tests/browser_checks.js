@@ -75,6 +75,52 @@
             name+" translation loses input");
     }
   }
+  let calculations=0;
+  for (const section of all('article [data-practice]')) {
+    const c=+section.dataset.practice;
+    const banks=[()=>practiceIntro,()=>practiceClassical,()=>practiceNeural,()=>practiceSystems];
+    const make=banks[Math.floor((c-1)/3)]();
+    const choices=Array.from(section.querySelectorAll('.pc-bar button'));
+    check(choices.length===3,"practice bank missing");
+    for (let i=0;i<3;i++) {
+      choices[i].click();
+      const expected=make(c,i,html.lang==='zh');
+      const key='B'+c+' case '+(i+1);
+      const panel=section.querySelector('.pc-case:not([hidden])');
+      const fragment=i===0?'#practice':'#practice-'+(i+1);
+      check(location.hash===fragment && document.querySelector('.md-select__link[hreflang]').hash===fragment,
+        key+" case bookmark missing");
+      check(panel && panel.textContent.includes(expected.title) &&
+        section.querySelectorAll('.pc-case:not([hidden])').length===1 &&
+        choices[i].getAttribute("aria-pressed")==="true",key+" wrong data set");
+      const forms=Array.from(panel.querySelectorAll('form'));
+      check(forms.length===2,key+" missing question");
+      for (const [j,form] of forms.entries()) {
+        const q=expected.questions[j],input=form.querySelector("input"),feedback=form.querySelector("[role=status]");
+        const trial=value=>{
+          input.value=value;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          form.requestSubmit();
+          return feedback.dataset.state;
+        };
+        check(input.labels[0].textContent.includes(q.ask),key+' missing input label');
+        check(trial("1/0")==="invalid" && input.getAttribute("aria-invalid")==="true", key+" unknown invalid input");
+        for(const [v,why] of q.traps) {
+          check(trial(String(v))==="retry" && feedback.textContent.includes(why),key+" wrong advice for "+v);
+        }
+        check(trial(String(q.answer))==="right" && feedback.textContent.includes(q.solution),key+" rejected "+q.answer);
+        form.querySelector('[type=button]').click();
+        check(feedback.dataset.state==="solution" && feedback.textContent.includes(q.solution),key+" solution mismatch");
+        calculations++;
+      }
+      for (const el of [section,...panel.querySelectorAll('td,th,label,input,form,button,.pc-feedback,.pc-entry')]) {
+        if(el.clientWidth) check(el.scrollWidth<=el.clientWidth+2,key+" clips "+el.textContent.slice(0,35));
+      }
+    }
+    choices[0]?.click();
+    check(section.querySelector('input')?.value===String(make(c,0,html.lang==='zh').questions[0].answer),
+      "changing a case erased calculations");
+  }
   for (const box of quizzes) {
     for (const b of box.querySelectorAll('button[data-why]')) {
       b.click();
@@ -88,5 +134,5 @@
   for (const node of all('article :is(button,label,.step-note,.reading)')) {
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
   }
-  return {formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
+  return {calculations, formulas:math.length, diagrams:diagrams.length, quizzes:quizzes.length, issues};
 })()

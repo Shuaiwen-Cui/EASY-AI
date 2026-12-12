@@ -67,3 +67,9 @@ for w, leak in [(0.75, 0), (0, 0), (0, 0.1)]:
 [回看激活函数](index.md) · [链式法则与反向传播](https://d2l.ai/chapter_multilayer-perceptrons/backprop.html)
 
 **专题延伸**　[两个矩阵相乘，其中一个全为零。第一步谁能收到梯度？](../TOPICS/lora.md#derive)
+
+## 章末练习 · 追踪节奏得分 { #practice }
+
+<div data-practice="7">先算出鼓点触发的隐藏值，再沿原路返回，乘上局部斜率。</div>
+
+[回看激活函数的斜率](index.md)
