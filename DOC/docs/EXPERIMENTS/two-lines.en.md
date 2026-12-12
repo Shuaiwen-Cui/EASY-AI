@@ -66,6 +66,14 @@ $$
 
 For inputs 1 through 6 the denominator is 17.5. Lowering the fifth point by 1 reduces the numerator by $5-3.5=1.5$ and the slope by $1.5/17.5$. Identical inputs would give a zero denominator and no unique slope.
 
+<div class="ai-quiz" role="group" aria-label="Move the whole line">
+  <strong>Add 3 to all six observed heights. Fit least squares again with an intercept at the same horizontal coordinates. What changes?</strong>
+  <button type="button" data-why="The slope reflects differences in height across positions. Every pair of points still has its original height difference.">Slope rises by 3</button>
+  <button type="button" data-why="On the original line each residual would grow by 3. Their sum would no longer be zero.">Both parameters stay fixed</button>
+  <button type="button" data-correct="true" data-why="Each height and its mean increase by 3. The centered values stay fixed. Raising the line by 3 restores every residual.">Same slope, intercept up by 3</button>
+  <output aria-live="polite"></output>
+</div>
+
 [Least squares regression](https://d2l.ai/chapter_linear-regression/linear-regression.html)
 
 ## Run the experiment

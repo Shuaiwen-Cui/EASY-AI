@@ -120,6 +120,14 @@ $$
 
 Divide both by $100(1+8+4+2+1)=1600$. Each is exactly $-0.3125$. Different contributions have canceled in the weighted sum. Switching to ×3 separates these 24 pictures. That gives no guarantee for other images. Some tasks may even benefit from ignoring changes in position.
 
+<div class="ai-quiz" role="group" aria-label="Information lost in the patch projection">
+  <strong>Suppose A and B become identical after projection, and so do C and D. Assign four distinct weights to the four positions. At most how many layouts can the readout distinguish?</strong>
+  <button type="button" data-correct="true" data-why="Choose two roof positions in 4 × 3 / 2 = 6 ways. Swapping within a pair leaves the input unchanged. Some of these choices could still tie.">6</button>
+  <button type="button" data-why="This accounts for swapping A and B. Remove the duplicates caused by swapping C and D as well.">12</button>
+  <button type="button" data-why="With identical values at a given position, multiplying by its weight gives the same result. Try swapping just A and B.">24</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Compare with the original ViT paper
 
 [Dosovitskiy et al., Section 3.1 and Equation 1](https://arxiv.org/pdf/2010.11929#page=3) project patches with a shared linear map, prepend a classification token and add position embeddings. The full model learns the projection and attention parameters. Here we use one coordinate, one attention row and no classification head.

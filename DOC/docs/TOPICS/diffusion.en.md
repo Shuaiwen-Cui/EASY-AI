@@ -160,6 +160,14 @@ At generation time $s$ is unknown. Purple first selects a temporary $s$ using th
 
 Watch a temporary choice change in the third plot. Press **Reset** and move the slider seven steps back. The bold purple path in group 1 has just picked −1 and reached about −0.795. Move one more step. The chance of +1 is now only about 9.5%, yet this path happens to draw it and end on the right cushion. The earlier choice left both endpoints possible.
 
+<div class="ai-quiz" role="group" aria-label="The next draw after a temporary choice">
+  <strong>Make 1000 copies of the state near −0.795 in the plot. Independently take the final step from each. If the right cushion has probability 9.5%, how many paths go right?</strong>
+  <button type="button" data-why="The earlier temporary choice was left. At the new position we recompute probabilities, and a small chance of going right remains.">Zero</button>
+  <button type="button" data-why="Independent draws have no quota. A new batch of random numbers can change the count.">Exactly 95 every run</button>
+  <button type="button" data-correct="true" data-why="The expectation is 1000 × 0.095 = 95. Copying a single state isolates the randomness of the last draw.">95 on average, with variation</button>
+  <output aria-live="polite"></output>
+</div>
+
 Why does repetition generate the desired distribution? If the current position comes from $q_t$, sampling the true reverse conditional reproduces the same joint distribution as the two adjacent forward steps. Integrating out the current position leaves $q_{t-1}$. Repeat eight times starting from $q_8$ and we obtain the original two-point distribution. The animation draws from the known $q_8$ and passes only the resulting number to the reverse process. In practice DDPM usually starts from a standard normal approximation.
 
 Teal uses only the mean position. Substitute $m$ and simplify.

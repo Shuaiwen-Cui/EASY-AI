@@ -75,6 +75,14 @@ Set the query to position 4. The second column shows $<0.01$ because “is” ha
 
 Actual heads use three learned [matrix products](../FOUNDATIONS/index.md), $Q=XW_Q$, $K=XW_K$, $V=XW_V$. With four positions and two key coordinates per head, $QK^\top$ has shape $4\times4$. Normalize each row independently. Two heads with three value coordinates each produce two $4\times3$ outputs. Concatenate features into $4\times6$ and mix them with an output projection. The token count stays four.
 
+<div class="ai-quiz" role="group" aria-label="Small weight or masked key">
+  <strong>Row 4, column 2 shows less than 0.01, about 0.000791. Fix every query and key, then add 1000 only to the second scalar value. How does the weighted sum in row 4 change?</strong>
+  <button type="button" data-correct="true" data-why="This position is visible. With weights fixed, the contribution changes by 0.000791 × 1000.">Up by about 0.791</button>
+  <button type="button" data-why="A cross marks a masked position. A small positive weight still passes information. Compare rows 4 and 1.">No change</button>
+  <button type="button" data-why="Multiplying the rounded display of 0.001 also magnifies its rounding error a thousandfold. Use the more precise reading.">Up by about 1</button>
+  <output aria-live="polite"></output>
+</div>
+
 [Further reading · Self-attention and multiple heads](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)
 
 ## Write a test for future information

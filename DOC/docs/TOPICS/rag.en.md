@@ -79,6 +79,14 @@ Three simple programs stand in for a generator. We have manually transcribed eac
 
 Run a controlled comparison. Keep “First value” and switch between **AB** and **BA**. The same notices yield 09:00 in one order and 10:00 in the other. This follows from the first-value rule. It gives us no basis for assuming that real language models always prefer the start.
 
+<div class="ai-quiz" role="group" aria-label="Change just the citation">
+  <strong>The answer stays “10:00, A4 paper”. Both claims initially cite B. Change only the supply citation from B to C. Which score rises?</strong>
+  <button type="button" data-why="Both facts were already right. The change affects where a reader checks them.">Answer accuracy</button>
+  <button type="button" data-correct="true" data-why="B states the time and C states the supply. Both claims now appear in their cited notices. Support rises from 1/2 to 2/2.">Citation support</button>
+  <button type="button" data-why="The candidate notices never changed. Retrieval recall stays where it was.">Candidate recall</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### What do the two limits control?
 
 Let $G$ be the set of gold sources, $T$ the top $K$ candidates, and $P$ the passages actually passed to the reader. Vertical bars count members of a set. Apply [recall](../MACHINE_LEARNING/index.md) twice to see how much required evidence survives each stage.

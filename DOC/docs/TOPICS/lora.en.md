@@ -112,6 +112,14 @@ $$
 
 At $(1,0)$ the derivatives are $(0,-1)$. Following [lesson 22's training loop](../BASICS/22.md), compute both gradients from the same old pair. At learning rate 0.25, step one reaches $(1,0.25)$ with $L=0.28125$. Both parameters can move on step two. Start at $(0,0)$ instead and ordinary gradient descent stays put despite a loss of 0.5. Even fitting the 0° sample perfectly cannot close the 90° gap in this one-column model.
 
+<div class="ai-quiz" role="group" aria-label="Same initial correction">
+  <strong>Swap the starting values to a = 0, b = 1. The target shift is still 1, the learning rate 0.25. Evaluate both gradients at the old parameters. Where does the first step land?</strong>
+  <button type="button" data-why="The product starts at zero, but b is already 1. Changing a immediately changes the output.">(0, 1)</button>
+  <button type="button" data-correct="true" data-why="The error ab − 1 is −1. The gradient with respect to a is −1 and the one for b is zero. Only a moves.">(0.25, 1)</button>
+  <button type="button" data-why="This swaps the derivatives. The gradient for b uses the old a, which is zero.">(0, 1.25)</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### When can we merge the branch?
 
 When $A,B,s$ are fixed, both paths read the same $x$ and the branch is linear, distributivity gives

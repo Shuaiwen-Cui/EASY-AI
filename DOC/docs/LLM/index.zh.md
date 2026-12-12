@@ -75,6 +75,14 @@ $$
 
 实际模型用输入矩阵 $X$ 做三次[矩阵乘法](../FOUNDATIONS/index.md)，得到 $Q=XW_Q$、$K=XW_K$、$V=XW_V$。每个头有自己的投影。若有 4 个位置，每头的键有 2 维，那么 $QK^\top$ 是 $4\times4$，每行单独归一化。假如有两个头，每头的值有 3 维，每头会输出 $4\times3$。沿特征轴拼接成 $4\times6$，再乘输出矩阵把信息混合。头的数量不会改变词元数量。
 
+<div class="ai-quiz" role="group" aria-label="屏蔽与微小权重">
+  <strong>第 4 行第 2 列显示小于 0.01，实际约为 0.000791。固定所有查询和键，只把第 2 个标量值加 1000。第 4 行的加权和会怎样？</strong>
+  <button type="button" data-correct="true" data-why="该位置可见。权重不变，贡献的增量就是 0.000791 × 1000。">增加约 0.791</button>
+  <button type="button" data-why="灰叉表示被屏蔽，极小的正数仍能传递信息。把第 4 行和第 1 行对照看看。">完全不动</button>
+  <button type="button" data-why="用三位小数显示的 0.001 来乘，舍入误差也会被放大一千倍。这里有更精确的读数。">增加约 1</button>
+  <output aria-live="polite"></output>
+</div>
+
 [延伸阅读 · 自注意力与多头投影](https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html)
 
 ## 写一个未来信息检查

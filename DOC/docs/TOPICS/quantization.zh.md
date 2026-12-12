@@ -103,6 +103,14 @@ $$
 
 一个很小的权重也能左右最后的结果。能不能先把它放大，让它跨过第一格？为了保持原来的乘积，**把第一路权重乘 $s$，同时把第一路输入除以 $s$**。例如 $s=4$ 时，$0.25\times8$ 改写成 $1\times2$。在舍入之前，两边都等于 2。
 
+<div class="ai-quiz" role="group" aria-label="换一组校准输入">
+  <strong>保持 s = 1 和量化后的三个权重不动，只把第一路输入从 8 改成 2。第二、三路输入仍为 1。新的输出误差是多少？</strong>
+  <button type="button" data-correct="true" data-why="第一路少 0.25 × 2 = 0.5，第二路多 0.5，恰好抵消。换回输入 8，误差又会出现。">0</button>
+  <button type="button" data-why="那是第一路输入为 8 时的总误差。权重差没变，乘上它的输入变了。">−1.5</button>
+  <button type="button" data-why="第一路确实少了 0.5。把第二路多出的部分也加上。">−0.5</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 从 1 调到 24，什么时候会影响另外两路？
 
 按顺序点下面的倍数，始终让第一路输入的原值为 8。注意看步长什么时候开始变。

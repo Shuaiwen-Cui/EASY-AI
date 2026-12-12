@@ -79,6 +79,14 @@ $$
 
 再做一个只改变顺序的对照。保持“见值就抄”，在 **AB** 和 **BA** 之间切换。通知完全相同，时间却从 09:00 变到 10:00。这个现象由取第一个值的规则决定，不能据此推断真实模型一定偏爱开头。
 
+<div class="ai-quiz" role="group" aria-label="只改引用">
+  <strong>仍然回答「10:00、A4 纸」。时间引用 B，用品原来也引用 B。现在只把用品的引用从 B 换到 C。哪个分数会上升？</strong>
+  <button type="button" data-why="文字没有改，两项事实原本就都答对了。改变的是读者去哪里核实。">答案正确率</button>
+  <button type="button" data-correct="true" data-why="B 写时间，C 写用品。换过之后两项都能在各自引用的通知中找到，支持率从 1/2 变成 2/2。">引用支持率</button>
+  <button type="button" data-why="候选通知一张都没有换。检索阶段的召回率因此保持原值。">候选召回率</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 候选数和上下文容量分别限制了什么？
 
 记标准证据集合为 $G$，前 $K$ 张候选为 $T$，实际送入的通知为 $P$。竖线表示集合里有多少张。沿用[召回率](../MACHINE_LEARNING/index.md)的思路，问两次“需要的证据找回了多少”。

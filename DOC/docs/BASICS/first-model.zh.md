@@ -72,6 +72,14 @@ $$
 
 **换掉评分方式会怎样？** 把平方改成绝对值，两个结果等可能时，猜 12 到 15 之间的任何数都一样好。因为到两端的距离之和总是 3，平均就是 1.5。若要求预测必须为整数，平方损失下 $p=0.5$ 时，猜 13 或 14 并列最优，平均损失都是 2.5。
 
+<div class="ai-quiz" role="group" aria-label="结果的概率变了">
+  <strong>假设读 15 页的机会只有四分之一，其余时候都读 12 页。允许猜小数。要让平均平方损失最小，应猜多少页？</strong>
+  <button type="button" data-why="12 是最常出现的结果。把预测往 15 靠近一点，就能少付一些偏差为 3 时的高额代价。">12</button>
+  <button type="button" data-why="这个中点把两种结果看得一样重。现在 12 出现的机会是 15 的三倍。">13.5</button>
+  <button type="button" data-correct="true" data-why="想象四张等可能的牌，三张写 12，一张写 15。把它们相加除以 4，得到 12.75。">12.75</button>
+  <output aria-live="polite"></output>
+</div>
+
 [第 07 讲比较不同计分规则](../EXPERIMENTS/two-lines.md) · [第 08 讲推导每分钟 2 页是怎样学到的](../MACHINE_LEARNING/descent.md#reading)
 
 ## 把一个结论放到新数据上检验 { #research }

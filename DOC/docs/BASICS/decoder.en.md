@@ -133,6 +133,14 @@ Even for exceptions, $yc$ is at least $3/7$. With any positive $w$ the target al
 
 Set exceptions to **0**. Without conflicting examples the orange curve falls too. A falling curve alone cannot rule out leakage. The more direct check fixes the prefix and the parameters, changes only the future words and compares every output at the prefix.
 
+<div class="ai-quiz" role="group" aria-label="Isolate the effect of seeing the answer">
+  <strong>At step 40, which two curves isolate the effect of seeing the answer during scoring?</strong>
+  <button type="button" data-why="Both training and scoring conditions change. Even the two values of w differ.">Purple and teal</button>
+  <button type="button" data-correct="true" data-why="Both use w = 4.006 and the same cards. Hiding the answer only at scoring raises loss from 0.057 to 1.558.">Teal and orange</button>
+  <button type="button" data-why="Both hide the answer during scoring. They compare parameters learned under different training conditions.">Purple and orange</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Two checks against the original work
 
 - Inspect the decoder in Figure 1 and §§3.1 and 3.2.3 of [Vaswani et al. (2017)](https://arxiv.org/pdf/1706.03762#page=3). Locate the shifted inputs and masked attention. Shifting determines which token to predict. Masking determines which tokens may be read. A shifted target can still leak if the next position is readable.

@@ -120,6 +120,14 @@ $$
 
 再除以 $100(1+8+4+2+1)=1600$，两者恰好都是 $-0.3125$。这次信息是在加权求和时相消的。改成 ×3 能分开这 24 张图，也不能推出这套权重足以区分任意图像。更何况有些任务恰恰希望模型忽略位置变化。
 
+<div class="ai-quiz" role="group" aria-label="投影阶段已经丢掉的差别">
+  <strong>假设 A 和 B 经共享投影后完全相同，C 和 D 也完全相同。把四个位置的权重换成四个互不相同的数，最多能区分多少种排法？</strong>
+  <button type="button" data-correct="true" data-why="选出两个位置放屋顶，共有 4 × 3 / 2 = 6 种选择。组内互换不会改变输入。不同选择还有可能再次同分。">6 种</button>
+  <button type="button" data-why="只合并了 A、B 互换得到的情况。还要把 C、D 互换的重复也去掉。">12 种</button>
+  <button type="button" data-why="哪怕位置的权重彼此不同，同一个数乘同一个位置权重，结果仍相同。试着只互换 A 和 B。">24 种</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 对照 ViT 原论文
 
 [Dosovitskiy 等，第 3.1 节和公式 1](https://arxiv.org/pdf/2010.11929#page=3)用共享线性映射把每个图块变成向量，拼上分类词元并加入位置嵌入。真实模型会训练投影和注意力参数。本页只取一个坐标、一行注意力，读数也没有经过分类头。

@@ -82,6 +82,14 @@ We pair 128 fixed normal draws with their negatives, rescale to a population sta
 !!! question "Does one zero ReLU output imply a dead neuron?"
     A negative input gives zero even if other examples activate the unit. Track the same neuron across batches and training steps, checking both activations and parameter gradients. These histograms cover only one batch.
 
+<div class="ai-quiz" role="group" aria-label="Read a histogram bin">
+  <strong>At mean zero the ReLU bin containing zero holds 141 outputs. Narrow that bin while keeping zero inside it. Which count must stay the same?</strong>
+  <button type="button" data-why="It includes 13 small positive outputs. Narrowing the bin can move some of them into a neighboring bar.">The bar still holds 141</button>
+  <button type="button" data-correct="true" data-why="Bins only group the values. The inputs and the function are unchanged, so the 128 values clipped to zero remain.">Exactly 128 outputs still equal zero</button>
+  <button type="button" data-why="Move the upper edge below the smallest positive output. Only exact zeros will remain in that bin.">All 13 positive outputs stay in the first bin</button>
+  <output aria-live="polite"></output>
+</div>
+
 **Compare side by side**　[Send the same 256 inputs through eight activations](../TOPICS/activations.md) and check what ReLU², GELU and SwiGLU do to the outputs.
 
 ## 4. Check the arithmetic independently

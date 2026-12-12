@@ -126,6 +126,14 @@ Hold the tile side at $B=64$ and change the sequence length $N$ from 256 to 512.
 | What else takes space? | Inputs, outputs and possibly a complete probability table | Inputs, outputs, on-chip working space and per-row statistics |
 | What moves between memories? | Entire score and probability tables may be written to GPU memory and read back | Work on one tile in fast on-chip memory. Inputs and results still move, and some inputs may be read repeatedly |
 
+<div class="ai-quiz" role="group" aria-label="Total work versus storage per tile">
+  <strong>Without masking, keep 64 × 64 tiles and the same bytes per entry. The sequence grows from 512 to 1024 tokens. What happens to tile count and bytes per tile?</strong>
+  <button type="button" data-why="The row count grows from 8 tiles to 16. The column count doubles too.">Twice as many tiles, same bytes each</button>
+  <button type="button" data-why="That would double the tile edge. Here it stays fixed.">Same count, four times the bytes each</button>
+  <button type="button" data-correct="true" data-why="The grid grows from 8 × 8 = 64 to 16 × 16 = 256. Each tile still holds 4096 entries, and the space can be reused.">Four times as many tiles, same bytes each</button>
+  <output aria-live="polite"></output>
+</div>
+
 At $N=4096$, just one table at 2 bytes per entry takes **32 MiB**. The 8 KiB in the diagram counts one illustrative score tile. A GPU may work on many tiles in parallel and use higher precision for accumulators.
 
 **Peak space and total traffic answer different questions.** Moving data between a GPU's large high-bandwidth memory (HBM) and smaller on-chip memory (SRAM) takes time. A buffer can be reused repeatedly, with every read and write adding to traffic. FlashAttention tiles and fuses operations to avoid writing and rereading entire intermediate tables. In the paper's two-level model, SRAM holds $M$ numbers with $d\le M\le Nd$. Standard and tiled attention make $\Theta(Nd+N^2)$ and $\Theta(N^2d^2/M)$ HBM accesses respectively in the forward pass. With $M$ sufficiently large compared with $d^2$, rereading some inputs can still reduce total traffic. [Dao et al., FlashAttention, Theorem 2](https://arxiv.org/pdf/2205.14135#page=6)

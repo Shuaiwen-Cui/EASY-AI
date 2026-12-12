@@ -152,6 +152,14 @@ Days run left to right. The vertical scale measures **both the absolute error an
 
 The fixed radius covers eight days in the first block and none in the second. The rolling window needs time to replace older errors with examples of the new habit. The adaptive method covers two more days than the rolling method, yet it accepts every page count on five days. To decide how much the predictions help you plan, **check the widths and any unbounded intervals alongside the hit count**.
 
+<div class="ai-quiz" role="group" aria-label="Count useful intervals">
+  <strong>In the scenario with an eight-page shift on day 11, count a day as useful only if the interval covers the outcome and has a finite upper limit. How many of the 20 days qualify for the adaptive rule?</strong>
+  <button type="button" data-correct="true" data-why="Five of the 15 hits accepted every page count. That leaves 15 − 5 = 10 hits with a finite bound.">10 days</button>
+  <button type="button" data-why="This counts all hits. The extra condition asks for a finite upper limit.">15 days</button>
+  <button type="button" data-why="Thirteen belongs to the other rolling rule. Follow the last row and check how many upper limits are infinite.">13 days</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### From one miss to the long-run average
 
 Let $e_t=1$ for a miss and $e_t=0$ for a hit. The target miss rate stays at $\alpha=0.2$. What changes is the value $\alpha_t$ used to select today's rank. Start at $\alpha_1=0.2$. Use the previous nine days to select rank $\lceil10(1-\alpha_t)\rceil$. Update only after observing today's result.

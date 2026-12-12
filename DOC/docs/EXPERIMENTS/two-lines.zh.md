@@ -66,6 +66,14 @@ $$
 
 横坐标在这里始终为 1 到 6，分母为 17.5。第五个点的高度每降低 1，分子就减少 $5-3.5=1.5$，斜率减少 $1.5/17.5$。若所有横坐标都一样，分母为零，无法唯一确定斜率。
 
+<div class="ai-quiz" role="group" aria-label="直线怎样整体移动">
+  <strong>把六个观测值全部加 3，再用带截距的最小二乘拟合同一批横坐标。新直线会怎么变？</strong>
+  <button type="button" data-why="斜率比较不同位置的高度差。所有点一起升高，任意两点之间的高度差没有改变。">斜率加 3</button>
+  <button type="button" data-why="原直线会让每个残差都多 3，正负残差之和就不再是 0 了。">斜率和截距都不变</button>
+  <button type="button" data-correct="true" data-why="每个观测和平均高度都加 3，中心化后的值不变。把直线抬高 3，六条误差线就全回到原长度。">斜率不变，截距加 3</button>
+  <output aria-live="polite"></output>
+</div>
+
 [最小二乘与线性回归](https://d2l.ai/chapter_linear-regression/linear-regression.html)
 
 ## 运行实验

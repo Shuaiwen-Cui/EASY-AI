@@ -72,6 +72,14 @@ In the last step, add $9p^2$ to the first two terms to complete the square, then
 
 **What if we change the scoring rule?** With absolute error and equal odds, every guess between 12 and 15 does equally well. Its two distances add to three, so the average is 1.5. If answers must be integers, under squared error with $p=0.5$ the guesses 13 and 14 tie at 2.5.
 
+<div class="ai-quiz" role="group" aria-label="Unequal outcomes">
+  <strong>Suppose 15 pages happens one time in four, and otherwise the reader finishes 12. Fractional guesses are allowed. Which guess minimizes mean squared loss?</strong>
+  <button type="button" data-why="Twelve is the most frequent outcome. Moving a little toward 15 reduces the cost of an occasional three-page miss.">12</button>
+  <button type="button" data-why="The midpoint weights the two outcomes equally. Now 12 is three times as likely as 15.">13.5</button>
+  <button type="button" data-correct="true" data-why="Picture four equally likely cards, three showing 12 and one showing 15. Their sum divided by four is 12.75.">12.75</button>
+  <output aria-live="polite"></output>
+</div>
+
 [Compare losses in lesson 07](../EXPERIMENTS/two-lines.md) · [Derive two pages per minute in lesson 08](../MACHINE_LEARNING/descent.md#reading)
 
 ## Testing a claim on new data { #research }

@@ -56,6 +56,14 @@ for angle in (60, 90, 120):
 
 如果把每个非零候选都缩放到单位长度，再用固定的非零向量比较，两种排名便会一致。因为余弦公式里，所有候选的分母都相同。
 
+<div class="ai-quiz" role="group" aria-label="方向相同也会改变排名吗">
+  <strong>查询仍是 (1, 0)。把两个候选都缩到单位长度。现在 a = (2, 2) 和 b = (1, 0) 中，谁的点积更大？</strong>
+  <button type="button" data-correct="true" data-why="缩放后，a 在水平方向只剩约 0.707，b 仍是 1。去掉长度优势后，排名和余弦一致。">b</button>
+  <button type="button" data-why="2 是缩放前的水平分量。a 的原长度是 √8，两个分量都要除以它。">a</button>
+  <button type="button" data-why="两个箭头总长相同，向右伸出的距离却不同。把倾斜的箭头投到横轴上试试。">打平</button>
+  <output aria-live="polite"></output>
+</div>
+
 [把点积用到注意力中 →](../LLM/index.md) · [第 07 讲 · 比较两条直线](../EXPERIMENTS/two-lines.md) · [线性代数图解](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
 
 **专题延伸**　[两个向量做点积时，哪一项的舍入误差影响最大？](../TOPICS/quantization.md)

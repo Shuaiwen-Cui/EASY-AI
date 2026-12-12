@@ -103,6 +103,14 @@ $$
 
 Even a small weight can matter a great deal. Can we enlarge it enough to reach the first level? To preserve the original product, **multiply the first weight by $s$ and divide the first input by $s$**. For example, $s=4$ turns $0.25\times8$ into $1\times2$. Both equal 2 before rounding.
 
+<div class="ai-quiz" role="group" aria-label="Change the calibration input">
+  <strong>Keep s = 1 and all three quantized weights. Change only the first input from 8 to 2. The other inputs stay at 1. What is the new output error?</strong>
+  <button type="button" data-correct="true" data-why="The first channel loses 0.25 × 2 = 0.5. The second gains 0.5. They cancel for this input. Try 8 again and the error returns.">0</button>
+  <button type="button" data-why="That was the total error at input 8. The weight error stays fixed but its multiplier changes.">−1.5</button>
+  <button type="button" data-why="The first channel does lose 0.5. Include the extra contribution from the second channel.">−0.5</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### What changes as the scale goes from 1 to 24?
 
 Try these settings in sequence, keeping the original first input at 8. Watch when the step size starts to change.

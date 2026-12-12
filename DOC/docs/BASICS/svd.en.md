@@ -234,6 +234,14 @@ $$
 
 Check the last coefficient. For $p>0.1$, keep the long axis. For $p<0.1$, keep the short axis. At **10%**, every line scores 0.9 even though the original singular values differ. At **50%**, the loss is exactly half the default score in the second diagram. The two problems now put the same relative weight on the two directions.
 
+<div class="ai-quiz" role="group" aria-label="Change the singular values">
+  <strong>Reduce the long singular value from 3 to 2 and keep the short one at 1. At what fraction of long-axis inputs do the two axis choices tie in mean squared error?</strong>
+  <button type="button" data-why="That balances a long singular value of 3. Missing one long-axis input now costs just 2².">10%</button>
+  <button type="button" data-why="This weights the long axis twice as heavily. Under squared error a single long-axis miss costs four times as much.">About 33.3%</button>
+  <button type="button" data-correct="true" data-why="Take one long and four short inputs. Omitting the long axis costs 1 × 4, omitting the short costs 4 × 1. Both average to 0.8.">20%</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Check the result independently from coordinates
 
 This Python example uses only the standard library. It starts from the two movement rules and the perpendicular projection formula. It computes the squared entry error independently from horizontal and vertical inputs, then checks it against the dot and square.

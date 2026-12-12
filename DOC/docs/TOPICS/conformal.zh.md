@@ -152,6 +152,14 @@ assert (before, after) == (8, 9)
 
 固定法前十天盖住 8 次，后十天一次也没盖住。滚动法要等新生活留下足够多的记录，旧误差才会退出窗口。自适应法多盖住两天，却有五天什么页数都接受。**把区间有多宽、有没有上限，和命中次数一起看**，才能判断它对安排行程有没有帮助。
 
+<div class="ai-quiz" role="group" aria-label="把宽度也算进来">
+  <strong>第 11 天起多读 8 页。若一天既要盖住真实页数、又要给出有限上限才算有用，自适应法的 20 天里有几天满足？</strong>
+  <button type="button" data-correct="true" data-why="15 次命中里包含了 5 次接受所有页数的区间。符合两个条件的有 15 − 5 = 10 次。">10 天</button>
+  <button type="button" data-why="这是单看命中次数。现在还要求能给出一个有限上限。">15 天</button>
+  <button type="button" data-why="13 是另一种滚动规则的命中次数。沿着最后一行读，看看有多少天的上限是无穷大。">13 天</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### 从一次漏掉，推到长期平均
 
 记 $e_t=1$ 表示当天漏掉，盖住时 $e_t=0$。目标漏掉比例 $\alpha=0.2$ 固定，调节的是今天用来取排名的数 $\alpha_t$。从 $\alpha_1=0.2$ 开始，每次先用前九天选第 $\lceil10(1-\alpha_t)\rceil$ 个误差，当天读完后才更新。

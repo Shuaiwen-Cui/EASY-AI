@@ -56,6 +56,14 @@ Use $u=(1,0)$ with candidates $a=(2,2)$ and $b=(1,0)$. Dot products of 2 and 1 f
 
 Scale every nonzero candidate to unit length. For a fixed nonzero query the denominator of the cosine formula is now the same for all candidates. Both rankings agree.
 
+<div class="ai-quiz" role="group" aria-label="Rank after normalization">
+  <strong>Keep the query (1, 0). Scale each candidate to unit length. Which of a = (2, 2) and b = (1, 0) now gets the higher dot product?</strong>
+  <button type="button" data-correct="true" data-why="After scaling, the horizontal component of a is about 0.707. The one for b stays 1. The ranking agrees with cosine.">b</button>
+  <button type="button" data-why="Two is the horizontal component before scaling. Divide both components of a by its original length, √8.">a</button>
+  <button type="button" data-why="Both arrows have equal length. Project the tilted arrow onto the horizontal axis and compare how far right each reaches.">Tie</button>
+  <output aria-live="polite"></output>
+</div>
+
 [Use dot products in attention →](../LLM/index.md) · [Lesson 07 · Comparing two lines](../EXPERIMENTS/two-lines.md) · [Linear algebra](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
 
 **Deep dive**　[Which rounding error matters most in a dot product?](../TOPICS/quantization.md)

@@ -186,7 +186,9 @@ test("both lessons have the same stages, diagrams, quiz key, sources and executa
       [...text.matchAll(/data-rag="(\w+)"/g)].map((m) => m[1]),
       ["ranking", "evidence"]
     );
-    assert.equal((text.match(/data-correct="true"/g) || []).length, 1);
+    const keys = text.match(/<div class="ai-quiz"[\s\S]+?<\/div>/g)
+      .map(group => group.match(/<button[^>]*>/g).map(b => b.includes('data-correct="true"')));
+    assert.deepEqual(keys, [[false, true], [false, true, false]]);
     assert.match(text, /2005\.11401#page=3/);
     assert.match(text, /2023\.emnlp-main\.398\.pdf#page=4/);
     const py = text.match(/```python\r?\n([\s\S]+?)```/);

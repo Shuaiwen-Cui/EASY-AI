@@ -151,6 +151,14 @@ At the top, $s$ is the original score and $b$ the bias. The outlined $s+b$ entri
 
 Even a bias used only for ranking can change the output. With fixed raw scores and expert outputs, **the solid curve is flat until the selected pair changes**. At that point different scores enter the denominator. The dashed curve is our counterfactual. In general a shifted score could even be negative, making it unsuitable as a nonnegative weight.
 
+<div class="ai-quiz" role="group" aria-label="Ties in expert selection">
+  <strong>At bias 0.05, use the bias only for ranking. What output do we get if a tie now favors C over B?</strong>
+  <button type="button" data-why="That keeps B on a tie. The new rule changes which expert gets the second slot.">1</button>
+  <button type="button" data-why="This averages the two outcomes. The rule chooses a single winner deterministically.">2.5</button>
+  <button type="button" data-correct="true" data-why="A and C win. Normalize their original scores 0.60 and 0.20 to 3/4 and 1/4. Weight the outputs 3 and 7 with those shares.">4</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### Can the adjustment overshoot?
 
 The bottom of the diagram calls our “ball” token u and adds two more tokens, v and w. The curves above track only u. The bottom counts requests from all three. Hold their original scores fixed.

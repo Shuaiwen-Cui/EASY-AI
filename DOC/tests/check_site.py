@@ -172,6 +172,8 @@ class Page(HTMLParser):
             bank = ("intro", "classical", "neural", "systems")[(self.practice-1)//3]
             self.check(f"practice/{bank}.js" in self.scripts, "wrong chapter case bank")
             self.check("practice" in self.ids and "#practice" in self.links, "no exercise shortcut")
+        if basics or standalone:
+            self.check(len(self.quizzes) >= 2, "add a second check that changes one assumption")
         for answers in self.quizzes:
             self.check(len(answers) > 1 and sum(answers) == 1, f"ambiguous quiz {answers}")
         for kind, name in self.demos:

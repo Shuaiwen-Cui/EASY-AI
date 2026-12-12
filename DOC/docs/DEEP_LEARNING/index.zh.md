@@ -82,6 +82,14 @@ $$
 !!! question "一个样本的 ReLU 输出为 0，就意味着神经元失活了吗？"
     还不能下结论。一个样本可能落在负半轴，其他样本仍会激活该单元。要跟踪同一单元在不同批次、多个训练步骤中的激活和参数梯度。这里的直方图只展示一个批次。
 
+<div class="ai-quiz" role="group" aria-label="从柱子读出零值">
+  <strong>均值为 0 时，ReLU 包含 0 的那一柱有 141 个输出。若把这个区间改得更窄，哪一个计数一定不变？</strong>
+  <button type="button" data-why="其中有 13 个很小的正数。缩窄区间，有的正数可能落入下一柱。">柱高一定还是 141</button>
+  <button type="button" data-correct="true" data-why="分箱只决定一根柱子收哪些数。输入和函数都没变，所以被截到 0 的那 128 个值仍在。">精确等于 0 的仍有 128 个</button>
+  <button type="button" data-why="只要把首柱的上界降到最小正输出以下，首柱里就只剩精确的零了。">小正数一定还是 13 个落在首柱</button>
+  <output aria-live="polite"></output>
+</div>
+
 **同步对照**　[让这 256 个输入再走过八种激活函数](../TOPICS/activations.md)。看看 ReLU²、GELU 和 SwiGLU 怎样改变输出分布。
 
 ## 四、用独立计算检验

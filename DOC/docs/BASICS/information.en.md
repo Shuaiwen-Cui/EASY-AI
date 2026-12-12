@@ -197,6 +197,14 @@ $$
 
 Select **Exact match** and raise temperature from **1** to **8**. The bars in each pair stay identical. KL stays at zero yet soft cross-entropy rises. The teacher itself is becoming less certain. **With fixed teacher targets, cross-entropy and KL differ by a constant.** If we also change the teacher’s temperature, we need to account for the change in its entropy when comparing cross-entropies.
 
+<div class="ai-quiz" role="group" aria-label="Compare different teachers">
+  <strong>In one run teacher and student both give (0.9, 0.1). In another both give (0.5, 0.5). Score each run under its own teacher. What stays fixed?</strong>
+  <button type="button" data-correct="true" data-why="The student matches its teacher in each run. Every probability ratio is 1, with logarithm zero.">KL divergence</button>
+  <button type="button" data-why="With a perfect match the cross-entropy equals the teacher’s entropy. The second teacher is harder to predict.">Soft cross-entropy</button>
+  <button type="button" data-why="Both outcomes are equally likely in the second run. In the first we can put most of the mass on one outcome, lowering average surprise.">Teacher entropy</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### How does the student learn to raise the score of Fish?
 
 Return to **Swap Fish and Light**. Both models divide their logits by the same positive temperature $T$ and apply softmax to give $P_T,Q_T$. Denote their components by $p_i,q_i$. For the student,

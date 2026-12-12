@@ -106,6 +106,14 @@ We remove 0.01 in both cases. When the first two terms sum to 2, the full output
 
 [Zhang et al., equation (3) and figure 3](https://arxiv.org/pdf/2402.03804#page=4) threshold each neuron's contribution to a feed-forward layer and compare the norm of the sum of discarded contributions with the norm of the layer output. Here we always drop the third term to isolate the numerator and denominator. In most of their controlled comparisons, ReLU² allowed higher sparsity at the same cumulative truncation error. The 128 exact zeros in our example cannot establish that result or predict hardware speedups.
 
+<div class="ai-quiz" role="group" aria-label="Pruning a small activation">
+  <strong>Keep hidden values 1, 1 and 0.01. Set the second coefficient to −0.98 and the last to −1. What relative output error does deleting the final term cause?</strong>
+  <button type="button" data-why="The absolute change is 0.01. Divide it by the magnitude of the full output to get the relative error.">1%</button>
+  <button type="button" data-correct="true" data-why="The full result is 1 − 0.98 − 0.01 = 0.01. Removing the last term gives 0.02. The change equals the original output.">100%</button>
+  <button type="button" data-why="Dividing by the pruned result 0.02 gives one half. The reference is the full result 0.01.">50%</button>
+  <output aria-live="polite"></output>
+</div>
+
 ### How do we compare two models fairly?
 
 A standard feed-forward layer has two weight matrices. Ignoring biases, input and output width $d$ and hidden width $h$ give $2dh$ parameters. Gating introduces another projection, for $3dh'$ parameters. Set $h'=2h/3$ to match the counts.
