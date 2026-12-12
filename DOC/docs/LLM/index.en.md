@@ -17,11 +17,13 @@ We follow one row of a single attention head. The projected queries and keys hav
 | 3 | chasing | (1, 1) | 1 |
 | 4 | ball | (2, 2) | 9 or −9 |
 
-The third query is $q=(1,1)$. Its [dot products](../FOUNDATIONS/index.md) with the four keys are $[1,-1,2,4]$. Divide each by $\sqrt{2}$ since $d_k=2$. If the coordinate products are independent with zero mean and unit variance, the variance of their sum grows with dimension. Dividing by $\sqrt{d_k}$ controls the scale.
+The third query is $q=(1,1)$. Its [dot products](../FOUNDATIONS/index.md) with the four keys are $[1,-1,2,4]$. The keys have $d_k=2$ coordinates, so the Score column in step 1 already divides by $\sqrt{2}$. For “ball”, each coordinate contributes 2 and the figure shows $4/\sqrt{2}\approx2.83$.
+
+**Why divide?** Suppose the coordinate products are independent with zero mean and unit variance. Their sum has variance $d_k$ and standard deviation $\sqrt{d_k}$. Dividing by this standard deviation brings it back to 1. Otherwise, more dimensions can give larger score differences, and exponentiation can let a single key take almost all the weight.
 
 ## Why mask before softmax?
 
-The fourth key scores highest, but belongs to the future. Replace its score with $-\infty$ to remove its contribution to both numerator and denominator. The code subtracts the same maximum from the allowed scores for numerical stability.
+The fourth key scores highest, but belongs to the future. Step 2 replaces its score with $-\infty$, whose exponential is zero. Write $s_i$ for the scores after masking. Step 3 computes the weights $p_i$. Step 4 computes the readout $o_3$ at position three.
 
 $$
 \begin{aligned}
@@ -30,7 +32,9 @@ o_3 &= \sum_i p_i v_i
 \end{aligned}
 $$
 
-The masked weights round to $[0.306,0.074,0.620,0]$. First multiply the rounded numbers.
+**Where does 0.620 in step 3 come from?** To keep exponentials small, subtract the highest visible score $m=\sqrt{2}$ from every score. This multiplies numerator and denominator by the same $e^{-m}$, preserving the ratio. For “Cat” the exponential becomes $e^{-1/\sqrt{2}}\approx0.4931$. The four terms are about 0.4931, 0.1199, 1 and 0. They sum to about 1.613, so “chasing” gets $1/1.613\approx0.620$.
+
+The four weights round to $[0.306,0.074,0.620,0]$. First multiply the rounded numbers.
 
 $$
 \begin{aligned}
@@ -71,9 +75,13 @@ Each **row asks a question**. Each column is a key it might read. Set each query
 
 <div data-ai-demo="b29" data-autoplay="true"></div>
 
+Why is the diagonal visible? Row $i$ has read token $i$ and predicts the **next** token. It may read all positions $j\le i$. Row one can only read itself, with weight 1. Blocking the diagonal too would leave that row with no visible keys and a zero softmax denominator.
+
 Set the query to position 4. The second column shows $<0.01$ because “is” has a tiny positive weight, about 0.000791. The row below rounds it to 0.001. Only a cross denotes a masked position.
 
-Actual heads use three learned [matrix products](../FOUNDATIONS/index.md), $Q=XW_Q$, $K=XW_K$, $V=XW_V$. With four positions and two key coordinates per head, $QK^\top$ has shape $4\times4$. Normalize each row independently. Two heads with three value coordinates each produce two $4\times3$ outputs. Concatenate features into $4\times6$ and mix them with an output projection. The token count stays four.
+Stack the input vectors in a matrix $X$, one row per position. In standard multi-head self-attention, each head uses its own learned projections in three [matrix products](../FOUNDATIONS/index.md), $Q=XW_Q$, $K=XW_K$, $V=XW_V$. With four positions and two coordinates per query and key, $QK^\top$ has shape $4\times4$. Scale the scores, apply the mask and normalize each row to get the weight table $P$ in the figure.
+
+With three coordinates per value, $PV$ repeats the weighted sum for each coordinate, giving a $4\times3$ output per head. Concatenate two heads along the feature axis to get $4\times6$, then mix the features with an output projection. The token count stays four.
 
 <div class="ai-quiz" role="group" aria-label="Small weight or masked key">
   <strong>Row 4, column 2 shows less than 0.01, about 0.000791. Fix every query and key, then add 1000 only to the second scalar value. How does the weighted sum in row 4 change?</strong>
@@ -104,11 +112,19 @@ for mask in [True, False]:
 assert attend(True, 9) == attend(True, -9)
 ```
 
-Now change the fourth key to $(5,5)$. With the mask on, the third output should remain fixed. For an end-to-end model test, keep the prefix fixed and disable stochastic behavior.
+**A broken mask can pass a value-only test.** Suppose we run softmax over four scores and zero the fourth weight without renormalizing. Setting the fourth value to either 9 or −9 gives the same result. The first three weights keep their relative proportions, but their sum is only $1-0.718322=0.281678$. The faulty readout is just
+
+$$
+0.281678\times1.2314\approx0.347.
+$$
+
+Now change the fourth key from $(2,2)$ to $(5,5)$. Its weight before zeroing rises to about 0.9944, shrinking the faulty output to about 0.0069. **The future value is gone, yet its key still influences the denominator.** Correct masking gives 1.231 in both cases.
+
+For an end-to-end test, fix the parameters and prefix, disable randomness, change later tokens and compare predictions at every prefix position. Every layer must respect this boundary. If a previous layer has already written future information into “chasing”, even a final layer reading only “chasing” can leak it.
 
 ## Can two outputs reveal the weight on the fourth value?
 
-Hold the query, keys, mask and other values fixed. Subtract the outputs to cancel the first three contributions, giving $o(9)-o(-9)=18p_4$. With the mask off, $p_4\approx(6.812+6.118)/18\approx0.718$. With the mask on the difference is zero. Changing a key could also change every other weight and break the argument.
+Hold the query, keys, mask and other values fixed. Subtract the outputs to cancel the first three contributions, giving $o(9)-o(-9)=18p_4$. With the mask off, the difference is about 12.930, so $p_4\approx12.930/18\approx0.718$. With the mask on the difference is zero. Changing a key could also change every other weight and break the argument.
 
 [Attention Is All You Need, section 3.2](https://arxiv.org/html/1706.03762v7#S3.SS2)
 

@@ -33,6 +33,7 @@ class Page(HTMLParser):
         self.scripts = []
         self.languages = {}
         self.bookmarks = []
+        self.sources = set()
         self.downloads = []
         self.references = []
         self.capturing_output = False
@@ -83,6 +84,10 @@ class Page(HTMLParser):
                 self.links.add(url)
         if not self.article:
             return
+        if tag == "a" and a.get("href", "").startswith(("https://", "http://")):
+            address = a["href"]
+            self.check("`" not in unquote(address) and "<" not in address, f"malformed source {address}")
+            self.sources.add(address)
         if tag == "a" and a.get("download","").endswith(".py"):
             location = urlsplit(urljoin(BASE + self.name, a["href"])).path
             self.check(location == "/assets/python/"+a["download"], "wrong download destination")
@@ -228,6 +233,8 @@ class Page(HTMLParser):
                 self.check(self.bookmarks == other.bookmarks, "different frame bookmarks")
                 self.check(self.signs == other.signs, "different mathematical notation hints")
                 self.check(self.quizzes == other.quizzes, "different quiz structure or answers")
+                self.check(self.sources == other.sources, "different external references "
+                           + str(self.sources ^ other.sources))
                 self.check(self.downloads == other.downloads, "different localized downloads")
                 self.check(self.scripts == other.scripts, "different scripts")
         else:

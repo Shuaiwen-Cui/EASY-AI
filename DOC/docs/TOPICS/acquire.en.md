@@ -18,7 +18,7 @@ Press **Reset** and look at the borders in the lower panel. A solid outline mark
 | 6 | On | 4, 5 |
 | 5 | Off | 5 |
 
-Why can two tests never guarantee success? There are eight possible cuts. Each test has two outcomes, giving at most $2^2=4$ answer sequences in two tests. Three tests allow eight. Splitting the possibilities in half each time attains this bound. See [binary search for a threshold in Dasgupta, Figure 1](https://cseweb.ucsd.edu/`dasgupta/papers/greedy.pdf#page=2).
+Why can two tests never guarantee success? There are eight possible cuts. Each test has two outcomes, giving at most $2^2=4$ answer sequences in two tests. Three tests allow eight. Splitting the possibilities in half each time attains this bound. See [binary search for a threshold in Dasgupta, Figure 1](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf#page=2).
 
 Change **First test** to 1. If it lights up, one question settles everything. Otherwise seven possibilities remain. Minimizing the worst case and betting on one specific outcome can lead to different choices.
 

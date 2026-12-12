@@ -6,7 +6,7 @@ You have seen exactly the same prefix. Your guess should stay the same. Lift the
 
 ## Predict the third word from two { #intuition }
 
-Choose **Reset**, then **Predict**. Of the five words available, “balls” gets about 57.3% probability. Try three interventions, one change at a time.
+Choose **Reset**, then **Predict**. Of the five words available, “balls” gets about 57.3% probability. Keep the weight fixed for the first two steps, then let the model learn once.
 
 <div data-decoder="trace">With the mask on, balls and bugs get about 57.3% and 12.8%.</div>
 
@@ -36,7 +36,14 @@ Our miniature decoder has one attention head and numbers chosen for hand calcula
 | 3 | balls | 2 | 0 |
 | 4 | bugs | −2 | 0 |
 
-**Which position do we grade?** During training, the first position would predict “chase” and the second would predict “balls”. We train only on that second prediction, with the first two words given. The third token can be in the training array, but we need to block it in the second attention row. At generation time the third token does not exist yet.
+**Which position do we grade?** Offset the labels by one token. Each row predicts the next token from the prefix it has read. This is **autoregressive** prediction. Row numbers track positions in the sentence, independently of the vocabulary IDs above.
+
+| Prediction row | Can read | Label for scoring |
+| --- | --- | --- |
+| 1 | Cats | chase |
+| 2 | Cats, chase | balls |
+
+Training has the original sentence. Row 2 reads “chase” from that sentence without waiting for row 1 to guess correctly, so both rows can run in parallel. Here only the loss from row 2 drives updates. Even when we grade just this row, it still needs a mask to block “balls” at position 3. During generation, position 3 does not exist until the model chooses a word and appends it to the prefix.
 
 ### 1　Separate matching from reading
 
@@ -58,13 +65,13 @@ Project the readout to $(c,0)$ and add it back to the original vector $(0,1)$ fo
 
 ### 2　Turn two coordinates into five scores
 
-With $h=(u,v)$, the readout layer returns five scores, or logits, in vocabulary order.
+With $h=(u,v)$, the readout layer returns five scores, or logits, in vocabulary order. The subscripts in $p_3$ and $p_4$ are the vocabulary IDs for “balls” and “bugs”.
 
 $$
 z=(-v,-v,-v,wu,-wu).
 $$
 
-Here $u=c,\ v=1$ and $w$ starts at 1. Why isn't the probability of “balls” the 75% we saw in attention? Attention allocates weight over **input positions**. Next-token prediction distributes probability over the **output vocabulary**.
+Here $u=c,\ v=1$ and initially $w=1$. Why isn't the probability of “balls” the 75% we saw in attention? Attention allocates weight over **input positions**. Next-token prediction distributes probability over the **output vocabulary**.
 
 $$
 \begin{aligned}
@@ -74,7 +81,7 @@ p_4&=e^{-0.75}/Z\approx0.1279.
 \end{aligned}
 $$
 
-Each of the three remaining words gets about 0.0996. Normalizing over just “balls” and “bugs” would answer a different question. Our model keeps all five possible outputs.
+Each of the three remaining words gets about 0.0996. If we know the outcome must be “balls” or “bugs”, the conditional probability of “balls” is $p_3/(p_3+p_4)\approx0.8176$. The three numbers answer different questions. “Chase” gives 75% of its attention to “Cats”. The model gives “balls” 57.3% probability across the vocabulary and 81.8% given those two choices.
 
 ### 3　What exactly does an update change?
 
@@ -87,7 +94,9 @@ Z &= 3e^{-1}+e^{wc}+e^{-wc}.
 \end{aligned}
 $$
 
-Differentiate with respect to $w$. The first term contributes $Z'/Z$. Its two exponentials bring down factors of $c$ and $-c$. Subtract $yc$ from the second term.
+This explains the jump when we switch targets in the figure. With the mask on, $c$ and $Z$ stay fixed. Only $y$ changes from 1 to −1. The loss increases by $2wc=1.5$, from 0.556 to 2.056.
+
+Differentiate with respect to $w$. The first term contributes $Z'/Z$. Its two exponentials bring down factors of $c$ and $-c$. Dividing by $Z$ gives $c(p_3-p_4)$. The derivative of the second term is $-yc$.
 
 $$
 \begin{aligned}
@@ -96,9 +105,9 @@ g &= \frac{\partial L}{\partial w}\\
 \end{aligned}
 $$
 
-For “Cats chase balls”, $g\approx-0.416$. A learning rate of 1 gives $w-g\approx1.416$. On this prefix the score of “balls” rises and the score of “bugs” falls. If the next example happens to be “Cats chase bugs”, the update **increases** its loss.
+For “Cats chase balls”, $g\approx-0.416$. A learning rate of 1 gives $w-g\approx1.416$. Choose **Apply** once. The probability of “balls” rises to about 66.6% and “bugs” falls to about 8.0%. Switch only the target to “bugs”. The loss for that example has **risen from 2.056 to 2.530**.
 
-**Back up one more step.** The diagram trains only $w$. What if $\kappa$ could also change? The value of “chase” is zero. Its score affects $c$ only through the $e^{-\kappa}$ in the denominator. Write $\alpha_2$ for the attention weight on “chase”. The quotient rule gives
+**Back up one more step.** The diagram trains only $w$. What if $\kappa$ could also change? The value of “chase” is zero, so $\kappa$ affects $c$ only through the $e^{-\kappa}$ in the denominator. Write $\alpha_2$ for the attention weight on “chase”. The quotient rule gives
 
 $$
 \begin{aligned}
@@ -115,7 +124,7 @@ Take eight cards. Four start with “Cats chase”. Three end in “balls” and
 
 <div data-decoder="training">The table below gives all three readings at step 40.</div>
 
-Follow the three curves. **Purple** trains and scores with a mask. **Dotted teal** trains and scores with the target visible. **Dashed orange** takes the weight of the teal model at that instant, restores the mask and scores the same eight cards again. All curves show mean negative log probability in nats per example. Lower is better.
+Follow the three curves. **Purple** trains and scores with a mask. **Dotted teal** trains and scores with the target visible. **Dashed orange** takes the weight of the teal model at that instant, restores the mask and scores the same eight cards again. All curves show mean negative log probability in nats per example. Lower is better. The figure shows $w$ to at most two decimal places and the table uses three.
 
 | After 40 updates | $w$ | Mean loss |
 | --- | ---: | ---: |
@@ -123,13 +132,21 @@ Follow the three curves. **Purple** trains and scores with a mask. **Dotted teal
 | Leaky | 4.006 | 0.057 |
 | Re-masked | 4.006 | 1.558 |
 
+**Three of four “Cats chase” cards end in “balls”. Does the purple model learn 75%?** On these cards the mean of $y$ is $(3-1)/4=0.5$. With the answer hidden, all four have $c$ equal to 0.75. Averaging their gradients gives
+
+$$
+\bar g=0.75(p_3-p_4-0.5).
+$$
+
+For Frogs, $c$ changes sign, the two probabilities swap and the mean label flips sign. The product gives the same mean gradient. At step 40, $w\approx1.150$. Putting this back into the five logits gives “balls” about 60.8% and “bugs” about 10.8% after “Cats chase”. Their **difference** is already about 0.5, so the gradient is near zero. The other three words still take about 28.3%. A single adjustable weight cannot reproduce both ending frequencies here.
+
 **Why does the teal curve keep falling?** Write $s\in\{+1,-1\}$ for the subject's value. When the answer is visible the third position also gets weight $3/7$, so the readout becomes
 
 $$
 c=\tfrac37(s+2y).
 $$
 
-Even for exceptions, $yc$ is at least $3/7$. With any positive $w$ the target always ranks first. Increasing $w$ drives every target probability closer to 1. Restore the mask and $c=3s/4$. Now $yc<0$ on exceptions, where the extra confidence magnifies the error.
+In “Cats chase bugs”, the subject contributes $3/7$ and the answer contributes $-6/7$, giving $c=-3/7$. Peeking makes the sign follow the answer. Even for exceptions, $yc$ is at least $3/7$. For $w>0$, the target always ranks first. Increasing $w$ drives every target probability closer to 1. Restore the mask and $c=3s/4$. Now $yc<0$ on exceptions, where the extra confidence magnifies the error.
 
 Set exceptions to **0**. Without conflicting examples the orange curve falls too. A falling curve alone cannot rule out leakage. The more direct check fixes the prefix and the parameters, changes only the future words and compares every output at the prefix.
 
@@ -187,7 +204,7 @@ for peek in (False, True):
           round(batch(False, w)[0], 4))
 ```
 
-The first line gives 0.5732, 0.5564 and −0.416. The next lines train with and without the mask. The final column always scores with the target hidden. Change `j < 3` to `j < 2` and set exceptions to 2 in the second diagram. Neither ending is favored by the prefix now. The purple model's $w$ approaches zero. Its loss stays above $\ln 2$. Find the probability taken by the other three words in the denominator.
+The first line gives 0.5732, 0.5564 and −0.416. The next lines train with and without the mask. The final column always scores with the target hidden. Change `j < 3` to `j < 2` and set exceptions to 2 in the second diagram. Neither ending is favored by the prefix now. The purple model's $w$ approaches zero. The two endings now have logits of 0 and each gets $1/(2+3/e)\approx0.3222$. The three other words take the remaining probability, so the loss is about 1.133, still above $\ln 2$.
 
 [Review masking in lesson 29](../LLM/index.md) · [Sample in lesson 30](30.md) · [Compare blockwise attention](../TOPICS/attention.md)
 

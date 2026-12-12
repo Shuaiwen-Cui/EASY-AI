@@ -11,7 +11,7 @@ Take five reading cards. Each gives the time spent on a fresh passage and the nu
 Each solid dot represents a card. Find four minutes on the horizontal axis, then look up to find seven pages. Two readers draw different lines through the same picture.
 
 - **The purple straight line** assumes a constant reading speed. The first five sessions give a rate of two pages per minute. At six minutes it predicts **12 pages**.
-- **The teal broken line** connects the dots and extends its last segment by one minute. The last increase was from 7 to 11, a gain of 4. It predicts **15 pages**.
+- **The teal broken line** connects the dots and extends its last segment by one minute. The 4-minute session covered 7 pages and the 5-minute session covered 11 pages. Adding that same gain of 4 gives **15 pages**.
 
 <div data-forecast="cases">The straight line predicts 12 pages, the broken line 15. The outcome of the sixth session is unknown.</div>
 
@@ -21,14 +21,16 @@ Try **12 pages**, then **15 pages**. Neither line moves, yet the winner changes.
 
 A **model** is a rule that turns minutes into pages. Restricting ourselves to straight lines through zero selects a family of models. Trying different speeds and using the errors on the five cards to choose a good speed is **training**. The speed is a **parameter**, a number training can change.
 
-We also need a way to score mistakes. At two minutes the straight line predicts four pages, one below the actual count of five. At three minutes it predicts six, one above the actual count of five. The signed errors cancel when added. Squaring each gives one in both cases. Average the five squares to get the **mean squared error**.
+Compute the error as **prediction minus actual**. Look at the orange brackets. At 2 minutes the straight line predicts 4 pages against an actual 5, an error of −1. At 3 minutes it predicts 6 against 5, an error of +1. Adding would cancel the two errors. Squaring gives 1 in both cases. Average the five squares to get the **mean squared error**.
 
 | Rule | First five predictions | Squared errors | Mean |
 | --- | --- | --- | ---: |
 | Straight line | 2, 4, 6, 8, 10 | 0, 1, 1, 1, 1 | 0.8 |
 | Broken line | 2, 5, 5, 7, 11 | 0, 0, 0, 0, 0 | 0 |
 
-The broken line has the better training score because it passes through every old point by design. Extending it adds an assumption that **the latest trend will continue**. What if the fifth passage happened to include illustrations? The straight line makes an assumption too. If the reader speeds up with practice, a constant rate could underestimate the page count.
+**Can a line through the same five dots give another answer?** Keep the solid part of the teal line. Use the 3-minute and 5-minute cards to estimate the next increase. The times differ by 2 minutes and the counts by 11 − 5 = 6 pages. At 3 extra pages per minute, the sixth prediction becomes **14 pages**. Both versions have a training error of 0. The table gives us no way to choose between the extensions.
+
+The forecast of 15 pages assumes **the latest trend will continue**. The two cards describe different passages. Illustrations in the fifth might account for some of those 4 extra pages. The straight line makes an assumption too. If the reader speeds up with practice, a constant rate could underestimate the page count.
 
 **Generalization** concerns how the rule performs on new records. Holding out the sixth card simulates having to predict before we know the answer. One trial can expose a problem, but luck and skill are hard to separate.
 
@@ -39,23 +41,23 @@ The broken line has the better training score because it passes through every ol
   <output aria-live="polite"></output>
 </div>
 
-You can now distinguish a model, training, testing and generalization. Try [the rain game in lesson 01](01.md) for a different story, or stay for a harder question. Can you beat both lines?
+Try [the rain game in lesson 01](01.md) for a different story, or bring the 14-page guess into the next experiment. How does it compare with both predictions in the picture?
 
 ## When two outcomes are possible { #derive }
 
 To make the calculation exact, consider a game. Only 12 or 15 pages are possible. Write $p$ for the probability of 15 pages, leaving $1-p$ for 12. **This probability is a setting of the game. The first five cards alone cannot tell us what it is.**
 
-Start at **50%**. A guess of 12 earns zero loss when the answer is 12 and nine when the answer is 15. Its average loss is 4.5. Guessing 15 reverses the two cases. Try moving your prediction to the midpoint.
+Each guess costs you **the square of its error**. The horizontal axis now shows your guess in pages and the vertical axis shows mean loss. Start at **50%**. A guess of 12 is right half the time and off by 3 pages half the time, for an average loss of $(0+9)/2=4.5$. Guessing 15 reverses the cases. Set “My guess” to **14 pages**. Will the mean loss fall below 4.5?
 
 <div data-forecast="risk">When the outcomes are equally likely, predicting 13.5 pages has expected squared error 2.25. Predicting 12 or 15 gives 4.5.</div>
 
-How can **13.5**, a guess that is always wrong, be better? The game scores the square of the distance. At the midpoint you are always 1.5 pages away. Being wrong by three pages just once costs four times as much as a single miss of 1.5 pages.
+Guessing 14 gives errors of 2 and −1, for a mean loss of just $(4+1)/2=2.5$. Press **Go to minimum**. The ring lands on **13.5 pages**. This guess is always wrong, yet it keeps both misses to 1.5 pages, bringing the average loss down to 2.25.
 
 ### Split the average loss into two parts
 
 Write $a$ for your prediction and $R(a)$ for its long-run average squared loss. Multiply each possible loss by the probability of that outcome, then add.
 
-Write $d=a-12$ for how far your prediction lies above 12. The error is $d$ if you read 12 pages and $d-3$ if you read 15.
+Let $d=a-12$. A guess of 11 pages gives $d$ equal to −1. If you read 12 pages the error is $d$. If you read 15 it is $d-3$.
 
 $$
 \begin{aligned}
@@ -107,7 +109,9 @@ for n in (0, 25, 50, 75, 100):
     print(n, risk(line), risk(bend), risk(best))
 ```
 
-At $p=25\%$ the straight and broken lines incur losses of 2.25 and 6.75. At $75\%$ the results swap. The training cards have not changed, which defeats the claim. The best guess in the code uses the **entire known distribution of future outcomes** as a benchmark. A real forecaster does not have this list.
+At $p=25\%$ the straight and broken lines incur losses of 2.25 and 6.75. We can check the **14-page** guess by hand since the program omits it. Its losses in four equally likely cases are 4, 4, 4 and 1. The mean is $(3\times4+1)/4=3.25$. The guess that beat both rules earlier now loses to the straight line.
+
+In the $75\%$ row the straight and broken lines swap scores. The training cards have not changed, which defeats the claim. The best guess in the code uses the **entire known distribution of future outcomes** as a benchmark. A real forecaster does not have this list.
 
 ### How do researchers make a fresh test?
 
