@@ -1,0 +1,79 @@
+{
+  "BASICS/01": [
+    ["先想象十轮里有三轮下大雨。把十轮的扣分加起来再比较。", "Imagine three heavy rainstorms in ten rounds. Compare the total cost of each action over those ten rounds."],
+    ["上张牌是预测时的线索。标签要用新翻出的牌，还要留意“达到”是否包含等号。", "The old card is a clue. Label the new card and decide whether the threshold includes equality."]
+  ],
+  "BASICS/02": [
+    ["把两个形状的最右端对齐。末轴长度若不同，其中有一个是 1 吗？", "Align the shapes on the right. If the last dimensions differ, is either one equal to 1?"],
+    ["把两份成绩写在方阵的行和列上。哪组数据能让对角线外的误差暴露出来？", "Write scores along both edges of a square. Which batch could reveal errors away from the diagonal?"]
+  ],
+  "BASICS/03": [
+    ["先从 8 减去训练均值 4，再用三个训练点的均方偏差开平方作除数。", "Subtract the training mean of 4 from 8. Divide by the square root of the mean squared training deviation."],
+    ["把输入占用的天数和接下来三天的标签都涂黑，再找第一个空格。", "Shade the input days and the next three days used for the label. Find the first unshaded day."]
+  ],
+  "FOUNDATIONS/index": [
+    ["把操作拆成拉长两倍和掉头。分别考虑哪一步会改变夹角。", "Separate stretching the arrow by two from reversing it. Which operation changes the angle?"],
+    ["单位化后只需比较两个候选的第一项。先用各自的长度除原坐标。", "Divide each candidate by its own length. With this query, compare just the first coordinates."]
+  ],
+  "BASICS/05": [
+    ["画 100 个格子，先分猫照和非猫照。两边各有几个进入了入选集合？", "Split 100 photos into cats and non-cats. Count how many from each group enter the selected set."],
+    ["设想第二个筛选器照抄第一个，再设想它独立复查。各自的检出率能区分这两种情况吗？", "Compare a second filter copying the first with an independent check. Would their individual detection rates distinguish these cases?"]
+  ],
+  "BASICS/06": [
+    ["只取 1 和 1.1 两个横坐标，先把它们分别平方，再算高度差除以水平距离。", "Use just 1 and 1.1. Square each, then divide the height difference by the horizontal distance."],
+    ["把新点代回 x² + 3y²。一次项抵消以后，看看展开式里还剩哪些项。", "Substitute the new point into x² + 3y². Which terms remain after the linear terms cancel?"]
+  ],
+  "EXPERIMENTS/two-lines": [
+    ["先去掉第五个点，算两条线在其余五点的绝对误差总和。再分别补上 10 和 7。", "Sum absolute errors without point five. Add back the two errors of 10 and 7 before comparing."],
+    ["观察斜率公式中的“观测值减平均值”。平移后，观测值和平均值各增加了多少？", "Inspect each observation minus the mean in the slope formula. How much does each part change under the shift?"]
+  ],
+  "MACHINE_LEARNING/descent": [
+    ["每走一步，与谷底的带符号距离都乘以“1 减学习率”。损失看距离的平方。", "Multiply signed distance from the minimum by one minus the learning rate per step. Loss uses squared distance."],
+    ["把表中两次拿到同一张卡的走法划掉，给剩下的每种顺序相同权重。", "Cross out paths drawing the same card twice. Give each remaining order equal weight."]
+  ],
+  "BASICS/09": [
+    ["把每个分数写成“原分数加 1000”。分子分母的指数项能提出什么公因子？", "Write each score as its old value plus 1000. Which exponential factor appears in both numerator and denominator?"],
+    ["其他两项固定时，把分母写成“C 的指数加一个正数”。比较改动前后的分数。", "Hold the other scores fixed. Write the denominator as the exponential for C plus a positive constant."]
+  ],
+  "MACHINE_LEARNING/index": [
+    ["为两个门槛各写一行误选数和漏选数。先确认这次哪一列要乘 10。", "List false alarms and misses for each cutoff. Which column gets multiplied by 10 this time?"],
+    ["先算每张牌不翻开时能达到的最低平均扣分，再看花 3 分能省下多少。", "Find the smaller expected cost for each unopened card. How much would paying 3 to reveal it save?"]
+  ],
+  "BASICS/first-model": [
+    ["把“定速度”和“决定用哪条线”分成两步。第六张卡片有没有影响其中一步？", "Separate setting the speed from choosing a line. Did the sixth card influence either step?"],
+    ["想象四张等可能的牌，一张写 15，其余写 12。试着求四张牌的平均数。", "Make four equally likely cards. Write 15 on one and 12 on the others. Find their mean."]
+  ],
+  "BASICS/information": [
+    ["给球分完全部概率以后，鱼还有多少？轮到鱼时，需要支付多少比特？", "After assigning everything to Ball, what probability remains for Fish? What would that draw cost in bits?"],
+    ["先算教师与学生对同一结果的概率比。两次训练中，比值的对数各是多少？", "Divide the teacher probability by the student probability for the same outcome. Take the logarithm in each run."]
+  ],
+  "BASICS/matrices": [
+    ["改动的权重作用于输入的第一列。找出两个人在这一列的值，各乘以权重增量。", "The changed weight multiplies the first input column. Multiply each person’s entry by the change in weight."],
+    ["先更新第一个人的第二项残差。再把两人的第二项残差分别乘以第三项输入后相加。", "Update the first person’s second residual. Multiply each person’s second residual by their third input, then sum."]
+  ],
+  "TOPICS/diffusion": [
+    ["连续生成很多张图时，既要检查每张图的位置是否合法，也要数两块垫子各出现几次。", "Imagine generating many images. Check which locations are allowed and count how often each mat appears."],
+    ["先给每条路径记一个到右垫为 1、否则为 0 的数。想想期望和一次实测有什么区别。", "Score a right landing as 1 and any other as 0. Distinguish the expected sum from a single run."],
+    ["先按训练目标把四个 FID 分成两对。每对都用余弦日程的值减去线性日程的值。", "Pair the four FID scores by objective. Subtract linear from cosine within each pair."]
+  ],
+  "TOPICS/dpo": [
+    ["只保留生成 A 或 B 的那些次。重算分母时，哪些份数还留在样本里？", "Keep only generations that produced A or B. Which shares still belong in the denominator?"],
+    ["先写出 A 的概率，再写出 A 与 B 的概率比。看含有 m 的项在哪里会约掉。", "Write the probability of A, then the ratio of A to B. Where do the terms containing m cancel?"],
+    ["先圈出同一列中排第二的分数。算出分数差以后，要把它除以哪个起点？", "Circle the runner-up in the same column. Once you have the score difference, which baseline should divide it?"]
+  ],
+  "TOPICS/flow": [
+    ["把四条速度记录真的写出来，注意橙线的方向。平方误差最小时，预测值和样本平均有什么关系？", "List the four velocities with the orange sign intact. How does the squared-error minimizer relate to their mean?"],
+    ["先写成“输出等于输入乘一个常数”。符号改变时，方差中的倍数要怎样处理？", "Write the output as a constant times the input. How does the sign enter the variance calculation?"],
+    ["分别圈出表里固定的量和实际测量的量。一次网络调用花多少秒，表里有列出来吗？", "Mark the controlled and measured quantities separately. Does the table tell you the time per network evaluation?"]
+  ],
+  "TOPICS/lora": [
+    ["试着让输出只向右移动一格。把两个坐标分别写成同一列乘一个系数，能同时满足吗？", "Try moving one unit right with no vertical shift. Can one coefficient times the column meet both requirements?"],
+    ["在旧点算乘积 ab 对 a 和 b 的两个偏导。把它们分别乘以此时的误差。", "Differentiate the product ab with respect to each factor at the old point. Multiply each derivative by the current error."],
+    ["先检查两次实验给哪些矩阵加了分支，再找只改变秩的那一对。", "First list the matrices receiving adapters in each experiment. Then look for a pair varying the rank."]
+  ],
+  "TOPICS/scaling": [
+    ["先列出左右两边的前两步。每条路径的第二个输入取决于原文，还是上一步生成的词元？", "Trace the first two steps on each side. Does the next input come from the text or the previous prediction?"],
+    ["总预算不变，参数和词元数量会朝相反方向变。先比较两项的大小，再把百分比换成小数。", "At fixed budget, parameters and tokens change in opposite directions. Compare the terms and convert the percentage to a decimal."],
+    ["训练差额不变。每次处理的位置加倍以后，每百万次能省下的推理量怎样变化？", "The training gap stays fixed. Double the positions per request and recalculate the savings per million requests."]
+  ]
+}

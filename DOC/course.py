@@ -3,7 +3,7 @@
 import json
 import math
 import re
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 from mkdocs.utils import get_relative_url
@@ -17,6 +17,7 @@ STOPS = (
 guides = {}
 scene_guides = {}
 finder = {}
+hints = {}
 
 
 def on_config(config):
@@ -58,6 +59,15 @@ def on_config(config):
             guides[name] = data
     finder.clear()
     finder.update(build_finder(config))
+    hints.clear()
+    for path in sorted(Path(__file__).with_name("hints").glob("*.json")):
+        for slug, rows in json.loads(path.read_text(encoding="utf-8")).items():
+            if slug in hints or not rows or not (Path(config["docs_dir"]) / f"{slug}.zh.md").is_file():
+                raise ValueError(f"Invalid or repeated hint group {slug}")
+            for pair in rows:
+                if len(pair) != 2 or not all(isinstance(text, str) and text.strip() for text in pair):
+                    raise ValueError(f"Missing bilingual cue in {slug}")
+            hints[slug] = rows
 
 
 
@@ -355,6 +365,55 @@ def numbered_stops(html, page, zh, components):
     return html, stops
 
 
+
+def quiz_hints(html, page, zh):
+    """Keep a first step and a printable worked answer with every question."""
+    slug = page.url.removeprefix("zh/").rstrip("/")
+    if "/" not in slug:
+        slug += "/index"
+    notes = hints.get(slug, [])
+    total = html.count('class="ai-quiz"')
+    if total != len(notes):
+        raise ValueError(f"Expected {total} quiz hints on {page.url}, found {len(notes)}")
+    if not total:
+        return html
+    index = 0
+
+    def attach(m):
+        nonlocal index
+        hint = escape(notes[index][0 if zh else 1])
+        index += 1
+        choices = re.findall(r'<button ([^>]*data-correct="true"[^>]*)>([^<]*)</button>', m[0])
+        if len(choices) != 1:
+            raise ValueError(f"Expected one answer to {slug} question {index}")
+        attrs, answer = choices[0]
+        reason = re.search(r'data-why="([^"]+)"', attrs)
+        if not reason:
+            raise ValueError(f"Explain the answer to {slug} question {index}")
+        nudge = "第一步" if zh else "First step"
+        label = "参考答案" if zh else "Answer"
+        # The original text is already escaped inside attributes. Decode and
+        # re-escape when changing contexts from attribute to element content.
+        key = escape(unescape(answer))
+        why = escape(unescape(reason[1]))
+        return (
+            m[1] + f'<span class="quiz-tip" id="hint-{index}"><b>{nudge}</b> {hint}</span>'
+            + m[2] + f'<span class="quiz-key"><b>{label} · {key}</b> {why}</span></div>'
+        )
+
+    # Markdown may wrap a raw quiz after a table in a paragraph and turn
+    # the break before its output into a hard line break. Normalize only
+    # those quiz wrappers. A div cannot be a child of a paragraph.
+    html = re.sub(r'<p>(<div id="quiz(?:-\d+)?" class="ai-quiz"(?:(?!</div>).)*?)'
+                  r'(?:<br />\s*)?(<output aria-live="polite"></output>)</p>\s*</div>',
+                  r'\1\2</div>', html, flags=re.S)
+    html = re.sub(r'(<div id="quiz(?:-\d+)?" class="ai-quiz"(?:(?!</div>).)*?)'
+                  r'(<output aria-live="polite"></output>)\s*</div>', attach, html, flags=re.S)
+    if total != index:
+        raise ValueError(f"Missing hint associations on {page.url} ({index}/{total})")
+    return html
+
+
 def on_page_content(html, *, page, config, **kwargs):
     """Add a compact route to each lesson. All text stays visible and printable."""
     zh = config.theme["language"] == "zh"
@@ -364,6 +423,7 @@ def on_page_content(html, *, page, config, **kwargs):
             page.present_anchor_ids.add("find")
     html = paired_headings(html, page)
     html, stops = numbered_stops(html, page, zh, config["extra"]["course_components"])
+    html = quiz_hints(html, page, zh)
     long_lesson = all(f'<h2 id="{key}"' in html for key, *_ in STOPS)
     if not long_lesson and not stops:
         return html

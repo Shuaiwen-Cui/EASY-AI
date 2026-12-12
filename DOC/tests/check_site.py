@@ -29,6 +29,8 @@ class Page(HTMLParser):
         self.lang = ""
         self.demos = []
         self.quizzes = []
+        self.tips = 0
+        self.answer_keys = 0
         self.feedback = set()
         self.scripts = []
         self.languages = {}
@@ -45,7 +47,9 @@ class Page(HTMLParser):
         self.sections = []
         self.practice = None
         self.stops = set()
-        self.feed(path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        self.check('<p><div id="quiz' not in html, "quiz nested in a paragraph")
+        self.feed(html)
         self.close()
 
     def check(self, condition, msg):
@@ -125,6 +129,11 @@ class Page(HTMLParser):
             if markers:
                 self.check(len(markers) == 1, f"ambiguous diagram markers {markers}")
                 self.demos.append(markers[0])
+        if "quiz-tip" in classes:
+            self.tips += 1
+            self.check(a.get("id") == f"hint-{self.tips}", "wrong hint id")
+        if "quiz-key" in classes:
+            self.answer_keys += 1
         if "ai-quiz" in classes:
             self.quizzes.append([])
         if tag == "output" and self.quizzes:
@@ -176,6 +185,7 @@ class Page(HTMLParser):
         if "mathjax.js" in self.scripts and "tex-svg.js" in self.scripts:
             self.check(self.scripts.index("mathjax.js") < self.scripts.index("tex-svg.js"),
                        "math configuration must precede the renderer")
+        self.check(self.tips == self.answer_keys == len(self.quizzes), "missing static hints or keys")
         self.check(len(self.feedback) == len(self.quizzes), "missing quiz output")
         self.check(("questions.js" in self.scripts) == bool(self.quizzes), "feedback loader mismatch")
         self.check("sections.js" in self.scripts, "missing language navigation")

@@ -1,0 +1,84 @@
+{
+  "BASICS/19": [
+    ["把打开的开关数记为 s。在线性模式下，把 s 和 s−1 分别填入 u 和 v，再算分数。", "Let s count the switches that are on. In linear mode, set u to s and v to s−1 before scoring."],
+    ["在长方形上标出旧边长。算宽度的增量时用原来的高，算高度的增量时用原来的宽。", "Mark the original rectangle. Use its original height to update the width and its original width to update the height."]
+  ],
+  "BASICS/22": [
+    ["两条路都从权重 1 出发。先算新增梯度 1−2，再分别加进起始值为 0 和 −2 的缓存。", "Both paths start at weight 1. Add the new gradient 1−2 separately to the buffers starting at 0 and −2."],
+    ["先把每个位置的梯度写成 1 减目标。各自在 A、B 内取平均，再给两个平均数相同的权重。", "Write each gradient as 1 minus its target. Average within A and within B before weighting the two means equally."]
+  ],
+  "BASICS/23": [
+    ["把纵向更新写成 y 减去 0.12 × 16y。提出公因子 y，再看剩余系数的绝对值。", "Write the vertical update as y minus 0.12 × 16y. Factor out y and inspect the magnitude of the multiplier."],
+    ["先遮住第一步更新后的参数，追踪两边送进一阶平均 m 的数。到第二步还能留下多少？", "Cover the updated parameters. Trace what went into the first moment m on each side. How much survives into step two?"]
+  ],
+  "BASICS/24": [
+    ["画出两行三列，把 A₁ 圈起来。分别沿行和列划出算均值的范围，标记被改成 30 的格子。", "Draw two rows and three columns. Circle A₁, outline its row and column separately, and mark the cell changed to 30."],
+    ["把丢弃和保留分两行写。保留时先把 4 除以保留概率，再把两行输出各自平方。", "Use separate rows for dropping and keeping the value. In the keep row divide 4 by the retention probability before squaring."]
+  ],
+  "BASICS/25": [
+    ["每个窗口给 c 的梯度是误差乘最右格的像素值。只算 A 和 B 两项，再按原学习率更新。", "Each patch contributes its error times its rightmost pixel to the gradient for c. Use only A and B at the original learning rate."],
+    ["先画一行 7 格，从最左边放下宽 3 的窗口。每次右移 2 格，只记录能完整放下的起点。", "Draw 7 cells. Move a window of width 3 by 2 cells each time. Mark every start that fits."]
+  ],
+  "BASICS/26": [
+    ["把 0 号格标在左上角。试让它分别占据窗口的四个角，划掉需要越过图边的画法。", "Mark cell 0 at the top left. Try placing each window corner there and discard placements crossing the image boundary."],
+    ["把紧挨峰值的点当作中心，先求左右邻居的平均。分开写出修正量和捷径带来的原值。", "Center the window beside the peak and average the neighbors. Write down the correction and the shortcut value separately."]
+  ],
+  "BASICS/27": [
+    ["把最初的记忆画成一整条。第一步圈出留下的部分，第二步只在圈内再按比例取一次。", "Draw the initial memory as one strip. Mark what survives the first gate and apply the next gate inside that mark."],
+    ["把第二步拆成保留和写入，分别填入 0.7 的一半和 −0.3。再给保留率为 0.8 的第三步留一格。", "Enter half of 0.7 under retention and −0.3 under writing. Reserve another box for step three with retention 0.8."]
+  ],
+  "DEEP_LEARNING/index": [
+    ["先求 x=0 时的 Sigmoid 输出 s。把两者填进 SiLU 斜率公式，再乘上游梯度。", "Find the Sigmoid output s at x = 0. Substitute both values into the SiLU derivative before multiplying by the upstream gradient."],
+    ["在数轴上标出 0 和一个很小的正数。让这根柱子的右边界向左滑，观察它能越过哪些点。", "Mark zero and a tiny positive number. Slide the bin’s right edge leftward and see which marks it can cross."]
+  ],
+  "DEEP_LEARNING/backprop": [
+    ["先把 1.5 代进 2w−1，经过 ReLU 后与目标 1 比较。把梯度的符号和更新方向分开记。", "Substitute 1.5 into 2w−1. Compare the ReLU output with target 1. Record the gradient sign and update direction separately."],
+    ["用 0.5−0.25 × 2 算出新乘数。逐行圈出 e 和 v 的下标，再写各自的乘积。", "Compute the new multiplier from 0.5−0.25 × 2. Circle the subscripts on e and v in each row before multiplying."]
+  ],
+  "BASICS/autodiff": [
+    ["把乘法画成两个输入口，每个口回传时乘另一个口的值。沿两根线往回找到接收者。", "Draw two inputs to the multiplication. Each passes back the incoming gradient times the opposite input. Trace both wires back."],
+    ["选一个很小的正数 h，在 −h、0、h 各算一次和式。把这三个点依次连起来看形状。", "Pick a small positive h. Evaluate the sum at −h, 0 and h, then connect the three points in order."]
+  ],
+  "BASICS/ctc": [
+    ["暂时把空白当作一张占位卡。沿时间轴圈出连续相同的符号，圈完再拿走这张卡。", "Leave the blank in place as a card. Circle runs of identical symbols along the timeline before removing that card."],
+    ["先重算路径 A·A 的乘积。再用新概率给转写成 A 的每条路径重新计分，按转写分组比较。", "Recompute the product for A·A. Rescore the paths that yield A under the new probabilities and compare totals by transcript."]
+  ],
+  "BASICS/norms": [
+    ["把每格写成片段、帧号、特征号三个标签。逐项核对 A1 的 C1 与 B1 的 C2 共享哪些标签。", "Label each cell by clip, frame and feature. Check which labels A1 C1 and B1 C2 have in common."],
+    ["先把 U 中四个数到均值 4 的偏差平方相加。分两栏记训练和写入缓存时各除以什么。", "Sum the four squared deviations from mean 4 in U. List the divisors used during training and when updating the cache."]
+  ],
+  "BASICS/xor": [
+    ["在第 8 步和第 60 步分别记下右上角的亮灯概率。再把两个点标到有 0.5 分界线的图上。", "Record the upper right corner’s probability at steps 8 and 60. Plot both readings against the threshold of 0.5."],
+    ["回到两个输入权重的梯度差。任选一项，在证明里找到能抵消它的另一项，核对相消需要的条件。", "Pick a term in the difference between the two weight gradients. Find its cancelling partner and check what each requires."]
+  ],
+  "TOPICS/activations": [
+    ["给两张图都送入 −1、0.5 和 2。分三栏记录输出符号、数值和斜率，看平方改变了哪几栏。", "Feed −1, 0.5 and 2 to both plots. Record the output sign, value and slope separately and check what squaring changes."],
+    ["先算带符号的完整输出 1−0.98−0.01，取它的绝对值作分母。再单独看被删掉的那一项。", "Evaluate the full output 1−0.98−0.01 with signs intact. Use its magnitude as the denominator, then inspect the removed contribution."],
+    ["先按权重表的张数挑出可比的行，再找式 3 里系数为 1 的函数在表 1 中用的名字。", "Select comparable rows by counting weight matrices. Find the activation with coefficient 1 from Equation 3 in Table 1."]
+  ],
+  "TOPICS/clip": [
+    ["只抄图 A 这一行的三个指数权重。划去句 3 后，分别重写句 1 概率的分子和分母。", "Copy the three exponential weights for image A. Cross out caption 3, then rebuild the numerator and denominator for caption 1."],
+    ["把 B2 的目标份额拆成横向和纵向两栏。加上 A2 后重新数每栏的正例，再看预测减目标。", "Separate B2’s row and column target shares. Recount the positives in each after adding A2, then consider prediction minus target."],
+    ["给 0、1、5 条描述各画一段从修正前连到修正后的线。用同一把尺量三段线的长度。", "For 0, 1 and 5 extra captions, draw segments from the original accuracies to the corrected ones. Compare lengths on one scale."]
+  ],
+  "TOPICS/graph": [
+    ["在环上画出 A 到 B 和 F 的两根箭头。先算第一层 B、F 各收到多少，下一层再回到 A。", "Draw arrows from A to B and F. Calculate what B and F receive after one layer before returning to A."],
+    ["把返回路线分成左右步数抵消和绕环返回两类。逐步检查哪一类需要知道环的长度。", "Group returns into balanced left and right moves and walks winding around the cycle. Which count needs the cycle length?"],
+    ["从文中三行里找出都用 20 步编码的两行。先遮住 ± 后面的数字，再对齐参数量和均值。", "Of the three rows discussed here, mark both with the 20-step encoding. Cover numbers after ± before comparing means and parameter counts."]
+  ],
+  "TOPICS/vision": [
+    ["给上排两个位置分别标上权重，先写它们对总读数的两项贡献。交换时只移动图块的数值。", "Label the weights at the two top positions. Write their contributions to the score, then swap just the patch values."],
+    ["把 A、B 都画成屋顶，C、D 都画成墙。先选屋顶占哪两个格子，检查调换字母会不会多出排法。", "Draw A and B as roofs and C and D as walls. Choose roof positions and check whether exchanging letters adds layouts."],
+    ["把两组读数排成两列，一维放上行，二维放下行。在每列内部做减法，最后再乘 100。", "Arrange the scores in two columns with 1D above 2D. Subtract within each column before multiplying by 100."]
+  ],
+  "TOPICS/selfsupervised": [
+    ["只看小圆的两种颜色。把 s 的两次取值分别代进坐标，先按坐标相减，再平方取平均。", "Use the small circle in both colors. For each setting of s, subtract matching coordinates before averaging their squared differences."],
+    ["列出第一列的四个读数，算样本方差时除以 3。把小常数加在根号里，再和目标 1 比。", "Divide the first column’s squared deviation sum by 3 for sample variance. Add epsilon inside the square root before comparing with 1."],
+    ["先把坐标完全相同的图放进一组。每组只能猜一种形状，分别记下猜圆和猜方能答对几张。", "Group images by identical coordinates. Within each group, count correct guesses if you always predict circle, then try square."]
+  ],
+  "TOPICS/physics": [
+    ["把初速度 0.5 写进真实轨迹的正弦项。另起一行，只用模型预测的位置和加速度算残差。", "Put initial velocity 0.5 into the sine term of the true trajectory. Compute the residual separately using predicted position and acceleration."],
+    ["把最低点条件写成 (a−y)+λ(a−b)=0。解出 a 后，再查 π 时刻的位置公式。", "Start from the minimum condition (a−y)+λ(a−b)=0. Solve for a, then check the position formula at π."],
+    ["先把五个配点和探针分开，分别算出 sin²(4t)。再看改动 A 会影响残差式里的哪些项。", "Evaluate sin²(4t) separately for the five sample points and the probe. Trace which residual terms depend on A."]
+  ]
+}

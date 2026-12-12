@@ -1,0 +1,86 @@
+{
+  "BASICS/11": [
+    ["挑出原分数为 0.40 和 0.24 的两张照片。分别平方后，检查它们落在新门槛的哪一侧。", "Take the photos originally scoring 0.40 and 0.24. Square both scores and check which side of each proposed cutoff they land on."],
+    ["先数已经入选的照片，再把同分的两张一起放进来。用新增召回率作宽、当前精确率作高。", "Count photos already admitted, then add both tied photos. Use the increase in recall as width and current precision as height."]
+  ],
+  "BASICS/12": [
+    ["在横坐标 1 处，分别看三次预测彼此离多远、它们的平均值离真值多远。", "At input 1, compare the spread of the three predictions with the distance from their mean to the truth."],
+    ["固定四题的正确答案，列出第一张答卷所有可能的猜法。复印时又抛了几次硬币？", "Fix the four answers and list possible guesses on the first card. How many fresh coin flips does copying require?"]
+  ],
+  "BASICS/13": [
+    ["把两类点从左到右排好。移动前后，各找出最靠近另一类的那个点。", "Sort the points from left to right. Before and after the move, find each class’s closest point to the other class."],
+    ["横轨上量的是分数差。把每个空隙先除以 2，再除以对应的 √(1+t²)。", "The track shows score differences. Divide each gap by 2 and then by the corresponding length √(1+t²)."]
+  ],
+  "BASICS/14": [
+    ["先用少数类比例 1/4 算子节点的基尼，再从父节点的基尼减去子节点的加权平均。", "Use the minority share 1/4 to calculate each child’s Gini. Subtract the weighted average from the parent’s Gini."],
+    ["先按星号分组。在一个分支分别试问 A 和 B，检查每次切分前后的颜色比例。", "Split by stars first. Try A and B separately in one branch and compare color proportions before and after each split."]
+  ],
+  "BASICS/15": [
+    ["假定第一棵对这条记录猜 5。把两棵树各自的预测写下来，先求平均再算误差。", "Suppose the first tree predicts 5. Write down both trees’ predictions and average them before measuring the error."],
+    ["把两个 5 放进四个位置，空位填 3。每种排法只看前两位，检查均值离 4 多远。", "Place two 5s in four slots and fill the rest with 3s. Compare each first pair’s mean with 4."]
+  ],
+  "BASICS/16": [
+    ["从中心 (3,0) 和 (3,2) 再算一轮。给四个角各选最近中心，再算两组的均值。", "Start another round at centers (3,0) and (3,2). Assign each corner to its nearest center, then calculate both group means."],
+    ["从一个点画线连到组内中心。两轴都乘 4 时，线段长度和长度平方各乘多少？", "Draw a segment from a point to its center. When both axes scale by 4, how do length and squared length scale?"]
+  ],
+  "BASICS/17": [
+    ["先删掉落在 0 的球，再加回来。分别记下加权均值的分子和分母各变了多少。", "Remove the ball at 0 and put it back. Track the changes in the numerator and denominator of the weighted mean separately."],
+    ["记下刚移完的两个中心。重算落点 1 的份额时，似然公式中的哪些量要跟着更新？", "Record the centers just after the move. When recomputing the share at 1, check which inputs to the likelihood formula need updating."]
+  ],
+  "BASICS/18": [
+    ["先用点积算点在反向轴上的坐标，再把这个数乘回新的方向向量。", "Compute the coordinate on the reversed axis using a dot product. Multiply it by the new direction vector."],
+    ["把两条色带画成中心两侧各伸出 2 的线段。先找中心能拉开的最大距离。", "Draw each color band extending 2 units on either side of its center. Find the greatest possible separation between centers."]
+  ],
+  "BASICS/boost": [
+    ["在第 4 粒那一列找预测概率 p 和发芽标记 y，按 p − y 算它带走的斜率。", "Find probability p and sprouting label y in column 4. Compute p − y for that seed’s slope."],
+    ["先在 λ = 1 的五个切点中找出最高分，再算多一片叶子要从这个分数里扣多少。", "Find the highest of the five split scores at λ = 1. Then account for the cost of one extra leaf."]
+  ],
+  "BASICS/calibration": [
+    ["先把十张一起算正确率，再按猜猫、猜狗分开算。每次都和报出的 80% 比。", "Compute accuracy across all ten photos, then separately for cat and dog guesses. Compare each rate with the reported 80%."],
+    ["沿 65% 画条线，把每组带正负号的答对数差写在线的两侧。先在各箱内相加。", "Draw a line at 65%. Place each signed count difference on its side of the line and sum within each bin."],
+    ["把看 B、决定温度、给模型打分排成时间线。遮住 B 后还能作出同一个选择吗？", "Mark when you inspect B, choose the temperature and score the model. Could you make that choice with B hidden?"]
+  ],
+  "BASICS/series": [
+    ["写下第 29 天晚上已经收到的记录。把验证时选定的窗口长度和每天估计的增量均值分开看。", "List the entries available on night 29. Distinguish the window length chosen during validation from the daily estimate of the mean change."],
+    ["给每条日记补上到达日期。圈出第 30 天晚收到的最新一条，从它往回数三条。", "Add arrival dates to the entries. Count back three entries, including the latest one available on night 30."]
+  ],
+  "BASICS/svd": [
+    ["先画出 v₂ 经原矩阵变换后的箭头。试着让箭头末端到直尺的垂直距离最小。", "Draw the output arrow for v₂ under the original matrix. Minimize the perpendicular distance from its tip to the ruler."],
+    ["把长轴输入占比记作 p。分别写下放弃一根轴时丢掉的长度平方，乘以对应占比。", "Let p be the long-axis frequency. For each discarded axis, multiply its squared length by its input frequency."]
+  ],
+  "TOPICS/acquire": [
+    ["在七个格子里标出第 5 档亮、第 6 档暗。试用原来的分界 k 表示这串结果。", "Mark setting 5 lit and setting 6 dark in the seven boxes. Try representing this pattern with the original threshold k."],
+    ["先看哪档把八种分界分得最均匀。另画一张图，把每档的错数按使用次数加权。", "Find the most even split of the eight thresholds. Separately, weight mistakes at each setting by frequency of use."],
+    ["先标出第 4、5 档都是暗的，再按单调性填其余各档。试试不同填法的错数。", "Mark settings 4 and 5 dark. Complete the row using monotonicity and compare the mistake counts for different patterns."]
+  ],
+  "TOPICS/causal": [
+    ["分别在简单题和难题里算有提示减无提示，再给这两个差值配上三成和七成的权重。", "Subtract the no-hint rate from the hint rate at each difficulty. Weight the two differences by three tenths and seven tenths."],
+    ["列出同一人看提示和不看提示时的四种成败组合，排除有害的组合，再检查原来的上下界。", "List the four possible outcome pairs for one person. Cross out harmful pairs and revisit the original bounds."],
+    ["切换同率和干扰两种填法。每行遮住虚线格，再比两次的提示选择概率和组内完成率。", "Switch between Matched and Harm. Hide the dashed cell in each row, then compare hint choice probabilities and completion rates within groups."]
+  ],
+  "TOPICS/conformal": [
+    ["在十张卡里给九张写上很小的误差，另一张写个很大的。轮流藏一张，试试半径加倍。", "Give nine cards small errors and one a very large error. Hide each in turn and count hits after doubling the radius."],
+    ["画出 20 个日历格，圈出自适应法命中的日期，再给区间没有上限的日子打记号。", "Draw 20 calendar boxes. Circle days covered by the adaptive rule, then mark intervals with no upper limit."],
+    ["把 300 代入 9/T，先把比例差换算成天数，再看求和从哪一天加到哪一天。", "Substitute 300 into 9/T and convert the rate difference to days. Check the start and end of the sum."]
+  ],
+  "TOPICS/descent2": [
+    ["先把第 3 行的 A、B 代入 2A + B，与抄下的数对照。再单独检查五道试音题。", "Put A and B from row 3 into 2A + B and compare with the recorded reading. Check the five sound tests separately."],
+    ["将约束改写成 0.5c + d = 0.5。先检查哪些点在线上，再比较到原点的距离。", "Rewrite the constraint as 0.5c + d = 0.5. Check which points lie on the line, then compare distances to the origin."],
+    ["把 E 的格数从 6 改成 m。最后一式里的 576 要乘以几倍？留意误差取了平方。", "Change the E setting from 6 to m. What factor multiplies 576 in the final expression when errors are squared?"]
+  ],
+  "TOPICS/passk": [
+    ["把 6 次生成写成六张卡。按 pass@1 的规则，每次只翻一张，逐张记命中或落空。", "Make one card per generation. Apply the pass@1 rule to the 6 cards one at a time, marking hits and misses."],
+    ["每批画两个框，分别记有正确卡、交出正确卡。加卡时检查哪些勾能消失，哪些不能。", "Use two boxes per batch for having and submitting a correct card. Which checks can disappear when you add cards?"],
+    ["两列都试着用 7B 减去 14B，保留正负号。再看看右列的分数是怎样交卷得到的。", "Take the 7B score minus the 14B score in each column. Keep the signs and check the submission rules."]
+  ],
+  "TOPICS/rag": [
+    ["先在原始排名里找写着 A4 纸的通知，再列出能参加重排的三张通知，核对编号。", "Locate the A4 notice in the original ranking. Compare its ID with the three notices eligible for reranking."],
+    ["给候选清单、答案文字和引用编号各画一栏。对照 B 与 C 的原文，标出改动在哪一栏。", "Make separate columns for candidates, answer text and citations. Check B and C, then mark what changed."],
+    ["画两份清单，一份每条陈述占一行，另一份每次引用占一行。试着划掉相应的一行。", "Make one list of statements and another of individual citations. Work out which entry to cross off."]
+  ],
+  "TOPICS/ranking": [
+    ["只给候选名单里的书标上读者等级。先数等级大于零的书，再看能放进几个位置。", "Mark reader ratings only for books in the candidate pool. Count positive ratings and compare that count with available slots."],
+    ["找出第 5 格原来是哪本书。用新旧两本的指数增益之差，乘上这一格的折扣。", "Identify the original book in slot 5. Multiply the difference in exponential gains by that slot’s discount."],
+    ["先算 C 的相关分，再分别写出它与 A、B 的相似度。检查公式怎样把这两个数合在一起。", "Compute C’s relevance term and its similarities to A and B. Check how the formula combines the two similarities."]
+  ]
+}

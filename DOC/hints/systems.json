@@ -1,0 +1,91 @@
+{
+  "BASICS/28": [
+    ["盯住第一个“小猫”，写出换号前后的查表行号，再追踪旧第 3 行的向量搬去了哪里。", "Follow the first kitten token. Write down its old and new IDs, then trace where the vector from row 3 went."],
+    ["把三个字分放在三张纸片上，按训练时的先后顺序试合并。每用一条规则就重看相邻纸片。", "Put the characters on separate cards. Apply the learned rules in order, checking which cards are neighbors after each merge."]
+  ],
+  "BASICS/30": [
+    ["把球、鱼、光的分数 2、1、0 各除以 2，再对照两次排名。先把抽签线遮住。", "Hide the draw marker. Divide the scores 2, 1 and 0 by 2 and compare the two rankings."],
+    ["把接“球”的概率记作 p，先列出整句打平时的乘法等式，再想想怎样才能独赢。", "Let p be the chance of “balls” after “tap”. Write the product that would tie 0.210 before considering an outright win."]
+  ],
+  "BASICS/31": [
+    ["在迷宫上描出一条路线，把每一步的代价写在边上，再单独给队列里的格子写下 g + h。", "Trace a route and label each move with its cost. Separately write g + h for each queued cell."],
+    ["从 S 出发，给 A 写下 3 + 2，给 B 写下 1 + 4。按平局规则圈出先关闭的站。", "From S, write 3 + 2 for A and 1 + 4 for B. Use the tie rule to mark which station closes first."]
+  ],
+  "BASICS/32": [
+    ["写出“这一步的奖励 + 折扣因子 × 下一状态的价值”，把终点和到达终点时的奖励分开填。", "Write immediate reward plus discount times next-state value. Fill in the reward for arriving and the terminal value separately."],
+    ["先算 B 处抽奖的期望，再往回走到 A 和 S。每退一步就打一次折，分别和当地的立即奖励比。", "Find the expected prize at B. Step back through A and S, discounting once per step and comparing with the immediate rewards."]
+  ],
+  "BASICS/33": [
+    ["画两层树，先按 0.2 划出探索分支，再在每条分支下标出选到 B 的机会。", "Draw a tree with a 0.2 exploration branch. Mark the chance of B under each branch before combining the paths."],
+    ["分两行写下这张签的估值和抽签前的平均估值。各自算完目标，再从旧值 2 向目标走半程。", "List the drawn action’s value and the pre-draw average separately. Compute each target, then move halfway toward it from 2."]
+  ],
+  "BASICS/34": [
+    ["把第 7 分钟结束的关卡放回同一天的时间轴，标出延迟 2 分钟的公布点和第 8 分钟的预测点。", "On one timeline mark the round ending at minute 7, the score appearing two minutes later and the prediction at minute 8."],
+    ["先记下已公布的比分差。逐行对照问号旁的两份预测，圈出结果能改变分差的那些人。", "Record the lead on revealed results. Compare predictions beside each question mark and circle anyone who could change that lead."]
+  ],
+  "BASICS/35": [
+    ["先标出第 5 条到达、第 8 条到齐和第一批算完的时刻。想想后两个时刻哪个限制开工。", "Mark request 5’s arrival, request 8’s arrival and the first batch’s finish. Which of the last two limits the next start?"],
+    ["把前两轮发出的词元按人名分开记。每人的计数分别和 1、他所需的总词元数比一比。", "Tally tokens per person over the first two rounds. Compare each count to one and to that person’s requested length."]
+  ],
+  "BASICS/36": [
+    ["给每人各画两格，分别装 50 道易题和 50 道难题。把每格题数乘以对应的答对率。", "Give each contestant 50 easy and 50 hard questions. Multiply each count by that contestant’s success rate for its difficulty."],
+    ["先想抽签抽的是人还是单道题。再画两列，分别找出 A 领先和 B 领先时差距最大的排法。", "Does the draw assign entire pupils or individual answers to groups? Sketch the most extreme split in each direction."]
+  ],
+  "LLM/index": [
+    ["先假设四个分数都相等，写出四个权重。擦掉最后一个后，把前三个加起来看看。", "Start with four equal scores and write their softmax weights. Cross out the last weight and sum the remaining three."],
+    ["把第 4 行的加权和写成四项，只改第 2 项的值。先保留权重 0.000791 的全部小数位。", "Write row 4 as four weighted terms. Change only the second value, keeping every digit of its weight 0.000791."]
+  ],
+  "BASICS/decoder": [
+    ["从第二个位置向前追线，列出算五个分数时读过的词。再标出计算损失时从哪里取答案。", "Trace which tokens feed the five scores at position two. Then mark where the loss gets its target token."],
+    ["给三条曲线各写两列，一列记第 40 步的参数值，一列记评分时答案是否被遮住。", "Make two columns for each curve at step 40. Record the parameter value and whether scoring hides the answer."]
+  ],
+  "BASICS/policy": [
+    ["先写出选 A 时的 X，判断 X − 0.5 和 2 − 2.5 的符号。p 代表选谁的概率？", "Write X for choosing A. Check the signs of X − 0.5 and 2 − 2.5. Which choice does p refer to?"],
+    ["把两局奖励写成 a、b，展开第一局减去组均值的式子，再和留一法的 a − b 对照。", "Call the rewards a and b. Expand the expression for a minus the group mean and compare it with a − b under leave-one-out."]
+  ],
+  "TOPICS/agents": [
+    ["先看工具回执里有没有数值，再把回执里的数加回已读页数，核对 A 版的总页数。", "Check whether the tool returned a number. Add any returned value to the pages read and check against edition A’s total."],
+    ["画四行调用记录，其中一行让两次目录查询都超时。逐行数实际调用，再对四行求平均。", "Sketch four call histories. Make both catalog attempts time out in one history. Count actual calls before averaging across histories."],
+    ["每份记录只留一个勾选框。分别核对第 2 份的重试次数和第 4 份遇到错版后的动作。", "Use one checkbox per run. Check the retry count in run 2 and the response to the edition mismatch in run 4."]
+  ],
+  "TOPICS/attention": [
+    ["先圈出两个最高分中较大的那个。每块都用自己的最高分减去圈出的数，再看指数里的差值。", "Circle the larger of the two maxima. Subtract it from each block’s own maximum and compare the exponents."],
+    ["先算一排能放几个宽 64 列的块，再数有几排。另画一个块，单算它占多少字节。", "Count how many tiles fit across at 64 columns per tile. Count rows of tiles next. Calculate bytes for one tile separately."],
+    ["只抄以毫秒为单位的两项，各自加上其余操作的耗时，再用原总时间除以新总时间。", "Copy only the millisecond readings. Add the other work to each, then divide the old total by the new total."]
+  ],
+  "TOPICS/constrained": [
+    ["找到所有以当前文字开头的狗卡，把写到这里就完整的打个勾，没写完的圈出下一字符。", "Find every dog card matching the current prefix. Tick complete matches and circle the next character on any unfinished card."],
+    ["把每个候选词元整块接到已有开头，再检查剩下的词元能否把它补成一张合法卡。", "Append each candidate token in full. Check whether the resulting text can form a legal card with the available tokens."],
+    ["假想发出 100 张卡，先按猫狗分堆，再用各自的合格率筛选。想想分母里该留下哪些卡。", "Sort 100 cards into cats and dogs, then apply each pile’s success rate. Decide which cards belong in the denominator."]
+  ],
+  "TOPICS/kvcache": [
+    ["先把第三个位置盖住。让第二行和第三行的查询各自去匹配前两个键，比较两次权重之比。", "Cover the third key. Match the queries from rows two and three against the first two keys and compare their weight ratios."],
+    ["分两栏列式。存储一栏数每层有几套键和值，打分一栏数有几个查询各自要看 1024 个位置。", "Make two columns. Count key and value sets per layer for storage, then count the queries that each score 1024 positions."],
+    ["只抄两列摘要分数。先在 PubMed 那列用 47.7 减去 47.5，再按相同方向计算另一列。", "Copy only the two summarization columns. Start with 47.7 minus 47.5 for PubMed and use the same direction for MultiNews."]
+  ],
+  "TOPICS/moe": [
+    ["先给每名专家画三个空格，按顺序放好前五个请求。再查 t6 的第一选择还有没有空位。", "Draw three slots per expert. Place the first five requests in order, then inspect the slots of t6’s first choice."],
+    ["先用加过偏置的分数和平局规则圈出两人，再遮住偏置，回到这两人的原分计算权重。", "Select two experts using the adjusted scores and the new tie rule. Cover the biases before calculating weights from their original scores."],
+    ["只看按偏差大小更新的两行。先用起点超载值减去终点值，再想想该用哪个读数作分母。", "Compare the two rates under the magnitude-based rule. Subtract final overload from starting overload, then choose the denominator for the percentage."]
+  ],
+  "TOPICS/quantization": [
+    ["先画一条数轴，标出允许范围的两个端点和数字 6，再按截断、取整、还原的顺序走一遍。", "Draw a number line. Mark both endpoints of the allowed range and the number 6. Follow clipping, rounding and reconstruction in order."],
+    ["逐路写出量化后权重减去原权重的差，保留正负号。先把第一路的差乘新输入 2。", "Subtract the original weight from each quantized weight, keeping the signs. Start by multiplying the first difference by the new input 2."],
+    ["把步长比和困惑度分两列。先把 1.038 折回原单位，再对 1.213 用它自己的放大倍数。", "Separate step ratios from perplexity. Convert 1.038 to original units first, then convert 1.213 using its own scale factor."]
+  ],
+  "TOPICS/rope": [
+    ["先把 Q、K 的起始角度分别写成 0° 和 90°，再按每格 45° 各自转动，最后比较夹角。", "Write down starting angles of 0° for Q and 90° for K. Rotate each by 45° per position, then compare directions."],
+    ["分别画出转两圈和转半圈的终点，读出两个余弦值。四维头要把两项相加再除以 2。", "Sketch the endpoints after two turns and half a turn. Add the cosines and divide by 2 for this four-dimensional head."],
+    ["先把 20% 换成每 10 次至少要答对的次数。从最近的距离起，逐个标出是否达标。", "Convert 20% into a minimum count out of ten. Starting at the shortest distance, mark whether each result meets that threshold."]
+  ],
+  "TOPICS/speculative": [
+    ["把草稿的 6、3、1 格对齐目标的 4、3、3 格。划去重叠处，只数目标一侧剩下的空格。", "Align draft counts 6, 3, 1 with target counts 4, 3, 3. Cross out overlaps and inspect gaps on the target side."],
+    ["按顺序把三张核对签和 4/6 比较。先找出最后一签该用哪一行分布，再定位 1/4。", "Compare the three checks with 4/6 in order. Identify the distribution for the final draw before locating 1/4."],
+    ["先把每轮保底的一词记下，再逐项写出连续通过一、二、三次的概率。另起一行算整轮耗时。", "Start with one guaranteed token. List the probabilities of one, two and three consecutive passes. Calculate total round time separately."]
+  ],
+  "TOPICS/ssm": [
+    ["给两盏灯各画四格，前两拍都用旧亮度和新数字的平均值。再分别标出空拍和数字 0 的规则。", "Draw four boxes per lamp. Average old brightness and input for the first two beats. Mark separate rules for blank and zero."],
+    ["沿用第 2 拍空白时的系数，分别追踪第 1 拍和第 3 拍的新写入量，到最后各减半几次？", "Keep the coefficients for a blank second beat. Follow the contributions from beats one and three, counting subsequent halvings."],
+    ["把初值 4 先送进左块，把左块的结果写在两块之间。再把这个数当作右块的起点。", "Feed 4 into the left block. Write its output between the blocks and use that number as the right block’s input."]
+  ]
+}

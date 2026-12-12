@@ -680,6 +680,18 @@
       "changing a case erased calculations");
   }
   for (const box of quizzes) {
+    const help=box.querySelector(".quiz-hint"), retry=box.querySelector(".quiz-retry");
+    const tip=box.querySelector(".quiz-tip"), key=box.querySelector(".quiz-key");
+    const correct=box.querySelector('[data-correct="true"]');
+    check(box.classList.contains("quiz-active") && key?.textContent.includes(correct.textContent) &&
+          key.textContent.includes(correct.dataset.why) && getComputedStyle(key).display==="none","answer key");
+    check(tip?.hidden && retry.hidden && help.getAttribute("aria-controls")===tip.id,"initial hints");
+    help.click();
+    check(help.getAttribute("aria-expanded")==="true" && tip.clientHeight>0 &&
+          !box.querySelector('[aria-pressed=true]') && !box.querySelector("output").textContent &&
+          box.scrollWidth<=box.clientWidth+3,"revealing hint changed selection or layout");
+    help.click();
+    check(tip.hidden && help.getAttribute("aria-expanded")==="false","hint did not close");
     for (const b of box.querySelectorAll('button[data-why]')) {
       b.click();
       const feedback = box.querySelector('output');
@@ -688,6 +700,12 @@
             b.getAttribute('aria-pressed') === 'true' &&
             box.querySelectorAll('[aria-pressed=true]').length===1,'quiz: '+b.textContent);
     }
+    help.click();
+    check(!retry.hidden && !!box.querySelector('[aria-pressed=true]'),"lost response on opening hint");
+    retry.click();
+    check(tip.hidden && retry.hidden && !box.querySelector("output").textContent &&
+      !box.querySelector('[aria-pressed=true]') && document.activeElement===box.querySelector("button[data-why]"),
+      "retry state");
   }
   for (const node of all('article :is(button,label,.step-note,.reading)')) {
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));

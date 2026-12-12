@@ -7,6 +7,7 @@
 - 首页的“找一幅图”支持中英文概念、缩写和讲次。输入 `attention`、`第 06 讲` 或 `RAG`，选择问题看动画，或点 A、B 打开相应的定格画面。
 - [序章](DOC/docs/BASICS/first-model.zh.md)沿用首页的阅读数据。看过五次阅读记录，能猜准第六次吗？
 - [基础篇](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、72 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
+- 每种语言有 180 道自测。可以先要一步提示，答完查看针对所选选项的解释，或清空本题再试一次。
 - 92 段 Python 示例都可下载。每段带有参考输出、重点行解释和本地核对功能，可以从[序章](DOC/docs/BASICS/first-model.zh.md)开始。
 - [中英概念速查](http://127.0.0.1:9510/zh/BASICS/terms/)可按中文、英文、符号和缩写查询 256 个概念。打开课文中的“查概念”或点带虚线的词，可直接看定义、小例子与易混点。
 - [十二个完整算例](DOC/docs/BASICS/index.zh.md#examples)涵盖矩阵相乘、熵与 KL 散度、[概率校准](DOC/docs/BASICS/calibration.zh.md)、[二阶提升树](DOC/docs/BASICS/boost.zh.md)、低秩近似、[训练异或网络](DOC/docs/BASICS/xor.zh.md)、[自动微分](DOC/docs/BASICS/autodiff.zh.md)、[归一化](DOC/docs/BASICS/norms.zh.md)、[CTC 对齐](DOC/docs/BASICS/ctc.zh.md)、[微型解码器](DOC/docs/BASICS/decoder.zh.md)、[策略梯度](DOC/docs/BASICS/policy.zh.md)和[时间序列预测](DOC/docs/BASICS/series.zh.md)。
