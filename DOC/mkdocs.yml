@@ -98,10 +98,12 @@ plugins:
             "04 · Vector projection": "04 · 向量与投影"
             "05 · Bayes' rule": "05 · 概率与贝叶斯"
             "06 · Derivatives": "06 · 导数与梯度"
+            "Matrix product": "矩阵相乘"
             "B03 · Regression and optimization": "B03 · 回归与优化"
             "07 · Regression losses": "07 · 误差与回归"
             "08 · Gradient descent": "08 · 梯度下降"
             "09 · Classification losses": "09 · 分类与交叉熵"
+            "Entropy and KL": "熵与 KL 散度"
             "B04 · Evaluation and generalization": "B04 · 评估与泛化"
             "10 · Confusion matrix": "10 · 混淆矩阵"
             "11 · ROC, PR and calibration": "11 · ROC、PR 与校准"
@@ -114,6 +116,7 @@ plugins:
             "16 · K-means": "16 · K-means"
             "17 · Mixtures and EM": "17 · 高斯混合与 EM"
             "18 · PCA and SVD": "18 · PCA 与 SVD"
+            "Low-rank approximation": "低秩近似"
             "B07 · Neural networks": "B07 · 神经网络"
             "19 · Perceptrons and XOR": "19 · 感知机与 XOR"
             "20 · Activations": "20 · 激活函数"
@@ -130,6 +133,7 @@ plugins:
             "28 · Tokens and embeddings": "28 · 分词与嵌入"
             "29 · Causal attention": "29 · 注意力与因果掩码"
             "30 · Sampling": "30 · 语言建模与采样"
+            "Tiny decoder": "微型解码器"
             "B11 · Search and reinforcement learning": "B11 · 搜索与强化学习"
             "31 · BFS and A*": "31 · BFS 与 A*"
             "32 · Values and returns": "32 · 价值与回报"
@@ -152,6 +156,10 @@ extra:
     rag: standalone
     diffusion: standalone
     quantization: standalone
+    matrices: standalone
+    information: standalone
+    svd: standalone
+    decoder: standalone
 
 extra_css:
   - stylesheets/easy-ai.css
@@ -200,10 +208,12 @@ nav:
           - "04 · Vector projection": FOUNDATIONS/index.md
           - "05 · Bayes' rule": BASICS/05.md
           - "06 · Derivatives": BASICS/06.md
+          - "Matrix product": BASICS/matrices.md
       - "B03 · Regression and optimization":
           - "07 · Regression losses": EXPERIMENTS/two-lines.md
           - "08 · Gradient descent": MACHINE_LEARNING/descent.md
           - "09 · Classification losses": BASICS/09.md
+          - "Entropy and KL": BASICS/information.md
       - "B04 · Evaluation and generalization":
           - "10 · Confusion matrix": MACHINE_LEARNING/index.md
           - "11 · ROC, PR and calibration": BASICS/11.md
@@ -216,6 +226,7 @@ nav:
           - "16 · K-means": BASICS/16.md
           - "17 · Mixtures and EM": BASICS/17.md
           - "18 · PCA and SVD": BASICS/18.md
+          - "Low-rank approximation": BASICS/svd.md
       - "B07 · Neural networks":
           - "19 · Perceptrons and XOR": BASICS/19.md
           - "20 · Activations": DEEP_LEARNING/index.md
@@ -232,6 +243,7 @@ nav:
           - "28 · Tokens and embeddings": BASICS/28.md
           - "29 · Causal attention": LLM/index.md
           - "30 · Sampling": BASICS/30.md
+          - "Tiny decoder": BASICS/decoder.md
       - "B11 · Search and reinforcement learning":
           - "31 · BFS and A*": BASICS/31.md
           - "32 · Values and returns": BASICS/32.md

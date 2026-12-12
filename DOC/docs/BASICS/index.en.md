@@ -16,6 +16,18 @@ In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an ob
 
 All animations run in your browser. The optional Python examples let you check the calculations with different numbers.
 
+## Four worked examples { #examples }
+
+Read these alongside the numbered lessons. Change one condition, watch what stays fixed, then check your explanation by hand and in code.
+
+- **[Matrix multiplication](matrices.md)**　Edit one game score. Which outputs change? (After 02 and 04)
+
+- **[Entropy and KL](information.md)**　What does a wrong distribution cost, even if the top choice is right? (After 05 and 09)
+
+- **[Singular values](svd.md)**　Stretch a circle into an ellipse. Which direction would you keep? (After 04 and 18)
+
+- **[Tiny decoder](decoder.md)**　Can we catch a model peeking at the answer by training just one weight? (After 28–30)
+
 ## 01　From examples to predictions
 
 <div class="ai-book" markdown>

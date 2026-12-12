@@ -1,0 +1,117 @@
+[data-decoder] {
+  --dc-purple:#5a3ebd;
+  --dc-teal:#006f67;
+  --dc-orange:#aa4906;
+  --dc-muted:var(--md-default-fg-color--light);
+  margin:1.2rem auto 1.45rem;
+  max-width:33rem;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  font-size:.75rem;
+  border:1px solid var(--ai-border);
+  border-radius:.88rem;
+  box-shadow:var(--ai-shadow);
+  overflow:hidden;
+  background:var(--md-default-bg-color);
+  container-type:inline-size;
+}
+[data-md-color-scheme="slate"] [data-decoder] {
+  --dc-purple:#bbaeff;
+  --dc-teal:#56e0ca;
+  --dc-orange:#ffb674;
+}
+.dec-purple {color:var(--dc-purple)}
+.dec-orange {color:var(--dc-orange)}
+.dec-teal {color:var(--dc-teal)}
+.dec-muted {color:var(--dc-muted)}
+.dec-bar,.dec-tokens,.dec-pick,.dec-action,.dec-switch {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:.36rem;
+}
+.dec-bar,.dec-action {padding:.45rem .7rem; justify-content:space-between; background:var(--ai-soft)}
+.dec-bar input {flex:1; min-width:2rem; accent-color:var(--dc-purple); height:2rem; margin:0 .34rem}
+[data-decoder] button {
+  color:var(--dc-purple);
+  background:var(--md-default-bg-color);
+  font-weight:650;
+  font-size:.72rem;
+  border:1px solid var(--ai-border);
+  padding:.26rem .56rem;
+  min-height:2.08rem;
+  line-height:1.25;
+  border-radius:.45rem;
+  cursor:pointer;
+}
+[data-decoder] button[aria-pressed=true] {
+  border-color:currentColor;
+  background:color-mix(in srgb,currentColor 8%,var(--md-default-bg-color));
+  box-shadow:inset 0 -2px;
+}
+[data-decoder] button[data-dec=play],[data-decoder] button[data-dec=apply] {
+  min-width:3.8rem;
+  color:#fff;
+  background:#5941c4;
+  border-color:transparent;
+}
+[data-decoder] button:disabled {opacity:.5; cursor:default}
+[data-decoder] button:hover:not(:disabled) {border-color:currentColor; text-decoration:underline}
+[data-decoder] :is(button,input):focus-visible {outline:2px solid var(--dc-orange); outline-offset:2px}
+.dec-switch,.dec-tokens {margin-top:.58rem; padding-inline:.4rem; gap:.8rem}
+.dec-tokens b {color:var(--dc-teal); font-size:.9rem}
+.dec-tokens .dec-pick:last-child button,.dec-switch [data-dec=mask1] {color:var(--dc-orange)}
+.dec-art {max-width:22rem; margin:.3rem auto}
+.dec-art svg {display:block; width:100%; overflow:visible}
+.dec-art text {fill:currentColor; font-size:14px; font-weight:550}
+.dec-art text.dec-big {font-weight:700; font-size:16px}
+.dec-art line {stroke:var(--ai-border); stroke-width:1}
+.dec-art .dec-track {fill:var(--md-default-fg-color--lightest)}
+.dec-art .dec-bg {fill:currentColor; fill-opacity:.095; stroke:currentColor; stroke-opacity:.35}
+.dec-art .dec-solid {fill:currentColor}
+.dec-art .dec-dotted {stroke:var(--dc-muted); stroke-dasharray:3 3}
+.dec-flow,.dec-curve {fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round}
+.dec-curve {stroke-width:2.65px}
+.dec-results {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin-top:.55rem;
+  border-block:1px solid var(--ai-border);
+}
+.dec-results span {padding:.36rem .12rem; font-weight:580; font-size:.69rem}
+[data-decoder="training"] .dec-results span::before {
+  display:block; content:""; width:1.3rem; border-top:.12rem solid;
+  margin:0 auto .18rem;
+}
+[data-decoder="training"] .dec-results span:nth-child(2)::before {border-top-style:dotted}
+[data-decoder="training"] .dec-results span:last-child::before {border-top-style:dashed}
+.dec-results span+span {border-left:1px solid var(--ai-border)}
+.dec-results b {display:block; font-size:.96rem}
+.dec-explain {text-align:left; padding:.6rem .8rem; min-height:4.15rem; line-height:1.55}
+.dec-action span {flex:1; font-size:.71rem; font-weight:600}
+.dec-spoken {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+@container (max-width:21rem) {
+  [data-decoder] button {padding:.28rem .35rem; font-size:.69rem}
+  .dec-bar,.dec-action {padding:.42rem}
+  .dec-tokens, .dec-switch {gap:.42rem}
+  .dec-tokens .dec-pick {gap:.25rem}
+  .dec-explain {min-height:5.8rem}
+  .dec-switch button {min-width:1.8rem}
+  [data-decoder] > .dec-pick {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-inline:.3rem; gap:.14rem}
+  [data-decoder] > .dec-pick button {padding:.28rem .05rem; font-size:.65rem}
+}
+@container (max-width:16rem) {
+  .dec-tokens .dec-pick {display:grid; gap:.17rem; grid-template-columns:1fr; flex:1}
+  .dec-switch {font-size:.7rem}
+  .dec-results span {font-size:.65rem}
+  .dec-explain {min-height:6.8rem}
+}
+@media (forced-colors:active) {
+  .dec-art .dec-solid {fill:CanvasText}
+  .dec-art .dec-flow,.dec-art .dec-curve {stroke:CanvasText}
+  .dec-art .dec-track {fill:Canvas; stroke:CanvasText}
+  .dec-art .dec-bg {fill:Canvas; stroke:CanvasText}
+  .dec-art .dec-teal.dec-curve {stroke-dasharray:1 4}
+  [data-decoder] button[aria-pressed=true] {outline:2px solid Highlight}
+}

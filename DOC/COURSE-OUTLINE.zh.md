@@ -142,6 +142,16 @@
 
 [第 04 讲](docs/FOUNDATIONS/index.zh.md)先把点积画成投影。[第 28 讲](docs/BASICS/28.zh.md)把文字变成可以计算的向量。[第 29 讲](docs/LLM/index.zh.md)比较哪些词可以互相看见，最后在[第 30 讲](docs/BASICS/30.zh.md)把分数变成一次抽签。
 
+### 四个完整算例
+
+- [矩阵相乘](docs/BASICS/matrices.zh.md)　学过 02、04 后可读。改一格游戏得分，哪些结果会跟着变？
+
+- [熵与 KL 散度](docs/BASICS/information.zh.md)　学过 05、09 后可读。最常出现的词猜对了，为什么还要付出额外代价？
+
+- [奇异值分解](docs/BASICS/svd.zh.md)　学过 04、18 后可读。把圆拉成椭圆，如果只能留一个方向，应该留哪一个？
+
+- [微型解码器](docs/BASICS/decoder.zh.md)　学过 28–30 后可读。只训练一个参数，能看出模型有没有偷看答案吗？
+
 ## 三、专题篇
 
 | 已有专题 | 先猜一个结果 | 推导和验证 |

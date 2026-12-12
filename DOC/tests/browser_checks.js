@@ -8,7 +8,7 @@
   const html = document.documentElement;
   const math = all('article .arithmatex');
   const quizzes = all('article .ai-quiz');
-  const diagrams = all('article [data-ai-demo], article [data-reading], article [data-forecast], article [data-lora], article [data-streaming], article [data-conformal], article [data-gallery], article [data-rag], article [data-diffusion], article [data-quantization]');
+  const diagrams = all('article [data-ai-demo], article [data-reading], article [data-forecast], article [data-lora], article [data-streaming], article [data-conformal], article [data-gallery], article [data-rag], article [data-diffusion], article [data-quantization], article [data-matrices], article [data-information], article [data-svd], article [data-decoder]');
   check(html.scrollWidth <= html.clientWidth + 1, 'page overflows');
   check(!all('article details:not([open])').length, 'folded explanation');
   check(!all('article img').some(img => img.loading !== 'lazy' && !img.naturalWidth), 'broken illustration');
@@ -44,6 +44,26 @@
         check(!/\bNaN\b/.test(diagram.textContent), name+' invalid value at '+v);
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
+    }
+    if (diagram.dataset.decoder === "trace") {
+      const click = id => diagram.querySelector('[data-dec="'+id+'"]').click();
+      const read = () => diagram.querySelector('.dec-results').textContent;
+      click("reset");
+      click("step3");
+      const bars = () => Array.from(diagram.querySelectorAll('.dec-art rect.dec-solid'), e => e.getAttribute("width"));
+      const probs = bars();
+      check(probs.length===5 && read().includes("57.3%"), "wrong decoder baseline");
+      click("target1");
+      check(read().includes("12.8%") && bars().every((p,i)=>p===probs[i]), "future leaks through mask");
+      click("mask1");
+      check(read().includes("46.7%") && +bars()[4]>+bars()[3], "missing leakage counterexample");
+      click("reset");
+      click("apply");
+      check(diagram.querySelector('.dec-action').textContent.includes("1.416"), "wrong SGD step");
+    }
+    if (diagram.dataset.decoder === "training") {
+      const read = diagram.querySelector('.dec-results').textContent;
+      check(["0.928","0.057","1.558"].every(s=>read.includes(s)), "re-masking experiment drift");
     }
     if (diagram.dataset.aiDemo) {
       const translated = document.querySelector('.md-select__link[hreflang]');

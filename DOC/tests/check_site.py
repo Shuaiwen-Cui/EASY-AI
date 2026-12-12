@@ -68,7 +68,8 @@ class Page(HTMLParser):
             for name, value in attrs:
                 if name in ("data-ai-demo", "data-reading", "data-forecast", "data-conformal",
                             "data-streaming", "data-lora", "data-gallery",
-                            "data-rag", "data-diffusion", "data-quantization"):
+                            "data-rag", "data-diffusion", "data-quantization",
+                            "data-matrices", "data-information", "data-svd", "data-decoder"):
                     self.demos.append((name, value))
         if "ai-quiz" in classes:
             self.quizzes.append([])
@@ -123,7 +124,7 @@ class Page(HTMLParser):
                 self.check(self.scripts == other.scripts, "different scripts")
         else:
             self.check(self.name[3:] in pages, "missing translation")
-        if self.name.endswith("first-model/index.html") or (
+        if any(k not in ("data-ai-demo", "data-reading") for k,_ in self.demos) or (
                 "TOPICS/" in self.name and not self.name.endswith("TOPICS/index.html")):
             self.check({"intuition", "derive", "research"} <= self.ids, "missing reading stage")
 

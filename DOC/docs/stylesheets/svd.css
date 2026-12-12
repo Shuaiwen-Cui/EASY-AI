@@ -1,0 +1,261 @@
+.ai-act[data-svd] {
+  --sv-p: var(--a-line, #6149c8);
+  --sv-t: var(--a-teal, #08776e);
+  --sv-o: var(--a-tan, #b84e0c);
+  --sv-bg: var(--md-default-bg-color, #fff);
+  --sv-grid: var(--a-grid, #c9d1df);
+  --sv-soft: var(--md-code-bg-color, #f4f4fa);
+  --sv-edge: var(--ai-border, var(--sv-grid));
+  background: var(--sv-bg);
+  color: var(--md-default-fg-color, #24223a);
+  border: 1px solid var(--sv-edge);
+  border-radius: 0.8rem;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  overflow: hidden;
+  margin: 1rem 0 1.2rem;
+  line-height: 1.5;
+}
+[data-md-color-scheme="slate"] .ai-act[data-svd] {
+  --sv-p: var(--a-line, #bba4ff);
+  --sv-t: var(--a-teal, #70dfcc);
+  --sv-o: var(--a-tan, #ffb465);
+  --sv-bg: var(--md-default-bg-color, #1d1f29);
+  --sv-grid: var(--a-grid, #515061);
+  --sv-soft: var(--md-code-bg-color, #2b2b38);
+  color: var(--md-default-fg-color, #ebeaf5);
+}
+.ai-act[data-svd] button {
+  min-width: 0;
+  min-height: 1.7rem;
+  border: 1px solid var(--md-default-fg-color--lighter, var(--sv-edge));
+  border-radius: 0.38rem;
+  background: var(--sv-bg);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 0.17rem 0.46rem;
+}
+.ai-act[data-svd] .sv-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  min-width: 4.2rem;
+  color: #fff;
+  background: #513bc1;
+}
+.ai-act[data-svd] .sv-play::before {
+  content: "";
+  width: 0;
+  border-block: 0.25rem solid transparent;
+  border-left: 0.36rem solid;
+}
+.ai-act[data-svd] .sv-play[data-playing="true"]::before {
+  border: 0;
+  width: 0.42rem;
+  height: 0.52rem;
+  border-inline: 0.13rem solid;
+}
+.ai-act[data-svd] button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--sv-p);
+}
+.ai-act[data-svd] button[aria-pressed="true"] {
+  color: var(--sv-p);
+  background: color-mix(in srgb, var(--sv-p) 9%, transparent);
+}
+.ai-act[data-svd] :is(input, button):focus-visible {
+  outline: 2px solid var(--sv-p);
+  outline-offset: 2px;
+}
+.ai-act[data-svd] .sv-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.64rem;
+  background: linear-gradient(112deg, var(--ai-soft, var(--sv-soft)), var(--sv-soft));
+  padding: 0.53rem 0.64rem;
+}
+.ai-act[data-svd] label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.ai-act[data-svd] label b {
+  min-width: 4rem;
+  white-space: nowrap;
+}
+.ai-act[data-svd] input {
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  accent-color: var(--sv-p);
+  margin: 0;
+}
+.ai-act[data-svd] :is(.sv-controls, .sv-set, .sv-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+}
+.ai-act[data-svd] .sv-controls {
+  padding: 0.46rem;
+  gap: 0.38rem 0.76rem;
+  font-size: 0.67rem;
+  border-bottom: 1px solid var(--sv-edge);
+}
+.ai-act[data-svd] .sv-caption {
+  text-align: center;
+  padding: 0.5rem 0.25rem 0;
+  font-weight: 700;
+}
+.ai-act[data-svd] .sv-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.3rem 0.8rem 0.78rem;
+}
+.ai-act[data-svd] svg {
+  display: block;
+  width: 100%;
+  max-width: 345px;
+  margin: auto;
+  font-size: 13px;
+  overflow: visible;
+}
+.ai-act[data-svd] svg text {
+  fill: currentColor;
+  opacity: 1;
+  paint-order: stroke;
+  stroke: var(--sv-bg);
+  stroke-width: 2px;
+}
+.ai-act[data-svd="mix"] svg {
+  max-width: 246px;
+}
+.ai-act[data-svd] .sv-row {
+  justify-content: space-between;
+  padding: 0.23rem 0.1rem;
+  font-weight: 550;
+}
+.ai-act[data-svd] .sv-row b {
+  font-weight: 700;
+}
+.ai-act[data-svd] .sv-row + .sv-row {
+  border-top: 1px solid var(--sv-grid);
+}
+.ai-act[data-svd] .sv-bands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  background: var(--sv-soft);
+  border-radius: 0.42rem;
+  margin-bottom: 0.3rem;
+}
+.ai-act[data-svd] .sv-bands div {
+  padding: 0.23rem 0;
+}
+.ai-act[data-svd] .sv-bands b {
+  display: block;
+}
+.ai-act[data-svd] .sv-now {
+  border-radius: 0.42rem;
+  color: var(--sv-p);
+  background: color-mix(in srgb, var(--sv-p) 10%, transparent);
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.ai-act[data-svd] .sv-track {
+  height: 0.6rem;
+  display: flex;
+  border-radius: 0.2rem;
+  overflow: hidden;
+  background: var(--sv-soft);
+  margin-bottom: 0.5rem;
+}
+.ai-act[data-svd] .sv-unit {
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.ai-act[data-svd] .sv-details .sv-curve {
+  max-width: 262px;
+}
+.ai-act[data-svd="rank"] .sv-unit {
+  color: var(--sv-o);
+  text-align: center;
+}
+.ai-act[data-svd] .sv-verdict {
+  text-align: center;
+  font-weight: 700;
+  border-radius: 0.4rem;
+  background: var(--sv-soft);
+  color: var(--sv-p);
+  padding: 0.36rem;
+}
+@container (max-width:530px) {
+  .ai-act[data-svd] .sv-box {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.24rem 0.6rem 0.54rem;
+  }
+  .ai-act[data-svd] .sv-details {
+    justify-self: center;
+    width: 100%;
+    max-width: 332px;
+    font-size: 0.7rem;
+  }
+  .ai-act[data-svd] svg {
+    max-width: 277px;
+  }
+  .ai-act[data-svd="mix"] svg {
+    max-width: 182px;
+  }
+  .ai-act[data-svd] .sv-row {
+    padding-block: 0.16rem;
+  }
+}
+@container (max-width:390px) {
+  .ai-act[data-svd] .sv-head {
+    padding: 0.44rem;
+    gap: 0.34rem;
+  }
+  .ai-act[data-svd] label {
+    display: grid;
+    gap: 0.05rem;
+    font-size: 0.65rem;
+    line-height: 1.2;
+  }
+  .ai-act[data-svd] input {
+    height: 1.3rem;
+  }
+  .ai-act[data-svd] button {
+    padding-inline: 0.32rem;
+  }
+  .ai-act[data-svd] .sv-play {
+    min-width: 3.65rem;
+  }
+  .ai-act[data-svd] .sv-set {
+    gap: 0.2rem;
+  }
+  .ai-act[data-svd] .sv-controls {
+    gap: 0.3rem;
+    font-size: 0.64rem;
+    padding: 0.38rem 0.2rem;
+  }
+}
+@media (pointer: coarse) {
+  .ai-act[data-svd] :is(input, button) {
+    min-height: 44px;
+  }
+}
+@media print {
+  .ai-act[data-svd] .sv-head {
+    display: none;
+  }
+}

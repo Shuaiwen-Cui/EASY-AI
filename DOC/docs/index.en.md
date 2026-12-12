@@ -40,6 +40,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [02　Evaluating models](#part-2)
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
+[Four worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
 
@@ -287,6 +288,20 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
+## Four worked examples { #examples }
+
+<div class="atlas-worked" markdown>
+
+[<b>After 02 and 04</b> **Matrix multiplication** <span>Edit one game score. Which outputs change?</span>](BASICS/matrices.md)
+
+[<b>After 05 and 09</b> **Entropy and KL** <span>What does a wrong distribution cost, even if the top choice is right?</span>](BASICS/information.md)
+
+[<b>After 04 and 18</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
+
+[<b>After 28–30</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](BASICS/decoder.md)
+
+</div>
+
 ## Follow a question { #paths }
 
 <div class="atlas-routes" markdown>
@@ -295,7 +310,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 [Compare losses](EXPERIMENTS/two-lines.md) → [Find a downhill step](MACHINE_LEARNING/descent.md) → [Check the slope](DEEP_LEARNING/index.md) → [Trace a gradient](DEEP_LEARNING/backprop.md) → [Compare eight activations](TOPICS/activations.md)
 
 **How can choosing one token at a time produce a sentence?**<br>
-[Compare vectors](FOUNDATIONS/index.md) → [Represent text](BASICS/28.md) → [Limit what a token sees](LLM/index.md) → [Sample the next token](BASICS/30.md)
+[Compare vectors](FOUNDATIONS/index.md) → [Represent text](BASICS/28.md) → [Limit what a token sees](LLM/index.md) → [Sample the next token](BASICS/30.md) → [Train one weight](BASICS/decoder.md)
 
 **Can a photo search be 98% accurate and still miss every cat?**<br>
 [Count conditional outcomes](BASICS/05.md) → [Separate the errors](MACHINE_LEARNING/index.md) → [Change the proportion of cats](BASICS/11.md)

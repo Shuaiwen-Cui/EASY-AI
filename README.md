@@ -2,7 +2,7 @@
 
 用动画理解人工智能。把直线转一点，误差会变小吗？相册找猫的准确率达到 98%，怎么会一只猫也没找到？从可以亲手改变的图开始，沿着具体数字走到公式，再用反例检验直觉。
 
-基础篇包含 **12 章 36 讲、45 个课内交互演示**，提供中文和英文两版。首页另有一个会自己学习阅读速度的模型。每讲都可以直接阅读推导、尝试即时自测，或用 Python 复算。[序章](DOC/docs/BASICS/first-model.zh.md)紧接首页，从五次阅读记录走到第六次预测。[专题篇](DOC/docs/TOPICS/index.zh.md)覆盖共形预测、LoRA、分块注意力、[八种激活函数](DOC/docs/TOPICS/activations.zh.md)、[检索与引用](DOC/docs/TOPICS/rag.zh.md)、[扩散模型](DOC/docs/TOPICS/diffusion.zh.md)和[低比特量化](DOC/docs/TOPICS/quantization.zh.md)。在首页[从基础读到论文](http://127.0.0.1:9510/zh/#bridges)可直接走到每个问题的基础、推导和验证。更多选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
+基础篇包含 **12 章 36 讲、45 个课内交互演示**，提供中文和英文两版。首页另有一个会自己学习阅读速度的模型。每讲都可以直接阅读推导、尝试即时自测，或用 Python 复算。[序章](DOC/docs/BASICS/first-model.zh.md)紧接首页，从五次阅读记录走到第六次预测。[四个完整算例](DOC/docs/BASICS/index.zh.md#examples)从手算矩阵乘法、熵与 KL 散度、低秩近似，一路讲到[训练微型解码器](DOC/docs/BASICS/decoder.zh.md)。[专题篇](DOC/docs/TOPICS/index.zh.md)覆盖共形预测、LoRA、分块注意力、[八种激活函数](DOC/docs/TOPICS/activations.zh.md)、[检索与引用](DOC/docs/TOPICS/rag.zh.md)、[扩散模型](DOC/docs/TOPICS/diffusion.zh.md)和[低比特量化](DOC/docs/TOPICS/quantization.zh.md)。在首页[从基础读到论文](http://127.0.0.1:9510/zh/#bridges)可直接走到每个问题的基础、推导和验证。更多选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
 
 预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
 

@@ -107,6 +107,19 @@
 .atlas-chapter a strong { font-weight:650; }
 .atlas-chapter a span { display:block; margin-top:.2rem; line-height:1.6; font-size:.7rem; color:var(--md-default-fg-color--light); }
 .atlas-chapter a:is(:hover,:focus-visible) { background:var(--md-code-bg-color); color:var(--md-accent-fg-color); }
+.atlas-worked {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.78rem;
+}
+.atlas-worked p { margin:0; display:flex; }
+.atlas-worked a {
+  width:100%; padding:.85rem .9rem; border-radius:.6rem; background:var(--md-code-bg-color);
+  border-left:.18rem solid #735bdf; line-height:1.45; transition:background-color .2s;
+}
+.atlas-worked p:nth-child(even) a { border-color:#179c87; }
+.atlas-worked a:is(:hover,:focus-visible) { background:var(--ai-soft); }
+.atlas-worked b { font-size:.65rem; color:var(--md-default-fg-color--light); }
+.atlas-worked strong { display:block; margin:.2rem 0 .35rem; font-size:.89rem; }
+.atlas-worked span { display:block; color:var(--md-default-fg-color); font-size:.75rem; }
 .atlas-routes p { padding:.22rem .9rem; border-left:3px solid #6752db; }
 .atlas-routes p:nth-child(2) { border-color:#1fae99; }
 .atlas-routes p:nth-child(3) { border-color:#ef9946; }

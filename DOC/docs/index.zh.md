@@ -40,6 +40,7 @@ title: EASY-AI · 用动画理解人工智能
 [02　模型与评估](#part-2)
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
+[四个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
 
@@ -287,6 +288,20 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+## 四个完整算例 { #examples }
+
+<div class="atlas-worked" markdown>
+
+[<b>学过 02、04</b> **矩阵相乘** <span>改一格游戏得分，哪些结果会跟着变？</span>](BASICS/matrices.md)
+
+[<b>学过 05、09</b> **熵与 KL 散度** <span>最常出现的词猜对了，为什么还要付出额外代价？</span>](BASICS/information.md)
+
+[<b>学过 04、18</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
+
+[<b>学过 28–30</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](BASICS/decoder.md)
+
+</div>
+
 ## 按问题串读 { #paths }
 
 <div class="atlas-routes" markdown>
@@ -295,7 +310,7 @@ title: EASY-AI · 用动画理解人工智能
 [比较误差](EXPERIMENTS/two-lines.md) → [寻找下降方向](MACHINE_LEARNING/descent.md) → [看激活函数的斜率](DEEP_LEARNING/index.md) → [追踪反向传播](DEEP_LEARNING/backprop.md) → [八种激活函数图鉴](TOPICS/activations.md)
 
 **为什么一个字接着一个字，就能写成一句话？**<br>
-[向量的方向](FOUNDATIONS/index.md) → [文字变成向量](BASICS/28.md) → [哪些词彼此可见](LLM/index.md) → [从概率里选下一个词](BASICS/30.md)
+[向量的方向](FOUNDATIONS/index.md) → [文字变成向量](BASICS/28.md) → [哪些词彼此可见](LLM/index.md) → [从概率里选下一个词](BASICS/30.md) → [训练一个参数](BASICS/decoder.md)
 
 **相册找猫，准确率 98% 为什么还可能一只都没找到？**<br>
 [从总数算概率](BASICS/05.md) → [数清每种错误](MACHINE_LEARNING/index.md) → [改变相册中猫的比例](BASICS/11.md)
