@@ -244,3 +244,5 @@ $$
 [Nichol 和 Dhariwal 的后续研究，式 (14)–(15)](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=4)让网络在对数尺度上预测反向方差，并使用混合训练目标。看[图 8](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=6)，作者在 CIFAR-10 和 ImageNet 64×64 上把采样步数从 4,000 逐级减少。其充分训练、学习方差的模型用 100 步就能接近各自最佳的 FID。这个结果同时涉及训练目标和方差设定。
 
 再看[同文表 2](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=5)。在 CIFAR-10 上，固定训练 50 万次、4,000 个扩散步和余弦日程，比较 $L_{\rm simple}$ 和 $L_{\rm hybrid}$ 两行。换成混合目标并学习方差，每维负对数似然从 3.26 降到 3.17 比特，FID 却从 3.05 升到 3.19。前一个指标看模型给真实数据分配的概率，后一个比较生成图与真实图的特征分布，两者都偏好更低的数值。判断改进前，先说明你要比较的是哪一种表现。
+
+**接着想一想**　[用直线教模型，为什么生成时走的是曲线？](flow.md)

@@ -1,0 +1,350 @@
+[data-physics] {
+  --phy-ink: #6040bc;
+  --phy-teal: #007268;
+  --phy-orange: #a44608;
+  --phy-line: var(--ai-border);
+  --phy-muted: var(--md-code-bg-color);
+  --phy-tint: color-mix(in srgb, var(--phy-ink) 9%, var(--md-default-bg-color));
+  margin: 1.1rem auto 1.5rem;
+  max-width: 35rem;
+  border: 1px solid var(--phy-line);
+  border-radius: 0.8rem;
+  container-type: inline-size;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.48;
+  box-shadow: var(--ai-shadow);
+}
+[data-md-color-scheme="slate"] [data-physics] {
+  --phy-ink: #cfbcff;
+  --phy-teal: #6aeed4;
+  --phy-orange: #ffb77c;
+}
+.phy-head,
+.phy-head > div,
+.phy-key,
+.phy-options,
+.phy-options > div,
+.phy-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.28rem;
+}
+.phy-head {
+  padding: 0.49rem 0.69rem;
+  justify-content: space-between;
+  background: linear-gradient(115deg, var(--phy-tint), var(--phy-muted));
+}
+.phy-head strong {
+  font-size: 0.82rem;
+  color: var(--ai-head);
+}
+[data-physics] button {
+  cursor: pointer;
+  background: var(--md-default-bg-color);
+  color: var(--phy-ink);
+  border: 1px solid var(--phy-line);
+  border-radius: 0.39rem;
+  min-height: 1.82rem;
+  min-width: 1.9rem;
+  padding: 0.2rem 0.54rem;
+  font-size: 0.69rem;
+  font-weight: 640;
+  line-height: 1.2;
+  font-family: inherit;
+}
+[data-physics] button:hover {
+  border-color: currentColor;
+}
+[data-physics] button[aria-pressed="true"] {
+  background: var(--phy-tint);
+  border-color: var(--phy-ink);
+  box-shadow: inset 0 -0.1rem var(--phy-ink);
+}
+[data-physics] button[data-phy-action="play"] {
+  background: #5638b4;
+  color: white;
+  min-width: 3.25rem;
+}
+[data-physics] button[aria-disabled="true"] {
+  color: var(--md-default-fg-color--light);
+  cursor: default;
+}
+[data-physics] :is(button, input):focus-visible {
+  outline: 2px solid var(--phy-orange);
+  outline-offset: 2px;
+}
+.phy-content {
+  padding: 0.6rem 0.78rem 0.74rem;
+  text-align: center;
+}
+.phy-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28rem 0.85rem;
+}
+.phy-options {
+  gap: 0.35rem;
+}
+.phy-options b,
+.phy-key,
+.phy-options button {
+  font-size: 0.67rem;
+}
+.phy-options b {
+  font-weight: 570;
+}
+.phy-options > div {
+  gap: 0.22rem;
+}
+.phy-tools {
+  margin: 0.42rem auto 0.25rem;
+  max-width: 26rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.42rem;
+  align-items: center;
+}
+.phy-tools label {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.phy-tools input {
+  accent-color: var(--phy-ink);
+  min-width: 0;
+  margin: 0;
+  flex: 1;
+  height: 1.54rem;
+  cursor: pointer;
+}
+.phy-tools button {
+  font-size: 0.94rem;
+  min-width: 1.98rem;
+  padding-inline: 0.35rem;
+}
+.phy-readout {
+  min-width: 5.2rem;
+  color: var(--phy-ink);
+  font-weight: 640;
+}
+.phy-content > .phy-options {
+  min-height: 2.06rem;
+}
+.phy-art {
+  margin-top: 0.54rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--phy-line);
+}
+.phy-key {
+  gap: 0.22rem 0.72rem;
+  margin: 0.08rem auto 0.28rem;
+  font-weight: 650;
+}
+.phy-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.58rem;
+}
+.phy-panel {
+  background: var(--phy-muted);
+  border-radius: 0.52rem;
+  padding: 0.28rem 0.03rem 0.16rem;
+}
+.phy-panel b {
+  font-size: 0.69rem;
+  font-weight: 620;
+}
+.phy-svg {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+  margin: auto;
+}
+.phy-svg text {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 510;
+  font-variant-numeric: tabular-nums;
+}
+.phy-svg.phy-probe {
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.phy-rail {
+  border-radius: 0.52rem;
+  background: linear-gradient(145deg, var(--phy-tint), var(--phy-muted));
+}
+.phy-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.47rem;
+}
+.phy-stats.phy-double {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.phy-stats > div {
+  display: grid;
+  align-items: center;
+  font-size: 0.66rem;
+  padding: 0.27rem 0.06rem;
+  border: 1px solid var(--phy-line);
+  border-radius: 0.46rem;
+}
+.phy-stats strong {
+  font-size: 0.84rem;
+  line-height: 1.44;
+}
+.phy-summary {
+  background: var(--phy-tint);
+  color: var(--phy-ink);
+  margin: 0.43rem 0;
+  padding: 0.32rem;
+  border-radius: 0.4rem;
+  gap: 0.16rem 0.6rem;
+  font-size: 0.72rem;
+}
+.phy-note {
+  display: grid;
+  align-items: center;
+  background: var(--phy-muted);
+  padding: 0.4rem 0.52rem;
+  margin-top: 0.48rem;
+  min-height: 3rem;
+  border-radius: 0.46rem;
+  font-size: 0.69rem;
+}
+.phy-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (max-width:28rem) {
+  .phy-duo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.34rem;
+  }
+  .phy-content {
+    padding: 0.45rem 0.56rem 0.52rem;
+  }
+  .phy-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 0.24rem;
+  }
+  .phy-options {
+    gap: 0.23rem;
+  }
+  .phy-options button {
+    padding: 0.2rem 0.38rem;
+  }
+  .phy-stats {
+    gap: 0.25rem;
+  }
+  .phy-stats strong {
+    font-size: 0.79rem;
+  }
+  .phy-panel {
+    padding-top: 0.19rem;
+  }
+}
+@container (max-width:21rem) {
+  .phy-head {
+    padding: 0.44rem 0.38rem;
+  }
+  .phy-tools label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .phy-tools input {
+    width: 100%;
+  }
+  .phy-tools {
+    margin: 0.24rem auto;
+    gap: 0.33rem;
+  }
+  .phy-content {
+    padding: 0.4rem 0.44rem 0.55rem;
+  }
+  .phy-head strong {
+    font-size: 0.76rem;
+  }
+  .phy-options > div {
+    gap: 0.18rem;
+  }
+  .phy-options button {
+    padding-inline: 0.26rem;
+    min-width: 1.65rem;
+  }
+  .phy-key {
+    gap: 0.23rem 0.36rem;
+  }
+  .phy-readout {
+    font-size: 0.69rem;
+  }
+  .phy-stats > div {
+    font-size: 0.64rem;
+  }
+  .phy-stats strong {
+    font-size: 0.76rem;
+  }
+  .phy-note {
+    min-height: 3.8rem;
+    font-size: 0.66rem;
+  }
+}
+@container (max-width:16rem) {
+  .phy-head {
+    justify-content: center;
+    padding: 0.28rem 0.24rem;
+  }
+  .phy-head strong {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .phy-options button,
+  .phy-options b,
+  .phy-key {
+    font-size: 0.63rem;
+  }
+  .phy-options button {
+    padding-inline: 0.22rem;
+  }
+  .phy-stats > div {
+    font-size: 0.62rem;
+  }
+  .phy-content {
+    padding-inline: 0.34rem;
+  }
+  .phy-summary {
+    font-size: 0.67rem;
+  }
+  .phy-note {
+    padding: 0.3rem 0.4rem;
+    min-height: 4.1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-physics] button {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+}

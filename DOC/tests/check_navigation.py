@@ -41,6 +41,9 @@ def check(browser, base, width):
     # Page-by-page direct targets, including the second question of a lesson.
     pairs = [
         "#examples", "#bridge-evidence", "TOPICS/#area-learn", "TOPICS/graph/#figure-graph-walk",
+        "#bridge-use", "TOPICS/#area-use", "TOPICS/flow/#figure-flow-solve",
+        "TOPICS/physics/#figure-physics-grid", "TOPICS/agents/#figure-agents-retry",
+        "TOPICS/ranking/#figure-ranking-mmr",
         "TOPICS/clip/#figure-clip-labels", "TOPICS/dpo/#figure-dpo-trajectory",
         "TOPICS/causal/#figure-causal-worlds", "BASICS/terms/#term-gqa", "BASICS/xor/#figure-xor-compare",
         "BASICS/decoder/#research", "BASICS/decoder/#section-3",

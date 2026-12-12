@@ -1,0 +1,151 @@
+[data-ranking] {
+  --rk-sky: #5843ae;
+  --rk-sea: #006f69;
+  --rk-food: #954814;
+  --rk-paper: #fff;
+  --rk-warm: #b84d0e;
+  --rk-highlight: #fff0de;
+  --rk-muted: #ececf4;
+  --rk-error: #b3284a;
+  container-type: inline-size;
+  max-width: 35rem;
+  margin: 1rem auto 1.5rem;
+  border-radius: .84rem;
+  border: 1px solid var(--ai-border);
+  background: var(--md-default-bg-color);
+  box-shadow: var(--ai-shadow);
+  color: var(--md-default-fg-color);
+  font-size: .75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  line-height: 1.45;
+}
+[data-md-color-scheme=slate] [data-ranking] {
+  --rk-sky: #c7bbff;
+  --rk-sea: #6edfd4;
+  --rk-food: #f5bb7d;
+  --rk-paper: #171b32;
+  --rk-warm: #f8af70;
+  --rk-highlight: #483321;
+  --rk-muted: #393b51;
+  --rk-error: #ff90ab;
+}
+.rk-head, .rk-head > div, .rk-modes, .rk-tools, .rk-tools label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .32rem;
+}
+.rk-head {
+  justify-content: space-between;
+  padding: .46rem .6rem;
+  background: linear-gradient(120deg,var(--ai-soft),var(--md-code-bg-color));
+}
+.rk-head strong { font-size: .81rem }
+[data-ranking] button {
+  border-radius: .43rem;
+  border: 1px solid var(--ai-border);
+  color: var(--md-typeset-a-color);
+  background: var(--md-default-bg-color);
+  padding: .19rem .48rem;
+  font-weight: 660;
+  font-size: .69rem;
+  line-height: 1.3;
+  cursor: pointer;
+  min-height: 2rem;
+}
+[data-ranking] :focus-visible { outline: 2px solid var(--md-typeset-a-color); outline-offset: 2px }
+[data-ranking] button:hover { border-color: var(--md-typeset-a-color) }
+[data-ranking] button[aria-pressed=true], [data-ranking] .rk-play {
+  background: var(--md-typeset-a-color);
+  color: var(--md-default-bg-color);
+  border-color: transparent;
+}
+[data-ranking] .rk-play { min-width: 3.1rem }
+[data-ranking] button[aria-disabled=true] { opacity: .55; cursor: default }
+.rk-modes { margin: .58rem .34rem .38rem }
+.rk-tools { padding: .14rem .56rem .55rem; flex-wrap: nowrap }
+.rk-tools button { min-width: 2rem; font-size: 1.08rem; padding: .12rem }
+.rk-tools label { flex: 1; min-width: 0; font-weight: 650 }
+.rk-tools input { flex: 1; min-width: 3rem; width: 0; height: 1.65rem; cursor: ew-resize; accent-color: var(--md-typeset-a-color) }
+.rk-body {
+  padding: .55rem .45rem .7rem;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.65fr);
+  align-items: center;
+  gap: .4rem;
+  border-top: 1px solid var(--ai-border);
+}
+.rk-detail { min-width: 0 }
+.rk-heading { line-height: 1.34; font-size: .7rem; font-weight: 600; margin-bottom: .24rem }
+.rk-figure { max-width: 19rem; margin: auto }
+.rk-figure svg { display: block; width: 100%; overflow: visible }
+.rk-figure text { fill: var(--md-default-fg-color); font-size: 15.8px; font-weight: 560 }
+.rk-sky { --rk-color: var(--rk-sky) }
+.rk-sea { --rk-color: var(--rk-sea) }
+.rk-food { --rk-color: var(--rk-food) }
+.rk-cover { color: var(--rk-paper) }
+.rk-binding, .rk-amount { fill: var(--rk-color) }
+.rk-cover text { fill: currentColor; font-weight: 770; font-size: 17px }
+.rk-missing .rk-binding { fill: var(--md-default-bg-color); stroke: var(--rk-color); stroke-width: 1.6; stroke-dasharray: 4 3 }
+.rk-missing { color: var(--rk-color) }
+.rk-missing.rk-food path[stroke-linecap=round] { stroke: var(--md-default-bg-color) }
+.rk-gate { fill: var(--rk-warm) }
+.rk-link, .rk-stop, .rk-pulse { fill: none; stroke-width: 2.6; stroke-linecap: round }
+.rk-link { stroke: var(--rk-color) }
+.rk-link.rk-sea { stroke-width: 4.2 }
+.rk-pulse { stroke: var(--md-default-bg-color); stroke-width: 1.9; stroke-dasharray: 1 10; opacity: 0 }
+.rk-stop { stroke: var(--rk-error) }
+.rk-track { fill: var(--rk-muted) }
+.rk-slot { fill: var(--md-default-bg-color); stroke: var(--md-default-fg-color--light); stroke-width: 1; stroke-dasharray: 4 3 }
+.rk-axis { fill: var(--md-default-fg-color--light) }
+.rk-chosen { fill: var(--rk-highlight); stroke: var(--rk-warm); stroke-width: 1 }
+.rk-plus { fill: var(--rk-sea) }
+.rk-minus { fill: var(--rk-warm) }
+.rk-pin { fill: var(--md-default-fg-color); stroke: var(--md-default-bg-color); stroke-width: 1.15 }
+.rk-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .12rem;
+  padding: .35rem .05rem;
+  background: var(--md-code-bg-color);
+  border-radius: .46rem;
+}
+.rk-stats span { font-size: .68rem; min-width: 0 }
+.rk-stats b { display: block; font-size: .82rem; color: var(--rk-sea) }
+.rk-note { padding: .45rem .3rem .15rem; font-size: .72rem }
+.rk-math { color: var(--rk-sea); font-size: .71rem; font-weight: 660; margin-bottom: .28rem }
+.rk-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+@container (max-width: 29rem) {
+  .rk-body { grid-template-columns: minmax(0,1fr); padding: .48rem .37rem .56rem; gap: .3rem }
+  .rk-figure { max-width: 17rem }
+}
+@container (max-width: 17rem) {
+  .rk-head { justify-content: center; padding-inline: .34rem }
+  .rk-tools { padding-inline: .3rem }
+  .rk-modes { gap: .28rem; margin-inline: .25rem }
+  [data-ranking=mmr] .rk-mode { font-size: .67rem; padding-inline: .22rem }
+  .rk-stats span { font-size: .65rem }
+}
+@container (max-width: 14rem) {
+  [data-ranking=mmr] .rk-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (pointer: coarse) {
+  [data-ranking] button, [data-ranking] input { min-height: 44px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rk-running .rk-pulse { opacity: .93; animation: rk-flow 1.7s linear infinite }
+  .rk-running .rk-amount { transform-origin: 50% 179px; animation: rk-grow .5s ease-out }
+  .rk-running .rk-pin { animation: rk-slide .54s ease-out }
+  .rk-running .rk-new { animation: rk-reveal .45s ease-out }
+  @keyframes rk-flow { to { stroke-dashoffset: -44 } }
+  @keyframes rk-grow { from { transform: scaleY(0) } }
+  @keyframes rk-slide { from { transform: translateX(var(--rk-dx)) } }
+  @keyframes rk-reveal { from { opacity: .28 } }
+}
+@media print {
+  [data-ranking] { break-inside: avoid }
+  [data-ranking] .rk-head > div, [data-ranking] .rk-mode[aria-pressed=false], .rk-tools button, .rk-tools input { display: none }
+}

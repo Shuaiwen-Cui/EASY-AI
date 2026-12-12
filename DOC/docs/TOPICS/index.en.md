@@ -17,6 +17,8 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 **Efficient computation** [Block attention](#attention) [KV cache](#kvcache) [Quantization](#quantization) [MoE](#moe)
 
+**Modeling and applications** [Flow matching](#flow) [Physics-informed learning](#physics) [Recommender systems](#ranking) [Tool use](#agents)
+
 </div>
 
 ## Learning and generation { #area-learn }
@@ -264,6 +266,72 @@ Follow a router as it chooses experts. With six tokens and six slots, find out w
 [Explore →](moe.md#intuition) [Count assignments](moe.md#derive) [Where does bias go?](moe.md#research)
 
 Review　[15 · Ensembles](../BASICS/15.md)
+
+</div>
+
+## Modeling and applications { #area-use }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/flow.svg)
+
+<span class="study-label">16　Flow matching</span>
+
+### [Why do straight training lines produce curved paths?](flow.md) { #flow }
+
+Choose a velocity where two paths meet. Give two solvers the same number of evaluations and see where they send a cloud of points.
+
+[Explore →](flow.md#intuition) [Derive the field](flow.md#derive) [Check the exact solution](flow.md#research)
+
+Review　[06 · Derivatives](../BASICS/06.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/physics.svg)
+
+<span class="study-label">17　Physics-informed learning</span>
+
+### [Why can a spring hit every marked position and still move incorrectly?](physics.md) { #physics }
+
+Put the spring equation into the loss. Change the times you check and a seemingly perfect trajectory breaks down.
+
+[Explore →](physics.md#intuition) [Derive the loss](physics.md#derive) [Shift the test grid](physics.md#research)
+
+Review　[Automatic differentiation](../BASICS/autodiff.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/ranking.svg)
+
+<span class="study-label">18　Recommender systems</span>
+
+### [Why didn’t the book you wanted most make the list?](ranking.md) { #ranking }
+
+Follow a book as the candidate pool grows from five to seven. Adjust the reranker and compare relevance with variety.
+
+[Explore →](ranking.md#intuition) [Discount by rank](ranking.md#derive) [Rerank the top five](ranking.md#research)
+
+Review　[11 · Ranking and recall](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/agents.svg)
+
+<span class="study-label">19　Tool use</span>
+
+### [Both say “48 pages left.” Which answer has evidence?](agents.md) { #agents }
+
+Check the edition and the borrowing record. Let a lookup time out and decide when the assistant should retry or stop.
+
+[Explore →](agents.md#intuition) [Work out retry costs](agents.md#derive) [Audit the trace](agents.md#research)
+
+Review　[30 · Text generation](../BASICS/30.md)
 
 </div>
 

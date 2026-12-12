@@ -166,6 +166,85 @@
         check(diagram.scrollWidth <= diagram.clientWidth + 2, name+' overflows at '+v);
       }
     }
+    if (diagram.dataset.flow) {
+      const press=(name,i=0)=>diagram.querySelectorAll(".fm-"+name)[i].click();
+      const values=()=>Array.from(diagram.querySelectorAll(".fm-outputs strong"),el=>el.textContent).join(" ");
+      press("reset");
+      if (diagram.dataset.flow==="meet") {
+        check(values()==="1 1 16","optimal shared velocity");
+        press("select",4);
+        check(values()==="1 1 32","one training velocity at the crossing");
+      } else if (diagram.dataset.flow==="field") {
+        check(values()==="1.707 2 0.707","Gaussian flow midpoint");
+        press("select",1);press("start",0);
+        check(values()==="−1 2 1","constant displacement");
+        press("select",2);
+        check(values().endsWith("0.316"),"negative correlation narrows the cloud");
+      } else {
+        check(values()==="σ = 0.72 σ = 0.9375","equal-budget Euler and Heun");
+        press("jump",0);
+        check(values()==="σ = 0 —","Euler collapse, Heun unavailable");
+        press("select",2);press("jump",1);
+        check(values()==="σ = 0.1 σ = 0.62" && diagram.textContent.includes("x = 1.38"),"signed scale and spread differ");
+      }
+    }
+    if (diagram.dataset.ranking) {
+      const get=(n,i=0)=>diagram.querySelectorAll(".rk-"+n)[i];
+      const set=n=>{const s=diagram.querySelector("input");s.value=n;s.dispatchEvent(new Event("input"));};
+      get("reset").click();
+      if (diagram.dataset.ranking==="pool"){
+        const inTop=()=>!!diagram.querySelector('[data-route="F"]');
+        check(!inTop(),"F missing from initial candidates");
+        set(6);check(inTop(),"F at rank five");
+        set(7);check(!inTop(),"F removed by score");
+        get("mode",1).click();check(inTop(),"F restored by reader");
+      } else if(diagram.dataset.ranking==="discount") {
+        set(6);check(get("stats").textContent.includes("0.554"),"top-five discount");
+        get("mode",1).click();check(get("stats").textContent.includes("0.753"),"linear gain");
+      } else {
+        set(5);check(get("stats").textContent.includes("0.868"),"moderate diversification");
+        get("mode",3).click();check(get("stats").textContent.includes("0.811"),"third topic");
+      }
+    }
+    if (diagram.dataset.physics) {
+      diagram.querySelector('[data-phy-action="reset"]').click();
+      const choose=(k,v)=>diagram.querySelector('[data-phy-key="'+k+'"][data-phy-value="'+v+'"]').click();
+      const has=n=>diagram.textContent.includes(n);
+      if (diagram.dataset.physics==="spring") {
+        choose("model",1);choose("tick",32);
+        check(has("0.5"),"initial push at a quarter period");
+        choose("model",0);choose("launch",0.5);choose("tick",32);
+        check(has("−0.5"),"initial speed mismatch survives the equation check");
+      } else if (diagram.dataset.physics==="fit") {
+        choose("law",1);choose("penalty",2);choose("tick",12);
+        check(has("0.35") && has("0.7"),"incorrect physical constraint");
+      } else {
+        choose("freq",1);choose("mesh",1);choose("tick",8);
+        check(has("−12.6")&&!has("26.46"),"grid misses the peak");
+        choose("mesh",2);
+        check(has("26.46"),"extra sample exposes residual");
+      }
+    }
+    if (diagram.dataset.agents) {
+      const pick=k=>diagram.querySelector('[data-agt="'+k+'"]').click();
+      const status=()=>diagram.querySelector('[role=status]').textContent;
+      const finish=()=>{const s=diagram.querySelector("input");s.value=s.max;s.dispatchEvent(new Event("input"));};
+      pick("reset");
+      if (diagram.dataset.agents==="trace") {
+        pick("copy1");pick("done1");finish();
+        check(status().includes("64"),"edition B with 80 pages read");
+      } else if(diagram.dataset.agents==="retry") {
+        pick("limit1");pick("fault1");finish();
+        check(status().includes("4 / 4") && status().includes("48"),"retry succeeded");
+        pick("limit0");
+        check(status().includes("2 / 3"),"reserve a call for subtraction");
+      } else {
+        pick("count1");pick("rule1");finish();
+        check(status().includes("5 / 6") && status().includes("1 / 6"),"evidence across repetitions");
+        pick("rule0");
+        check(status().includes("6 / 6") && status().includes("3 / 6"),"answer-only score");
+      }
+    }
     if (diagram.dataset.xor) {
       const click = (name,i) => diagram.querySelector('[data-xr="'+name+'"][data-i="'+i+'"]').click();
       const read = selector => diagram.querySelector(selector).textContent;

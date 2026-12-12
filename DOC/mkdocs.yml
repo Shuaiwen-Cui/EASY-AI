@@ -91,6 +91,11 @@ plugins:
             Features and representations: 特征与表示
             Evidence and causality: 证据与因果
             Efficient computation: 计算与效率
+            Modeling and applications: 建模与应用
+            Flow matching: 流匹配
+            Physics-informed learning: 物理约束
+            Recommender systems: 推荐系统
+            Tool use: 工具调用
             Explore by question: 按问题选读
             Prediction intervals: 预测区间
             Low-rank adaptation: LoRA 低秩微调
@@ -189,6 +194,10 @@ extra:
     causal: standalone
     dpo: standalone
     passk: standalone
+    flow: standalone
+    physics: standalone
+    ranking: standalone
+    agents: standalone
     matrices: standalone
     information: standalone
     svd: standalone
@@ -326,3 +335,8 @@ nav:
           - KV cache and GQA: TOPICS/kvcache.md
           - Low-bit quantization: TOPICS/quantization.md
           - Mixture of experts: TOPICS/moe.md
+      - Modeling and applications:
+          - Flow matching: TOPICS/flow.md
+          - Physics-informed learning: TOPICS/physics.md
+          - Recommender systems: TOPICS/ranking.md
+          - Tool use: TOPICS/agents.md

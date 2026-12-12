@@ -17,6 +17,8 @@ hide:
 
 **计算与效率** [分块注意力](#attention) [KV 缓存](#kvcache) [低比特量化](#quantization) [混合专家](#moe)
 
+**建模与应用** [流匹配](#flow) [物理约束](#physics) [推荐系统](#ranking) [工具调用](#agents)
+
 </div>
 
 ## 学习与生成 { #area-learn }
@@ -264,6 +266,72 @@ hide:
 [看动画 →](moe.md#intuition) [算各专家的负载](moe.md#derive) [偏置加在哪里？](moe.md#research)
 
 回顾基础　[15 · 集成学习](../BASICS/15.md)
+
+</div>
+
+## 建模与应用 { #area-use }
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/flow.svg)
+
+<span class="study-label">16　流匹配</span>
+
+### [用直线教模型，为什么生成时走的是曲线？](flow.md) { #flow }
+
+在交点找出预测误差最小的速度。再让两种算法用同样的计算次数，看谁能把一群点送对地方。
+
+[看动画 →](flow.md#intuition) [算出速度场](flow.md#derive) [对照解析解](flow.md#research)
+
+回顾基础　[06 · 导数与切线](../BASICS/06.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/physics.svg)
+
+<span class="study-label">17　物理约束</span>
+
+### [弹簧的位置都对了，为什么运动还会错？](physics.md) { #physics }
+
+把弹簧的运动方程写进损失。只要换一批检查时刻，一条原先满分的轨迹就会露出破绽。
+
+[看动画 →](physics.md#intuition) [推导约束损失](physics.md#derive) [移动检查点](physics.md#research)
+
+回顾基础　[自动微分](../BASICS/autodiff.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/ranking.svg)
+
+<span class="study-label">18　推荐系统</span>
+
+### [最想读的那本书，为什么没上推荐榜？](ranking.md) { #ranking }
+
+把候选从五本加到七本，逐轮追踪一本书。再调节重排权重，看看相关性与多样性如何变化。
+
+[看动画 →](ranking.md#intuition) [折算排名得分](ranking.md#derive) [重排前五本](ranking.md#research)
+
+回顾基础　[11 · 排序与召回](../BASICS/11.md)
+
+</div>
+
+<div class="study-topic" markdown>
+
+![](../static/images/topics/agents.svg)
+
+<span class="study-label">19　工具调用</span>
+
+### [同样答「还剩 48 页」，哪一次有据可查？](agents.md) { #agents }
+
+核对图书版本和借阅进度。让查询超时一次，看看助手什么时候该重试，什么时候该停下来。
+
+[看动画 →](agents.md#intuition) [推算重试代价](agents.md#derive) [核对执行记录](agents.md#research)
+
+回顾基础　[30 · 文本生成](../BASICS/30.md)
 
 </div>
 

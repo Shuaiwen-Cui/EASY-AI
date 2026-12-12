@@ -408,7 +408,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ## 从基础读到论文 { #bridges }
 
-选一个问题看动画。每行下面的三个入口，依次通向需要用到的基础知识、关键推导和论文中的实验。
+选一个问题看动画。每个问题都附有三个入口，分别回顾基础、展开关键推导、检验一个具体结论。
 
 ### 学习与生成 { #bridge-learn }
 
@@ -589,6 +589,52 @@ title: EASY-AI · 用动画理解人工智能
 [**六个名额，为什么放不下六个词元？**](TOPICS/moe.md#intuition)
 
 [组合多种预测](BASICS/15.md) → [追踪路由负载](TOPICS/moe.md#derive) → [检验选择偏置](TOPICS/moe.md#research)
+
+</div>
+
+</div>
+
+### 建模与应用 { #bridge-use }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/flow.svg)
+
+[**用直线教模型，为什么生成时走的是曲线？**](TOPICS/flow.md#intuition)
+
+[导数与切线](BASICS/06.md) → [算出速度场](TOPICS/flow.md#derive) → [对照解析解](TOPICS/flow.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/physics.svg)
+
+[**弹簧的位置都对了，为什么运动还会错？**](TOPICS/physics.md#intuition)
+
+[自动微分](BASICS/autodiff.md) → [推导约束损失](TOPICS/physics.md#derive) → [移动检查点](TOPICS/physics.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/ranking.svg)
+
+[**最想读的那本书，为什么没上推荐榜？**](TOPICS/ranking.md#intuition)
+
+[排序与召回](BASICS/11.md) → [折算排名得分](TOPICS/ranking.md#derive) → [重排前五本](TOPICS/ranking.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/agents.svg)
+
+[**同样答「还剩 48 页」，哪一次有据可查？**](TOPICS/agents.md#intuition)
+
+[文本生成](BASICS/30.md) → [推算重试代价](TOPICS/agents.md#derive) → [核对执行记录](TOPICS/agents.md#research)
 
 </div>
 

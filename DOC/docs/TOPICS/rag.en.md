@@ -236,3 +236,5 @@ In [Section 3.3 and Figure 3 of ALCE](https://aclanthology.org/2023.emnlp-main.3
 **A question to investigate.** When C goes missing, did the retriever miss a synonym or did the reader ignore available evidence? Replace “pack” with “bring” in C and change `11100` to `11101` in the code. Keep the original assertions at first and see which one fails. At $K=3$, can C now enter the pool? Then hold the passage set fixed, vary only its order and record answers, citations and abstentions for each field.
 
 With a real [language model](../BASICS/30.md), repeat both comparisons on new questions that played no role in rule design. Keep the prompt, model version and generation settings fixed. Have people independently check whether the cited material supports the entire statement. Changing only retrieval or only passage order at a time helps identify where a fix is needed.
+
+**Another question**　[Both say “48 pages left.” Which answer has evidence?](agents.md)

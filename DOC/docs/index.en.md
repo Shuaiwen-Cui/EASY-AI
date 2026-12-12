@@ -408,7 +408,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ## From first principles to papers { #bridges }
 
-Pick a question to open its animation. Each row links to a foundation lesson, the key derivation and an experiment to check against a paper.
+Pick a question to open its animation. Use the links below each question to review the basics, follow a derivation or test a specific claim.
 
 ### Learning and generation { #bridge-learn }
 
@@ -589,6 +589,52 @@ Pick a question to open its animation. Each row links to a foundation lesson, th
 [**Six slots. Why can’t six tokens fit?**](TOPICS/moe.md#intuition)
 
 [Combine predictions](BASICS/15.md) → [Trace routing](TOPICS/moe.md#derive) → [Test routing bias](TOPICS/moe.md#research)
+
+</div>
+
+</div>
+
+### Modeling and applications { #bridge-use }
+
+<div class="atlas-bridges" markdown>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/flow.svg)
+
+[**Why do straight training lines produce curved paths?**](TOPICS/flow.md#intuition)
+
+[Derivatives](BASICS/06.md) → [Derive the field](TOPICS/flow.md#derive) → [Check the exact solution](TOPICS/flow.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/physics.svg)
+
+[**Why can a spring hit every marked position and still move incorrectly?**](TOPICS/physics.md#intuition)
+
+[Automatic differentiation](BASICS/autodiff.md) → [Derive the loss](TOPICS/physics.md#derive) → [Shift the test grid](TOPICS/physics.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/ranking.svg)
+
+[**Why didn’t the book you wanted most make the list?**](TOPICS/ranking.md#intuition)
+
+[Ranking and recall](BASICS/11.md) → [Discount by rank](TOPICS/ranking.md#derive) → [Rerank the top five](TOPICS/ranking.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/agents.svg)
+
+[**Both say “48 pages left.” Which answer has evidence?**](TOPICS/agents.md#intuition)
+
+[Text generation](BASICS/30.md) → [Work out retry costs](TOPICS/agents.md#derive) → [Audit the trace](TOPICS/agents.md#research)
 
 </div>
 
