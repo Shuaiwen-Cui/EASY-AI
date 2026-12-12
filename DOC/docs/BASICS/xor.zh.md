@@ -72,12 +72,14 @@ $$
 
 $$
 \begin{aligned}
-\ell_{v_j}'&=\delta h_j,\quad \ell_c'=e,\\
+\ell_{v_j}'&=\delta h_j,\quad \ell_c'=\delta,\\
 q_j&=\delta\, v_j(1-h_j^2),\\
 \ell_{a_j}'&=q_jx,\quad\ell_{b_j}'=q_jy,\\
 \ell_{d_j}'&=q_j .
 \end{aligned}
 $$
+
+**偏置为什么直接收到 $\delta$？** 单看一个样本，把 $c$ 增加一点，打分 $z$ 就等量增加，所以 $\partial z/\partial c=1$。按链式法则，$\partial\ell/\partial c=(p-t)\times1$。第一行的灯灭着，网络却给它一半亮灯概率，梯度为正。单独用这行更新就会把偏置调小。
 
 这里下标指定对哪个参数求偏导。图里每行算一条样本，横条以零为中心。梯度为负时向左画，为正时向右画。横条按当前四项的最大绝对值缩放，跨步骤比较时读数字。
 
@@ -160,6 +162,8 @@ $F$ 是偶函数。当 $a,d>0$ 且 $s>0$ 时，$|d+as|>|d-as|$。tanh 离零越�
 
 只用标准库。前四行打印**更新前**的步数、答对数、平均损失，以及**更新后**的 $a_1$。后两组分别用四点和八点训练，每行依次给出网络、训练答对数、平均损失、准星 $(0.25,0.25)$ 的亮灯概率和网格答对数。其中还会输出 A + B 的四行参数 $[a_j,b_j,d_j,v_j]$ 与 $|c|$。代码使用数值稳定的等价交叉熵写法。
 
+**先核验偏置。** 程序把偏置故意调到 0.2，免得正负梯度恰好抵消，掩盖符号错误。让偏置分别向两边移动 $10^{-5}$，用平均损失的变化估计斜率，再和四个 $\delta$ 的平均值比较。输出权重从 0 开始，所以四个预测概率都约为 0.549834。两个标签为 1，两个为 0，梯度均值约为 0.049834。学习率为 1，更新后偏置应降到约 0.150166。
+
 ```python
 from math import exp, log1p, tanh
 
@@ -188,15 +192,26 @@ def step(net, data):
         h,z,p = read(net,x,y)
         hits += (p >= .5) == t
         loss += max(z,0) - t*z + log1p(exp(-abs(z)))
-        e = p - t
-        dc += e
+        delta = p - t
+        dc += delta
         for j,(a,b,d,v) in enumerate(units):
-            r = e * v * (1 - h[j]**2)
-            for i,q in enumerate([r*x, r*y, r, e*h[j]]):
+            r = delta * v * (1 - h[j]**2)
+            for i,q in enumerate([r*x, r*y, r, delta*h[j]]):
                 g[j][i] += q
     n = len(data)
     new = [[w-q/n for w,q in zip(u,du)] for u,du in zip(units,g)]
     return (new,c-dc/n), hits, loss/n
+
+units, _ = start("A")
+bias, eps = 0.2, 1e-5
+def mean_loss(c):
+    return step((units, c), corners)[2]
+
+g = (mean_loss(bias+eps) - mean_loss(bias-eps)) / (2*eps)
+expected = 1/(1+exp(-bias)) - 0.5
+updated, _, _ = step((units, bias), corners)
+assert abs(g - expected) < 1e-8
+assert abs((bias - updated[1]) - g) < 1e-8
 
 def check(net):
     return [read(net,x,y)[2] >= .5 for x in axis for y in axis]

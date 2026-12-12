@@ -79,6 +79,14 @@
     ],
     "insight": ["长方形横向更宽。左右分时每个点离中心 1，上下分时离中心 3，距离平方就差了 9 倍。", "This wide rectangle gives distances of 1 for left/right and 3 for top/bottom. Squaring gives a factor of 9."]
   },
+  "b16a": {
+    "question": ["两分钟换个写法，最优分组会变吗？", "Can a change of time units flip the best split?"],
+    "frames": [
+      [1, 0, "每分钟 1 格", "1 unit per minute", "左右分 4，上下分 36", "Left/right 4, top/bottom 36"],
+      [4, 0, "每分钟 4 格", "4 units per minute", "左右分 64，上下分 36", "Left/right 64, top/bottom 36"]
+    ],
+    "insight": ["纵向距离乘 4，平方就乘 16。左右分的组内差异全在纵向，上下分的代价却只取决于横向距离。", "Multiply vertical distances by 4 and their squares grow by 16. The left/right split pays only vertical costs, the top/bottom split only horizontal ones."]
+  },
   "b17": {
     "question": ["右组份额都是 50%，落在 0 附近一样常见吗？", "With a 50% right share, are landings near 0 equally common?"],
     "frames": [
@@ -102,5 +110,13 @@
       [135, 0, "方向 135°", "Angle 135°", "方差1.00，误差4.00", "Variance 1.00, error 4.00"]
     ],
     "insight": ["投影和垂线构成直角。按勾股定理，保留方差与垂直方向均方距离相加，总是原来的总方差 5。", "By the Pythagorean theorem, retained variance plus mean squared distance stays at 5."]
+  },
+  "b18a": {
+    "question": ["读数有误差，保留更多方差会让颜色更好认吗？", "With noisy readings, does more variance make the colors easier to tell apart?"],
+    "frames": [
+      [75, 0, "75° · 上限 1", "75° · radius 1", "保留 65%，最多猜对 85.4%", "Keep 65%, at best 85.4% correct"],
+      [90, 0, "90° · 上限 1", "90° · radius 1", "保留 50%，最多猜对 100%", "Keep 50%, at best 100% correct"]
+    ],
+    "insight": ["保留方差看四个点，辨认颜色只看两条色带。两条带子从重叠到只接触一个点，正负号就足够判断颜色。", "Variance uses all four points. Color depends on the two bars. When they touch at only one point, the sign suffices almost surely."]
   }
 }

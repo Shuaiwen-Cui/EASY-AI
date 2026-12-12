@@ -1379,6 +1379,170 @@ function systemsLabs({ tr, fmt }) {
     },
     draw: beamDiagram,
   };
+  const b33a = {
+    options: {
+      ...steps(1, 10, 2.5),
+      label: tr("签号", "Ticket"),
+      choice: "ε",
+      choices: [
+        ["0.2", 0.2],
+        ["0", 0],
+        ["1", 1],
+      ],
+    },
+    draw(k, epsilon, w) {
+      // Enumerate one frozen transition ten ways. No estimate carries over.
+      const slips = Array.from({ length: 10 }, (_, i) => {
+        const explore = i < Math.round(10 * epsilon);
+        const right = explore && i % 2 === 1;
+        return { explore, right, action: right ? "R" : "L", value: right ? -4 : 4 };
+      });
+      const sel = slips[k - 1];
+      const odds = slips.filter((a) => a.right).length;
+      const continuation = (1 - epsilon / 2) * 4 + (epsilon / 2) * -4;
+      const update = (v) => {
+        const y = 1 + 0.9 * v;
+        return { v, y, q: 2 + 0.5 * (y - 2) };
+      };
+      const high = update(4),
+        sample = update(sel.value),
+        expected = update(continuation);
+      const rows = [
+        ["Q-learning", high, purple],
+        ["SARSA", sample, teal],
+        [tr("期望型", "Expected"), expected, amber],
+      ];
+      const prefix = slips.slice(0, k).map((_, i) => {
+        const values = slips.slice(0, i + 1).map((a) => update(a.value).q);
+        return values.reduce((sum, x) => sum + x, 0) / values.length;
+      });
+      const mean = prefix[k - 1];
+      const number = (x) => fmt(x, 2).replace(/\.?0+$/, "") || "0";
+      const rounded = Math.abs(mean - Number(mean.toFixed(2))) > 1e-9;
+      const stamp = tr("前 " + k + " 张", "First " + k) + (rounded ? " ≈ " : " = ") + number(mean);
+      const target = tr("全 10 张", "All 10") + " = " + number(expected.q);
+      const branch = sel.explore ? tr("探索", "Explore") : tr("利用", "Greedy");
+      const picked = tr("签 ", "Ticket ") + k + " · " + branch + " → " + sel.action;
+      const wide = w >= 540;
+      const block = wide ? Math.floor(w / 2) - 8 : w;
+      const rightX = wide ? w - block : 0;
+      const tableY = wide ? 0 : 120;
+      const chartY = wide ? 120 : 360;
+      const cw = (block - 12) / 10;
+      const center = (i) => 6 + (i + 0.5) * cw;
+      const axis = (v) => rightX + 15 + ((v + 3) / 8) * (block - 30);
+      const ring = (x, y, r, c) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--md-default-bg-color)" stroke="${c}" stroke-width="1.8"/>`;
+      let g =
+        text(8, 18, "L = +4 · " + (10 - odds) + "/10", ink, "start", true) +
+        text(block - 8, 18, "R = −4 · " + odds + "/10", ink, "end", true);
+      slips.forEach(({ explore, action }, i) => {
+        const x = center(i),
+          active = i === k - 1;
+        g += rect(x - cw / 2 + 1.5, 29, cw - 3, 55, active ? purple : grid, active ? 0.2 : 0.6, 4);
+        if (active)
+          g += `<rect x="${x - cw / 2 + 1.5}" y="29" width="${cw - 3}" height="55" rx="4" fill="none" stroke="${purple}" stroke-width="2"/>`;
+        g += text(x, 45, String(i + 1), active ? purple : ink, "middle", active);
+        g += text(x, 65, action, active ? purple : ink, "middle", true);
+        if (explore) g += dot(x, 76, 3.2, amber);
+      });
+      g += text(8, 106, picked, purple, "start", true) + text(block - 8, 106, "r = 1", ink, "end");
+      if (wide) g += line(w / 2, 9, w / 2, 226);
+      else g += line(7, 118, w - 7, 118);
+      const vx = rightX + block * 0.47,
+        yx = rightX + block * 0.685,
+        qx = rightX + block * 0.895;
+      g +=
+        text(rightX + 8, tableY + 20, tr("算法", "Rule"), ink, "start", true) +
+        text(vx, tableY + 20, "v", ink, "middle", true) +
+        text(yx, tableY + 20, "y", ink, "middle", true) +
+        text(qx, tableY + 20, "Q′", ink, "middle", true);
+      rows.forEach(([name, { v, y, q }, c], i) => {
+        const ty = tableY + 47 + i * 60,
+          track = ty + 22;
+        g +=
+          text(rightX + 8, ty, name, c, "start", true) +
+          text(vx, ty, number(v)) +
+          text(yx, ty, number(y)) +
+          text(qx, ty, number(q), c, "middle", true);
+        g += line(axis(-3), track, axis(5), track, grid, false, 2);
+        g += line(axis(0), track - 4, axis(0), track + 4, grid, false, 2);
+        g += line(axis(2), track, axis(y), track, c, false, 3);
+        g += line(axis(2), track - 8, axis(2), track + 8, ink, false, 2);
+        g += ring(axis(y), track, 4, c) + dot(axis(q), track, 5, c);
+      });
+      for (const a of [-3, 0, 2, 5]) g += text(axis(a), tableY + 218, number(a), ink, "middle", a === 2);
+      g += line(7, chartY + 1, block - 7, chartY + 1);
+      g +=
+        text(7, chartY + 22, stamp, teal, "start", true) +
+        text(block - 7, chartY + 22, target, amber, "end", true);
+      const base = chartY + 89,
+        height = (v) => v * 16;
+      prefix.forEach((v, i) => {
+        g += rect(
+          center(i) - cw * 0.33,
+          base - height(v),
+          cw * 0.66,
+          height(v),
+          teal,
+          i === k - 1 ? 1 : 0.42,
+          2
+        );
+      });
+      g +=
+        line(6, base, block - 6, base) +
+        line(6, base - height(expected.q), block - 6, base - height(expected.q), amber, true, 2);
+      for (let i = 0; i < 10; i++)
+        g += text(center(i), base + 18, String(i + 1), i === k - 1 ? teal : ink, "middle", i === k - 1);
+      const why =
+        epsilon === 0
+          ? tr(
+              "没有探索，十张全选 L，三种更新重合。",
+              "Without exploration all ten tickets pick L. All updates agree."
+            )
+          : sel.right
+            ? tr(
+                "抽到 R。SARSA 代入 −4，最高分仍是 4。",
+                "This draw picks R. SARSA uses −4. The maximum remains 4."
+              )
+            : sel.explore
+              ? tr(
+                  "探索也能选中 L。这张签和贪心恰好同路。",
+                  "Exploration can pick L too. This ticket agrees with the greedy choice."
+                )
+              : tr(
+                  "这次选 L。期望型还要算进可能选 R 的签。",
+                  "This ticket picks L. The expectation also counts tickets that pick R."
+                );
+      const note =
+        why +
+        " " +
+        (k === 10
+          ? tr("十张签逐一复算的均值与期望型相同。", "The mean over all ten tickets matches Expected SARSA.")
+          : tr(
+              "下图每根柱是前几张签的 SARSA 新值均值。",
+              "Each lower bar averages the new SARSA values up to that ticket."
+            ));
+      const description = [
+        picked,
+        "L " + (10 - odds) + "/10",
+        "R " + odds + "/10",
+        ...rows.map(
+          ([label, { v, y, q }]) => label + " v " + number(v) + ", y " + number(y) + ", Q′ " + number(q)
+        ),
+        stamp,
+        target,
+      ].join(". ");
+      return plot(
+        w,
+        wide ? 238 : 478,
+        description,
+        `<g style="font-size:13px">${g}</g>`,
+        note,
+        rows.map(([label, r]) => [label + " Q′", number(r.q)])
+      );
+    },
+  };
   return {
     b28: {
       options: {
@@ -1481,6 +1645,7 @@ function systemsLabs({ tr, fmt }) {
       },
       draw: learn,
     },
+    b33a,
     b34: {
       options: {
         ...series(0, 6, 2, 0.95, [0, 1, 2, 4]),

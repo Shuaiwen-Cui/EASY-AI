@@ -79,6 +79,14 @@
     ],
     "insight": ["这次回放中，第 6、9、11 局改走 A，每局少 4 分。换一串抽签值，结果可能不同。", "In this replay, rounds 6, 9 and 11 switch to A and lose 4 points each. Other draws could give different results."]
   },
+  "b33a": {
+    "question": ["抽到 R，三行的新值都会变负吗？", "Does drawing R make every new estimate negative?"],
+    "frames": [
+      [1, 0, "第 1 张，探索选 L", "Ticket 1 · explore L", "SARSA 更新到 3.3", "SARSA updates to 3.3"],
+      [2, 0, "第 2 张，探索选 R", "Ticket 2 · explore R", "SARSA 更新到 −0.3", "SARSA updates to −0.3"]
+    ],
+    "insight": ["换签只改了实际动作。最高估值仍为 4，抽签规则也没变，所以另两行仍是 3.3 和 2.94。", "Only the action drawn changed. The maximum is still 4 and the draw probabilities are fixed, so the other updates stay at 3.3 and 2.94."]
+  },
   "b34": {
     "question": ["第 7 分钟结束，第 8 分钟能用新分数吗？", "The round ends at minute 7. Can we use its score at minute 8?"],
     "frames": [

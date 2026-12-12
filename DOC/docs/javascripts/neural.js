@@ -1573,6 +1573,199 @@ function neuralLabs({ tr, fmt }) {
     },
     draw: microbatches,
   };
+  const b19a = {
+    options: {
+      ...seq(
+        7,
+        tr("缩放与步长", "Scale and rate"),
+        [
+          ["×2 · η = 0.5", "double"],
+          ["×½ · η = 0.5", "half"],
+          ["×2 · η = 0.25", "small"],
+          [tr("×2 · 配平步长", "×2 · Matched rates"), "matched"],
+        ],
+        "k",
+        0,
+        2.3
+      ),
+      stops: [1, 2, 3, 5],
+    },
+    draw: function rescaleXor(k, mode, width) {
+      const w = Math.max(width, 236),
+        span = Math.min(w - 10, 482),
+        left = (w - span) / 2,
+        right = left + span;
+      const show = (n, d = 5) => String(+n.toFixed(d)).replace("-", "−");
+      const pair = (a, b) => "(" + show(a) + ", " + show(b) + ")";
+      const c = mode === "half" ? 0.5 : 2,
+        eta = mode === "small" ? 0.25 : 0.5;
+      // Only the 11 example is used. Hold both gradients fixed while displaying
+      // intermediate fractions of ONE simultaneous gradient step.
+      const fraction = Math.max(0, (k - 3) / 4);
+      const lanes = [1, c].map((scale, i) => {
+        const a = scale,
+          b = 1 / scale,
+          delta = 2 - b * Math.max(a, 0);
+        const ga = -b * delta,
+          gb = -a * delta;
+        const rateA = mode === "matched" ? eta * scale ** 2 : eta;
+        const rateB = mode === "matched" ? eta / scale ** 2 : eta;
+        const da = -rateA * ga,
+          db = -rateB * gb;
+        const u = a + fraction * da,
+          v = b + fraction * db;
+        const score = (s) => Math.max(s, 0) - v * Math.max(u * (s - 1), 0);
+        const q = score(2),
+          loss = (q * q) / 2;
+        const hits = [0, 1, 1, 2].filter((s) => score(s) > 0.5 === (s === 1)).length;
+        return {
+          name: i ? "B" : "A",
+          color: i ? orange : teal,
+          a,
+          b,
+          ga,
+          gb,
+          da,
+          db,
+          u,
+          v,
+          score,
+          q,
+          loss,
+          hits,
+          rateA,
+          rateB,
+        };
+      });
+      const titles = tr(
+        ["起点 · 宽 a × 高 b", "输入 11 · 分数 2 − ab", "反传 · 两边的斜率", "用旧梯度算出整步改变量"],
+        [
+          "Start · width a × height b",
+          "Input 11 · score 2 − ab",
+          "Backward · the two slopes",
+          "Full changes from the old gradients",
+        ]
+      );
+      const title = k < 4 ? titles[k] : tr("同一次更新 · ", "One update · ") + fraction * 100 + "%";
+      const spoken = [title];
+      // Square corners preserve the area identity even for the small cross term.
+      const patch = (x, y, d, h, color, opacity, edge = "none", dash = "") =>
+        `<rect x="${x}" y="${y}" width="${d}" height="${h}" fill="${color}" fill-opacity="${opacity}" stroke="${edge}" stroke-width="1.5"${dash ? ' stroke-dasharray="' + dash + '"' : ""}/>`;
+      const unit = Math.min(29, (span / 2 - 26) / 3);
+      let g = line(w / 2, 6, w / 2, 219);
+      lanes.forEach(({ name, color, a, b, ga, gb, da, db, u, v, q, loss, hits, rateA, rateB }, i) => {
+        const mx = left + (span * (1 + 2 * i)) / 4;
+        const px = mx - 1.5 * unit,
+          py = 118;
+        const X = (n) => px + unit * n,
+          Y = (n) => py - unit * n;
+        const rates = rateA === rateB ? "η " + show(rateA) : "η " + show(rateA) + ", " + show(rateB);
+        g += text(mx, 17, name + " · " + rates, color);
+        for (let j = 0; j <= 3; j++) {
+          g += line(X(j), Y(3), X(j), py, j ? grid : ink);
+          g += line(px, Y(j), X(3), Y(j), j ? grid : ink);
+        }
+        g += text(px - 7, Y(3) + 5, "b") + text(X(3) + 7, py + 4, "a");
+        g += patch(px, Y(b), a * unit, b * unit, color, 0.16);
+        if (k === 3) g += patch(px, Y(b + db), (a + da) * unit, (b + db) * unit, color, 0.04, color, "3 3");
+        if (fraction) {
+          g += patch(X(a), Y(b), (u - a) * unit, b * unit, color, 0.38);
+          g += patch(px, Y(v), a * unit, (v - b) * unit, color, 0.38);
+          g += patch(X(a), Y(v), (u - a) * unit, (v - b) * unit, violet, 0.64);
+          g += patch(px, Y(b), a * unit, b * unit, "none", 0, ink, "3 3");
+        }
+        g += patch(px, Y(v), u * unit, v * unit, "none", 0, color);
+        if (k === 2) {
+          g += line(X(a), py, X(a), Y(b), violet, 3.2) + line(px, Y(b), X(a), Y(b), violet, 3.2);
+        }
+        g += text(mx, 139, show(u) + " × " + show(v), color);
+        g += text(mx, 158, "ab = " + show(u * v, 6), color);
+        const grad = k >= 2 ? "g " + pair(ga, gb) : "g ·";
+        const step = k >= 3 ? "Δ " + pair(da, db) : "Δ ·";
+        g += rect(mx - span / 4 + 3, 166, span / 2 - 6, 51, ink, 0.045);
+        g += text(mx, 186, grad, k === 2 ? violet : ink) + text(mx, 206, step, k === 3 ? violet : ink);
+        spoken.push(
+          [
+            name,
+            rates,
+            "a " + show(u),
+            "b " + show(v),
+            "ab " + show(u * v, 6),
+            grad,
+            step,
+            tr("11 分数 ", "11 score ") + show(q, 6),
+            "L " + show(loss),
+            hits + "/4",
+          ].join(". ")
+        );
+      });
+      // The graph spans every real switch sum from 0 to 2. Its two straight
+      // segments are exact as the positive incoming scales retain the same kink.
+      const X = (s) => left + 32 + (s * (span - 54)) / 2,
+        Y = (q) => 292 - 38 * q;
+      g += text(left + 3, 236, tr("分数", "Score"), ink, "start");
+      g += patch(X(0), Y(1), X(2) - X(0), Y(0.5) - Y(1), teal, 0.055);
+      for (const v of [-1, 0, 0.5, 1]) {
+        g += line(X(0), Y(v), X(2), Y(v), v === 0.5 ? violet : grid, 1.15, v === 0.5 ? "2 3" : "");
+        g += text(X(0) - 6, Y(v) + 4, show(v), v === 0.5 ? violet : ink, "end");
+      }
+      for (const s of [0, 1, 2]) g += line(X(s), Y(1), X(s), Y(-1.55)) + text(X(s), 370, s);
+      g += text(right - 5, 370, "s");
+      if (k === 1) g += line(X(2), Y(0), X(2), Y(1), violet, 3.4, "4 3");
+      for (const i of [1, 0]) {
+        const z = lanes[i],
+          dash = i ? "" : "5 4",
+          legendX = right - 101 + 56 * i;
+        g +=
+          line(legendX, 232, legendX + 18, 232, z.color, 2.5, dash) +
+          text(legendX + 29, 236, z.name, z.color);
+        for (const s of [0, 1])
+          g += line(X(s), Y(z.score(s)), X(s + 1), Y(z.score(s + 1)), z.color, i ? 3 : 2.3, dash);
+        g += i
+          ? dot(X(2), Y(z.q), z.color, 4.7)
+          : `<circle cx="${X(2)}" cy="${Y(z.q)}" r="6.4" fill="none" stroke="${z.color}" stroke-width="2"/>`;
+      }
+      const tips = tr(
+        [
+          "A 与 B 的形状不同，面积都是 1。下方打分曲线重合。",
+          "11 应该灭。两个分数都是 1，高于紫色虚线 0.5。",
+          "右边的长度 b 决定加宽时面积变多少。上边的长度 a 决定加高时面积变多少。",
+          "顶部的 η 依次用于 a、b。只写一个时两者共用。彩色虚框预告终点。",
+          "只走了整步的四分之一。深色条带是两边各自添上的面积。",
+          "虚线保留旧边界。紫色小角来自宽和高同时增加。",
+          "接近目标分数 0 后，继续往下走还会更好吗？",
+        ],
+        [
+          "Different shapes, same area of 1. The score curves coincide.",
+          "11 should be off. Both scores are 1, above the purple threshold of 0.5.",
+          "The right edge b controls how much area a wider rectangle gains. The top edge a does the same for height.",
+          "Rates η apply to a and b in order. A single rate applies to both. The dashed frame previews the endpoint.",
+          "One quarter of the step. The darker strips are the two gains in area.",
+          "The dashed lines keep the old edges. Purple comes from increasing both sides together.",
+          "Once the score nears zero, will moving lower still help?",
+        ]
+      );
+      const final =
+        mode === "matched"
+          ? tr("配平后，两种形状的面积又相同了。", "Matched rates restore equal areas.")
+          : mode === "small"
+            ? tr(
+                "减小步长后，B 的分数比 A 更接近 0。",
+                "With the smaller rate, B finishes closer to zero than A."
+              )
+            : tr(
+                "两边都答对 4/4，B 的损失却比起点的 0.5 更大。",
+                "Both get 4/4 correct, yet B’s loss exceeds its starting value of 0.5."
+              );
+      const stats = lanes.flatMap((z) => [
+        [z.name + " · " + z.hits + "/4 · q₁₁", show(z.q, 6), z.color],
+        [z.name + " · " + tr("损失", "Loss"), show(z.loss), z.color],
+      ]);
+      return (
+        note(title) + svg(w, 382, spoken.join(". "), g) + readings(stats) + note(k === 7 ? final : tips[k])
+      );
+    },
+  };
   return {
     b19: {
       options: {
@@ -1592,6 +1785,7 @@ function neuralLabs({ tr, fmt }) {
       },
       draw: xor,
     },
+    b19a,
     b22: {
       options: seq(
         9,

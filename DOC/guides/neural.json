@@ -7,6 +7,14 @@
     ],
     "insight": ["对 (0,0)，ReLU 把 v 从 −1 截到 0。得分从 2 降到 0，跨过了 0.5 的分界。", "At (0,0), ReLU clips v from −1 to 0. The score falls from 2 to 0, crossing the 0.5 threshold."]
   },
+  "b19a": {
+    "question": ["开关全判对了，B 的损失就下降了吗？", "Once every switch pair is correct, has B’s loss gone down?"],
+    "frames": [
+      [1, 0, "更新前，答对 3/4", "Before, 3/4 correct", "B 的损失为 0.5", "B’s loss is 0.5"],
+      [7, 0, "更新后，答对 4/4", "After, 4/4 correct", "B 损失约 0.94531", "B’s loss ≈ 0.94531"]
+    ],
+    "insight": ["B 的分数从 1 跨过 0 到 −1.375。灯灭了，分数离目标反而更远，平方误差增大。", "B’s score moves from 1 past 0 to −1.375. The lamp turns off, but the score lands farther from its target, increasing squared error."]
+  },
   "b22": {
     "question": ["梯度清零后损失是 0.125，漏掉清零就更高吗？", "If a gradient reset gives a loss of 0.125, does skipping it always raise the loss?"],
     "frames": [

@@ -1398,6 +1398,217 @@ function classicalLabs({ tr, fmt }) {
       );
     },
   };
-  return { b11, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b17, b17a, b18 };
+  // Two equally likely dyes. Only the short-axis points have color labels.
+  function colorReading(angle, radius) {
+    const a = (angle - 45) * Math.PI / 180;
+    const offset = Math.SQRT2 * Math.sin(a);
+    const d = Math.abs(offset - radius) < 1e-12 ? radius : offset;
+    const variance = 4 - 1.5 * d * d;
+    const overlap = 2 * Math.max(0, radius - d);
+    const error = radius > 0 ? overlap / (4 * radius) : Number(d === 0) / 2;
+    return { d, variance, overlap, accuracy: 1 - error };
+  }
+  const b18a = {
+    experiment: colorReading,
+    options: {
+      ...slide("θ", 45, 135, 45, 1, 10, [45, 46, 75, 90, 135]),
+      display: x => x + "°",
+      choice: tr("读数误差上限", "Noise radius"),
+      choices: [["1", 1], ["0", 0], ["2", 2]],
+    },
+    draw(angle, radius = 1) {
+      const { d, variance, overlap, accuracy } = colorReading(angle, radius);
+      const t = angle * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+      const X = v => 150 + v * 31, Y = v => 111 - v * 31;
+      const red = "var(--a-red)", blue = "color-mix(in srgb, var(--a-line) 30%, #288aff)";
+      const square = (x,y,color) => box(x-5,y-5,10,10,color);
+      let g = line(X(-3),Y(0),X(3),Y(0)) + line(X(0),Y(-3),X(0),Y(3));
+      g += line(X(-3*c),Y(-3*s),X(3*c),Y(3*s),teal,2.5);
+      for (const n of [-2, 2]) g += dot(X(n),Y(n),bg,6,ink);
+      const rows = [
+        [1, "R", red, 65],
+        [-1, "B", blue, 131]
+      ];
+      const Z = v => 150 + 37 * v;
+      let h = line(Z(0),26,Z(0),158,ink,1.3,true);
+      if (overlap > 0) {
+        h += box(Z(-overlap/2),32,37*overlap,122,ink,.09);
+        for (const sign of [-1,1])
+          h += line(Z(sign*overlap/2),34,Z(sign*overlap/2),154,ink,1,true);
+      }
+      for (const [sign, name, color, y] of rows) {
+        const x0 = X(-sign), y0 = Y(sign), z = sign * d;
+        const x1 = X(z*c), y1 = Y(z*s);
+        g += line(x0,y0,x1,y1,color,2,true);
+        g += sign > 0 ? dot(x0,y0,color,6) : square(x0,y0,color);
+        g += label(x0-sign*20,y0+5,name);
+        if (d > 0) g += dot(x1,y1,color,Math.min(5,1+d*27));
+        h += label(18,y-21,name,"start") + label(282,y-21,fmt(z,3),"end");
+        h += line(Z(-3.5),y,Z(3.5),y);
+        if (radius > 0) {
+          h += box(Z(z-radius),y-9,74*radius,18,color,.28);
+          for (const a of [z-radius,z+radius]) h += line(Z(a),y-10,Z(a),y+10,color,2);
+          const edge = z-sign*radius;
+          if (overlap > 0) h += box(Z(Math.min(0,edge)),y-9,37*overlap/2,18,color,.65);
+        }
+        h += sign > 0 ? dot(Z(z),y,color,6) : square(Z(z),y,color);
+      }
+      if (d === 0) g += dot(X(0),Y(0),teal,6);
+      if (angle <= 51) {
+      // A one-degree turn initially moves both marks by less than a pixel.
+      const u = 251, v = 111;
+      g += dot(150,111,"none",9,ink) + line(159,111,u-43,v,ink,1,true);
+      g += dot(u,v,bg,43,grid) + line(u-42*c,v+42*s,u+42*c,v-42*s,teal,2);
+      if (d === 0) g += dot(u,v,teal,5);
+      else for (const [sign,_,color] of rows)
+        g += dot(u+248*d*c*sign,v-248*d*s*sign,color,5);
+      g += label(u,172,"×8");
+    }
+    g += label(150,219,tr("保留方差 ","Retained ")+pct(variance/5));
+      for (let k=-3; k<=3; k++) h += label(Z(k),177,k);
+      h += label(150,208,tr("重叠长度 ","Overlap length ")+fmt(overlap,3));
+      const note = d===0 ? tr(
+        "两种颜色的读数完全相同或同分布。只看读数，最好的办法也只能猜对一半。",
+        "The two colors give identical readings or identical distributions. The best accuracy is half."
+      ) : radius===0 ? tr(
+      "读数没有误差。红点在正半轴，蓝点在负半轴，哪怕离零非常近也能分开。",
+      "With exact readings, red is positive and blue negative. The sign suffices however small the gap."
+    ) : overlap > 0 ? tr(
+        "虚线 0 左边猜 B，右边猜 R。每条色带加深的一段落在了错误的一侧。",
+        "Guess B left of zero and R to the right. The more saturated segment falls on the wrong side."
+      ) : tr(
+        "读数按正负就能分开。即便两个区间刚好相接，连续抽样恰好读到交点的概率也是零。",
+        "The sign separates the colors. Even when the intervals touch, a continuous draw hits that single point with probability zero."
+      );
+      return pair(
+        panel(tr("同一组点，转动投影轴","Turn the projection axis"), g, 235),
+        panel(tr("两种颜色可能读到的数","Possible readings"), h, 235),
+        note,
+        [tr("离原点 d","Offset d"), fmt(d,3)],
+        [tr("误差上限","Noise radius"), radius],
+        [tr("最高正确率","Best accuracy"), pct(accuracy)],
+      );
+    },
+  };
+  const b16a = (() => {
+    function experiment(t, mode) {
+      const raw = [[0, 0], [0, 2 * t], [6, 0], [6, 2 * t]];
+      const avg = [0, 1].map((k) => mean(raw.map((p) => p[k])));
+      const sd = avg.map((m, k) => Math.sqrt(mean(raw.map((p) => (p[k] - m) ** 2))));
+      const data = raw.map(([x, y]) => {
+        if (mode === 1) return [x, y / t];
+        if (mode === 2) return [(x - avg[0]) / sd[0], (y - avg[1]) / sd[1]];
+        return [x, y];
+      });
+      const w = data[2][0] - data[0][0],
+        h = data[1][1] - data[0][1];
+      // Three pairs containing A, then each possible singleton. Complementing
+      // both groups would only exchange their names.
+      const rows = [3, 5, 9, 1, 2, 4, 8].map((mask) => {
+        const side = seq(4).map((i) => mask & (1 << i) ? 0 : 1);
+        const groups = [0, 1].map((j) => seq(4).filter((i) => side[i] === j));
+        const id = groups.map((group) => group.map((i) => "ABCD"[i]).join("")).join("/");
+        const centers = groups.map((group) => [0, 1].map((k) => mean(group.map((i) => data[i][k]))));
+        const costs = data.map(([x, y], i) => {
+          const [a, b] = centers[side[i]];
+          return (x - a) ** 2 + (y - b) ** 2;
+        });
+        return { id, side, centers, costs, sse: sum(costs) };
+      });
+      const lowest = Math.min(...rows.map((v) => v.sse));
+      const winners = rows.filter((v) => Math.abs(lowest - v.sse) < 1e-9);
+      return { raw, data, w, h, rows, lowest, winners };
+    }
+
+    return {
+      experiment,
+      options: {
+        ...step("t", 1, 5, 1, 2.6),
+        choice: tr("距离计算", "Distance"),
+        choices: [
+          [tr("直接用新数值", "Raw numbers"), 0],
+          [tr("换回分钟", "Restore minutes"), 1],
+          [tr("按列标准化", "Standardize"), 2],
+        ],
+      },
+      draw(t, mode) {
+        const { data, w, h, rows, lowest, winners } = experiment(t, mode);
+        const chosen = winners[0], tie = winners.length === 2;
+        // One scale on both axes. Fit the same horizontal span in all modes.
+        const scale = 120 / w;
+        const X = (x) => 107 + scale * (x - data[0][0]);
+        const Y = (y) => 116 - scale * (y - (data[0][1] + h / 2));
+        const bottom = Y(data[0][1]), top = Y(data[1][1]);
+        const colors = [purple, teal];
+        const font = '<g style="font-size:16.5px;font-weight:500">';
+        let map = font;
+        // A square grid makes the unit change visible without changing the data labels.
+        for (let x = 107; x <= 227; x += scale) map += line(x, top, x, bottom);
+        for (let y = top; y <= bottom; y += scale) map += line(107, y, 227, y);
+        map +=
+          line(62, top, 62, bottom, ink, 1.3) +
+          line(57, top, 67, top, ink, 1.3) +
+          line(57, bottom, 67, bottom, ink, 1.3) +
+          label(51, 122, "h=" + h, "end") +
+          line(107, 237, 227, 237, ink, 1.3) +
+          line(107, 232, 107, 242, ink, 1.3) +
+          line(227, 232, 227, 242, ink, 1.3) +
+          label(167, 263, "w=" + w);
+        map += chosen.side[1] === 0
+          ? line(167, top - 10, 167, bottom + 10, ink, 1.8, true)
+          : line(96, 116, 238, 116, ink, 1.8, true);
+        data.forEach(([a, b], i) => {
+          const j = chosen.side[i], c = colors[j],
+            [u, v] = chosen.centers[j],
+            x = X(a), y = Y(b);
+          map += line(x, y, X(u), Y(v), c, 3.2) +
+            (j ? box(x - 5.5, y - 5.5, 11, 11, c) : dot(x, y, c, 6.5)) +
+            label(x + (i < 2 ? -22 : 22), y + 5, "ABCD"[i]);
+        });
+        chosen.centers.forEach(([a, b], j) => { map += dot(X(a), Y(b), bg, 8, colors[j]); });
+        map += "</g>";
+
+        // The only non-integer costs possible on this slider are exact thirds.
+        const exact = (v) => {
+          const n = Math.round(v * 3);
+          return n % 3 === 0 ? String(n / 3) : n + "/3";
+        };
+        const limit = mode === 2 ? 8 : 136;
+        let costs = font;
+        rows.forEach((row, i) => {
+          const y = 22 + 33 * i, best = winners.includes(row);
+          if (best) costs += box(2, y - 15, 296, 29, amber, 0.1) + line(4, y - 12, 4, y + 11, amber, 3);
+          costs +=
+            label(42, y + 5, row.id) +
+            box(84, y - 7, 136, 14, ink, 0.07) +
+            box(84, y - 7, 136 * row.sse / limit, 14, best ? amber : purple) +
+            label(295, y + 5, exact(row.sse), "end");
+        });
+        costs += line(84, 240, 220, 240, ink, 1.3) +
+          label(42, 263, "SSE") + label(84, 263, "0") + label(220, 263, limit) + "</g>";
+
+        const caption = mode === 1
+          ? tr("纵坐标先除以 t 再求距离，左右分一直最省。", "Divide the second coordinate by t first. Left and right always win.")
+          : tie
+            ? tr("两行橙色并列最优。图中只画了其中的左右分。", "Two orange rows tie. The diagram shows the left and right split.")
+            : h < w
+              ? tr("竖边短。让上下两点留在一起，按左右分。", "The shorter sides are vertical. Keep each vertical pair together.")
+              : tr("横边短。让左右两点留在一起，按上下分。", "The shorter sides are horizontal. Keep each horizontal pair together.");
+        const alt = (title, drawing, text) => panel(title, drawing, 272).replace(
+          'aria-label="' + title + '"', 'aria-label="' + title + ". " + text + '"',
+        );
+        const results = rows.map((r) => r.id + " " + exact(r.sse)).join(", ");
+        return pair(
+          alt(tr("最优分组 · ", "Best split · ") + chosen.id, map, "w=" + w + ", h=" + h),
+          alt(tr("七种分组的代价", "All seven costs"), costs, "SSE " + results),
+          caption,
+          [tr("输入高度", "Input h"), 2 * t],
+          [tr("计算高度", "Used h"), h],
+          [tr("最小 SSE", "Min SSE"), lowest],
+        );
+      },
+    };
+  })();
+  return { b11, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b16a, b17, b17a, b18, b18a };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;

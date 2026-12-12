@@ -72,12 +72,14 @@ Call the last difference $\delta=p-t$. Follow a path backward. Each output weigh
 
 $$
 \begin{aligned}
-\ell_{v_j}'&=\delta h_j,\quad \ell_c'=e,\\
+\ell_{v_j}'&=\delta h_j,\quad \ell_c'=\delta,\\
 q_j&=\delta\, v_j(1-h_j^2),\\
 \ell_{a_j}'&=q_jx,\quad\ell_{b_j}'=q_jy,\\
 \ell_{d_j}'&=q_j .
 \end{aligned}
 $$
+
+**Why does the bias receive $\delta$ directly?** On one example, raising $c$ raises the score $z$ by the same amount, so $\partial z/\partial c=1$. The chain rule gives $\partial\ell/\partial c=(p-t)\times1$. For the first row the lamp is off, yet the network assigns it a one-half chance of being on. The gradient is positive. Updating from that row alone would lower the bias.
 
 The subscript on each derivative specifies the parameter. Each bar is one example’s contribution, negative to the left and positive to the right. Bars rescale to the largest absolute value of the four. Read the numbers to compare across steps.
 
@@ -160,6 +162,8 @@ Here A and B have deliberately chosen initial directions, the four corners are t
 
 Only the standard library is needed. The first four lines give the **pre-update** step, correct count and mean loss, then **post-update** $a_1$. The two blocks train on four and eight points. Each result lists the network, training hits, mean loss, probability at $(0.25,0.25)$ and grid hits. The code also prints the four parameter rows $[a_j,b_j,d_j,v_j]$ and $|c|$ for A + B. It uses a numerically stable form of cross-entropy.
 
+**Check the bias first.** Set the bias to 0.2 so cancellation cannot hide a sign error. Move it by $10^{-5}$ in each direction. Estimate the slope from the change in mean loss and compare with the average of the four $\delta$ values. The output weights start at zero, so all four probabilities are about 0.549834. Two labels are 1 and two are 0. That gives a mean gradient of about 0.049834. At learning rate 1, the bias should fall to about 0.150166.
+
 ```python
 from math import exp, log1p, tanh
 
@@ -188,15 +192,26 @@ def step(net, data):
         h,z,p = read(net,x,y)
         hits += (p >= .5) == t
         loss += max(z,0) - t*z + log1p(exp(-abs(z)))
-        e = p - t
-        dc += e
+        delta = p - t
+        dc += delta
         for j,(a,b,d,v) in enumerate(units):
-            r = e * v * (1 - h[j]**2)
-            for i,q in enumerate([r*x, r*y, r, e*h[j]]):
+            r = delta * v * (1 - h[j]**2)
+            for i,q in enumerate([r*x, r*y, r, delta*h[j]]):
                 g[j][i] += q
     n = len(data)
     new = [[w-q/n for w,q in zip(u,du)] for u,du in zip(units,g)]
     return (new,c-dc/n), hits, loss/n
+
+units, _ = start("A")
+bias, eps = 0.2, 1e-5
+def mean_loss(c):
+    return step((units, c), corners)[2]
+
+g = (mean_loss(bias+eps) - mean_loss(bias-eps)) / (2*eps)
+expected = 1/(1+exp(-bias)) - 0.5
+updated, _, _ = step((units, bias), corners)
+assert abs(g - expected) < 1e-8
+assert abs((bias - updated[1]) - g) < 1e-8
 
 def check(net):
     return [read(net,x,y)[2] >= .5 for x in axis for y in axis]
