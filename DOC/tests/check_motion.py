@@ -45,6 +45,14 @@ def scope(browser, base, width):
     })()""")
     browser.js(CLICK)
     expect(browser, f"String({STATE})==='false,true'", "Keep slider selection")
+    browser.js("document.querySelector('#figure-b01a .pair-option').click()")
+    expect(browser, f"{STATE}.every(v=>!v)", "Pause on comparison")
+    browser.js(CLICK)
+    browser.js(CLICK)
+    expect(browser, f"{STATE}.every(v=>!v)", "Keep comparison while resuming")
+    browser.js("document.querySelector('#figure-b01a .play-toggle').click()")
+    expect(browser, "document.querySelector('#figure-b01a .pair-option[aria-pressed=true]') === null",
+           "Playing must clear the paused highlight")
     visit("zh/BASICS/09/", reduced=True)
     expect(browser, f"{STATE}.every(v=>!v) && document.querySelector('.motion-switch').disabled",
            "Respect reduced motion")

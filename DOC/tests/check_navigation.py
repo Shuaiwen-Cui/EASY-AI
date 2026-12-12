@@ -67,6 +67,17 @@ def check(browser, base, width):
     if not browser.js("""document.querySelector('[data-ai-demo=attention] input[type=range]').value === '3'
         && document.querySelector('[data-ai-demo=attention] .play-toggle').dataset.playing === 'false'"""):
         raise RuntimeError("Language switch lost the selected attention score step")
+    # Choose an unmasked negative value using only one comparison preset.
+    browser.js("""(() => {
+        const b = document.querySelectorAll('#figure-attention .pair-option')[1];
+        b.scrollIntoView({behavior:'instant',block:'center'});
+        b.click();
+    })()""")
+    translate(browser, base + "zh/LLM/?lab=attention&x=3&mode=3#figure-attention")
+    if not browser.js("""document.querySelectorAll('#figure-attention .pair-option')[1]
+        .getAttribute('aria-pressed')==='true' &&
+        document.querySelector('#figure-attention [data-scene]').textContent.includes('−6.118')"""):
+        raise RuntimeError("Negative value comparison lost in translation")
     # Moving between quite short index sections must not rewrite the URL to
     # the preceding section, even when both remain visible in the viewport.
     browser.open(base + "TOPICS/", width, True)

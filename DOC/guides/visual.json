@@ -1,0 +1,74 @@
+{
+  "projection": {
+    "question": ["只把箭头缩短，方向相似度会变吗？", "What happens to similarity if we shorten the arrow?"],
+    "frames": [
+      [60, 0, "长度 3 · 60°", "Length 3 · 60°", "水平投影 1.50", "Projection 1.50"],
+      [60, 1, "长度 1 · 60°", "Length 1 · 60°", "水平投影 0.50", "Projection 0.50"]
+    ],
+    "insight": ["两次余弦都是 0.50。投影还要乘上箭头本身的长度，长度缩到三分之一，投影也一样。", "The cosine stays at 0.50. Projection multiplies this by length, so it shrinks in the same proportion."]
+  },
+  "lines": {
+    "question": ["改一个点，平方误差会让哪条线胜出？", "Can one point reverse the ranking by squared error?"],
+    "frames": [
+      [5, 0, "第五个值 5", "Fifth value 5", "x + 2 胜，MSE 4.00", "x + 2 wins, MSE 4.00"],
+      [7, 0, "第五个值 7", "Fifth value 7", "2x 胜，MSE 2.17", "2x wins, MSE 2.17"]
+    ],
+    "insight": ["2x 在第五点的误差平方从 25 降到 9。另一条线在这点只省了 4，整组排名就翻转了。", "At point five the squared error for 2x falls from 25 to 9. The other line saves only 4 there, flipping the overall ranking."]
+  },
+  "descent": {
+    "question": ["走完两步，参数为什么又回到原点？", "Which learning rate brings us back after two steps?"],
+    "frames": [
+      [2, 1, "学习率 1", "Learning rate 1", "w = 2，损失 0", "w = 2, loss 0"],
+      [2, 3, "学习率 2", "Learning rate 2", "w = 0，损失 2", "w = 0, loss 2"]
+    ],
+    "insight": ["这里学习率为 2 时，从 0 一步跨到 4，再从 4 回到 0。到最低点的距离始终相同。", "At a rate of 2 the parameter jumps from 0 to 4, then from 4 to 0. Its distance from the minimum stays fixed."]
+  },
+  "classification": {
+    "question": ["准确率一样，为什么一个选择更贵？", "Can equal accuracy hide different costs?"],
+    "frames": [
+      [95, 0, "阈值 0.95", "Cutoff 0.95", "漏掉 2 张，代价 20", "2 misses, cost 20"],
+      [40, 0, "阈值 0.40", "Cutoff 0.40", "误选 2 张，代价 2", "2 false picks, cost 2"]
+    ],
+    "insight": ["两次都答对了 98 张。按这里的规则，漏掉一张猫照的代价是误选一张的 10 倍。", "Both get 98 photos right. Here missing a cat costs 10 times as much as selecting a photo without one."]
+  },
+  "activation": {
+    "question": ["横坐标只差 0.01，反传方向也会变吗？", "Can a change of 0.01 reverse the gradient?"],
+    "frames": [
+      [-1.28, 1, "SiLU · x = −1.28", "SiLU · x = −1.28", "反传约 +0.00067", "Gradient ≈ +0.00067"],
+      [-1.27, 1, "SiLU · x = −1.27", "SiLU · x = −1.27", "反传约 −0.00371", "Gradient ≈ −0.00371"]
+    ],
+    "insight": ["两次上游梯度都是 −2。SiLU 的局部斜率在这里由负转正，乘积的符号也就翻了过来。", "The upstream gradient stays at −2. The local SiLU slope goes from negative to positive, flipping the sign of their product."]
+  },
+  "distribution": {
+    "question": ["同一批点向右移，多少点还会被压成零？", "How many outputs stay at zero after a shift?"],
+    "frames": [
+      [0, 0, "输入均值 0", "Input mean 0", "ReLU 输出 128 个零", "128 ReLU zeros"],
+      [2, 0, "输入均值 2", "Input mean 2", "ReLU 输出 8 个零", "8 ReLU zeros"]
+    ],
+    "insight": ["样本间的距离没变，但越过 0 的点从 ReLU 的平坦段进入斜坡，开始输出正数。", "Distances stay fixed. Inputs crossing 0 leave the flat part of ReLU and start producing positive outputs."]
+  },
+  "chain": {
+    "question": ["同样的负输入，权重能收到梯度吗？", "Can the weight receive a gradient for a negative input?"],
+    "frames": [
+      [6, 1, "w = 0 · ReLU", "w = 0 · ReLU", "∂L/∂w = 0", "∂L/∂w = 0"],
+      [6, 2, "w = 0 · LeakyReLU", "w = 0 · LeakyReLU", "∂L/∂w = −0.22", "∂L/∂w = −0.22"]
+    ],
+    "insight": ["激活前都是 −1。ReLU 在此处的斜率为 0，换成斜率 0.1 后，误差信号就能传回权重。", "Both pre-activations are −1. ReLU has slope 0 here. A slope of 0.1 lets the error signal reach the weight."]
+  },
+  "attention": {
+    "question": ["注意力权重不变，输出能换符号吗？", "Can the output change sign with fixed attention weights?"],
+    "frames": [
+      [3, 2, "不遮挡 · V₄ = 9", "Unmasked · V₄ = 9", "输出约 6.812", "Output ≈ 6.812"],
+      [3, 3, "不遮挡 · V₄ = −9", "Unmasked · V₄ = −9", "输出约 −6.118", "Output ≈ −6.118"]
+    ],
+    "insight": ["只改了值，查询和键都没变。权重依然为正，第四项的贡献却从正变成了负。", "Only the value changes. Query and keys stay fixed. The positive weight now multiplies a negative fourth value."]
+  },
+  "windows": {
+    "question": ["样本起点不同，里面的数据也不同吗？", "Do different starts guarantee different observations?"],
+    "frames": [
+      [1, 0, "步长 1 天", "Stride 1 day", "重合 7 天", "7 shared days"],
+      [8, 0, "步长 8 天", "Stride 8 days", "重合 0 天", "0 shared days"]
+    ],
+    "insight": ["每段都长 8 天。只挪 1 天时，原来后面 7 天全进了相邻样本，随机分组可能把它们分到两边。", "Each window spans 8 days. Moving by 1 reuses the last 7. A random split can put those shared days on both sides."]
+  }
+}

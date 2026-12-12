@@ -1,0 +1,98 @@
+{
+  "b19": {
+    "question": ["隐藏层换成 ReLU，哪一个误判消失了？", "Which mistake disappears when the hidden layer uses ReLU?"],
+    "frames": [
+      [100, 1, "线性变换 100%", "Linear at 100%", "判错(0,0)，对 3/4", "(0,0) wrong, 3/4 correct"],
+      [100, 0, "ReLU 变换 100%", "ReLU at 100%", "判对(0,0)，对 4/4", "(0,0) right, 4/4 correct"]
+    ],
+    "insight": ["对 (0,0)，ReLU 把 v 从 −1 截到 0。得分从 2 降到 0，跨过了 0.5 的分界。", "At (0,0), ReLU clips v from −1 to 0. The score falls from 2 to 0, crossing the 0.5 threshold."]
+  },
+  "b22": {
+    "question": ["梯度清零后损失是 0.125，漏掉清零就更高吗？", "If a gradient reset gives a loss of 0.125, does skipping it always raise the loss?"],
+    "frames": [
+      [9, 1, "第 2 批目标为 2", "Batch 2 target is 2", "没清零，仍为 0.125", "Still 0.125 without reset"],
+      [9, 0, "第 2 批目标为 0", "Batch 2 target is 0", "没清零，升至 1.125", "Up to 1.125 without reset"]
+    ],
+    "insight": ["权重 1.5 和 2.5 离目标 2 一样远。目标换成 0，旧梯度让权重往反方向走。", "Weights 1.5 and 2.5 are equally far from target 2. With target 0, the old gradient sends the weight the wrong way."]
+  },
+  "b23": {
+    "question": ["动量法第 2 步才把学习率减半，纵向速度也减半吗？", "Does halving the rate at step 2 halve the vertical velocity in Momentum?"],
+    "frames": [
+      [2, 0, "两步都用 0.1", "Both steps at 0.1", "速度 2.4，y=−0.84", "Velocity 2.4, y = −0.84"],
+      [2, 3, "从 0.1 降到 0.05", "Drop from 0.1 to 0.05", "速度 2.4，y=−0.72", "Velocity 2.4, y = −0.72"]
+    ],
+    "insight": ["第 1 步相同，留下的动量和新梯度都相同。学习率减半，纵向位移从 −0.24 变成 −0.12。", "Step 1 leaves the same momentum and next gradient. Halving the rate changes the vertical step from −0.24 to −0.12."]
+  },
+  "b23a": {
+    "question": ["权重从 2 出发，惩罚能让两种方法都向左走吗？", "Starting at weight 2, do both methods move left under a penalty?"],
+    "frames": [
+      [5, 4, "梯度 −0.05，关掉衰减", "Gradient −0.05, decay off", "两者都约为 2.1", "Both reach about 2.1"],
+      [5, 0, "梯度 −0.05，开启衰减", "Gradient −0.05, decay on", "L₂≈1.9，W≈2.09", "L₂ ≈ 1.9, AdamW ≈ 2.09"]
+    ],
+    "insight": ["L₂ 把 −0.05 加上 0.1，梯度变正。AdamW 单独扣掉 0.01，抵不过向右的更新。", "With L₂, adding −0.05 and 0.1 gives a positive gradient. AdamW subtracts 0.01 separately, too little to offset the rightward step."]
+  },
+  "b24": {
+    "question": ["加上捷径，12 层后梯度还会放大或衰减吗？", "Can a gradient still grow or shrink over 12 layers with shortcuts?"],
+    "frames": [
+      [12, 0, "每层 a = 0.2", "Each layer has a = 0.2", "残差梯度约 8.9161", "Residual gradient ≈ 8.9161"],
+      [12, 1, "每层 a = −0.2", "Each layer has a = −0.2", "残差梯度约 0.0687", "Residual gradient ≈ 0.0687"]
+    ],
+    "insight": ["捷径贡献 1，再加上分支的 a。每层乘 1.2 会放大，改成每层乘 0.8 就会衰减。", "The shortcut contributes 1 and the branch adds a. Multiplying by 1.2 at each layer amplifies the gradient, while 0.8 shrinks it."]
+  },
+  "b24a": {
+    "question": ["一列只有两个数，较小的那个总会变成约 −1 吗？", "With only two entries in a column, does the smaller one always become about −1?"],
+    "frames": [
+      [3, 0, "训练 BN，B₁=3", "Training BN, B₁ = 3", "A₁ 输出约 −1.000", "A₁ output ≈ −1.000"],
+      [1.001, 0, "训练 BN，B₁=1.001", "Training BN, B₁ = 1.001", "A₁ 输出约 −0.156", "A₁ output ≈ −0.156"]
+    ],
+    "insight": ["只差 0.001 时，分母里的小常数是方差的 40 倍。它把除数撑大，输出更靠近 0。", "With a gap of 0.001, the added constant is 40 times the variance. It enlarges the divisor, pulling the output closer to 0."]
+  },
+  "b25": {
+    "question": ["图里只有一条上升沿，右边怎么会出现负响应？", "Why is the right border response negative with just one rising edge in the image?"],
+    "frames": [
+      [4, 1, "补零，输出位置 (1,1)", "Padded input, output (1,1)", "每行得 1，合计 3", "Each row gives 1, total 3"],
+      [5, 1, "补零，输出位置 (1,2)", "Padded input, output (1,2)", "每行得 −1，合计 −3", "Each row gives −1, total −3"]
+    ],
+    "insight": ["卷积核逐行用右值减左值。靠右时，左边仍是亮区的 1，右边已是补出的 0。", "The kernel subtracts left from right in each row. At the border, the left still sees a bright 1 while the right sees a padded 0."]
+  },
+  "b25a": {
+    "question": ["训练时少看一个平坦窗口，翻转图片后会怎样？", "What happens on a flipped image if training skipped a flat window?"],
+    "frames": [
+      [10, 1, "只用 A、B 训练", "Train on A and B only", "预测约为 (1,0,0)", "Predictions ≈ (1,0,0)"],
+      [10, 0, "用 A、B、C 训练", "Train on A, B and C", "预测约为 (0,−1,−1)", "Predictions ≈ (0,−1,−1)"]
+    ],
+    "insight": ["A、B 的左像素都是 0，左权重无法更新。加入亮区 C，核才学会用左边的 −1 抵消右边的 1。", "The left pixel is 0 in A and B, so its weight never updates. Bright patch C teaches the kernel to use −1 on the left to offset 1 on the right."]
+  },
+  "b26": {
+    "question": ["最大池化时，同一个 9 能出现在几个输出格？", "How many max-pooling outputs can come from a single 9?"],
+    "frames": [
+      [5, 0, "峰在位置 5，步幅 2", "Peak at 5, stride 2", "4 格里有 1 个 9", "4 cells, 1 shows a 9"],
+      [5, 2, "峰在位置 5，步幅 1", "Peak at 5, stride 1", "9 格里有 4 个 9", "9 cells, 4 show a 9"]
+    ],
+    "insight": ["步幅变成 1，窗口彼此重叠。峰值被 4 个窗口同时圈住，每个窗口都取到了它。", "At stride 1 the windows overlap. The peak lies inside 4 windows and wins in each."]
+  },
+  "b26a": {
+    "question": ["残差分支把峰顶抬高，两旁也跟着升高吗？", "When the residual branch raises the peak, do its neighbors rise too?"],
+    "frames": [
+      [0.25, 0, "修正系数 α = 0.25", "Scale α = 0.25", "峰顶 11，两旁都是 0", "Peak 11, both neighbors 0"],
+      [1, 0, "修正系数 α = 1", "Scale α = 1", "峰顶 17，两旁都是 −3", "Peak 17, both neighbors −3"]
+    ],
+    "insight": ["峰顶比左右均值高 8，紧邻的两点各比自己的左右均值低 4。系数为正，峰顶升高，邻点下降。", "The peak is 8 above its neighbors’ mean. Each adjacent point is 4 below its neighbors’ mean, so it falls as the peak rises."]
+  },
+  "b27": {
+    "question": ["每步多留 4 个百分点，12 步后能差多少？", "What difference do 4 extra percentage points per step make after 12 steps?"],
+    "frames": [
+      [12, 0, "遗忘门 f = 0.95", "Forget gate f = 0.95", "状态 c ≈ 0.5404", "State c ≈ 0.5404"],
+      [12, 2, "遗忘门 f = 0.99", "Forget gate f = 0.99", "状态 c ≈ 0.8864", "State c ≈ 0.8864"]
+    ],
+    "insight": ["从 1 出发，不再写入。保留率连续乘 12 次，最后相差约 0.346。", "Start at 1 with no further writes. Multiplying by the retention factor 12 times leaves a gap of about 0.346."]
+  },
+  "b27a": {
+    "question": ["c₃ 都是 0.24，对 c₁ 的斜率也一样吗？", "If both runs give c₃ = 0.24, is the slope with respect to c₁ the same?"],
+    "frames": [
+      [11, 0, "正常读取，门固定", "Read with fixed gates", "斜率为 0.4", "Slope = 0.4"],
+      [11, 4, "遗忘门有反馈", "Forget gate with feedback", "斜率约 −0.2831", "Slope ≈ −0.2831"]
+    ],
+    "insight": ["有反馈时，增大 c₁ 会压低遗忘门。经门贡献约 −0.6831，盖过了直通路径的 0.4。", "With feedback, raising c₁ lowers the forget gate. The gate contributes about −0.6831, outweighing the direct path’s 0.4."]
+  }
+}

@@ -117,6 +117,32 @@
       check(diagram.querySelector(".frame-link")?.getAttribute("aria-label"), name+" missing share label");
       const range=diagram.querySelector('input[type=range]');
       const select=diagram.querySelector(".adjust select:not(.playback-rate)");
+      const presets=Array.from(diagram.querySelectorAll(".frame-pair button.pair-option"));
+      check(presets.length===2 && diagram.querySelector(".pair-note")?.textContent.trim(),
+            "incomplete comparison for "+name);
+      const href=location.href;
+      for (const pick of [...presets,presets[0]]) {
+        pick.click();
+        check(+range.value===+pick.dataset.point && (select?.selectedIndex||0)===+pick.dataset.mode,
+              "failed comparison "+name);
+        check(pick.getAttribute("aria-pressed")==="true" &&
+              presets.filter(p=>p.getAttribute("aria-pressed")==="true").length===1 &&
+              document.getElementById(pick.getAttribute("aria-controls"))?.childElementCount,
+              "comparison highlight "+name);
+        check(location.href===href && play[0].dataset.playing==="false" &&
+              diagram.scrollWidth<=diagram.clientWidth+2 && pick.scrollWidth<=pick.clientWidth+2,
+              "comparison interrupted reading "+name);
+        const scene=diagram.querySelector("[data-scene]");
+        check(!/\bNaN\b/.test(scene.textContent) &&
+              ![...scene.querySelectorAll(".readings b,svg text")].some(el=>el.textContent==="undefined"),
+              "comparison value "+name);
+        const lang=new URL(document.querySelector("a.md-select__link[hreflang]").href);
+        const copy=EasyAI.frames.read(lang.search,name,{
+          min:+range.min,max:+range.max,step:+range.step,choices:select?.options
+        });
+        check(copy && copy.x===+range.value && copy.mode===(select?.selectedIndex||0) &&
+              lang.hash==="#"+diagram.id,"comparison language link "+name);
+      }
       for (const anchor of all('article a[href*="lab="]')) {
         const url=new URL(anchor.href);
         if (url.pathname!==location.pathname || url.hash!=="#"+diagram.id) continue;

@@ -1,0 +1,98 @@
+{
+  "b28": {
+    "question": ["两次“小猫”查同一行，输入向量也相同吗？", "Both copies of 小猫 use the same row. Do their input vectors match?"],
+    "frames": [
+      [1, 0, "第 1 个字", "Character 1", "位置 0 → (1, 2)", "Position 0 → (1, 2)"],
+      [4, 0, "第 4 个字", "Character 4", "位置 2 → (1, 3)", "Position 2 → (1, 3)"]
+    ],
+    "insight": ["两次都查 ID 3，嵌入都是 (1, 2)。位置 2 还要加上 (0, 1)，所以输入不同。", "Both look up ID 3 and get (1, 2). Position 2 adds (0, 1), changing the input."]
+  },
+  "b28a": {
+    "question": ["学到同样的词表，切分也会一样吗？", "Does the same vocabulary guarantee the same split?"],
+    "frames": [
+      [7, 0, "A 2 份，C 3 份", "Copies of A and C · 2 and 3", "3 个词元 小／猫追／小猫", "3 tokens · 小／猫追／小猫"],
+      [7, 1, "A 2 份，C 2 份", "Copies of A and C · 2 and 2", "3 个词元 小猫／追／小猫", "3 tokens · 小猫／追／小猫"]
+    ],
+    "insight": ["C 少 1 份，两对都出现 3 次。平局时先合最早遇到的“小猫”，第一道分界就变了。", "With 1 fewer copy of C, both pairs occur 3 times. The first pair seen, 小猫, wins the tie and moves the first boundary."]
+  },
+  "b29": {
+    "question": ["第 3 行能把多少注意力分给未来的“球”？", "How much attention can row 3 give the future word “ball”?"],
+    "frames": [
+      [3, 0, "开启掩码", "Mask on", "球的权重 0.000", "Weight on “ball” 0.000"],
+      [3, 1, "关闭掩码", "Mask off", "球的权重 0.718", "Weight on “ball” 0.718"]
+    ],
+    "insight": ["放开第 4 列后，“球”也参与分配。同一行里，“追”的权重从 0.620 降到 0.175。", "Column 4 now competes for a share. In the same row, the weight on “chasing” drops from 0.620 to 0.175."]
+  },
+  "b30": {
+    "question": ["“球”一直得分最高，抽签就一定选中它吗？", "If “ball” always scores highest, must the draw pick it?"],
+    "frames": [
+      [0.5, 0, "T=0.5，u=0.7", "T = 0.5, u = 0.7", "球占 86.7%，抽中球", "Ball 86.7% · draw ball"],
+      [1, 0, "T=1，u=0.7", "T = 1, u = 0.7", "球占 66.5%，抽中鱼", "Ball 66.5% · draw fish"]
+    ],
+    "insight": ["分数顺序没变。升温后“球”的区间缩到 0.665，固定抽签值 0.70 落进了“鱼”的区间。", "The scores keep their order. Higher temperature shrinks the interval for “ball” to 0.665, putting the same draw of 0.70 in “fish”."]
+  },
+  "b31": {
+    "question": ["少查 23 格，走的路也变短了吗？", "Does checking 23 fewer cells shorten the route?"],
+    "frames": [
+      [36, 1, "估计恒为 0", "Estimate always 0", "查 36 格，走 11 步", "36 cells checked · 11 moves"],
+      [36, 0, "曼哈顿距离", "Manhattan distance", "查 13 格，走 11 步", "13 cells checked · 11 moves"]
+    ],
+    "insight": ["估计只改变查找顺序。两次都找到最短路，搜索中查过的格子不必全走一遍。", "The estimate changes the queue order. Both searches find a shortest route. Many inspected cells lie off that route."]
+  },
+  "b31a": {
+    "question": ["重开 A，终点 G 的票价也会立刻下降吗？", "Does reopening A immediately lower the fare at G?"],
+    "frames": [
+      [3, 0, "第 3 步，永久关闭", "Step 3 · keep closed", "A 记 3，G 记 6", "Costs · A 3, G 6"],
+      [3, 1, "第 3 步，允许重开", "Step 3 · reopen", "A 记 2，G 记 6", "Costs · A 2, G 6"]
+    ],
+    "insight": ["经 B 到 A 只花 1 + 1 = 2。重开后还要再取出 A，才能把 G 的记录改成 5。", "Reaching A via B costs 1 + 1 = 2. The search must pop A again before it can update G to 5."]
+  },
+  "b32": {
+    "question": ["终点仍给 8 分，多走 2 步还值得吗？", "The prize is still 8. Is it worth 2 extra steps?"],
+    "frames": [
+      [0.8, 0, "远路 3 步", "Far route · 3 steps", "远路值 5.12，选远", "Far worth 5.12 · choose far"],
+      [0.8, 1, "远路 5 步", "Far route · 5 steps", "远路值 3.28，选近", "Far worth 3.28 · choose near"]
+    ],
+    "insight": ["每多走一步，回报就多乘一次 0.8。折扣从 2 次增到 4 次，远路回报就跌破近路的 4 分。", "Each extra step multiplies the prize by 0.8. Going from 2 discounts to 4 brings the return below the near reward of 4."]
+  },
+  "b32a": {
+    "question": ["起点连续 2 轮都是 4，现在能停吗？", "After 2 rounds with the start at 4, can we stop?"],
+    "frames": [
+      [2, 0, "第 2 轮，p = 1", "Round 2 · p = 1", "S 选近路，值 4", "S chooses near · value 4"],
+      [3, 0, "第 3 轮，p = 1", "Round 3 · p = 1", "S 选远路，值 5.12", "S chooses far · value 5.12"]
+    ],
+    "insight": ["每轮只读上一行。S 到第 3 轮才读到 A 的 6.4，乘 0.8 得 5.12，超过了 4。", "Each round reads the previous row. Only in round 3 does S see A’s 6.4. Multiplying by 0.8 gives 5.12, beating 4."]
+  },
+  "b33": {
+    "question": ["提高探索概率，累计得分一定更高吗？", "Will exploring more often always raise the total reward?"],
+    "frames": [
+      [12, 0, "12 局，ε = 0.2", "12 rounds · ε = 0.2", "累计 54 分", "Total reward 54"],
+      [12, 2, "12 局，ε = 0.8", "12 rounds · ε = 0.8", "累计 42 分", "Total reward 42"]
+    ],
+    "insight": ["这次回放中，第 6、9、11 局改走 A，每局少 4 分。换一串抽签值，结果可能不同。", "In this replay, rounds 6, 9 and 11 switch to A and lose 4 points each. Other draws could give different results."]
+  },
+  "b34": {
+    "question": ["第 7 分钟结束，第 8 分钟能用新分数吗？", "The round ends at minute 7. Can we use its score at minute 8?"],
+    "frames": [
+      [1, 0, "延迟 1 分钟", "Delay of 1 minute", "最新可见 9 分", "Latest visible score 9"],
+      [2, 0, "延迟 2 分钟", "Delay of 2 minutes", "最新可见 6 分", "Latest visible score 6"]
+    ],
+    "insight": ["第 8 分钟公布刚好赶上预测。改到第 9 分钟公布，就只能沿用上轮的 6 分。", "A score released at minute 8 arrives in time. A release at minute 9 leaves only the previous score of 6 available."]
+  },
+  "b35": {
+    "question": ["平均延迟低，前 10 ms 就能做完更多吗？", "Does lower mean latency mean more photos done by 10 ms?"],
+    "frames": [
+      [10, 1, "间隔 1 ms，每批 1 张", "1 ms gap · batches of 1", "2 张，均值 19 ms", "2 done · mean 19 ms"],
+      [10, 0, "间隔 1 ms，每批 4 张", "1 ms gap · batches of 4", "0 张，均值 11.5 ms", "0 done · mean 11.5 ms"]
+    ],
+    "insight": ["大批量要等 3 ms 凑齐，再算 8 ms，到第 11 ms 才返回。少做准备降低了整轮平均延迟。", "The larger batch waits 3 ms to fill and runs for 8 ms, finishing at 11 ms. Less setup lowers the mean over the full run."]
+  },
+  "b36": {
+    "question": ["只改 B 的易题占比，领先者会换吗？", "Can changing only B’s share of easy questions flip the winner?"],
+    "frames": [
+      [70, 0, "B 易题占 70%", "B gets 70% easy questions", "B 77%，A 78%", "B 77% · A 78%"],
+      [72, 0, "B 易题占 72%", "B gets 72% easy questions", "B 78.2%，A 78%", "B 78.2% · A 78%"]
+    ],
+    "insight": ["B 两组答对率仍为 95% 和 35%。易题占比多 2 个百分点，总答对率就多 1.2 个百分点。", "B still scores 95% and 35% in the two groups. Raising the easy share by 2 percentage points lifts overall accuracy by 1.2 points."]
+  }
+}

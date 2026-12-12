@@ -54,6 +54,7 @@ theme:
 
 watch:
   - glossary
+  - guides
 
 hooks:
   - course.py

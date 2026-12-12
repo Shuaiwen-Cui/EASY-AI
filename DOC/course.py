@@ -1,7 +1,10 @@
 """Build page-specific lesson assets and an accessible in-page reading path."""
 
+import json
+import math
 import re
 from html import escape
+from pathlib import Path
 
 from mkdocs.utils import get_relative_url
 
@@ -10,6 +13,51 @@ STOPS = (
     ("derive", "动手推导", "Derive"),
     ("research", "读论文做验证", "Investigate"),
 )
+
+guides = {}
+
+
+def on_config(config):
+    """Read each comparison once per build, including after a watch rebuild."""
+    guides.clear()
+    for path in sorted(Path(__file__).with_name("guides").glob("*.json")):
+        for name, data in json.loads(path.read_text(encoding="utf-8")).items():
+            if name in guides or not re.fullmatch(r"[a-z0-9]+", name):
+                raise ValueError(f"Duplicate or invalid comparison {name} in {path}")
+            for label in ("question", "insight"):
+                if len(data[label]) != 2 or not all(data[label]):
+                    raise ValueError(f"Missing bilingual {label} for {name}")
+            a, b = data["frames"]
+            if (a[0] == b[0]) == (a[1] == b[1]):
+                raise ValueError(f"Change one control at a time in {name}")
+            for x, mode, cn, en, result_cn, result_en in (a, b):
+                if not math.isfinite(x) or not isinstance(mode, int) or mode < 0:
+                    raise ValueError(f"Invalid frame in {name}")
+                if not all((cn, en, result_cn, result_en)):
+                    raise ValueError(f"Incomplete comparison for {name}")
+            guides[name] = data
+
+
+def comparison(name, zh):
+    """Two fully readable cases become controls when the lesson player loads."""
+    data = guides[name]
+    i = 0 if zh else 1
+    question = escape(data["question"][i])
+    insight = escape(data["insight"][i])
+    choices = []
+    for letter, row in zip("AB", data["frames"]):
+        x, mode = row[:2]
+        setting, result = escape(row[2+i]), escape(row[4+i])
+        choices.append(
+            f'<span class="pair-option" data-point="{x}" data-mode="{mode}">'
+            f'<i>{letter}</i><span>{setting}<b>{result}</b></span></span>'
+        )
+    return (
+        f'<section class="frame-pair" aria-labelledby="compare-{name}">'
+        f'<strong id="compare-{name}">{question}</strong>'
+        f'<div class="pair-choices">{"".join(choices)}</div>'
+        f'<div class="pair-note">{insight}</div></section>'
+    )
 
 
 def lesson_bundle(number):
@@ -119,6 +167,11 @@ def numbered_stops(html, page, zh, components):
     html = re.sub(rf'<div data-({keys})="([a-z0-9-]+)"', mark_figure, html)
     if not figures:
         return html, ""
+
+    html = re.sub(
+        r'(<div id="figure-[a-z0-9]+" data-ai-demo="([a-z0-9]+)"[^>]*>)(?=</div>)',
+        lambda m: m[1] + comparison(m[2], zh), html
+    )
 
     for css, anchor, cn, en in [
         ("ai-quiz", "quiz", "自测", "Quiz"),

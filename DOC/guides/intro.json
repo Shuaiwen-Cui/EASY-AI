@@ -1,0 +1,106 @@
+{
+  "b01": {
+    "question": ["同样猜下一轮，答错的含义一样吗？", "What counts as a mistake on the same round?"],
+    "frames": [
+      [4, 0, "预测雨量", "Predict rainfall", "猜 5，实际 7", "Predicted 5, actual 7"],
+      [4, 1, "预测是否大雨", "Predict heavy rain", "猜 0，实际 1", "Predicted 0, actual 1"]
+    ],
+    "insight": ["雨量差了 2。用 6 作分界线时，这个差距刚好跨过了分类边界。", "A miss of 2 matters here because the two values straddle the cutoff of 6."]
+  },
+  "b01a": {
+    "question": ["下雨概率不变，也值得改主意吗？", "Can the same rain forecast lead to a different choice?"],
+    "frames": [
+      [30, 1, "淋湿扣 2 分", "Wet cost 2", "等一等，期望扣 0.60", "Wait, expected cost 0.60"],
+      [30, 2, "淋湿扣 10 分", "Wet cost 10", "收衣服，固定扣 1", "Bring in, fixed cost 1"]
+    ],
+    "insight": ["大雨概率都是 30%。第二次等待的期望代价涨到 3，超过收衣服的 1。", "Rain has a 30% chance in both cases. In the second, waiting costs 3 on average, more than the fixed 1."]
+  },
+  "b02": {
+    "question": ["右上角的 3 该加哪一个偏置？", "Which bias goes with the 3 at the top right?"],
+    "frames": [
+      [3, 0, "按列加 · (3,)", "By column · (3,)", "3 + 30 = 33", "3 + 30 = 33"],
+      [3, 1, "按行加 · (2, 1)", "By row · (2, 1)", "3 + 10 = 13", "3 + 10 = 13"]
+    ],
+    "insight": ["同一格处在第一行和第三列。长度为 1 的轴会重复使用同一个数。", "This entry lies in the first row and third column. An axis of length 1 reuses its value."]
+  },
+  "b02a": {
+    "question": ["全猜对，为什么误差还能更大？", "How can perfect predictions score worse?"],
+    "frames": [
+      [0, 0, "按原顺序全猜对", "All correct, in order", "整表均值 17.33", "Grid mean 17.33"],
+      [100, 0, "全猜 4", "Always predict 4", "整表均值 8.67", "Grid mean 8.67"]
+    ],
+    "insight": ["只有对角线在比较同一个人。把其他六格也算进去，会奖励更靠近全组平均数的预测。", "Only the diagonal compares each person to themselves. Including six other cells rewards moves toward the group mean."]
+  },
+  "b03": {
+    "question": ["改测试值，训练中的 4 会移动吗？", "Should the test value move the training point 4?"],
+    "frames": [
+      [8, 0, "测试值 8", "Test value 8", "混算后 z ≈ −0.447", "Pooled z ≈ −0.447"],
+      [20, 0, "测试值 20", "Test value 20", "混算后 z ≈ −0.566", "Pooled z ≈ −0.566"]
+    ],
+    "insight": ["混算让测试集参与决定了中心和尺度。只用训练集计算时，4 始终在中心，标准分为 0。", "Pooling changes both center and scale. With training data alone, 4 stays at the center with a score of 0."]
+  },
+  "b04": {
+    "question": ["沿着输出矩阵第一列往下，换了什么？", "What changes down the first column of the product?"],
+    "frames": [
+      [1, 0, "第一行 · 第一列", "First row, first column", "2 × 1 + 1 × 4 = 6", "2 × 1 + 1 × 4 = 6"],
+      [3, 0, "第二行 · 第一列", "Second row, first column", "1 × 1 + 3 × 4 = 13", "1 × 1 + 3 × 4 = 13"]
+    ],
+    "insight": ["右边矩阵的第一列不动。左边换一行，就得到另一个输入在同一组权重下的结果。", "Keep the first column of the right matrix fixed. Changing rows applies the same weights to another input."]
+  },
+  "b05": {
+    "question": ["选猫的规则没换，入选后有猫的比例呢？", "How much does the album change precision?"],
+    "frames": [
+      [1, 0, "猫照占 1%", "1% cats", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"],
+      [50, 0, "猫照占 50%", "50% cats", "4500 / 5000 = 90%", "4500 / 5000 = 90%"]
+    ],
+    "insight": ["两次都误选了无猫照片的 10%。当无猫照片特别多时，这一小部分就足以淹没真正的猫照。", "Both runs select 10% of the photos without cats. With enough such photos, these false picks can dominate."]
+  },
+  "b05a": {
+    "question": ["再投一次赞成票，能多带来多少证据？", "What does a second positive vote add?"],
+    "frames": [
+      [0, 0, "组内独立复查", "Independent within groups", "81 / 180 = 45%", "81 / 180 = 45%"],
+      [100, 0, "完全照抄", "Copy the first vote", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"]
+    ],
+    "insight": ["猫照占 1%。照抄会让上次的误选全部通过，第二票没有再筛掉任何一张。", "Cats make up 1%. Copying passes every false pick from the first round, so the second vote removes nothing."]
+  },
+  "b06": {
+    "question": ["把取样间距缩小，左右斜率会靠拢吗？", "Do the slopes agree as the gap shrinks?"],
+    "frames": [
+      [100, 0, "x² · h = 1", "x² · h = 1", "左 1，右 3", "Left 1, right 3"],
+      [1, 0, "x² · h = 0.01", "x² · h = 0.01", "左 1.99，右 2.01", "Left 1.99, right 2.01"]
+    ],
+    "insight": ["固定在 x = 1。两条割线的斜率分别为 2 − h 和 2 + h，间距缩小时都趋近 2。", "At x = 1 the slopes are 2 − h and 2 + h. Both approach 2 as the gap shrinks."]
+  },
+  "b06a": {
+    "question": ["方向对了，为什么损失还会增加？", "How can a downhill direction increase the loss?"],
+    "frames": [
+      [0, 0, "沿负梯度走 0.5", "Downhill, length 0.5", "变化 −2.462", "Change −2.462"],
+      [0, 2, "沿负梯度走 2.5", "Downhill, length 2.5", "变化 +1.689", "Change +1.689"]
+    ],
+    "insight": ["步长放大 5 倍，沿切线估出的降幅放大 5 倍，向上弯曲带来的修正却放大 25 倍。", "The step grows by a factor of 5. The tangent predicts 5 times the drop, but the upward correction grows by a factor of 25."]
+  },
+  "b07": {
+    "question": ["只升高第五个点，直线会平移吗？", "Does lifting point five just shift the fitted line?"],
+    "frames": [
+      [5, 0, "第五个值 5", "Fifth value 5", "斜率 1.400", "Slope 1.400"],
+      [11, 0, "第五个值 11", "Fifth value 11", "斜率 1.914", "Slope 1.914"]
+    ],
+    "insight": ["第五个点在横坐标均值 3.5 的右边。抬高它会把拟合线的右端拉高得更多。", "Point five lies to the right of the mean input, 3.5. Raising it pulls up the right end more."]
+  },
+  "b09": {
+    "question": ["所有分数都加 1000，概率会变吗？", "What if every score goes up by 1000?"],
+    "frames": [
+      [2, 0, "原分数", "Original scores", "P(A) ≈ 0.6652", "P(A) ≈ 0.6652"],
+      [2, 1, "全体加 1000", "Add 1000 to all", "P(A) ≈ 0.6652", "P(A) ≈ 0.6652"]
+    ],
+    "insight": ["每个指数项都乘上相同的因子，分子分母可以约掉它。先减去最大分数还能避免溢出。", "Every exponential gains the same factor, which cancels in the ratio. Subtracting the maximum first also avoids overflow."]
+  },
+  "b09a": {
+    "question": ["兔子的分数降低，概率反而升高？", "Can the rabbit’s probability rise as its score falls?"],
+    "frames": [
+      [0, 1, "高分猜错 · 更新前", "Confident error · before", "P(C) ≈ 4.66%", "P(C) ≈ 4.66%"],
+      [1, 1, "同一张图 · η = 1", "Same photo · η = 1", "P(C) ≈ 9.73%", "P(C) ≈ 9.73%"]
+    ],
+    "insight": ["得分最高的 B 降得更多。C 的指数项虽然缩小，它在所有指数项里占的份额却变大了。", "The leading score B falls further. The exponential for C shrinks but gains a larger share of the total."]
+  }
+}

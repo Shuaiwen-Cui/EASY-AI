@@ -135,6 +135,7 @@
     const key = root.dataset.aiDemo,
       o = options[key];
     const mini = root.hasAttribute("data-mini");
+    const guide = root.querySelector(".frame-pair");
     const display = o.display || ((x) => fmt(x, o.step === 1 ? 0 : o.step === 0.1 ? 1 : 2));
     const choices = o.choices
       ? "<label>" +
@@ -167,6 +168,36 @@
       button = root.querySelector(".run button");
     const select = root.querySelector("select"),
       stage = root.querySelector("[data-scene]");
+    const presets = [];
+    if (guide) {
+      stage.id = "scene-" + key;
+      root.append(guide);
+      for (const item of guide.querySelectorAll(".pair-option")) {
+        const target = {x:Number(item.dataset.point), mode:Number(item.dataset.mode)};
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = item.className;
+        pick.dataset.point = target.x;
+        pick.dataset.mode = target.mode;
+        pick.setAttribute("aria-controls",stage.id);
+        pick.append(...item.childNodes);
+        item.replaceWith(pick);
+        presets.push({...target,pick});
+        pick.onclick = () => {
+          hint.replaceChildren();
+          pause();
+          if (select) select.selectedIndex = target.mode;
+          seek(target.x);
+          translateFrame();
+        };
+      }
+      if (!guide.querySelector(".pair-how")) {
+        const how = document.createElement("span");
+        how.className = "pair-how";
+        how.textContent = tr("点 A 或 B 定格", "Select A or B to pause here");
+        guide.querySelector("strong").after(how);
+      }
+    }
     const plots = key === "activation" ? activationPlots(stage, tr, fmt) : null;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const marks = root.querySelectorAll("[data-value]");
@@ -208,12 +239,20 @@
       width = 0;
     let position = saved?.x ?? Number(root.dataset.x ?? o.initial);
     const checkpoints = [...new Set([o.min, ...(o.stops || []), o.max])].sort((a, b) => a - b);
+    function reflectGuide() {
+      const x = Number(input.value);
+      const mode = select?.selectedIndex || 0;
+      for (const p of presets) {
+        p.pick.setAttribute("aria-pressed", String(!playing && p.x === x && p.mode === mode));
+      }
+    }
     function draw() {
       const x = Number(input.value),
         choice = select ? o.choices[select.selectedIndex][1] : null;
       reading.textContent = display(x);
       marks.forEach((mark) => mark.setAttribute("aria-pressed", String(Number(mark.dataset.value) === x)));
       input.setAttribute("aria-valuetext", display(x));
+      if (!playing) reflectGuide();
       if (plots) plots.draw(x, choice);
       else if (width) stage.innerHTML = scenes[key](x, choice, width, mini);
     }
@@ -295,6 +334,7 @@
       if (playing && hint.hasChildNodes()) hint.replaceChildren();
       button.textContent = playing ? tr("暂停", "Pause") : tr("播放", "Play");
       button.dataset.playing = String(playing);
+      reflectGuide();
       if (playing && visible && !document.hidden) {
         if (frame === null) frame = requestAnimationFrame(advance);
       } else {
