@@ -7,11 +7,11 @@
 1. 从[中文模板](templates/note.zh.md)和[英文模板](templates/note.en.md)起步，使用相同文件名及不同语言后缀，例如 `docs/BASICS/example.zh.md` 和 `docs/BASICS/example.en.md`。
 2. 用一个具体的问题引出图。解释每个坐标、颜色和记号，给出可手算的数值和一个换条件的追问。两种语言使用相同样本，正文直接展示关键推导、反例和答案。
 3. 在 [mkdocs.yml](mkdocs.yml) 对应章节的 `nav` 加入新页面，中文的 `nav_translations` 加入译名。普通站内链接及导航省略语言后缀。
-4. 同步更新[基础篇目录](docs/BASICS/index.zh.md)、[首页的学习地图](docs/index.zh.md#map)和对应的英文页面。第 04、07、08、10、20、21、29 讲保留原网址，其余讲次在 `docs/BASICS/`。第 03 讲已包括[滑窗与数据重合](docs/BASICS/03.zh.md#windows)。[旧地址跳转](redirects.py)用于保留已有书签。
+4. 同步更新[连续课程目录](docs/BASICS/index.zh.md)、[路线图](docs/index.zh.md#map)和对应的英文页面。第 04、07、08、10、20、21、29 讲保留原网址，其余讲次在 `docs/BASICS/`。第 03 讲已包括[滑窗与数据重合](docs/BASICS/03.zh.md#windows)。[旧地址跳转](redirects.py)用于保留已有书签。
 
 ## 常用写法
 
-- 首页内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。首页拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
+- 路线图内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。路线图拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
 - 数学公式用 `$...$` 或 `$$...$$`，流程图用 `mermaid` 代码块。含公式的页面会加载站内 MathJax，不需要访问外部 CDN。Mermaid 流程图仍需另行加载渲染器。
 - [比较两条直线](docs/EXPERIMENTS/two-lines.zh.md)展示如何让同一组数据贯穿动画、手算与 Python。[激活函数](docs/DEEP_LEARNING/index.zh.md)展示如何从一个输入过渡到一批样本。
 - 查看动画只需要浏览器。独立执行第 02、20 讲的部分代码需要 NumPy，第 20、22、23、24 讲还会用到 PyTorch。其余 Python 示例只依赖标准库。文档构建不依赖机器学习库。
@@ -30,7 +30,7 @@
 
 [动画偏好](docs/javascripts/motion.js)只在带动画的页面加载。新播放器启动前同时检查系统设置和 `!globalThis.EasyMotion?.paused`。播放按钮每次刷新都要设置 `button.dataset.playing = String(playing)`，以便读者批量暂停并保留自己调整过的画面。关闭自动播放后仅在当前标签页的 `sessionStorage` 保存 `easy-ai.autoplay=off`。不记录页面、帧或答题过程，存储不可用时退回单页设置。
 
-用图中的链接按钮复制当前状态。基础篇正文还可链接到预设画面，如 `[切线方向](?lab=b06a&x=90&mode=0#figure-b06a)`。参数 x 使用滑块原始值，mode 是从 0 开始的选项序号。图的标识和选项顺序关系到旧书签，新增选项时尽量追加到末尾。
+用图中的链接按钮复制当前状态。连续课程正文还可链接到预设画面，如 `[切线方向](?lab=b06a&x=90&mode=0#figure-b06a)`。参数 x 使用滑块原始值，mode 是从 0 开始的选项序号。图的标识和选项顺序关系到旧书签，新增选项时尽量追加到末尾。
 
 | 实验标识 | 主控变量 |
 | --- | --- |
@@ -40,7 +40,7 @@
 | `chain`、`attention` | 从 0 开始的计算步骤 |
 | `windows` | 两个窗口起点的间距 |
 
-编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。这些基础篇动画共用 [labs.js](docs/javascripts/labs.js) 播放器。小测由 [questions.js](docs/javascripts/questions.js) 处理。
+编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。这些连续课程动画共用 [labs.js](docs/javascripts/labs.js) 播放器。小测由 [questions.js](docs/javascripts/questions.js) 处理。
 
 后缀为 `b` 的第三幅课内图由 [algorithms.js](docs/javascripts/algorithms.js) 提供。分组、树和分类边界共用其中的 20 个点。修改数据后请同步核对两种语言的例子、[定格读数](guides/algorithms.json)和[图目](finder/algorithms.json)。动画的整数步是算法的实际更新，步间位置用于展示移动过程。
 
@@ -58,7 +58,7 @@
 
 公式下的“读符号”由 [lexicon.py](lexicon.py) 根据展示公式中的 TeX 命令自动添加。每课最多两处，同一个符号只解释一次。为避免误读，希腊字母等随上下文改变含义的变量不自动标注。查词支持直接输入 ∏、∂、∇ 和对应的 TeX 命令。
 
-独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[专题目录](docs/TOPICS/index.zh.md)提供看图、推导、原论文三个入口。记得同步目录页的快速定位链接、首页的“从基础读到论文”和相关基础讲末尾的追问。每幅图的容器只用一个主数据属性，站点检查会自动核对图号、双语顺序和资源加载，浏览器检查会遍历所有带图号的组件。修改 Python 构建钩子后需重启本地预览。
+独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[问题索引](docs/TOPICS/index.zh.md)提供看图、推导、原论文三个入口。记得同步目录页的快速定位链接、路线图的“从基础读到论文”和相关基础讲末尾的追问。每幅图的容器只用一个主数据属性，站点检查会自动核对图号、双语顺序和资源加载，浏览器检查会遍历所有带图号的组件。修改 Python 构建钩子后需重启本地预览。
 
 ## 检查构建
 
@@ -78,7 +78,7 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 
 若修改了动画计算，在装有 Node.js 的环境中运行 `node --test DOC/tests/*.test.cjs`。再打开中英文页面检查自动播放、暂停、跳到关键帧、选择答案和重新播放。用正文手算值对照图表和 Python 输出。
 
-每次严格构建还会生成 `site/assets/EASY-AI-python.zip`。压缩包按教材顺序整理这些脚本，配套中英文复算手册和 SHA-256 清单。若新增一页代码，要将该页加入导航，确保归档顺序与教材一致。首页和两个目录页用 `<!-- easy-ai-pack -->` 标记下载入口。站点检查会逐项比较压缩包和页面下载的内容。
+每次严格构建还会生成 `site/assets/EASY-AI-python.zip`。压缩包按教材顺序整理这些脚本，配套中英文复算手册和 SHA-256 清单。若新增一页代码，要将该页加入导航，确保归档顺序与教材一致。路线图和两个目录页用 `<!-- easy-ai-pack -->` 标记下载入口。站点检查会逐项比较压缩包和页面下载的内容。
 
 ## 第一条提示怎么写
 
@@ -90,9 +90,9 @@ python -I -B DOC/tests/check_examples.py --stdlib-only
 
 切换数据组时保留当前页面的输入，地址片段只标记题组，例如 `#practice-2`。不收集分数或把答题内容发送到服务器。增加题目时独立复算数值和误答，运行 Node 测试并在浏览器实际提交三组答案。
 
-## 首页找图
+## 路线图找图
 
-[检索标题和关键词](finder)与 [A、B 对照](guides)一一对应。新增图时，补一个短中文标题、短英文标题和中英文检索词。标题要让人看得出同一页几幅图的区别。构建时从首页学习地图和专题目录取讲次与路径，再配对 256 个词条和动画参数。三个起步问题用静态链接，即使浏览器禁用脚本也能使用。输入关键词或选范围才加载本站索引，输入不会发出。
+[检索标题和关键词](finder)与 [A、B 对照](guides)一一对应。新增图时，补一个短中文标题、短英文标题和中英文检索词。标题要让人看得出同一页几幅图的区别。构建时从路线图和问题索引取讲次与路径，再配对 256 个词条和动画参数。三个起步问题用静态链接，即使浏览器禁用脚本也能使用。输入关键词或选范围才加载本站索引，输入不会发出。
 
 ## 中英对照与书签
 

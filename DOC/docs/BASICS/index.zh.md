@@ -1,10 +1,10 @@
-# 基础篇
+# 按讲次查找
 
-同一张照片，为什么人一眼能认出猫，模型却只能给出一个分数？从一个预测开始，看看数据怎样变成规则，规则又怎样接受检验。基础篇有 **12 章 36 讲，79 幅交互图**。可以顺着读，也可以从感兴趣的图开始。
+同一张照片，为什么人一眼能认出猫，模型却只能给出一个分数？从一个预测开始，看看数据怎样变成规则，规则又怎样接受检验。这里有 **12 章 36 讲，79 幅交互图**。可以顺着读，也可以从感兴趣的图开始。
 
 [序章 · 猜猜第六次](first-model.md){ .md-button }
 [从第 01 讲开始 :material-arrow-right:](01.md){ .md-button .md-button--primary }
-[首页学习地图](../index.md#map){ .md-button }
+[回到路线图](../index.md#map){ .md-button }
 [中英概念速查](terms.md){ .md-button }
 
 ## 经典算法动画对照 { #algorithm-tour }
@@ -63,15 +63,15 @@
 
 - **[时间序列预测](series.md)**　今晚一次猜完七天，和每天猜明天一样吗？（学过 03、34）
 
-## 01　从样本到预测
+## 机器学习 · 数据与数学 { #01 }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B01 · 数据与任务](../static/images/chapters/1.svg)
+![数据与任务](../static/images/chapters/1.svg)
 
-**B01 · 数据与任务**
+**数据与任务**
 
 [01　任务定义](01.md)
 
@@ -85,9 +85,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B02 · 数学直觉](../static/images/chapters/2.svg)
+![数学直觉](../static/images/chapters/2.svg)
 
-**B02 · 数学直觉**
+**数学直觉**
 
 [04　向量与投影](../FOUNDATIONS/index.md)
 
@@ -101,9 +101,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B03 · 回归与优化](../static/images/chapters/3.svg)
+![回归与优化](../static/images/chapters/3.svg)
 
-**B03 · 回归与优化**
+**回归与优化**
 
 [07　误差与回归](../EXPERIMENTS/two-lines.md)
 
@@ -117,15 +117,15 @@
 
 </div>
 
-## 02　选模型，验模型
+## 机器学习 · 模型与评估 { #02 }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B04 · 评估与泛化](../static/images/chapters/4.svg)
+![评估与泛化](../static/images/chapters/4.svg)
 
-**B04 · 评估与泛化**
+**评估与泛化**
 
 [10　混淆矩阵](../MACHINE_LEARNING/index.md)
 
@@ -139,9 +139,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B05 · 经典监督学习](../static/images/chapters/5.svg)
+![经典监督学习](../static/images/chapters/5.svg)
 
-**B05 · 经典监督学习**
+**经典监督学习**
 
 [13　KNN 与 SVM](13.md)
 
@@ -155,9 +155,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B06 · 无监督学习](../static/images/chapters/6.svg)
+![无监督学习](../static/images/chapters/6.svg)
 
-**B06 · 无监督学习**
+**无监督学习**
 
 [16　K-means](16.md)
 
@@ -171,15 +171,15 @@
 
 </div>
 
-## 03　看清神经网络怎样学习
+## 深度学习 { #03 }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B07 · 神经网络](../static/images/chapters/7.svg)
+![神经网络](../static/images/chapters/7.svg)
 
-**B07 · 神经网络**
+**神经网络**
 
 [19　感知机与 XOR](19.md)
 
@@ -193,9 +193,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B08 · 训练与调试](../static/images/chapters/8.svg)
+![训练与调试](../static/images/chapters/8.svg)
 
-**B08 · 训练与调试**
+**训练与调试**
 
 [22　训练循环](22.md)
 
@@ -209,9 +209,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B09 · 图像与序列](../static/images/chapters/9.svg)
+![图像与序列](../static/images/chapters/9.svg)
 
-**B09 · 图像与序列**
+**图像与序列**
 
 [25　卷积与感受野](25.md)
 
@@ -225,15 +225,15 @@
 
 </div>
 
-## 04　从模型到系统
+## 大模型、具身智能与工程 { #04 }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B10 · Transformer 与语言模型](../static/images/chapters/10.svg)
+![Transformer 与语言模型](../static/images/chapters/10.svg)
 
-**B10 · Transformer 与语言模型**
+**Transformer 与语言模型**
 
 [28　分词与嵌入](28.md)
 
@@ -247,9 +247,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B11 · 搜索与强化学习](../static/images/chapters/11.svg)
+![搜索与强化学习](../static/images/chapters/11.svg)
 
-**B11 · 搜索与强化学习**
+**搜索与强化学习**
 
 [31　BFS 与 A\*](31.md)
 
@@ -263,9 +263,9 @@
 
 <div class="ai-chapter" markdown>
 
-![B12 · 工程与实验设计](../static/images/chapters/12.svg)
+![工程与实验设计](../static/images/chapters/12.svg)
 
-**B12 · 工程与实验设计**
+**工程与实验设计**
 
 [34　特征与时间](34.md)
 

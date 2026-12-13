@@ -84,109 +84,119 @@ plugins:
         - locale: zh
           name: 简体中文
           build: true
-          site_description: 从五次阅读记录学会预测，用交互动画、手算和论文讲透人工智能。含基础篇 36 讲和进阶专题。
+          site_description: 从五次阅读记录学会预测，用交互动画、手算和论文讲透人工智能。沿路线图探索机器学习、深度学习、大模型与具身智能。
           nav_translations:
-            Home: 首页
-            Foundations: 基础篇
-            Lesson index: 全部 36 讲
-            Concept glossary: 中英概念速查
-            First prediction: 序章 · 第六次预测
-            Deep dives: 专题篇
-            Learning and generation: 学习与生成
-            Features and representations: 特征与表示
-            Evidence and causality: 证据与因果
-            Efficient computation: 计算与效率
-            Modeling and applications: 建模与应用
-            Long sequences and generation: 长序列与生成
-            How models learn: 模型怎样学到规律
-            Active learning: 主动学习
-            Self-supervised learning: 自监督学习
-            Double descent: 双下降
-            Scaling laws: 模型缩放定律
-            Rotary position embeddings: 旋转位置编码
-            Selective state space models: 选择性状态空间模型
-            Constrained decoding: 约束解码
-            Speculative decoding: 推测解码
-            Flow matching: 流匹配
-            Physics-informed learning: 物理约束
-            Recommender systems: 推荐系统
-            Tool use: 工具调用
-            Explore by question: 按问题选读
-            Prediction intervals: 预测区间
-            Low-rank adaptation: LoRA 低秩微调
-            Blockwise attention: 分块注意力
-            Activation atlas: 激活函数图鉴
-            Retrieval and RAG: 检索增强生成 RAG
-            Diffusion models: 扩散模型
-            Low-bit quantization: 低比特量化
-            Vision Transformer: 视觉 Transformer
-            Mixture of experts: 混合专家
-            KV cache and GQA: KV 缓存与 GQA
-            Graph neural networks: 图神经网络
-            Image and text with CLIP: 图文对比学习与 CLIP
-            Causal inference: 因果推断
-            Preference learning with DPO: 偏好优化与 DPO
-            Sampling and pass@k: 多次抽样与 pass@k
-            "B01 · Data and tasks": "B01 · 数据与任务"
+            Roadmap: 路线图
+            Machine Learning: 机器学习
+            Machine Learning overview: 机器学习导读
+            Getting started: 从数据开始
+            First prediction: "序章 · 第六次预测"
             "01 · Problem definition": "01 · 任务定义"
             "02 · Tensors and broadcasting": "02 · 张量与广播"
             "03 · Splitting data": "03 · 数据划分"
-            "B02 · Mathematical tools": "B02 · 数学直觉"
+            Mathematical tools: 数学直觉
             "04 · Vector projection": "04 · 向量与投影"
             "05 · Bayes' rule": "05 · 概率与贝叶斯"
             "06 · Derivatives": "06 · 导数与梯度"
-            "Matrix product": "矩阵相乘"
-            "B03 · Regression and optimization": "B03 · 回归与优化"
+            Matrix product: 矩阵相乘
+            Regression and classification: 回归与分类
             "07 · Regression losses": "07 · 误差与回归"
             "08 · Gradient descent": "08 · 梯度下降"
             "09 · Classification losses": "09 · 分类与交叉熵"
-            "Entropy and KL": "熵与 KL 散度"
-            "B04 · Evaluation and generalization": "B04 · 评估与泛化"
+            Entropy and KL: 熵与 KL 散度
+            Evaluation and generalization: 评估与泛化
             "10 · Confusion matrix": "10 · 混淆矩阵"
             "11 · ROC, PR and calibration": "11 · ROC、PR 与校准"
             "12 · Generalization": "12 · 泛化与正则化"
-            "B05 · Classical supervised learning": "B05 · 经典监督学习"
+            Probability calibration: 概率校准
+            Prediction intervals: 预测区间
+            Double descent: 双下降
+            Neighbors, margins and trees: 近邻、间隔与树
             "13 · KNN and SVM": "13 · KNN 与 SVM"
             "14 · Trees": "14 · 决策树"
             "15 · Ensembles": "15 · 集成学习"
-            "B06 · Unsupervised learning": "B06 · 无监督学习"
+            Second-order boosting: 二阶提升树
+            Unsupervised learning: 无监督学习
             "16 · K-means": "16 · K-means"
             "17 · Mixtures and EM": "17 · 高斯混合与 EM"
             "18 · PCA and SVD": "18 · PCA 与 SVD"
-            "Low-rank approximation": "低秩近似"
-            "B07 · Neural networks": "B07 · 神经网络"
+            Low-rank approximation: 低秩近似
+            Data selection and causality: 数据选择与因果
+            Active learning: 主动学习
+            Causal inference: 因果推断
+            Deep Learning: 深度学习
+            Deep Learning overview: 深度学习导读
+            Neural networks: 神经网络
             "19 · Perceptrons and XOR": "19 · 感知机与 XOR"
             "20 · Activations": "20 · 激活函数"
             "21 · Backpropagation": "21 · 反向传播"
-            "B08 · Training and debugging": "B08 · 训练与调试"
+            Training XOR: 训练异或网络
+            Activation atlas: 激活函数图鉴
+            Training and debugging: 训练与调试
             "22 · Training loops": "22 · 训练循环"
             "23 · Optimizers": "23 · 优化器"
             "24 · Training stability": "24 · 训练稳定性"
-            "B09 · Images and sequences": "B09 · 图像与序列"
+            Automatic differentiation: 自动微分
+            Normalization axes: 归一化的范围
+            Images and sequences: 图像与序列
             "25 · Convolution": "25 · 卷积与感受野"
             "26 · CNNs and residual blocks": "26 · CNN 与残差块"
             "27 · Recurrent networks": "27 · RNN、LSTM 与 GRU"
-            "B10 · Transformers and language models": "B10 · Transformer 与语言模型"
+            CTC alignment: CTC 序列对齐
+            Selective state space models: 选择性状态空间模型
+            Representation learning: 表示学习
+            Self-supervised learning: 自监督学习
+            Vision Transformer: 视觉 Transformer
+            Image and text with CLIP: 图文对比学习与 CLIP
+            Graph neural networks: 图神经网络
+            Generative models: 生成模型
+            Diffusion models: 扩散模型
+            Flow matching: 流匹配
+            Large Models: 大模型
+            Large Models overview: 大模型导读
+            Transformers and generation: Transformer 与生成
             "28 · Tokens and embeddings": "28 · 分词与嵌入"
             "29 · Causal attention": "29 · 注意力与因果掩码"
             "30 · Sampling": "30 · 语言建模与采样"
-            "Tiny decoder": "微型解码器"
-            "Training XOR": "训练异或网络"
-            "CTC alignment": "CTC 序列对齐"
-            "Normalization axes": "归一化的范围"
-            "Second-order boosting": "二阶提升树"
-            "Probability calibration": "概率校准"
-            "Automatic differentiation": "自动微分"
-            "Policy gradients": "策略梯度"
-            "Time series forecasting": "时间序列预测"
-            "B11 · Search and reinforcement learning": "B11 · 搜索与强化学习"
+            Tiny decoder: 微型解码器
+            Rotary position embeddings: 旋转位置编码
+            Scaling and adaptation: 规模与适配
+            Scaling laws: 模型缩放定律
+            Mixture of experts: 混合专家
+            Low-rank adaptation: LoRA 低秩微调
+            Preference learning with DPO: 偏好优化与 DPO
+            Inference efficiency: 推理加速
+            Blockwise attention: 分块注意力
+            KV cache and GQA: KV 缓存与 GQA
+            Low-bit quantization: 低比特量化
+            Speculative decoding: 推测解码
+            Retrieval, tools and evaluation: 检索、工具与评估
+            Retrieval and RAG: 检索增强生成 RAG
+            Tool use: 工具调用
+            Constrained decoding: 约束解码
+            Sampling and pass@k: 多次抽样与 pass@k
+            Embodied AI: 具身智能
+            Embodied AI overview: 具身智能导读
+            Planning and navigation: 规划与导航
             "31 · BFS and A*": "31 · BFS 与 A*"
+            Reinforcement learning: 强化学习
             "32 · Values and returns": "32 · 价值与回报"
             "33 · Exploration": "33 · 探索与策略"
-            "B12 · Engineering and experimentation": "B12 · 工程与实验设计"
+            Policy gradients: 策略梯度
+            Other: 其他
+            Applications and indexes: 工程、应用与索引
+            Engineering and evaluation: 工程与实验设计
             "34 · Features in time": "34 · 特征与时间"
             "35 · Inference services": "35 · 推理服务"
             "36 · Online evaluation": "36 · 线上评估"
+            Applications: 跨领域应用
+            Time series forecasting: 时间序列预测
+            Recommender systems: 推荐系统
+            Physics-informed learning: 物理约束
+            Book indexes: 全书索引
+            Concept glossary: 中英概念速查
+            Lesson index: 按讲次查找
+            Explore by question: 按问题选读
 
 extra:
   generator: false
@@ -272,104 +282,114 @@ markdown_extensions:
 
 # Use paths without the language suffix here and in Markdown links.
 nav:
-  - Home: index.md
-  - Foundations:
-      - Lesson index: BASICS/index.md
-      - First prediction: BASICS/first-model.md
-      - Concept glossary: BASICS/terms.md
-      - "B01 · Data and tasks":
+  - Roadmap: index.md
+  - Machine Learning:
+      - Machine Learning overview: ROUTES/ml.md
+      - Getting started:
+          - First prediction: BASICS/first-model.md
           - "01 · Problem definition": BASICS/01.md
           - "02 · Tensors and broadcasting": BASICS/02.md
           - "03 · Splitting data": BASICS/03.md
-      - "B02 · Mathematical tools":
+      - Mathematical tools:
           - "04 · Vector projection": FOUNDATIONS/index.md
           - "05 · Bayes' rule": BASICS/05.md
           - "06 · Derivatives": BASICS/06.md
-          - "Matrix product": BASICS/matrices.md
-      - "B03 · Regression and optimization":
+          - Matrix product: BASICS/matrices.md
+      - Regression and classification:
           - "07 · Regression losses": EXPERIMENTS/two-lines.md
           - "08 · Gradient descent": MACHINE_LEARNING/descent.md
           - "09 · Classification losses": BASICS/09.md
-          - "Entropy and KL": BASICS/information.md
-      - "B04 · Evaluation and generalization":
+          - Entropy and KL: BASICS/information.md
+      - Evaluation and generalization:
           - "10 · Confusion matrix": MACHINE_LEARNING/index.md
           - "11 · ROC, PR and calibration": BASICS/11.md
           - "12 · Generalization": BASICS/12.md
-          - "Probability calibration": BASICS/calibration.md
-      - "B05 · Classical supervised learning":
+          - Probability calibration: BASICS/calibration.md
+          - Prediction intervals: TOPICS/conformal.md
+          - Double descent: TOPICS/descent2.md
+      - Neighbors, margins and trees:
           - "13 · KNN and SVM": BASICS/13.md
           - "14 · Trees": BASICS/14.md
           - "15 · Ensembles": BASICS/15.md
-          - "Second-order boosting": BASICS/boost.md
-      - "B06 · Unsupervised learning":
+          - Second-order boosting: BASICS/boost.md
+      - Unsupervised learning:
           - "16 · K-means": BASICS/16.md
           - "17 · Mixtures and EM": BASICS/17.md
           - "18 · PCA and SVD": BASICS/18.md
-          - "Low-rank approximation": BASICS/svd.md
-      - "B07 · Neural networks":
+          - Low-rank approximation: BASICS/svd.md
+      - Data selection and causality:
+          - Active learning: TOPICS/acquire.md
+          - Causal inference: TOPICS/causal.md
+  - Deep Learning:
+      - Deep Learning overview: ROUTES/dl.md
+      - Neural networks:
           - "19 · Perceptrons and XOR": BASICS/19.md
           - "20 · Activations": DEEP_LEARNING/index.md
           - "21 · Backpropagation": DEEP_LEARNING/backprop.md
-          - "Training XOR": BASICS/xor.md
-      - "B08 · Training and debugging":
+          - Training XOR: BASICS/xor.md
+          - Activation atlas: TOPICS/activations.md
+      - Training and debugging:
           - "22 · Training loops": BASICS/22.md
           - "23 · Optimizers": BASICS/23.md
           - "24 · Training stability": BASICS/24.md
-          - "Normalization axes": BASICS/norms.md
-          - "Automatic differentiation": BASICS/autodiff.md
-      - "B09 · Images and sequences":
+          - Automatic differentiation: BASICS/autodiff.md
+          - Normalization axes: BASICS/norms.md
+      - Images and sequences:
           - "25 · Convolution": BASICS/25.md
           - "26 · CNNs and residual blocks": BASICS/26.md
           - "27 · Recurrent networks": BASICS/27.md
-          - "CTC alignment": BASICS/ctc.md
-      - "B10 · Transformers and language models":
-          - "28 · Tokens and embeddings": BASICS/28.md
-          - "29 · Causal attention": LLM/index.md
-          - "30 · Sampling": BASICS/30.md
-          - "Tiny decoder": BASICS/decoder.md
-      - "B11 · Search and reinforcement learning":
-          - "31 · BFS and A*": BASICS/31.md
-          - "32 · Values and returns": BASICS/32.md
-          - "33 · Exploration": BASICS/33.md
-          - "Policy gradients": BASICS/policy.md
-      - "B12 · Engineering and experimentation":
-          - "34 · Features in time": BASICS/34.md
-          - "35 · Inference services": BASICS/35.md
-          - "36 · Online evaluation": BASICS/36.md
-          - "Time series forecasting": BASICS/series.md
-  - Deep dives:
-      - Explore by question: TOPICS/index.md
-      - Learning and generation:
-          - Low-rank adaptation: TOPICS/lora.md
-          - Diffusion models: TOPICS/diffusion.md
-          - Preference learning with DPO: TOPICS/dpo.md
-      - Features and representations:
-          - Activation atlas: TOPICS/activations.md
+          - CTC alignment: BASICS/ctc.md
+          - Selective state space models: TOPICS/ssm.md
+      - Representation learning:
+          - Self-supervised learning: TOPICS/selfsupervised.md
           - Vision Transformer: TOPICS/vision.md
           - Image and text with CLIP: TOPICS/clip.md
           - Graph neural networks: TOPICS/graph.md
-      - Evidence and causality:
-          - Prediction intervals: TOPICS/conformal.md
-          - Retrieval and RAG: TOPICS/rag.md
-          - Sampling and pass@k: TOPICS/passk.md
-          - Causal inference: TOPICS/causal.md
-      - Efficient computation:
+      - Generative models:
+          - Diffusion models: TOPICS/diffusion.md
+          - Flow matching: TOPICS/flow.md
+  - Large Models:
+      - Large Models overview: ROUTES/lm.md
+      - Transformers and generation:
+          - "28 · Tokens and embeddings": BASICS/28.md
+          - "29 · Causal attention": LLM/index.md
+          - "30 · Sampling": BASICS/30.md
+          - Tiny decoder: BASICS/decoder.md
+          - Rotary position embeddings: TOPICS/rope.md
+      - Scaling and adaptation:
+          - Scaling laws: TOPICS/scaling.md
+          - Mixture of experts: TOPICS/moe.md
+          - Low-rank adaptation: TOPICS/lora.md
+          - Preference learning with DPO: TOPICS/dpo.md
+      - Inference efficiency:
           - Blockwise attention: TOPICS/attention.md
           - KV cache and GQA: TOPICS/kvcache.md
           - Low-bit quantization: TOPICS/quantization.md
-          - Mixture of experts: TOPICS/moe.md
-      - Modeling and applications:
-          - Flow matching: TOPICS/flow.md
-          - Physics-informed learning: TOPICS/physics.md
-          - Recommender systems: TOPICS/ranking.md
-          - Tool use: TOPICS/agents.md
-      - Long sequences and generation:
-          - Rotary position embeddings: TOPICS/rope.md
-          - Selective state space models: TOPICS/ssm.md
-          - Constrained decoding: TOPICS/constrained.md
           - Speculative decoding: TOPICS/speculative.md
-      - How models learn:
-          - Active learning: TOPICS/acquire.md
-          - Self-supervised learning: TOPICS/selfsupervised.md
-          - Double descent: TOPICS/descent2.md
-          - Scaling laws: TOPICS/scaling.md
+      - Retrieval, tools and evaluation:
+          - Retrieval and RAG: TOPICS/rag.md
+          - Tool use: TOPICS/agents.md
+          - Constrained decoding: TOPICS/constrained.md
+          - Sampling and pass@k: TOPICS/passk.md
+  - Embodied AI:
+      - Embodied AI overview: ROUTES/embodied.md
+      - Planning and navigation:
+          - "31 · BFS and A*": BASICS/31.md
+      - Reinforcement learning:
+          - "32 · Values and returns": BASICS/32.md
+          - "33 · Exploration": BASICS/33.md
+          - Policy gradients: BASICS/policy.md
+  - Other:
+      - Applications and indexes: ROUTES/other.md
+      - Engineering and evaluation:
+          - "34 · Features in time": BASICS/34.md
+          - "35 · Inference services": BASICS/35.md
+          - "36 · Online evaluation": BASICS/36.md
+      - Applications:
+          - Time series forecasting: BASICS/series.md
+          - Recommender systems: TOPICS/ranking.md
+          - Physics-informed learning: TOPICS/physics.md
+      - Book indexes:
+          - Concept glossary: BASICS/terms.md
+          - Lesson index: BASICS/index.md
+          - Explore by question: TOPICS/index.md

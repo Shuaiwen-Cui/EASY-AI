@@ -3,13 +3,13 @@ hide:
   - navigation
   - toc
   - footer
-title: EASY-AI · A visual guide to artificial intelligence
+title: Roadmap
 ---
 
 <div class="atlas-hero" markdown>
 <div class="atlas-lead" markdown>
 
-<span class="atlas-kicker">A visual guide to AI</span>
+<span class="atlas-kicker">EASY-AI · Roadmap</span>
 
 # How does AI<br>learn from data?
 
@@ -18,7 +18,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 **Drag the slider** to shrink the orange gaps. Which reading speed gives the best predictions across all five sessions?
 
 [Predict session six :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
-[Learning map :material-arrow-down:](#map){ .atlas-secondary }
+[Choose a path :material-arrow-down:](#map){ .atlas-secondary }
 
 </div>
 <div class="atlas-plot" data-reading>
@@ -32,14 +32,24 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 </div>
 
-## Learning map { #map }
+## Choose a path { #map }
+
+<div class="atlas-tracks" markdown>
+
+[![](static/images/chapters/3.svg) **Machine Learning** <span>Data & prediction</span>](ROUTES/ml.md)
+
+[![](static/images/chapters/7.svg) **Deep Learning** <span>Networks & generation</span>](ROUTES/dl.md)
+
+[![](static/images/chapters/10.svg) **Large Models** <span>Tokens & inference</span>](ROUTES/lm.md)
+
+[![](static/images/chapters/11.svg) **Embodied AI** <span>Planning & control</span>](ROUTES/embodied.md)
+
+[![](static/images/chapters/12.svg) **Other** <span>Systems & applications</span>](ROUTES/other.md)
+
+</div>
 
 <div class="atlas-jumps" markdown>
 
-[01　Data and math](#part-1)
-[02　Evaluating models](#part-2)
-[03　Neural networks](#part-3)
-[04　Language and decisions](#part-4)
 [Eight algorithms in motion](BASICS/index.md#algorithm-tour)
 [Twelve worked examples](#examples)
 [Follow a question](#paths)
@@ -48,11 +58,11 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 </div>
 
-New to AI? [Predict session six](BASICS/first-model.md). Curious about the math? [Derive the best prediction](BASICS/first-model.md#derive). Ready to dig deeper? [Follow a question to a paper](#bridges). The **36 foundation lessons** span 12 chapters.
+New to AI? [Predict session six](BASICS/first-model.md). Curious about the math? [Derive the best prediction](BASICS/first-model.md#derive). Ready to dig deeper? [Follow a question to a paper](#bridges). For a sequential route, follow lessons 01–36 below.
 
 <!-- easy-ai-finder -->
 
-### 01　From examples to predictions { #part-1 }
+### Machine Learning { #part-1 }
 
 <div class="atlas-sequence" markdown>
 
@@ -62,7 +72,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/1.svg)
 
-**B01** Data and tasks
+Data and tasks
 
 </div>
 
@@ -86,7 +96,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/2.svg)
 
-**B02** Mathematical tools
+Mathematical tools
 
 </div>
 
@@ -110,7 +120,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/3.svg)
 
-**B03** Regression and optimization
+Regression and optimization
 
 </div>
 
@@ -130,9 +140,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
-### 02　Choosing and testing a model { #part-2 }
-
-<div class="atlas-sequence" markdown>
+<div id="part-2" class="atlas-sequence" markdown>
 
 <div class="atlas-chapter" markdown>
 
@@ -140,7 +148,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/4.svg)
 
-**B04** Evaluation and generalization
+Evaluation and generalization
 
 </div>
 
@@ -164,7 +172,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/5.svg)
 
-**B05** Classical supervised learning
+Classical supervised learning
 
 </div>
 
@@ -188,7 +196,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/6.svg)
 
-**B06** Unsupervised learning
+Unsupervised learning
 
 </div>
 
@@ -208,7 +216,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
-### 03　How neural networks learn { #part-3 }
+### Deep Learning { #part-3 }
 
 <div class="atlas-sequence" markdown>
 
@@ -218,7 +226,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/7.svg)
 
-**B07** Neural networks
+Neural networks
 
 </div>
 
@@ -242,7 +250,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/8.svg)
 
-**B08** Training and debugging
+Training and debugging
 
 </div>
 
@@ -266,7 +274,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/9.svg)
 
-**B09** Images and sequences
+Images and sequences
 
 </div>
 
@@ -286,9 +294,9 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
-### 04　From language to decisions { #part-4 }
+### Large Models { #part-4 }
 
-<div class="atlas-sequence" markdown>
+<div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
 
@@ -296,7 +304,7 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 ![](static/images/chapters/10.svg)
 
-**B10** Transformers and language models
+Transformers and language models
 
 </div>
 
@@ -314,13 +322,19 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
+</div>
+
+### Embodied AI { #part-5 }
+
+<div class="atlas-sequence atlas-single" markdown>
+
 <div class="atlas-chapter" markdown>
 
 <div class="atlas-caption" id="b11" markdown>
 
 ![](static/images/chapters/11.svg)
 
-**B11** Search and reinforcement learning
+Search and reinforcement learning
 
 </div>
 
@@ -338,13 +352,19 @@ New to AI? [Predict session six](BASICS/first-model.md). Curious about the math?
 
 </div>
 
+</div>
+
+### Other { #part-6 }
+
+<div class="atlas-sequence atlas-single" markdown>
+
 <div class="atlas-chapter" markdown>
 
 <div class="atlas-caption" id="b12" markdown>
 
 ![](static/images/chapters/12.svg)
 
-**B12** Engineering and experimentation
+Engineering and experimentation
 
 </div>
 
@@ -737,4 +757,4 @@ Pick a question to open its animation. Use the links below each question to revi
 
 </div>
 
-[Back to the map ↑](#map)　[Browse all deep dives →](TOPICS/index.md)
+[Back to the map ↑](#map)　[Explore by question →](TOPICS/index.md)

@@ -3,13 +3,13 @@ hide:
   - navigation
   - toc
   - footer
-title: EASY-AI · 用动画理解人工智能
+title: 路线图
 ---
 
 <div class="atlas-hero" markdown>
 <div class="atlas-lead" markdown>
 
-<span class="atlas-kicker">AI 可视化教程</span>
+<span class="atlas-kicker">EASY-AI · 路线图</span>
 
 # AI 怎样从数据中<br>学到规律？
 
@@ -18,7 +18,7 @@ title: EASY-AI · 用动画理解人工智能
 **拖动滑块**，试着让橙色的误差线变短。要让五次预测合起来尽量准，该选怎样的阅读速度？
 
 [猜猜第六次 :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
-[学习地图 :material-arrow-down:](#map){ .atlas-secondary }
+[选择方向 :material-arrow-down:](#map){ .atlas-secondary }
 
 </div>
 <div class="atlas-plot" data-reading>
@@ -32,14 +32,24 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-## 学习地图 { #map }
+## 选择学习方向 { #map }
+
+<div class="atlas-tracks" markdown>
+
+[![](static/images/chapters/3.svg) **机器学习** <span>数据与预测</span>](ROUTES/ml.md)
+
+[![](static/images/chapters/7.svg) **深度学习** <span>神经网络与生成</span>](ROUTES/dl.md)
+
+[![](static/images/chapters/10.svg) **大模型** <span>理解与推理</span>](ROUTES/lm.md)
+
+[![](static/images/chapters/11.svg) **具身智能** <span>感知与决策</span>](ROUTES/embodied.md)
+
+[![](static/images/chapters/12.svg) **其他** <span>工程与应用</span>](ROUTES/other.md)
+
+</div>
 
 <div class="atlas-jumps" markdown>
 
-[01　数据与数学](#part-1)
-[02　模型与评估](#part-2)
-[03　神经网络](#part-3)
-[04　语言与决策](#part-4)
 [八种经典算法动画](BASICS/index.md#algorithm-tour)
 [十二个完整算例](#examples)
 [按问题串读](#paths)
@@ -48,11 +58,11 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-初次接触 AI，可以先[猜第六次读几页](BASICS/first-model.md)。想弄懂计算过程，可以[推导最佳预测](BASICS/first-model.md#derive)。已有基础，就[从一个问题走到论文](#bridges)。下面是基础篇的 **12 章 36 讲**。
+初次接触 AI，可以先[猜第六次读几页](BASICS/first-model.md)。想弄懂计算过程，可以[推导最佳预测](BASICS/first-model.md#derive)。已有基础，就[从一个问题走到论文](#bridges)。想按顺序学，可以从下面的第 01 讲读到第 36 讲。
 
 <!-- easy-ai-finder -->
 
-### 01　从样本到预测 { #part-1 }
+### 机器学习 { #part-1 }
 
 <div class="atlas-sequence" markdown>
 
@@ -62,7 +72,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/1.svg)
 
-**B01** 数据与任务
+数据与任务
 
 </div>
 
@@ -86,7 +96,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/2.svg)
 
-**B02** 数学直觉
+数学直觉
 
 </div>
 
@@ -110,7 +120,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/3.svg)
 
-**B03** 回归与优化
+回归与优化
 
 </div>
 
@@ -130,9 +140,7 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-### 02　选模型，验模型 { #part-2 }
-
-<div class="atlas-sequence" markdown>
+<div id="part-2" class="atlas-sequence" markdown>
 
 <div class="atlas-chapter" markdown>
 
@@ -140,7 +148,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/4.svg)
 
-**B04** 评估与泛化
+评估与泛化
 
 </div>
 
@@ -164,7 +172,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/5.svg)
 
-**B05** 经典监督学习
+经典监督学习
 
 </div>
 
@@ -188,7 +196,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/6.svg)
 
-**B06** 无监督学习
+无监督学习
 
 </div>
 
@@ -208,7 +216,7 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-### 03　看清神经网络怎样学习 { #part-3 }
+### 深度学习 { #part-3 }
 
 <div class="atlas-sequence" markdown>
 
@@ -218,7 +226,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/7.svg)
 
-**B07** 神经网络
+神经网络
 
 </div>
 
@@ -242,7 +250,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/8.svg)
 
-**B08** 训练与调试
+训练与调试
 
 </div>
 
@@ -266,7 +274,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/9.svg)
 
-**B09** 图像与序列
+图像与序列
 
 </div>
 
@@ -286,9 +294,9 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-### 04　从语言理解到决策 { #part-4 }
+### 大模型 { #part-4 }
 
-<div class="atlas-sequence" markdown>
+<div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
 
@@ -296,7 +304,7 @@ title: EASY-AI · 用动画理解人工智能
 
 ![](static/images/chapters/10.svg)
 
-**B10** Transformer 与语言模型
+Transformer 与语言模型
 
 </div>
 
@@ -314,13 +322,19 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+</div>
+
+### 具身智能 { #part-5 }
+
+<div class="atlas-sequence atlas-single" markdown>
+
 <div class="atlas-chapter" markdown>
 
 <div class="atlas-caption" id="b11" markdown>
 
 ![](static/images/chapters/11.svg)
 
-**B11** 搜索与强化学习
+搜索与强化学习
 
 </div>
 
@@ -338,13 +352,19 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
+</div>
+
+### 其他 { #part-6 }
+
+<div class="atlas-sequence atlas-single" markdown>
+
 <div class="atlas-chapter" markdown>
 
 <div class="atlas-caption" id="b12" markdown>
 
 ![](static/images/chapters/12.svg)
 
-**B12** 工程与实验设计
+工程与实验设计
 
 </div>
 
@@ -737,4 +757,4 @@ title: EASY-AI · 用动画理解人工智能
 
 </div>
 
-[回到学习地图 ↑](#map)　[浏览专题篇 →](TOPICS/index.md)
+[回到学习方向 ↑](#map)　[按问题选读 →](TOPICS/index.md)

@@ -88,7 +88,8 @@
   const filters=make("div","ff-filters");
   filters.setAttribute("role","group");
   filters.setAttribute("aria-label",t("选择范围","Choose a section"));
-  const types=[t("基础课","Lessons"),t("完整算例","Examples"),t("论文专题","Research")];
+  const types=[t("机器学习","Machine Learning"),t("深度学习","Deep Learning"),
+    t("大模型","Large Models"),t("具身智能","Embodied AI"),t("其他","Other")];
   const summary=make("span","ff-count");
   summary.setAttribute("role","status");
   const options=[t("浏览全部","Browse all"),...types].map((label,i)=>{

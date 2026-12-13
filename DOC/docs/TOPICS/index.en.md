@@ -3,7 +3,7 @@ hide:
   - toc
 ---
 
-# Deep dives
+# Explore by question
 
 Start with a question. Make a prediction in the diagram, jump to the derivation or test a claim from the original paper. Each topic includes a small example you can run locally and three questions. Ready to evaluate a comparison in a paper? Try [testing a claim about rank in LoRA](lora.md#quiz-3).
 
@@ -473,4 +473,4 @@ Review　[Tiny decoder](../BASICS/decoder.md)
 
 </div>
 
-New to models? Begin with [five dots and a sixth prediction](../BASICS/first-model.md) or use the [learning map](../index.md#map).
+New to models? Begin with [five dots and a sixth prediction](../BASICS/first-model.md) or use the [roadmap](../index.md#map).

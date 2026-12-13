@@ -1,12 +1,13 @@
 /* The opening example and the in-page learning map. */
+.md-main__inner.md-grid:has(.atlas-hero) { max-width:49.6rem; width:100%; }
 .md-content__inner:has(.atlas-hero) { margin-top:.8rem; padding-top:0; }
 .md-content__inner:has(.atlas-hero)::before { display:none; }
 .atlas-hero {
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  gap:clamp(1.1rem,5vw,3.6rem);
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+  gap:clamp(1rem,2.6vw,1.65rem);
   align-items:center;
-  padding:clamp(1.4rem,3vw,2.25rem) clamp(1.45rem,4vw,3.2rem);
+  padding:clamp(1.1rem,3vw,1.9rem);
   border-radius:1.1rem;
   color:#eff3ff;
   isolation:isolate;
@@ -25,14 +26,14 @@
   mask-image:linear-gradient(105deg,transparent 5%,#000 60%,#0002);
 }
 .atlas-lead { max-width:24rem; }
-.atlas-lead > p { margin:0 0 .7rem; color:#d6def5; font-size:.86rem; line-height:1.8; }
+.atlas-lead > p { margin:0 0 .7rem; color:#d6def5; font-size:.82rem; line-height:1.7; }
 .atlas-lead > p:first-child { margin:0; }
 .atlas-lead .atlas-kicker {
   display:inline-flex; gap:.48rem; align-items:center; color:#77f3d6; text-transform:uppercase;
   font-size:.7rem; font-weight:700; letter-spacing:.1em;
 }
 .atlas-kicker::before { content:""; width:1.35rem; height:2px; background:currentColor; }
-.atlas-lead h1 { font-weight:780; font-size:clamp(2.1rem,4vw,3rem); color:#fff; line-height:1.22; letter-spacing:-.04em; margin:.6rem 0 1rem; }
+.atlas-lead h1 { font-weight:780; font-size:clamp(1.8rem,3.45vw,2.35rem); color:#fff; line-height:1.22; letter-spacing:-.04em; margin:.6rem 0 1rem; }
 .atlas-lead h1 .headerlink { display:none; }
 .atlas-lead p:last-child { margin:1.35rem 0 0; display:flex; flex-wrap:wrap; gap:.6rem; }
 .atlas-lead strong { color:white; }
@@ -73,10 +74,26 @@
 .fit-slider button:first-child::before { content:""; border-left:.48rem solid; border-block:.3rem solid transparent; width:0; }
 .fit-slider button[data-playing="true"]::before { border:0; border-inline:.14rem solid; width:.4rem; height:.56rem; }
 .fit-slider button:hover { background:#ffffff28; }
-.atlas-key { margin:1.1rem .2rem 1.5rem; padding:0 .95rem; border-left:3px solid #39c5a9; color:var(--md-default-fg-color--light); font-size:.77rem; line-height:1.8; }
+.atlas-key { margin:1rem auto 1.15rem; max-width:43rem; padding:0 .95rem; border-left:3px solid #39c5a9; color:var(--md-default-fg-color--light); font-size:.77rem; line-height:1.8; }
 .atlas-key strong { color:var(--ai-head); }
 .atlas-key a { white-space:nowrap; }
 .md-typeset .atlas-key ~ h2 { font-size:1.58rem; margin:1.9rem 0 .55rem; }
+.atlas-tracks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.55rem; margin:.85rem 0; }
+.atlas-tracks p { display:flex; margin:0; }
+.atlas-tracks a {
+  display:flex; flex-direction:column; align-items:center; gap:.22rem; width:100%;
+  padding:.7rem .22rem; text-align:center; font-size:.8rem; line-height:1.45;
+  border:1px solid var(--ai-border); border-radius:.65rem; color:var(--ai-head);
+}
+.atlas-tracks img { width:4.5rem; aspect-ratio:2/1; object-fit:contain; margin-bottom:.2rem; }
+.atlas-tracks span { font-size:.68rem; color:var(--md-default-fg-color--light); }
+.atlas-tracks a:is(:hover,:focus-visible) { border-color:currentColor; color:var(--md-typeset-a-color); background:var(--ai-soft); }
+@media(max-width:49em) {
+  .atlas-tracks { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atlas-tracks p:last-child { grid-column:1/-1; }
+  .atlas-tracks p:last-child a { flex-direction:row; gap:.55rem; justify-content:center; }
+  .atlas-tracks p:last-child img { width:3rem; margin:0; }
+}
 .atlas-jumps p { display:flex; flex-wrap:wrap; gap:.35rem .5rem; margin:.45rem 0; }
 .atlas-jumps a { font-weight:650; font-size:.7rem; padding:.35rem .65rem; border-radius:.42rem; background:var(--ai-soft); }
 .atlas-jumps a:is(:hover,:focus-visible) { color:#fff; background:#5745cc; }
@@ -98,7 +115,6 @@
 .atlas-caption p { color:var(--ai-head); font-weight:700; font-size:.92rem; line-height:1.4; }
 .atlas-caption p:first-child { order:2; width:37%; flex:none; }
 .atlas-caption img { display:block; width:100%; }
-.atlas-caption strong { display:block; font:650 .65rem/1.5 var(--md-code-font); color:var(--md-default-fg-color--light); letter-spacing:.07em; margin-bottom:.14rem; }
 .atlas-caption:target { box-shadow:inset 0 0 0 2px var(--md-typeset-a-color); border-radius:.7rem .7rem 0 0; }
 .atlas-chapter > p { display:flex; flex:1 1 auto; }
 .atlas-chapter > p + p { border-top:1px solid var(--md-default-fg-color--lightest); }
@@ -107,6 +123,15 @@
 .atlas-chapter a strong { font-weight:650; }
 .atlas-chapter a span { display:block; margin-top:.2rem; line-height:1.6; font-size:.7rem; color:var(--md-default-fg-color--light); }
 .atlas-chapter a:is(:hover,:focus-visible) { background:var(--md-code-bg-color); color:var(--md-accent-fg-color); }
+.md-typeset .atlas-key ~ :is(h2,h3)[id], #part-2 { scroll-margin-top:4rem; }
+.atlas-sequence.atlas-single { grid-template-columns:1fr; }
+@media(min-width:47.01em) {
+  .atlas-single .atlas-chapter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .atlas-single .atlas-caption, .atlas-single .atlas-challenge { grid-column:1/-1; }
+  .atlas-single .atlas-caption { min-height:3rem; padding-block:.45rem; flex-direction:row; align-items:center; }
+  .atlas-single .atlas-caption p:first-child { order:2; width:4rem; }
+  .atlas-single .atlas-chapter > p + p { border-top:0; border-left:1px solid var(--md-default-fg-color--lightest); }
+}
 .atlas-worked {
   display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.78rem;
 }
@@ -165,7 +190,8 @@
   .atlas-chapter a b { left:.55rem; }
 }
 @media(max-width:47em) {
-  .md-content__inner:has(.atlas-hero) { margin-top:.35rem; }
+  .md-main__inner.md-grid:has(.atlas-hero) { max-width:49.6rem; width:100%; }
+.md-content__inner:has(.atlas-hero) { margin-top:.35rem; }
   .atlas-hero { grid-template-columns:1fr; padding:1.35rem 1.2rem 1rem; gap:1.5rem; border-radius:.85rem; }
   .atlas-lead { max-width:100%; }
   .atlas-lead h1 { font-size:clamp(1.65rem,8.5vw,2.3rem); margin:.5rem 0 .75rem; }

@@ -53,7 +53,7 @@ for rate in (0.4, 1, 1.6, 2, 2.1):
 
 For $L(w)=c(w-2)^2/2$ with $c>0$, the multiplier becomes $1-\eta c$. Convergence from a nonoptimal start requires $0<\eta<2/c$. A rate of 1 solves the original example in one step, but diverges when $c=4$. Always check the scale of the loss.
 
-## Why does the line on the home page settle at two? { #reading }
+## Why does the line on the roadmap settle at two? { #reading }
 
 The [five reading sessions](../index.md) have times $x=(1,2,3,4,5)$ in minutes and page counts $y=(2,5,5,7,11)$. Keep the line through zero. At $w=2$ the predictions minus observations are $0,-1,1,1,-1$. Their squares add up to 4.
 

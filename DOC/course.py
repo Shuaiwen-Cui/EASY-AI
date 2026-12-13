@@ -18,6 +18,7 @@ guides = {}
 scene_guides = {}
 finder = {}
 hints = {}
+course_questions = {}
 
 
 def on_config(config):
@@ -57,8 +58,20 @@ def on_config(config):
                 if not all((cn, en, result_cn, result_en)):
                     raise ValueError(f"Incomplete comparison for {name}")
             guides[name] = data
+    # The first page of each teaching tab is its landing page. Lookup,
+    # breadcrumbs and the site navigation use the same ownership of lessons.
+    course_questions.clear()
+    subjects = {}
+    for index, section in enumerate(config["nav"][1:]):
+        pages = next(iter(section.values()))
+        for group in pages[1:]:
+            for lesson in next(iter(group.values())):
+                path = next(iter(lesson.values()))
+                if path in subjects:
+                    raise ValueError(f"Multiple subjects for {path}")
+                subjects[path] = index
     finder.clear()
-    finder.update(build_finder(config))
+    finder.update(build_finder(config, subjects))
     hints.clear()
     for path in sorted(Path(__file__).with_name("hints").glob("*.json")):
         for slug, rows in json.loads(path.read_text(encoding="utf-8")).items():
@@ -71,7 +84,7 @@ def on_config(config):
 
 
 
-def build_finder(config):
+def build_finder(config, subjects):
     """Keep the map's labels and A/B links tied to the actual chapters."""
     root = Path(config["docs_dir"])
     listings = {}
@@ -87,13 +100,15 @@ def build_finder(config):
     def lessons(language):
         home = (root / f"index.{language}.md").read_text(encoding="utf-8")
         topics = (root / f"TOPICS/index.{language}.md").read_text(encoding="utf-8")
-        yield "BASICS/first-model.md", 0, "00", "序章" if language == "zh" else "First prediction"
-        rows = re.findall(r'^\[<b>(.*?)</b> \*\*(.*?)\*\* <span>.*?</span>\]\(([^)]+)\)', home, re.M)
-        for number, title, url in rows:
-            course = number.isdigit()
-            yield url, 0 if course else 1, number if course else "", title.replace(r"\*", "*")
-        for title, url in re.findall(r'<span class="study-label">([^<]+)</span>\s*### \[.*?\]\(([^)]+)\)', topics):
-            yield "TOPICS/" + url, 2, "", title.split(maxsplit=1)[-1]
+        first = ("序章", "已知五次阅读记录，第六次能读多少页？") if language == "zh" else (
+            "First prediction", "Given five reading sessions, how many pages will you read next?"
+        )
+        yield "BASICS/first-model.md", "00", *first
+        rows = re.findall(r'^\[<b>(.*?)</b> \*\*(.*?)\*\* <span>(.*?)</span>\]\(([^)]+)\)', home, re.M)
+        for number, title, question, url in rows:
+            yield url, number if number.isdigit() else "", title.replace(r"\*", "*"), question
+        for title, question, url in re.findall(r'<span class="study-label">([^<]+)</span>\s*### \[(.*?)\]\(([^)]+)\)', topics):
+            yield "TOPICS/" + url, "", title.split(maxsplit=1)[-1], question
 
     book, visited = [], set()
     labels = list(lessons("zh")), list(lessons("en"))
@@ -101,9 +116,11 @@ def build_finder(config):
         raise ValueError("Different lesson counts")
     kinds = "|".join(re.escape(k) for k in ("ai-demo", *config["extra"]["course_components"]))
     for cn, en in zip(*labels):
-        if cn[:3] != en[:3]:
+        if cn[:2] != en[:2]:
             raise ValueError(f"Map entries differ: {cn} and {en}")
-        source, stage, number, _ = cn
+        source, number, _, _ = cn
+        stage = subjects[source]
+        course_questions[source] = (cn[3], en[3])
         path = source.removesuffix(".md")
         route = path.removesuffix("/index") + "/"
         page = (root / (path + ".zh.md")).read_text(encoding="utf-8")
@@ -124,7 +141,7 @@ def build_finder(config):
                     params = "scene=" + key + "." + ".".join(map(str, values))
                 cases.append([params, *names[:2]])
             book.append(dict(key=key, route=route, stage=stage, number=number,
-                             chapter=[cn[3], en[3]], label=listings[key],
+                             chapter=[cn[2], en[2]], label=listings[key],
                              question=question["question"], cases=cases))
     if visited != data.keys():
         raise ValueError(f"Check the learning map for {visited ^ data.keys()}")
@@ -273,8 +290,26 @@ def page_assets(html, extra):
     return styles, scripts
 
 
-def on_page_markdown(markdown, *, page, **kwargs):
+def route_catalog(page, zh):
+    """List all sections of this tab, including examples and research, in nav order."""
+    blocks = []
+    for group in page.parent.children[1:]:
+        blocks.extend([f"## {group.title}", '<div class="route-list" markdown>'])
+        for lesson in group.children:
+            source = re.sub(r"\.(?:zh|en)\.md$", ".md", lesson.file.src_uri)
+            prompt = course_questions.get(source, ("", ""))[0 if zh else 1]
+            description = f" <span>{escape(prompt)}</span>" if prompt else ""
+            title = escape(lesson.title).replace("*", "&#42;")
+            blocks.append(f"[**{title}**{description}](../{source})")
+        blocks.append("</div>")
+    return "\n\n".join(blocks)
+
+
+def on_page_markdown(markdown, *, page, config, **kwargs):
     """Keep manually assigned section IDs intact across languages."""
+    marker = "<!-- easy-ai-route -->"
+    if marker in markdown:
+        markdown = markdown.replace(marker, route_catalog(page, config.theme["language"] == "zh"))
     page.shared_sections = set(re.findall(
         r'^#{2,5} .+?\{\s*#([a-zA-Z][\w-]*)\s*\}\s*$', markdown, re.M
     ))
@@ -435,8 +470,9 @@ def on_page_content(html, *, page, config, **kwargs):
     lookup = "查概念" if zh else "Glossary"
     stops += f'<a href="{glossary}" class="lex-launch">{lookup}</a>'
     if not long_lesson:
-        index = get_relative_url("BASICS/", page.url.removeprefix("zh/"))
-        parent = "基础篇" if zh else "Foundations"
+        tab = page.ancestors[-1]
+        index = get_relative_url(tab.children[0].url, page.url)
+        parent = escape(tab.title)
         nav = (f'<nav class="lesson-path" aria-label="{label}">'
                f'<span><a href="{index}">{parent}</a>　/　{escape(page.title)}</span>'
                f'<span>{stops}</span></nav>\n')

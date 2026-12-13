@@ -1,10 +1,10 @@
-# Foundations
+# Lesson index
 
 You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Explore **79 interactive diagrams in 36 lessons across 12 chapters**. Read in order or start with a picture that catches your eye.
 
 [Predict session six](first-model.md){ .md-button }
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
-[Learning map](../index.md#map){ .md-button }
+[Roadmap](../index.md#map){ .md-button }
 [Concept glossary](terms.md){ .md-button }
 
 ## Classic algorithms in motion { #algorithm-tour }
@@ -63,15 +63,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 - **[Time series forecasting](series.md)**　Is forecasting a week tonight the same as predicting tomorrow every day? (After 03 and 34)
 
-## 01　From examples to predictions
+## Machine learning · data and math { #01-from-examples-to-predictions }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B01 · Data and tasks](../static/images/chapters/1.svg)
+![Data and tasks](../static/images/chapters/1.svg)
 
-**B01 · Data and tasks**
+**Data and tasks**
 
 [01　Problem definition](01.md)
 
@@ -85,9 +85,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B02 · Mathematical tools](../static/images/chapters/2.svg)
+![Mathematical tools](../static/images/chapters/2.svg)
 
-**B02 · Mathematical tools**
+**Mathematical tools**
 
 [04　Vector projection](../FOUNDATIONS/index.md)
 
@@ -101,9 +101,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B03 · Regression and optimization](../static/images/chapters/3.svg)
+![Regression and optimization](../static/images/chapters/3.svg)
 
-**B03 · Regression and optimization**
+**Regression and optimization**
 
 [07　Regression losses](../EXPERIMENTS/two-lines.md)
 
@@ -117,15 +117,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 </div>
 
-## 02　Choosing and evaluating models
+## Machine learning · models and evaluation { #02-choosing-and-evaluating-models }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B04 · Evaluation and generalization](../static/images/chapters/4.svg)
+![Evaluation and generalization](../static/images/chapters/4.svg)
 
-**B04 · Evaluation and generalization**
+**Evaluation and generalization**
 
 [10　Confusion matrix](../MACHINE_LEARNING/index.md)
 
@@ -139,9 +139,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B05 · Classical supervised learning](../static/images/chapters/5.svg)
+![Classical supervised learning](../static/images/chapters/5.svg)
 
-**B05 · Classical supervised learning**
+**Classical supervised learning**
 
 [13　KNN and SVM](13.md)
 
@@ -155,9 +155,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B06 · Unsupervised learning](../static/images/chapters/6.svg)
+![Unsupervised learning](../static/images/chapters/6.svg)
 
-**B06 · Unsupervised learning**
+**Unsupervised learning**
 
 [16　K-means](16.md)
 
@@ -171,15 +171,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 </div>
 
-## 03　How networks learn
+## Deep learning { #03-how-networks-learn }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B07 · Neural networks](../static/images/chapters/7.svg)
+![Neural networks](../static/images/chapters/7.svg)
 
-**B07 · Neural networks**
+**Neural networks**
 
 [19　Perceptrons and XOR](19.md)
 
@@ -193,9 +193,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B08 · Training and debugging](../static/images/chapters/8.svg)
+![Training and debugging](../static/images/chapters/8.svg)
 
-**B08 · Training and debugging**
+**Training and debugging**
 
 [22　Training loops](22.md)
 
@@ -209,9 +209,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B09 · Images and sequences](../static/images/chapters/9.svg)
+![Images and sequences](../static/images/chapters/9.svg)
 
-**B09 · Images and sequences**
+**Images and sequences**
 
 [25　Convolution](25.md)
 
@@ -225,15 +225,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 </div>
 
-## 04　From models to systems
+## Large models, embodied AI and systems { #04-from-models-to-systems }
 
 <div class="ai-book" markdown>
 
 <div class="ai-chapter" markdown>
 
-![B10 · Transformers and language models](../static/images/chapters/10.svg)
+![Transformers and language models](../static/images/chapters/10.svg)
 
-**B10 · Transformers and language models**
+**Transformers and language models**
 
 [28　Tokens and embeddings](28.md)
 
@@ -247,9 +247,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B11 · Search and reinforcement learning](../static/images/chapters/11.svg)
+![Search and reinforcement learning](../static/images/chapters/11.svg)
 
-**B11 · Search and reinforcement learning**
+**Search and reinforcement learning**
 
 [31　BFS and A\*](31.md)
 
@@ -263,9 +263,9 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![B12 · Engineering and experimentation](../static/images/chapters/12.svg)
+![Engineering and experimentation](../static/images/chapters/12.svg)
 
-**B12 · Engineering and experimentation**
+**Engineering and experimentation**
 
 [34　Features in time](34.md)
 

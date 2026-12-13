@@ -4,15 +4,15 @@
 
 教材提供中文和英文两版，在浏览器里可以直接操作图形、改参数、验证猜测。序章、基础课、算例和专题里，选 A 或 B 就能定格对照，观察只改一个条件会怎样。完整选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
 
-- 首页的“找一幅图”支持中英文概念、缩写和讲次。输入 `attention`、`第 06 讲` 或 `RAG`，选择问题看动画，或点 A、B 打开相应的定格画面。
-- [序章](DOC/docs/BASICS/first-model.zh.md)沿用首页的阅读数据。看过五次阅读记录，能猜准第六次吗？
-- [基础篇](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、79 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
+- 路线图的“找一幅图”支持中英文概念、缩写和讲次。输入 `attention`、`第 06 讲` 或 `RAG`，选择问题看动画，或点 A、B 打开相应的定格画面。
+- [序章](DOC/docs/BASICS/first-model.zh.md)沿用路线图的阅读数据。看过五次阅读记录，能猜准第六次吗？
+- [连续课程](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、79 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
 - [经典算法动画](DOC/docs/BASICS/index.zh.md#algorithm-tour)用同一批二维样本串起逻辑回归、KNN、SVM、决策树、随机森林和 K-means，另有线性回归与朴素贝叶斯的独立算例。
 - 每种语言有 180 道自测。可以先要一步提示，答完查看针对所选选项的解释，或清空本题再试一次。
-- 92 段 Python 示例都可单独下载，也可以从首页“十二个完整算例”一节下载带双语复算手册的完整 ZIP。每段带有参考输出、重点行解释和本地核对功能，可以从[序章](DOC/docs/BASICS/first-model.zh.md)开始。
+- 92 段 Python 示例都可单独下载，也可以从路线图“十二个完整算例”一节下载带双语复算手册的完整 ZIP。每段带有参考输出、重点行解释和本地核对功能，可以从[序章](DOC/docs/BASICS/first-model.zh.md)开始。
 - [中英概念速查](http://127.0.0.1:9510/zh/BASICS/terms/)可按中文、英文、符号和缩写查询 256 个概念。打开课文中的“查概念”或点带虚线的词，可直接看定义、小例子与易混点。
 - [十二个完整算例](DOC/docs/BASICS/index.zh.md#examples)涵盖矩阵相乘、熵与 KL 散度、[概率校准](DOC/docs/BASICS/calibration.zh.md)、[二阶提升树](DOC/docs/BASICS/boost.zh.md)、低秩近似、[训练异或网络](DOC/docs/BASICS/xor.zh.md)、[自动微分](DOC/docs/BASICS/autodiff.zh.md)、[归一化](DOC/docs/BASICS/norms.zh.md)、[CTC 对齐](DOC/docs/BASICS/ctc.zh.md)、[微型解码器](DOC/docs/BASICS/decoder.zh.md)、[策略梯度](DOC/docs/BASICS/policy.zh.md)和[时间序列预测](DOC/docs/BASICS/series.zh.md)。
-- [专题篇](DOC/docs/TOPICS/index.zh.md)包含 **27 个专题**，每篇配三道自测，从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
+- [按问题选读](DOC/docs/TOPICS/index.zh.md)包含 **27 个专题**，每篇配三道自测，从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。
 
 | 想弄清的问题 | 可以先读 |
 | --- | --- |
@@ -29,7 +29,7 @@
 | 标签不够时，怎样学习？ | [主动学习](DOC/docs/TOPICS/acquire.zh.md) · [自监督学习](DOC/docs/TOPICS/selfsupervised.zh.md) |
 | 参数多了，效果会更好吗？ | [双下降](DOC/docs/TOPICS/descent2.zh.md) · [模型缩放定律](DOC/docs/TOPICS/scaling.zh.md) |
 
-预览启动后可打开[首页学习地图](http://127.0.0.1:9510/zh/#map)、[基础篇目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。自动播放可按标签页关闭。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
+预览启动后可打开[路线图](http://127.0.0.1:9510/zh/#map)、[连续课程目录](http://127.0.0.1:9510/zh/BASICS/)或[第 01 讲](http://127.0.0.1:9510/zh/BASICS/01/)。自动播放可按标签页关闭。课内动画支持暂停、复位、变速和放大，分步演示还可前后逐帧查看。
 
 ## 本地预览
 
@@ -41,11 +41,11 @@ python -m pip install -r DOC/requirements.txt
 
 Windows 双击 [preview.bat](preview.bat)，Linux 和 macOS 运行 `sh preview.sh`。如果系统中只有 `python3`，安装时也用 `python3`。
 
-打开 [中文首页](http://127.0.0.1:9510/zh/) 或 [English](http://127.0.0.1:9510/)。保存 Markdown 后页面会自动刷新。按 `Ctrl+C` 停止预览。
+打开 [中文路线图](http://127.0.0.1:9510/zh/) 或 [English](http://127.0.0.1:9510/)。保存 Markdown 后页面会自动刷新。按 `Ctrl+C` 停止预览。
 
 ## 整本离线阅读
 
-安装好文档依赖后，在仓库根目录运行 `python DOC/package_offline.py`。将 `DOC/.cache/EASY-AI-offline.zip` 解压，在 `START.txt` 所在目录运行下方命令，然后打开[中文首页](http://127.0.0.1:9511/zh/)或[英文首页](http://127.0.0.1:9511/)。读完按 Ctrl+C 停止。
+安装好文档依赖后，在仓库根目录运行 `python DOC/package_offline.py`。将 `DOC/.cache/EASY-AI-offline.zip` 解压，在 `START.txt` 所在目录运行下方命令，然后打开[中文路线图](http://127.0.0.1:9511/zh/)或[英文路线图](http://127.0.0.1:9511/)。读完按 Ctrl+C 停止。
 
 ```bash
 python -m http.server 9511 --bind 127.0.0.1 --directory site

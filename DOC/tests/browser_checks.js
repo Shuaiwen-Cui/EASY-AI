@@ -711,6 +711,15 @@
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
   }
   if (document.querySelector(".figure-finder")) {
+    const tabs=all(".md-tabs__link");
+    const tracks=all(".atlas-tracks a");
+    const expectedTabs=document.documentElement.lang.startsWith("zh")
+      ? ["路线图","机器学习","深度学习","大模型","具身智能","其他"]
+      : ["Roadmap","Machine Learning","Deep Learning","Large Models","Embodied AI","Other"];
+    check(tabs.map(a=>a.textContent.trim()).join("|")===expectedTabs.join("|"),"roadmap tabs");
+    check(tracks.length===5 && tracks.every((a,i)=>a.href===tabs[i+1]?.href),"subject links match navigation");
+    check(document.querySelector(".atlas-hero").offsetWidth<=970,"roadmap width");
+    check(all(".atlas-caption").every(el=>!/B[01]\d/.test(el.textContent)),"chapter codes in roadmap");
     const input=document.querySelector(".ff-query");
     const refs=()=>all(".ff-results .ff-open").map(e=>e.hash);
     const search=async q=>{
@@ -762,10 +771,16 @@
     await search("<em>fictional</em>");
     check(refs().length===0 && !document.querySelector(".ff-results em"),"unknown query");
     await search("");
-    all(".ff-filters button")[3].click();
-    await Promise.resolve();
-    check(all(".ff-results .ff-open").length===6 && all(".ff-results .ff-open").every(a=>a.pathname.includes("/TOPICS/")),
-          "scope picker");
+    const scopes=all(".ff-filters button");
+    check(scopes.length===6,"all five subjects are searchable");
+    for (const [i,word,expected] of [[1,"13","b13"],[2,"19","b19"],[3,"28","b28"],[4,"31","b31"],[5,"34","b34"]]) {
+      scopes[i].click();
+      await search(word);
+      check(refs().includes("#figure-"+expected),"subject filter "+word);
+      await search("01");
+      check(Boolean(refs().length)===(i===1),"machine learning lesson leaked into another subject");
+    }
+    scopes[0].click();
     for(const term of ["矩阵","kv cache","SwiGLU","层归一化","主动学习","flow matching"]){
       await search(term);
       check(html.scrollWidth<=html.clientWidth+1,"figure search width "+term);

@@ -73,6 +73,10 @@
 }
 .md-typeset .figure-finder .ff-results>li.ff-none {grid-column:1/-1}
 .ff-s0 {--ff-tag:#106d62}
+.ff-s3 {--ff-tag:#984068}
+.ff-s4 {--ff-tag:#225f99}
+[data-md-color-scheme=slate] .ff-s3 {--ff-tag:#ffabc9}
+[data-md-color-scheme=slate] .ff-s4 {--ff-tag:#8fccff}
 .ff-s1 {--ff-tag:#8d460d}
 .ff-s2 {--ff-tag:#6145b6}
 [data-md-color-scheme=slate] .ff-s0 {--ff-tag:#70ebcd}
