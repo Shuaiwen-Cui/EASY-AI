@@ -69,6 +69,24 @@ Switch to fusion. The coarse map proposes windows. Retain cells whose original r
 - **Translate by one cell.** The class can stay fixed, but the mask should move. Within a window, the coarse prediction cannot follow.
 - **Two touching objects of the same class.** Perfect semantic labels may still leave it unclear which pixels belong to which object. Instance segmentation tracks separate identities.
 
+### From semantic masks to instance matching { #instances }
+
+Hold an 8 by 6 foreground fixed. The true split follows column 4. Move the predicted boundary across the image. Teal and orange distinguish two instances of one class. The third panel discards identity, so foreground IoU stays at 1.
+
+<div data-ai-demo="matchmask" data-autoplay="true"></div>
+
+Rows of the final matrix represent true instances and columns represent predictions. Each $M_{ij}$ is a pairwise mask IoU. A prediction can match at most one true instance. With two slots there are two possible assignments. Underlines mark the higher total.
+
+$$
+\begin{aligned}
+A&=M_{11}+M_{22}\\
+B&=M_{12}+M_{21}\\
+S&=\max(A,B)/2
+\end{aligned}
+$$
+
+Swap IDs at column 4 and matching still gives a perfect result. At column 8 the objects merge. An empty prediction scores zero. The merged mask has IoU $1/2$ with either object but can only match one. Thus $S=1/4$. This illustrative average separates ID changes from geometric errors. Actual instance segmentation must also handle differing counts, confidence and misses, as in [detection](../TOPICS/detection.md).
+
 ## How do detail and noise reach the prediction together? { #multiscale }
 
 Relax the assumption of a perfect fine map. A $12\times12$ binary mask contains a large object of 48 pixels and a small one of 4. Add a fixed draw of uniform noise to obtain fine scores $F$. Replace each non-overlapping $3\times3$ block by its mean to form $C$. The weight $\alpha$ controls the contribution of fine detail.

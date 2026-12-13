@@ -38,6 +38,16 @@ At $t=0.5$ the middle points coincide at zero. The positive tie rule yields thre
 
 Compare simple and flexible heads with the encoder frozen. Then unfreeze progressively on the same split, checking validation loss on both tasks. Perfect table lookup can fail on held-out data. Check whether [augmentation](../TOPICS/augmentation.md) removed target distinctions too.
 
+## What changes when the same convolutional network is unfrozen? { #adaptation }
+
+Start from epoch 20 of the [digit classifier](../BASICS/26.md#trained). Mask the middle two columns. Labels stay fixed while inputs shift, a form of domain adaptation. Both methods use the same 48 new images, batch order and fresh Adam optimizers at 0.01. Evaluate on paired clean and masked versions of 64 further images. Both groups are separate from the earlier training and validation images.
+
+<div data-ai-demo="adaptcnn" data-autoplay="true"></div>
+
+Teal counts correct clean predictions and orange counts correct masked predictions. The norm $\|\Delta K\|$ is the square root of the sum of squared changes in the four convolution kernels. Freezing updates the head while holding the kernels and convolution biases fixed. Full fine-tuning lets [convolution gradients](../BASICS/25.md#overlap) alter local features.
+
+Full fine-tuning gets 2 more masked images correct at epoch 2 but 1 fewer at epoch 4. Both reach 62 at epoch 12, while only full fine-tuning changes the kernels. Equal counts need not mean identical errors. One run cannot establish a universal winner. Select stopping time on separate validation data before reporting test performance.
+
 ## Check the arithmetic in Python
 
 ```python

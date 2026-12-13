@@ -72,7 +72,7 @@ Let $T$ translate an object inside the frame. The same transformation imposes di
 
 | Task | Desired response | Where to look |
 | --- | --- | --- |
-| Classification | Preserve the class, $f(Tx)=f(x)$ | [Background correlations](../BASICS/fitnet.md) |
+| Classification | Preserve the class, $f(Tx)=f(x)$ | [Background correlations](../BASICS/fitnet.md) and [learned features](../BASICS/26.md#trained) |
 | Localization | Translate the box | [Position encoding](../TOPICS/vision.md) and [label transforms](../TOPICS/augmentation.md#targets) |
 | Segmentation | Translate the mask, $f(Tx)=T f(x)$ | [Pooling](../BASICS/26.md#figure-b26) and [multi-scale fusion](../DEEP_LEARNING/readout.md#multiscale) |
 

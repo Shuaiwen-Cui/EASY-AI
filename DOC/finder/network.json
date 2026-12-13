@@ -1,0 +1,42 @@
+{
+  "hiddenmap": [
+    "训练中的隐层坐标",
+    "Hidden coordinates during training",
+    "XOR 非线性 特征空间 决策边界 tanh representation"
+  ],
+  "surface": [
+    "曲率、鞍点与损失曲面",
+    "Curvature, saddles and loss surfaces",
+    "三维 优化 曲面 二阶 Hessian saddle"
+  ],
+  "depthflow": [
+    "初始化与逐层梯度",
+    "Initialization and layerwise gradients",
+    "He 初始化 ReLU 梯度消失 梯度爆炸 Jacobian"
+  ],
+  "digitnet": [
+    "卷积网络的学习过程",
+    "Inside a trained convolutional network",
+    "CNN 分类 PyTorch 训练 特征图 像素梯度 手写数字 feature maps"
+  ],
+  "attngrad": [
+    "注意力的反向传播",
+    "Gradients through attention",
+    "QKV softmax Jacobian 查询 键 值 梯度"
+  ],
+  "adaptcnn": [
+    "冻结卷积核与全量微调",
+    "Frozen kernels and full fine-tuning",
+    "PyTorch 迁移学习 遮挡 领域适配 domain adaptation"
+  ],
+  "matchmask": [
+    "语义分割与实例匹配",
+    "Semantic masks and instance matching",
+    "实例分割 匹配 交并比 IoU instance segmentation"
+  ],
+  "flowmass": [
+    "概率流中的密度与质量",
+    "Density and mass under transport",
+    "流匹配 概率密度 雅可比 Gaussian transport probability flow"
+  ]
+}

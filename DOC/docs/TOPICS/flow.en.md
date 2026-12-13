@@ -160,6 +160,26 @@ Both initial position and velocity agree. If $a$ is standard normal, $Z_t$ is no
 
 [The original Flow Matching paper](https://arxiv.org/abs/2210.02747) studies a wider family of probability paths. Our construction uses linear interpolation as in [Rectified Flow](https://arxiv.org/abs/2209.03003). Compare [equation (3) and the conditional expectation that follows in the authors’ explanation](https://rectifiedflow.github.io/blog/2024/intro/) to see why straight-line velocities can supervise training. Here we calculated the ideal field directly, without training a network.
 
+### From a trajectory to a two-dimensional density { #transport }
+
+Keep the preceding translation and scale horizontally and use an independent vertical Gaussian with the same scale and mean zero. Start from a standard bivariate normal. With $\sigma_t=\sqrt{V(t)}$, every initial point $a$ moves to $(2t,0)+\sigma_t a$. Height encodes density. The orange base circle has radius $\sigma_t$.
+
+<div data-ai-demo="flowmass" data-autoplay="true"></div>
+
+Both axes scale by $\sigma_t$, so area scales by the Jacobian determinant $\sigma_t^2$. As the same samples occupy less area, probability per unit area grows. Peak density is $1/(2\pi\sigma_t^2)$. Hold $t=0.5$ and switch from independent to negatively correlated coupling. Watch the area shrink as the peak rises.
+
+A thin ring of radius $r$ and thickness $\mathrm dr$ has area approximately $2\pi r\,\mathrm dr$. Integrate density times this area to get the enclosed probability.
+
+$$
+\begin{aligned}
+P_t&=\int_0^{\sigma_t}
+\frac{r}{\sigma_t^2}e^{-r^2/(2\sigma_t^2)}\,\mathrm dr\\
+&=1-e^{-1/2}\approx39.35\%.
+\end{aligned}
+$$
+
+The region itself moves with the flow. Density at a fixed location and probability within a fixed radius can both change. Next, approximate the trajectories with finite steps and test whether the distribution retains the correct width.
+
 ## What can go wrong in one step with an exact velocity? { #research }
 
 In practice we rarely have a closed-form solution. **Euler's method** reads one velocity and assumes it stays constant over a short interval of length $h$.

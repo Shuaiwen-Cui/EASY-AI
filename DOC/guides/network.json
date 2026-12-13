@@ -1,0 +1,226 @@
+{
+  "hiddenmap": {
+    "question": [
+      "哪一步让两个负样本同时越过分界线？",
+      "When do both negatives cross the boundary?"
+    ],
+    "frames": [
+      [
+        7,
+        0,
+        "更新 7 次",
+        "Step 7",
+        "2 / 4",
+        "2 / 4"
+      ],
+      [
+        8,
+        0,
+        "更新 8 次",
+        "Step 8",
+        "4 / 4",
+        "4 / 4"
+      ]
+    ],
+    "insight": [
+      "样本标签保持不变。隐层坐标和读出边界在同一次训练中共同变化。",
+      "Labels stay fixed while hidden coordinates and the readout boundary change together."
+    ]
+  },
+  "surface": {
+    "question": [
+      "同一步长为什么会越过谷底？",
+      "When does the same step cross the valley?"
+    ],
+    "frames": [
+      [
+        1,
+        1,
+        "κ = 2",
+        "κ = 2",
+        "y = 0.46",
+        "y = 0.46"
+      ],
+      [
+        1,
+        0,
+        "κ = 10",
+        "κ = 10",
+        "y = −0.41",
+        "y = −0.41"
+      ]
+    ],
+    "insight": [
+      "纵向误差的更新系数改变符号，两个方向可以同时收缩。",
+      "The vertical multiplier changes sign while both directions can still contract."
+    ]
+  },
+  "depthflow": {
+    "question": [
+      "相同的随机方向，换一个缩放因子会怎样？",
+      "What changes if we rescale the same random weights?"
+    ],
+    "frames": [
+      [
+        16,
+        0,
+        "1/d",
+        "1/d",
+        "RMS ≈ 0.0015",
+        "RMS ≈ 0.0015"
+      ],
+      [
+        16,
+        1,
+        "2/d",
+        "2/d",
+        "RMS ≈ 0.3949",
+        "RMS ≈ 0.3949"
+      ]
+    ],
+    "insight": [
+      "同一倍率经过多层连乘，微小的逐层差别会累积。",
+      "Repeated multiplication compounds small per-layer scale differences."
+    ]
+  },
+  "digitnet": {
+    "question": [
+      "同一张 8，训练前后有什么变化？",
+      "How does training change the same 8?"
+    ],
+    "frames": [
+      [
+        0,
+        1,
+        "初始",
+        "Initial",
+        "P(8) ≈ 0.512",
+        "P(8) ≈ 0.512"
+      ],
+      [
+        20,
+        1,
+        "训练 20 轮",
+        "Epoch 20",
+        "P(8) ≈ 0.996",
+        "P(8) ≈ 0.996"
+      ]
+    ],
+    "insight": [
+      "损失曲线描述整批样本。切换图像，检验单个样本能否得到相同改善。",
+      "Loss curves summarize the dataset. Switch inputs to test whether an individual example improves."
+    ]
+  },
+  "attngrad": {
+    "question": [
+      "权重相同，分数梯度也会相同吗？",
+      "Do identical weights imply identical score gradients?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "V 各异",
+        "Distinct V",
+        "∂y/∂q = 0.333",
+        "∂y/∂q = 0.333"
+      ],
+      [
+        10,
+        1,
+        "V 相同",
+        "Equal V",
+        "∂y/∂q = 0",
+        "∂y/∂q = 0"
+      ]
+    ],
+    "insight": [
+      "值向量相同时，重新分配权重不会改变加权和。",
+      "Redistributing weight across equal values leaves the output unchanged."
+    ]
+  },
+  "adaptcnn": {
+    "question": [
+      "最终预测正确数一样，参数也一样吗？",
+      "Do equal final counts imply identical parameters?"
+    ],
+    "frames": [
+      [
+        12,
+        0,
+        "只更新分类头",
+        "Head only",
+        "‖ΔK‖ = 0",
+        "‖ΔK‖ = 0"
+      ],
+      [
+        12,
+        1,
+        "更新全网络",
+        "Full network",
+        "‖ΔK‖ ≈ 0.519",
+        "‖ΔK‖ ≈ 0.519"
+      ]
+    ],
+    "insight": [
+      "比较同一轮的正确数和参数变化，可以区分预测表现与表示变化。",
+      "Compare accuracy and parameter changes at the same epoch to distinguish behavior from representation."
+    ]
+  },
+  "matchmask": {
+    "question": [
+      "只交换实例编号，会降低分割质量吗？",
+      "Does swapping instance IDs change segmentation quality?"
+    ],
+    "frames": [
+      [
+        4,
+        0,
+        "原顺序",
+        "Original IDs",
+        "逐编号 1.00",
+        "By ID 1.00"
+      ],
+      [
+        4,
+        1,
+        "交换",
+        "Swapped IDs",
+        "逐编号 0.00",
+        "By ID 0.00"
+      ]
+    ],
+    "insight": [
+      "一对一匹配后，两种编号的平均 IoU 都是 1。",
+      "After one-to-one matching both assignments have mean IoU 1."
+    ]
+  },
+  "flowmass": {
+    "question": [
+      "同一时刻，峰值变化多少倍？",
+      "At the same time, how much does the peak change?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "ρ = 0",
+        "ρ = 0",
+        "峰值 0.318",
+        "Peak 0.318"
+      ],
+      [
+        10,
+        1,
+        "ρ = −0.8",
+        "ρ = −0.8",
+        "峰值 1.592",
+        "Peak 1.592"
+      ]
+    ],
+    "insight": [
+      "峰值升高 5 倍，圆面积缩至原来的 1/5，圆内概率相同。",
+      "The peak grows by 5 while area shrinks to 1/5. Enclosed probability is unchanged."
+    ]
+  }
+}

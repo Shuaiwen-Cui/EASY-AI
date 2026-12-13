@@ -343,7 +343,14 @@ def page_assets(html, extra):
             scripts.append("ml")
         if set(demos) & {"eigendrift", "riskpath", "normpath", "dualpath", "capacity", "functional", "digitshift"}:
             scripts.append("geometry")
-        scripts.append("labs")
+        if set(demos) & {"matchmask", "flowmass", "hiddenmap", "surface", "depthflow", "attngrad", "digitnet", "adaptcnn"}:
+            if "geometry" not in scripts:
+                scripts.append("geometry")
+            if set(demos) & {"digitnet", "adaptcnn"}:
+                scripts.append("digittrace")
+            scripts.append("network")
+        if "hiddenmap" not in demos:
+            scripts.append("labs")
     if reading:
         styles.append("reading")
         scripts.append("reading")
@@ -360,6 +367,8 @@ def page_assets(html, extra):
         scripts.append("scenes")
     styles.extend(components)
     scripts.extend(components)
+    if "hiddenmap" in demos:
+        scripts.append("labs")
     return styles, scripts
 
 

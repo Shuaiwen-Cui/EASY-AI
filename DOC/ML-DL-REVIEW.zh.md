@@ -9,7 +9,7 @@
 | 栏目 | 正文 | 交互演示 | 自测 | Python |
 |---|---:|---:|---:|---:|
 | [机器学习](docs/ROUTES/ml.zh.md) | 52 | 123 | 118 | 61 |
-| [深度学习](docs/ROUTES/dl.zh.md) | 31 | 72 | 77 | 35 |
+| [深度学习](docs/ROUTES/dl.zh.md) | 31 | 80 | 77 | 35 |
 
 ## 按学习目标走一遍
 
@@ -29,7 +29,7 @@
 ## 下一轮优先级
 
 1. [手写数字对照](docs/MACHINE_LEARNING/dispatch.zh.md#protocol)将重复原图、特征选择与遮挡漂移放在同一测试集上。扩展时需保留按书写者分组的独立评估。
-2. **深度学习的完整框架训练。** 目前 PyTorch 训练步骤与手写小网络可以互相参照，尚缺一个贯通数据加载、批训练、保存与恢复、冻结和微调的完整项目。验收时应在重新加载后复现同一预测，并给出一个失败样本的诊断。
+2. [数字网络](docs/BASICS/26.zh.md#trained)可下载完整 PyTorch 复现脚本，含检查点恢复与[冻结对照](docs/PRINCIPLES/transfer.zh.md#adaptation)。后续可跨随机种子评估适配方法。
 3. **从合成特征到真实图像。** [多尺度分割](docs/DEEP_LEARNING/readout.zh.md#multiscale)已加入固定噪声和大小不同的目标，[卷积反传](docs/BASICS/25.zh.md#overlap)可逐窗检查。下一步可用真实图像和学习到的特征比较不同遮挡程度下的边界误差。
 
 ## 持续检查

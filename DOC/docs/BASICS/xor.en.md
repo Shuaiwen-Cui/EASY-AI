@@ -104,6 +104,16 @@ Pick **1 → 2**. Now $v_1$ is nonzero. The four input gradients are about $-0.0
 
 **Why is All zero stuck?** On this balanced batch, the gradient of $c$ cancels. Every $h_j$ multiplying the error for $v_j$ is zero. Nothing changes on the next step. If three of the four labels were positive, the derivative for $c$ would be $0.5-0.75=-0.25$. A constant prediction could change, while the all-zero hidden units and their output weights would still receive no signal.
 
+### The same update in hidden coordinates { #representation }
+
+The left grid is input space. On the right the two hidden activations become coordinates. Every grid point passes through the same network. Orange marks the zero-score line $v_1h_1+v_2h_2+c=0$. At initialization all output weights vanish and every point ties, so no unique line exists.
+
+<div data-ai-demo="hiddenmap" data-autoplay="true"></div>
+
+In A, both units depend only on $s=x+y$, collapsing the grid to a curve. The positives coincide at $s=0$. Negatives correspond to $s=-2,2$. With an identity activation, the midpoint remains the average of the ends, so a line cannot separate it from both ends. The nonlinearity bends the midpoint away from the chord. A linear readout can now separate the classes.
+
+Switch to B and identify the coincident samples. **Inputs mapped to the same hidden point must receive identical predictions from the same deterministic head.** To assess generalization we must also look between training points.
+
 ## Separate two rules with 100 new settings { #research }
 
 Extend the labels to the test region. Set $xy<0$ positive and $xy>0$ negative. Exclude the axes. This is an additional assumption that the four training points cannot uniquely determine.

@@ -57,6 +57,7 @@
     return;
   }
 
+  globalThis.XorGeometry={infer,snapshot};
   const zh=document.documentElement.lang.startsWith("zh");
   const tr=(cn,en)=>zh?cn:en;
   const fmt=(x,n=4)=>(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace("-","−");

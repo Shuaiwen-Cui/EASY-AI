@@ -389,7 +389,7 @@ const LearningGeometry=(()=>{
 })();
 if(typeof module!=="undefined")module.exports={...LearningGeometry,labs:geometryLabs};
 
-function geometryLabs({tr,fmt}){
+function geometryLabs({tr,fmt,extension=globalThis.networkViews}){
   const W=LearningGeometry,{seq,clamp}=W;
   const P="var(--a-line)",T="var(--a-teal)",O="var(--a-tan)",G="var(--a-grid)";
   const join=a=>a.join("");
@@ -475,6 +475,7 @@ function geometryLabs({tr,fmt}){
     return render(w,s+128,tr("近邻分类与遮挡","Nearest neighbors under occlusion"),g,[[tr("正确","Correct"),correct+" / 80"],[tr("准确率","Accuracy"),f(correct*1.25,1)+"%"],[tr("重复原图","Overlap"),k===1?80:0]]);
   }
   return {
+    ...(extension ? extension({tr,W,seq,P,T,O,G,f,line,text,dot,path,rect,join,render,lab,grid,chart}) : {}),
     eigendrift:lab(tr("更新","Step"),0,12,0,[0,1,3,6,12],"κ",[["9",9],["2",2],["6",6]],.8,eigen),
     riskpath:lab("w",0,40,0,[0,10,20,25,40],tr("损失","Loss"),[[tr("平方","Square"),0],[tr("逻辑","Logistic"),1],["Hinge",2]],.28,objective,i=>f((i-20)/10,1)),
     normpath:lab("λ",0,20,0,[0,4,10,16,20],"ρ",[["0",0],["0.6",.6],["−0.6",-.6]],.5,penalty,i=>f(i/10,1)),

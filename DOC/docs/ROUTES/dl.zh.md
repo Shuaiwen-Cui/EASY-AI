@@ -72,7 +72,7 @@
 
 | 任务 | 期望关系 | 检查位置 |
 | --- | --- | --- |
-| 图像分类 | 类别不变，$f(Tx)=f(x)$ | [训练集中的背景相关性](../BASICS/fitnet.md) |
+| 图像分类 | 类别不变，$f(Tx)=f(x)$ | [背景相关性](../BASICS/fitnet.md)与[实际卷积响应](../BASICS/26.md#trained) |
 | 目标定位 | 框随目标平移 | [图块的位置编码](../TOPICS/vision.md)与[标注变换](../TOPICS/augmentation.md#targets) |
 | 语义分割 | 掩码同步平移，$f(Tx)=T f(x)$ | [池化前后的响应](../BASICS/26.md#figure-b26)与[多尺度融合](../DEEP_LEARNING/readout.md#multiscale) |
 

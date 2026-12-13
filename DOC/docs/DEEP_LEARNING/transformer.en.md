@@ -65,6 +65,32 @@ With the peak at the upper right, ReLU outputs zero in the second channel. The n
   <output aria-live="polite"></output>
 </div>
 
+### Which gradients reach queries, keys and values? { #attentiongradient }
+
+Inspect one row of one head with scalar keys and values. Fix $k=(-1,0,1)$ and vary query $q$. The top panel shows weights $p_i$. The bottom panel shows derivatives of output $y$ with respect to scores $s_i$. Changing the values leaves the top panel fixed.
+
+<div data-ai-demo="attngrad" data-autoplay="true"></div>
+
+Write $s_i=qk_i$, $p=\operatorname{softmax}(s)$ and $y=\sum_i p_i v_i$. Raising one score takes weight away from others. Expanding the softmax derivative introduces a difference relative to the current output.
+
+$$
+\begin{aligned}
+\frac{\partial p_j}{\partial s_i}
+&=p_j(\mathbf1[i=j]-p_i)\\
+g_i=\frac{\partial y}{\partial s_i}
+&=p_i(v_i-y)\\
+\frac{\partial y}{\partial q}
+&=\sum_i g_i k_i\\
+\frac{\partial y}{\partial k_i}
+&=qg_i,\quad
+\frac{\partial y}{\partial v_i}=p_i
+\end{aligned}
+$$
+
+At $q=0$ all weights are $1/3$. For $v=(0,2,1)$ the output is 1 and the score gradients are $-1/3,1/3,0$. The query derivative is $1/3$ while all key derivatives vanish. Equalize all values and the score gradients disappear. Gradients still reach the values.
+
+For vector values, upstream gradient $u=\nabla_y L$ projects each difference to a scalar $g_i=p_i u^\top(v_i-y)$. Query and key gradients also include $1/\sqrt{d_k}$. The score gradients always sum to zero, reflecting invariance to a common score shift.
+
 ## What changes in a full block? { #research }
 
 In the [Vision Transformer encoder](https://arxiv.org/pdf/2010.11929#page=3), take $X$ to include position embeddings and omit dropout. Normalize before computing each update.

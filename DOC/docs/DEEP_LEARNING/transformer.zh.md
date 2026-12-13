@@ -65,6 +65,32 @@ $$
   <output aria-live="polite"></output>
 </div>
 
+### 查询、键和值分别收到什么梯度？ { #attentiongradient }
+
+只取一个头的一行，键和值均为标量。固定 $k=(-1,0,1)$，滑动查询 $q$。上图为权重 $p_i$，下图为输出 $y$ 对每个分数 $s_i$ 的导数。切换值向量时，上图完全不动。
+
+<div data-ai-demo="attngrad" data-autoplay="true"></div>
+
+令 $s_i=qk_i$，$p=\operatorname{softmax}(s)$，$y=\sum_i p_i v_i$。增大一个分数会挤压其他权重。用 softmax 的导数展开求和，便会出现相对当前输出的差值。
+
+$$
+\begin{aligned}
+\frac{\partial p_j}{\partial s_i}
+&=p_j(\mathbf1[i=j]-p_i)\\
+g_i=\frac{\partial y}{\partial s_i}
+&=p_i(v_i-y)\\
+\frac{\partial y}{\partial q}
+&=\sum_i g_i k_i\\
+\frac{\partial y}{\partial k_i}
+&=qg_i,\quad
+\frac{\partial y}{\partial v_i}=p_i
+\end{aligned}
+$$
+
+停在 $q=0$，三个权重都是 $1/3$。当 $v=(0,2,1)$ 时，$y=1$，分数梯度依次为 $-1/3,1/3,0$。查询梯度为 $1/3$，键梯度却全为 0。若换成三个相同的值，分数梯度全部消失，值本身仍能收到梯度。
+
+对向量值，上游梯度 $u=\nabla_y L$ 把差向量投影为标量 $g_i=p_i u^\top(v_i-y)$。查询和键的梯度再包含缩放因子 $1/\sqrt{d_k}$。所有 $g_i$ 之和恒为零，对应所有分数加上同一常数时权重不变。
+
 ## 放回完整网络，哪些量会变？ { #research }
 
 以[视觉 Transformer 的编码器](https://arxiv.org/pdf/2010.11929#page=3)为例，设 $X$ 已含位置编码，省略随机失活。先归一化，再计算每个分支的修正量。
