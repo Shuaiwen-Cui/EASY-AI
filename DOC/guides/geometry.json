@@ -1,0 +1,198 @@
+{
+  "eigendrift": {
+    "question": [
+      "为什么同一步长产生两种轨迹？",
+      "Why does the same step produce different paths?"
+    ],
+    "frames": [
+      [
+        1,
+        1,
+        "κ = 2",
+        "κ = 2",
+        "y = 0.45",
+        "y = 0.45"
+      ],
+      [
+        1,
+        0,
+        "κ = 9",
+        "κ = 9",
+        "y = −0.60",
+        "y = −0.60"
+      ]
+    ],
+    "insight": [
+      "沿各主轴，误差乘以不同的因子。负号表示越过最优点。",
+      "Each axis has its own multiplier. A negative sign means crossing the optimum."
+    ]
+  },
+  "riskpath": {
+    "question": [
+      "保持数据不变，最优权重会移动吗？",
+      "Does the optimum move on fixed data?"
+    ],
+    "frames": [
+      [
+        25,
+        0,
+        "平方损失",
+        "Squared loss",
+        "w ≈ 0.27",
+        "w ≈ 0.27"
+      ],
+      [
+        25,
+        2,
+        "合页损失",
+        "Hinge loss",
+        "w = 0.50",
+        "w = 0.50"
+      ]
+    ],
+    "insight": [
+      "不同损失对已经分对的样本仍给出不同权重。",
+      "Losses differ in how strongly they weight already correct examples."
+    ]
+  },
+  "capacity": {
+    "question": [
+      "样本量不变，搜索更多模型的代价有多大？",
+      "What is the cost of searching more models?"
+    ],
+    "frames": [
+      [
+        10,
+        1,
+        "M = 1",
+        "M = 1",
+        "ε ≈ 0.136",
+        "ε ≈ 0.136"
+      ],
+      [
+        10,
+        2,
+        "M = 10⁶",
+        "M = 10⁶",
+        "ε ≈ 0.296",
+        "ε ≈ 0.296"
+      ]
+    ],
+    "insight": [
+      "这是保守的同时保证，无法预测某次训练的实际误差。",
+      "This conservative simultaneous guarantee does not predict an individual run."
+    ]
+  },
+  "normpath": {
+    "question": [
+      "相关性会改变归零点吗？",
+      "Does correlation shift the threshold?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "ρ = 0",
+        "ρ = 0",
+        "w₂ = 0",
+        "w₂ = 0"
+      ],
+      [
+        10,
+        1,
+        "ρ = 0.6",
+        "ρ = 0.6",
+        "w₂ ≈ 0.19",
+        "w₂ ≈ 0.19"
+      ]
+    ],
+    "insight": [
+      "保持惩罚不变，旋转损失等高线，接触点就会离开坐标轴。",
+      "At fixed penalty strength the rotated loss contour moves the contact away from the axis."
+    ]
+  },
+  "dualpath": {
+    "question": [
+      "放大 C 一定会增大权重吗？",
+      "Does raising C always increase the weight?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "C = 0.50",
+        "C = 0.50",
+        "w = 1",
+        "w = 1"
+      ],
+      [
+        20,
+        0,
+        "C = 1.00",
+        "C = 1.00",
+        "w = 1",
+        "w = 1"
+      ]
+    ],
+    "insight": [
+      "无约束峰值已经进入可行区，继续放宽上界不会移动最优点。",
+      "Once the peak is feasible, relaxing the cap leaves the optimum fixed."
+    ]
+  },
+  "functional": {
+    "question": [
+      "更新一次后，哪一侧更需要修正？",
+      "Where should the next correction go?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "初始",
+        "Start",
+        "切点 2.5",
+        "Split 2.5"
+      ],
+      [
+        1,
+        0,
+        "更新后",
+        "Updated",
+        "切点 4.5",
+        "Split 4.5"
+      ]
+    ],
+    "insight": [
+      "树桩对当前负梯度重新分组，切点可以随轮次变化。",
+      "The stump regroups the current negative gradients, so the split can move."
+    ]
+  },
+  "digitshift": {
+    "question": [
+      "选取最能区分类别的像素一定更稳健吗？",
+      "Are the most discriminative pixels always more robust?"
+    ],
+    "frames": [
+      [
+        0,
+        2,
+        "无遮挡",
+        "Clean",
+        "79 / 80",
+        "79 / 80"
+      ],
+      [
+        2,
+        2,
+        "遮挡 2 列",
+        "Hide 2 columns",
+        "58 / 80",
+        "58 / 80"
+      ]
+    ],
+    "insight": [
+      "训练集上最有区分力的特征也可能集中在最容易缺失的区域。",
+      "The strongest training features can cluster in the region most exposed to loss."
+    ]
+  }
+}

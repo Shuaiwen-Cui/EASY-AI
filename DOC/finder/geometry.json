@@ -1,0 +1,37 @@
+{
+  "eigendrift": [
+    "特征值与收敛速度",
+    "Curvature and descent",
+    "Hessian 特征值 凸优化 正定 条件数 eigenvalues"
+  ],
+  "riskpath": [
+    "经验风险与正则化目标",
+    "Regularized empirical risk",
+    "hinge loss 逻辑回归 平方损失 SVM"
+  ],
+  "capacity": [
+    "一致泛化界与样本量",
+    "Uniform generalization bound",
+    "VC 维 容量 Hoeffding 复杂度"
+  ],
+  "normpath": [
+    "稀疏解的几何",
+    "Geometry of sparse solutions",
+    "Lasso Ridge L1 L2 等高线 正则化"
+  ],
+  "dualpath": [
+    "支持向量与对偶问题",
+    "Support vectors and duality",
+    "KKT 拉格朗日 SVM 间隔 松弛变量"
+  ],
+  "functional": [
+    "函数空间的梯度提升",
+    "Gradient boosting in function space",
+    "树桩 残差 boosting sigmoid"
+  ],
+  "digitshift": [
+    "评估协议与输入漂移",
+    "Evaluation protocol and input shift",
+    "手写数字 遮挡 泄漏 特征选择 leakage nearest neighbor"
+  ]
+}

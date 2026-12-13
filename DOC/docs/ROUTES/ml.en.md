@@ -116,6 +116,6 @@ Track which information is available during training, backtesting and deployment
 
 ## Practice { #checkpoint }
 
-[Should a new route use a different model?](../MACHINE_LEARNING/dispatch.md) Use the validation results to choose a model and explain when your conclusion would change.
+[Should a new route use a different model?](../MACHINE_LEARNING/dispatch.md) Derive the crossover, then test how occlusion and feature selection affect [handwritten digits](../MACHINE_LEARNING/dispatch.md#protocol).
 
 [Why did the model fail?](../MACHINE_LEARNING/modelclinic.md) Change one condition at a time to distinguish limited model capacity, label noise and missing information.

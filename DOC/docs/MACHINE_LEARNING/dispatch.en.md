@@ -47,6 +47,20 @@ The new predictor wins on this estimate only above one quarter short trips. If t
   <output aria-live="polite"></output>
 </div>
 
+## From mixture weights to measured pixels { #protocol }
+
+Fix 80 test images, 40 per class, and use Euclidean nearest neighbors. Training size stays at 128. Zero out central columns at test time only. Each tile tracks the same image. Above, inspect the first error and its neighbor, or the first image if every prediction is correct.
+
+<div data-ai-demo="digitshift" data-autoplay="true"></div>
+
+- **Disjoint** separates source images, giving 76 correct on clean inputs. No writer identifiers are used, so this does not establish performance on new writers.
+- **Leakage** replaces the last 80 training records with test originals. All 80 clean queries now have a zero-distance match. The score includes the benefit of memorizing duplicates.
+- **Disjoint with filtering** retains the 16 largest absolute differences between class means, estimated on training pixels alone. Correct counts fall from 79 to 58 under a two-column mask. All pixels give 76 and 67.
+
+Let $p$ be the deployment share with two hidden columns and the rest clean. Filtered minus full accuracy is $[3(1-p)-9p]/80$. The empirical ranking switches at $p=0.25$. In a [paired bootstrap](pairedboot.md), resample each original with both versions and both models' predictions together. If this comparison informs selection, reserve fresh data for final testing. Compare [permutation importance](../PRINCIPLES/reliance.md) to distinguish model reliance from the benefit of retraining.
+
+Data adapted from E. Alpaydin and C. Kaynak's [UCI handwritten digits](https://doi.org/10.24432/C50P49) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Interleave 3 and 8 in scikit-learn digits order and divide pixels by 16. Use the first 128 for training and the next 80 for evaluation. Masks and duplicates are constructed here.
+
 ## Close the page and defend a decision { #research }
 
 **Answer first, then check four points.** Short trips are expected to be only 10% of future traffic, and the long routes are new. The team wants to switch tomorrow.

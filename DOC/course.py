@@ -341,6 +341,8 @@ def page_assets(html, extra):
         if ML_LABS.intersection(demos):
             styles.extend(["principles", "ml"])
             scripts.append("ml")
+        if set(demos) & {"eigendrift", "riskpath", "normpath", "dualpath", "capacity", "functional", "digitshift"}:
+            scripts.append("geometry")
         scripts.append("labs")
     if reading:
         styles.append("reading")

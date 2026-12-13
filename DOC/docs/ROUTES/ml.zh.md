@@ -116,6 +116,6 @@
 
 ## 综合练习 { #checkpoint }
 
-[部署分布改变时的模型选择](../MACHINE_LEARNING/dispatch.md) 根据验证结果做出选择，说明哪些条件改变会让结论失效。
+[部署分布改变时的模型选择](../MACHINE_LEARNING/dispatch.md) 先推导模型排名反转的条件，再用[手写数字](../MACHINE_LEARNING/dispatch.md#protocol)验证遮挡和特征选择的影响。
 
 [模型误差的对照诊断](../MACHINE_LEARNING/modelclinic.md) 每次只改一个条件，区分表达能力不足、标签噪声和特征丢失。

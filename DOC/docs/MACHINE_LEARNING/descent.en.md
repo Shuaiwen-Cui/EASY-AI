@@ -82,6 +82,22 @@ The linear term vanishes because $x^\top(2x-y)=0$. Dividing by 5 gives $L(w)=0.8
 
 The update gives $w_{k+1}-2=(1-22\eta)(w_k-2)$. At $\eta=1/44$ the parameter error halves and the excess loss falls by a factor of four per step. Compare the trajectories from 1 and 3.
 
+### From scalar curvature to principal axes { #spectrum }
+
+Fix $\eta=0.2$ and start at $(1.4,0.75)$. Extend the parabola to $L=(x^2+\kappa y^2)/2$. Each ellipse is a level set. Changing $\kappa$ changes only vertical curvature. Watch the orange iterate cross the horizontal axis.
+
+<div data-ai-demo="eigendrift" data-autoplay="true"></div>
+
+The gradient is $(x,\kappa y)$. Each step multiplies the horizontal coordinate by $0.8$ and the vertical one by $1-0.2\kappa$. At $\kappa=9$ the vertical coordinate alternates in sign while shrinking in magnitude. **Oscillation can coexist with convergence.**
+
+Let $e$ be the parameter error relative to a minimizer and $H$ the Hessian of second derivatives. For a quadratic with $Hv_i=\lambda_i v_i$, the error along eigenvector $v_i$ obeys
+
+$$
+v_i^\top e_{t+1}=(1-\eta\lambda_i)v_i^\top e_t.
+$$
+
+A real symmetric $H$ admits an orthonormal eigenbasis. Positive eigenvalues make it positive definite and the quadratic strictly convex with a unique minimum. Contraction in every direction requires $0<\eta<2/\lambda_{\max}$. With a large condition number $\lambda_{\max}/\lambda_{\min}$, the steepest direction caps the step while the flattest converges slowly. Zero eigenvalues leave directions with no restoring force. For a nonquadratic loss this analysis is local.
+
 ## Can we use the same rate after multiplying the input by ten?
 
 Change the input from 1 to 10 and keep the target at 2. The loss becomes $L=(10w-2)^2/2$. Now 0.2 predicts the target exactly. Factoring out 10 gives $100(w-0.2)^2/2$. The minimum moved and the curvature grew by a factor of 100.

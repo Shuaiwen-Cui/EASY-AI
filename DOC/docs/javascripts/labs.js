@@ -113,7 +113,7 @@
     neural: () => neuralLabs({ tr, fmt }),
     systems: () => systemsLabs({ tr, fmt }),
   };
-  for (const factory of [window.workshopLabs, window.principleLabs, window.infraLabs, window.mlLabs]) {
+  for (const factory of [window.geometryLabs, window.workshopLabs, window.principleLabs, window.infraLabs, window.mlLabs]) {
     if (typeof factory !== "function") continue;
     for (const [id, lab] of Object.entries(factory({tr,fmt}))) {
       options[id] = lab.options;
