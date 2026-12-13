@@ -15,7 +15,7 @@ STOPS = (
 )
 
 # These in-course labs use the ML section as their directory. Reuse their
-# bilingual figure titles and prompts without duplicating cards on the home page.
+# bilingual figure titles and prompts without duplicating cards in the course index.
 ML_LABS = frozenset({
     "sampling", "residuals", "logodds", "ridgepath", "pairedboot",
     "nesting", "linkage", "geodesic", "dispatch",
@@ -95,7 +95,7 @@ def on_config(config):
 
 
 def build_finder(config, subjects):
-    """Keep the map's labels and A/B links tied to the actual chapters."""
+    """Keep the course index labels and A/B links tied to the actual chapters."""
     root = Path(config["docs_dir"])
     listings = {}
     for path in sorted(Path(__file__).with_name("finder").glob("*.json")):
@@ -120,13 +120,13 @@ def build_finder(config, subjects):
     })
 
     def lessons(language):
-        home = (root / f"index.{language}.md").read_text(encoding="utf-8")
+        catalog = (root / f"BASICS/index.{language}.md").read_text(encoding="utf-8")
         topics = (root / f"TOPICS/index.{language}.md").read_text(encoding="utf-8")
         first = ("初识预测", "已知五次阅读记录，第六次能读多少页？") if language == "zh" else (
             "First prediction", "Given five reading sessions, how many pages will you read next?"
         )
         yield "BASICS/first-model.md", "00", *first
-        rows = re.findall(r'^\[(?:<b>.*?</b> )?\*\*(.*?)\*\* <span>(.*?)</span>\]\(([^)]+)\)', home, re.M)
+        rows = re.findall(r'^\[(?:<b>.*?</b> )?\*\*(.*?)\*\* <span>(.*?)</span>\]\(\.\./([^)]+)\)', catalog, re.M)
         for title, question, url in rows:
             yield url, aliases.get(url, ""), title.replace(r"\*", "*"), question
         locale = 0 if language == "zh" else 1
@@ -182,14 +182,14 @@ def build_finder(config, subjects):
     return {"diagrams": book, "terms": terms}
 
 
-def figure_finder(zh):
+def figure_finder(zh, root):
     """Show three real questions, including clickable comparisons without JS."""
     by_key = {item["key"]: item for item in finder["diagrams"]}
     i = 0 if zh else 1
     cards = []
     for key in ("classification", "information-surprise", "dpo-trajectory"):
         item = by_key[key]
-        path = item["route"]
+        path = root + item["route"]
         frames = "".join(
             f'<a href="{path}?{escape(row[0])}#figure-{key}"><b>{letter}</b> {escape(row[i+1])}</a>'
             for letter, row in zip("AB", item["cases"])
@@ -203,10 +203,10 @@ def figure_finder(zh):
         )
     title = "找一幅图" if zh else "Find a diagram"
     hint = "点问题看动画，选 A 或 B 看定格。" if zh else "Open a question to play, or A and B to compare."
-    path = "../" if zh else ""
+    path = root + ("../" if zh else "")
     return (
         f'<section id="find" class="figure-finder" aria-labelledby="ff-title" '
-        f'data-index="{path}assets/figures.json">'
+        f'data-root="{root}" data-index="{path}assets/figures.json">'
         f'<div class="ff-heading"><strong id="ff-title">{title}</strong><span>{hint}</span></div>'
         f'<ul class="ff-results" id="ff-results">{"".join(cards)}</ul></section>'
     )
@@ -275,6 +275,8 @@ def page_assets(html, extra):
     if 'class="ml-links"' in html:
         styles.append("ml")
     if roadmap:
+        styles.append("roadmap")
+    if 'class="figure-finder"' in html:
         styles.extend(["atlas", "finder"])
         scripts.append("finder")
     if 'class="lex-launch"' in html or 'class="lex-directory"' in html:
@@ -561,7 +563,8 @@ def on_page_content(html, *, page, config, **kwargs):
     """Add a compact route to each lesson. All text stays visible and printable."""
     zh = config.theme["language"] == "zh"
     if "<!-- easy-ai-finder -->" in html:
-        html = html.replace("<!-- easy-ai-finder -->", figure_finder(zh))
+        root = get_relative_url("./", page.url.removeprefix("zh/"))
+        html = html.replace("<!-- easy-ai-finder -->", figure_finder(zh, root))
         if page.present_anchor_ids is not None:
             page.present_anchor_ids.add("find")
     html = paired_headings(html, page)

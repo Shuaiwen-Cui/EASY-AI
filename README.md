@@ -4,7 +4,7 @@
 
 教材提供中文和英文两版，在浏览器里可以直接操作图形、改参数、验证猜测。序章、基础课、算例和专题里，选 A 或 B 就能定格对照，观察只改一个条件会怎样。完整选题见[课程大纲](DOC/COURSE-OUTLINE.zh.md)。
 
-- 路线图的“找一幅图”支持中英文概念和缩写。输入 `attention`、`导数` 或 `RAG`，选择问题看动画，或点 A、B 打开相应的定格画面。
+- [课程目录](DOC/docs/BASICS/index.zh.md)里的“找一幅图”支持中英文概念和缩写。输入 `attention`、`导数` 或 `RAG`，选择问题看动画，或点 A、B 打开相应的定格画面。
 - [初识预测](DOC/docs/BASICS/first-model.zh.md)从五次阅读记录出发。看过五次阅读记录，能猜准第六次吗？
 - [连续课程](DOC/docs/BASICS/index.zh.md)包含 **12 章 36 讲、98 个课内交互演示**。每讲都有推导、即时自测和 Python 复算。每章末尾提供 3 套数据，每套有 2 个递进问题，支持小数和分数作答。
 - [经典算法动画](DOC/docs/BASICS/index.zh.md#algorithm-tour)用同一批二维样本串起逻辑回归、KNN、SVM、决策树、随机森林和 K-means，另有线性回归与朴素贝叶斯的独立算例。
@@ -12,7 +12,7 @@
 - [AI Infra](DOC/docs/INFRA/profile.zh.md) 共 10 篇，从算力、带宽与输入管线讲到通信、显存分片、流水线、恢复、KV 分页和服务目标。
 - [机器学习导读](DOC/docs/ROUTES/ml.zh.md)用同一组阅读记录串起预测、训练、评估、投票与降维。用 [路线变化综合题](DOC/docs/MACHINE_LEARNING/dispatch.zh.md)检验能否从误差、样本和未来分布独立做判断。再用 [四种规则的错例对照](DOC/docs/MACHINE_LEARNING/modelclinic.zh.md)区分模型限制、错误标签和特征丢失。
 - 每种语言有 289 道自测。可以先要一步提示，答完查看针对所选选项的解释，或清空本题再试一次。
-- 131 段 Python 示例都可单独下载，也可以从路线图“十四个完整算例”一节下载带双语复算手册的完整 ZIP。每段带有参考输出、重点行解释和本地核对功能，可以从[初识预测](DOC/docs/BASICS/first-model.zh.md)开始。
+- 131 段 Python 示例都可单独下载，也可以从课程目录的“完整算例”一节下载带双语复算手册的完整 ZIP。每段带有参考输出、重点行解释和本地核对功能，可以从[初识预测](DOC/docs/BASICS/first-model.zh.md)开始。
 - [中英概念速查](http://127.0.0.1:9510/zh/BASICS/terms/)可按中文、英文、符号和缩写查询 305 个概念。打开课文中的“查概念”或点带虚线的词，可直接看定义、小例子与易混点。
 - [十四个完整算例](DOC/docs/BASICS/index.zh.md#examples)涵盖矩阵相乘、熵与 KL 散度、[概率校准](DOC/docs/BASICS/calibration.zh.md)、[二阶提升树](DOC/docs/BASICS/boost.zh.md)、[模型选择](DOC/docs/BASICS/pipeline.zh.md)、低秩近似、[训练异或网络](DOC/docs/BASICS/xor.zh.md)、[自动微分](DOC/docs/BASICS/autodiff.zh.md)、[归一化](DOC/docs/BASICS/norms.zh.md)、[网络诊断](DOC/docs/BASICS/fitnet.zh.md)、[CTC 对齐](DOC/docs/BASICS/ctc.zh.md)、[微型解码器](DOC/docs/BASICS/decoder.zh.md)、[策略梯度](DOC/docs/BASICS/policy.zh.md)和[时间序列预测](DOC/docs/BASICS/series.zh.md)。
 - [按问题选读](DOC/docs/TOPICS/index.zh.md)包含 **35 个专题**，每篇配三道自测，从具体问题走到论文。每个专题都能直接进入看图、推导和验证三个环节。

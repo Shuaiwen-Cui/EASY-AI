@@ -1,6 +1,6 @@
 # EASY-AI · 用动画理解人工智能
 
-[打开路线图](docs/index.zh.md#map) · [任务定义](docs/BASICS/01.zh.md) · [按问题串读](docs/index.zh.md#paths)
+[打开路线图](docs/index.zh.md#map) · [任务定义](docs/BASICS/01.zh.md) · [按问题串读](docs/BASICS/index.zh.md#paths)
 
 一条直线猜了五次，只猜中一次，为什么仍是这些候选直线中最好的一条？序章里有五次阅读的分钟数和页数。把直线调到每分钟 2 页，再稍微转动一下。某一次的预测更接近了，五次合计的平方误差却可能变大。
 

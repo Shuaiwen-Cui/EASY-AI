@@ -327,7 +327,7 @@ if __name__ == "__main__":
         problems.append("Repeated diagram in the finder")
     for lang in ("", "zh/"):
         home = pages[lang + "index.html"]
-        for folder in ["", "BASICS/", "TOPICS/"]:
+        for folder in ["BASICS/", "TOPICS/"]:
             index = pages[lang + folder + "index.html"]
             index.check("python-pack" in index.ids and any(href.endswith(zip_path) for href in index.links),
                         "No Python companion download")
@@ -360,7 +360,10 @@ if __name__ == "__main__":
         home.check("reading.js" not in home.scripts and not home.demos, "unexpected roadmap demo")
         lesson = pages[lang + "MACHINE_LEARNING/descent/index.html"]
         lesson.check("reading.js" in lesson.scripts and "reading" in lesson.ids, "missing reading plot")
-        home.check("find" in home.ids and "finder.js" in home.scripts, "missing diagram finder")
+        index = pages[lang + "BASICS/index.html"]
+        home.check("map" in home.ids and "find" not in home.ids and "finder.js" not in home.scripts,
+                   "keep the roadmap focused on subjects")
+        index.check("find" in index.ids and "finder.js" in index.scripts, "missing diagram finder")
         catalog = {d["key"] for d in diagrams}
         all_keys = {s[7:] for p in pages.values() if p.lang == home.lang for s in p.stops if s.startswith("figure-")}
         home.check(catalog == all_keys, "different diagram inventory "+str(catalog ^ all_keys))

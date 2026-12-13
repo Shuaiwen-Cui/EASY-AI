@@ -2,6 +2,15 @@
 // the language control opens. No scroll listeners or stored reading history.
 (() => {
   const article = document.querySelector("article");
+  // Keep bookmarked sections of the former long roadmap reachable.
+  if (article?.querySelector(".atlas-hero")) {
+    const oldSection = /^#(?:find|part-[1-6]|b(?:0[1-9]|1[0-2])|infra|principles|examples|paths|bridges|bridge-[a-z]+|python-pack)$/;
+    function followCatalogLink() {
+      if (oldSection.test(location.hash)) location.replace("BASICS/" + location.hash);
+    }
+    followCatalogLink();
+    addEventListener("hashchange", followCatalogLink);
+  }
   // Native popovers dismiss on Escape and outside clicks. Follow a link
   // inside the list without leaving the list over the destination.
   article?.addEventListener("click", event => {

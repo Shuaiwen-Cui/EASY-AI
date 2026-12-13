@@ -70,6 +70,7 @@
     if(text)node.textContent=text;
     return node;
   };
+  const root=box.dataset.root;
   const list=box.querySelector(".ff-results");
   const initial=Array.from(list.children);
   const panel=make("div","ff-panel");
@@ -122,13 +123,13 @@
     const item=make("li","ff-card ff-s"+stage);
     const type=make("span","",chapter[lang]);
     const title=make("a","ff-open");
-    title.href=route+"#figure-"+key;
+    title.href=root+route+"#figure-"+key;
     title.append(make("strong","",label[lang]),question[lang]);
     const pair=make("div","ff-pair");
     for(const [i,frame] of cases.entries()) {
       const go=make("a");
       const letter=i?"B":"A";
-      go.href=route+"?"+frame[0]+"#figure-"+key;
+      go.href=root+route+"?"+frame[0]+"#figure-"+key;
       go.setAttribute("aria-label",label[lang]+" · "+letter+" · "+frame[1+lang]);
       go.append(make("b","",letter)," "+frame[1+lang]);
       pair.append(go);
@@ -162,9 +163,9 @@
       const term=concept(data.terms,query);
       if(term){
         const explain=make("a","",t("查概念 · ","Glossary · ")+term.names[lang]);
-        explain.href="BASICS/terms/#term-"+term.id;
+        explain.href=root+"BASICS/terms/#term-"+term.id;
         const pageLink=make("a","",t("读对应讲解 →","Read the explanation →"));
-        pageLink.href=term.link;
+        pageLink.href=root+term.link;
         cross.append(explain,pageLink);
       }
       const hits=match(data.diagrams,query,stage,term);

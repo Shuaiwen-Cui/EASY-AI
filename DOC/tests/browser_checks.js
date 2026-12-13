@@ -737,7 +737,7 @@
   for (const node of all('article :is(button,label,.step-note,.reading)')) {
     if(node.clientWidth) check(node.scrollWidth <= node.clientWidth+3, 'clipped control '+node.textContent.slice(0,32));
   }
-  if (document.querySelector(".figure-finder")) {
+  if (document.querySelector(".atlas-hero")) {
     const tabs=all(".md-tabs__link");
     const tracks=all(".atlas-tracks a");
     const expectedTabs=document.documentElement.lang.startsWith("zh")
@@ -746,7 +746,13 @@
     check(tabs.map(a=>a.textContent.trim()).join("|")===expectedTabs.join("|"),"roadmap tabs");
     check(tracks.length===5 && tracks.every((a,i)=>a.href===tabs[i+1]?.href),"subject links match navigation");
     check(document.querySelector(".atlas-hero").offsetWidth<=970,"roadmap width");
-    check(all(".atlas-caption").every(el=>!/B[01]\d/.test(el.textContent)),"chapter codes in roadmap");
+    check(!document.querySelector(".atlas-chapter, .figure-finder, #python-pack"), "detailed index on roadmap");
+    check(all(".atlas-tools a").length<=3, "too many secondary links on roadmap");
+  }
+  if (document.querySelector(".figure-finder")) {
+    check(all(".atlas-caption").length===12,"missing chapters from course index");
+    check(all(".ff-open").every(a=>a.pathname.startsWith(html.lang.startsWith("zh")?"/zh/":"/") &&
+          !a.pathname.includes("/BASICS/BASICS/")), "invalid diagram link");
     const input=document.querySelector(".ff-query");
     const refs=()=>all(".ff-results .ff-open").map(e=>e.hash);
     const search=async q=>{
