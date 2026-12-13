@@ -7,6 +7,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 from zipfile import ZipFile
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
@@ -30,6 +31,8 @@ class Page(HTMLParser):
         self.article = False
         self.route_depth = 0
         self.catalog = []
+        self.footer_next = None
+        self.diary_links = []
         self.lang = ""
         self.demos = []
         self.quizzes = []
@@ -53,6 +56,10 @@ class Page(HTMLParser):
         self.stops = set()
         html = path.read_text(encoding="utf-8")
         self.check('<p><div id="quiz' not in html, "quiz nested in a paragraph")
+        self.check(not re.search(r'>\s*(?:[0-3]\d|(?:主线|进阶|Core|Further) \d+)\s+·\s'
+                                 r'|<a href="#(?:figure-|quiz|run-example)[^"]*">'
+                                 r'(?:Fig\.|图|自测|Quiz|复算|Python) \d+</a>',
+                                 html), "use named course and navigation labels")
         self.feed(html)
         self.close()
 
@@ -70,6 +77,11 @@ class Page(HTMLParser):
             self.lang = a.get("lang")
         if tag == "article":
             self.article = True
+        if tag == "a" and "md-footer__link--next" in classes:
+            self.footer_next = urlsplit(urljoin(BASE + self.name, a["href"])).path.lstrip("/")
+        if self.article and tag == "a" and "ml-diary-link" in classes:
+            target = urlsplit(urljoin(BASE + self.name, a["href"]))
+            self.diary_links.append((target.path.lstrip("/"), target.fragment))
         if tag == "a" and "md-select__link" in classes and a.get("hreflang"):
             self.languages[a["hreflang"]] = urlsplit(urljoin(BASE + self.name, a["href"])).path
         if self.article and tag == "a" and "lex-sign" in classes:
@@ -328,6 +340,23 @@ if __name__ == "__main__":
                 lesson = pages[lang + route + "index.html"]
                 lesson.check(lesson.downloads and len(lesson.quizzes) >= 2,
                              "ML/DL lesson needs a runnable example and two knowledge checks")
+        # The chapter numbers come from the bilingual book index, independently
+        # of the sidebar. A new optional lesson must not interrupt a first pass.
+        hub = pages[lang + "ROUTES/ml/index.html"]
+        numbered = {d["number"]: lang + d["route"] for d in diagrams
+                    if d["stage"] == 0 and d["number"]}
+        core = [numbered[f"{i:02d}"] for i in range(19)]
+        hub.check(hub.catalog[:len(core)] == core, "ML must start with the prologue and 01–18")
+        hub.check(hub.diary_links == [(r, "diary") for r in core[3::3]],
+                  "each ML chapter should link to its own reading example")
+        for current, following in zip([lang + "ROUTES/ml/"] + core, core):
+            lesson = pages[current + "index.html"]
+            lesson.check(lesson.footer_next == following, f"Next should continue to {following}")
+        for chapter, route in enumerate(core[3::3], 1):
+            lesson = pages[route + "index.html"]
+            lesson.check(lesson.practice == chapter and "diary" in lesson.ids and
+                         sum(s.startswith("figure-diary") for s in lesson.stops) == 1,
+                         "expected one reading example and the corresponding chapter exercise")
         home.check("reading.js" not in home.scripts and not home.demos, "unexpected roadmap demo")
         lesson = pages[lang + "MACHINE_LEARNING/descent/index.html"]
         lesson.check("reading.js" in lesson.scripts and "reading" in lesson.ids, "missing reading plot")

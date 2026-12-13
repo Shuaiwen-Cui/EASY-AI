@@ -26,7 +26,7 @@ Each update trains on the current sentence alone. Switching words keeps your wei
 
 ## From a lookup table to a gradient { #derive }
 
-Our miniature decoder has one attention head and numbers chosen for hand calculation. It uses the lookup operation from [lesson 28](28.md) with a new five-word vocabulary. Each word has two coordinates $(a,b)$.
+Our miniature decoder has one attention head and numbers chosen for hand calculation. It uses the lookup operation from [tokens and embeddings](28.md) with a new five-word vocabulary. Each word has two coordinates $(a,b)$.
 
 | ID | Token | $a$ | $b$ |
 | --- | --- | ---: | ---: |
@@ -45,7 +45,7 @@ Our miniature decoder has one attention head and numbers chosen for hand calcula
 
 Training has the original sentence. Row 2 reads “chase” from that sentence without waiting for row 1 to guess correctly, so both rows can run in parallel. Here only the loss from row 2 drives updates. Even when we grade just this row, it still needs a mask to block “balls” at position 3. During generation, position 3 does not exist until the model chooses a word and appends it to the prefix.
 
-### 1　Separate matching from reading
+### Separate matching from reading { #1-separate-matching-from-reading }
 
 Apply three fixed linear projections to each embedding to get a query, key and value. Set $\kappa=\ln 3$.
 
@@ -53,7 +53,7 @@ $$
 Q=b,\quad K=-\kappa b,\quad V=a.
 $$
 
-The query from “chase” is 1. Its products with the three keys are $0,-\ln 3,0$. The keys have just one dimension, so the scale factor from [lesson 29](../LLM/index.md) is $\sqrt{1}=1$.
+The query from “chase” is 1. Its products with the three keys are $0,-\ln 3,0$. The keys have just one dimension, so the scale factor from [causal attention](../LLM/index.md) is $\sqrt{1}=1$.
 
 Mask the third token by setting the last score to $-\infty$. Exponentiating gives $(1,1/3,0)$ with sum $4/3$. Divide by that sum for the attention weights $(3/4,1/4,0)$. How much do Cats, chase and balls contribute?
 
@@ -63,7 +63,7 @@ $$
 
 Project the readout to $(c,0)$ and add it back to the original vector $(0,1)$ for “chase”. This addition that preserves the input is a **residual connection**. The result $h=(0.75,1)$ carries information about the subject as well as a marker for the current word.
 
-### 2　Turn two coordinates into five scores
+### Turn two coordinates into five scores { #2-turn-two-coordinates-into-five-scores }
 
 With $h=(u,v)$, the readout layer returns five scores, or logits, in vocabulary order. The subscripts in $p_3$ and $p_4$ are the vocabulary IDs for “balls” and “bugs”.
 
@@ -83,7 +83,7 @@ $$
 
 Each of the three remaining words gets about 0.0996. If we know the outcome must be “balls” or “bugs”, the conditional probability of “balls” is $p_3/(p_3+p_4)\approx0.8176$. The three numbers answer different questions. “Chase” gives 75% of its attention to “Cats”. The model gives “balls” 57.3% probability across the vocabulary and 81.8% given those two choices.
 
-### 3　What exactly does an update change?
+### What exactly does an update change? { #3-what-exactly-does-an-update-change }
 
 Let $y=+1$ mean “balls” and $y=-1$ mean “bugs”. The target logit is $ywc$. The [cross-entropy loss](09.md) is the negative natural log of the target probability, so
 
@@ -206,7 +206,7 @@ for peek in (False, True):
 
 The first line gives 0.5732, 0.5564 and −0.416. The next lines train with and without the mask. The final column always scores with the target hidden. Change `j < 3` to `j < 2` and set exceptions to 2 in the second diagram. Neither ending is favored by the prefix now. The purple model's $w$ approaches zero. The two endings now have logits of 0 and each gets $1/(2+3/e)\approx0.3222$. The three other words take the remaining probability, so the loss is about 1.133, still above $\ln 2$.
 
-[Review masking in lesson 29](../LLM/index.md) · [Sample in lesson 30](30.md) · [Compare blockwise attention](../TOPICS/attention.md)
+[Review masking](../LLM/index.md) · [Sample](30.md) · [Compare blockwise attention](../TOPICS/attention.md)
 
 **Deep dive**　[Which numbers can we reuse from the first two rows when we get to “ball”?](../TOPICS/kvcache.md)
 

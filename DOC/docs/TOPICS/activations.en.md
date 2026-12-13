@@ -25,7 +25,7 @@ Three details make the plots easier to read.
 
 **Stop at 0.** ReLU and ReLU² both have height 0. Move right to 0.05 and the first rises to 0.05, the second to just 0.0025. Move left from zero and both stay flat. The left and right slopes of ReLU are 0 and 1. Its derivative does not exist there, shown as DNE. The right difference quotient for ReLU² is $h^2/h=h$. Both limits are zero, so **ReLU² is differentiable at zero with derivative zero**.
 
-**Stop at −2.** ReLU is flat. Leaky ReLU has output −0.2 and slope +0.1. SiLU has output about −0.238 and slope about −0.091. Nudge the probe to the right. Its output gets more negative. Return to [lesson 20](../DEEP_LEARNING/index.md) to change the upstream gradient and see what gets passed back.
+**Stop at −2.** ReLU is flat. Leaky ReLU has output −0.2 and slope +0.1. SiLU has output about −0.238 and slope about −0.091. Nudge the probe to the right. Its output gets more negative. Return to [activations](../DEEP_LEARNING/index.md) to change the upstream gradient and see what gets passed back.
 
 <div class="ai-quiz" role="group" aria-label="Check the plots">
   <strong>None of the 256 inputs is zero. ReLU and ReLU² both produce 128 zeros. What else must match?</strong>

@@ -24,7 +24,7 @@ $$
 
 Both calculations in the figure multiply the old brightness by the fraction retained, then add the new contribution. On a blank the teal lamp has $r_t=1$ and $b_t=0$. It writes nothing and loses nothing. Zeroing the input alone can still erase half the state.
 
-This is a one-dimensional discrete **state space model** (SSM). In general we also need a rule to read the output from the state. Here we simply read the brightness. As in [the recurrent memory in lesson 27](../BASICS/27.md#write-read), the latest state is enough to process the next beat.
+This is a one-dimensional discrete **state space model** (SSM). In general we also need a rule to read the output from the state. Here we simply read the brightness. As in [the recurrent memory](../BASICS/27.md#write-read), the latest state is enough to process the next beat.
 
 <div class="ai-quiz" role="group" aria-label="Move the blank">
   <strong>Keep the initial brightness at 0. Move the blank to beat 3, giving 8, 2, blank, 0. Where do the purple and teal lamps finish?</strong>
@@ -50,7 +50,7 @@ h_t&=(1/2)^t h_0\\
 \end{aligned}
 $$
 
-With zero initial state the remaining sum is a **causal convolution**. Output $t$ uses only the current and earlier inputs. As in [the filter in lesson 25](../BASICS/25.md), we reuse the same coefficients everywhere. Here we list them by lag, starting with the present and going back in time. Change the first figure’s initial state to 4 and beat 4 gets an extra $4/16=0.25$.
+With zero initial state the remaining sum is a **causal convolution**. Output $t$ uses only the current and earlier inputs. As in [the filter](../BASICS/25.md), we reuse the same coefficients everywhere. Here we list them by lag, starting with the present and going back in time. Change the first figure’s initial state to 4 and beat 4 gets an extra $4/16=0.25$.
 
 <div data-ssm="kernel">Column j tracks input j. Updating every beat gives a weight of 1/4 at every lag of one. When we skip beat 2, the weight from beat 1 to beat 2 becomes 1/2. The weight from beat 3 to beat 4 remains 1/4. A single fixed kernel cannot give both.</div>
 

@@ -2,6 +2,12 @@
 // the language control opens. No scroll listeners or stored reading history.
 (() => {
   const article = document.querySelector("article");
+  // Native popovers dismiss on Escape and outside clicks. Follow a link
+  // inside the list without leaving the list over the destination.
+  article?.addEventListener("click", event => {
+    const link = event.target.closest(".jump-list a");
+    if (link) link.closest(".jump-list").hidePopover?.();
+  });
   const links = Array.from(document.querySelectorAll(".md-select__link[hreflang]"));
   if (!article || links.length === 0) return;
   const headings = "h2[id],h3[id],h4[id],h5[id]";

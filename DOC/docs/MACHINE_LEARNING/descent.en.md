@@ -1,6 +1,6 @@
 # Why can a downhill step make the loss worse?
 
-Lesson 07 found a best-fit line directly. Can we find the answer by nudging the model a little at a time? Take only the first observation $(1,2)$ from [that lesson](../EXPERIMENTS/two-lines.md) and fit a line through the origin, $\hat y=wx$. There is only one number to adjust.
+We found the best-fitting line directly in [linear regression](../EXPERIMENTS/two-lines.md). Can we find the answer by nudging the model a little at a time? Take only the first observation $(1,2)$ from [that lesson](../EXPERIMENTS/two-lines.md) and fit a line through the origin, $\hat y=wx$. There is only one number to adjust.
 
 Start at $w=0$. Change the learning rate from **1.6** to **2.1**. Both cross the minimum. Which one moves farther away at every step?
 
@@ -82,7 +82,7 @@ The animation subtracts $1/44$ of the slope $22(w-2)$ at each step, halving the 
 
 Change the input from 1 to 10 and keep the target at 2. The loss becomes $L=(10w-2)^2/2$. Now 0.2 predicts the target exactly. Factoring out 10 gives $100(w-0.2)^2/2$. The minimum moved and the curvature grew by a factor of 100.
 
-With the same rate of 0.4 the signed distance multiplier is $1-100\times0.4=-39$. Starting at zero the first update leaps to 8, far past 0.2. Convergence requires $0<\eta<0.02$. This is one reason lesson 03 paid attention to feature scales.
+With the same rate of 0.4 the signed distance multiplier is $1-100\times0.4=-39$. Starting at zero the first update leaps to 8, far past 0.2. Convergence requires $0<\eta<0.02$. This is why feature scales matter.
 
 ## Already at the minimum. Why move away? { #sampling }
 
@@ -154,3 +154,11 @@ Select **6**. With rate 0.5, the 64 equally likely paths average about 0.16663 i
 **Why the formula stops working after shuffling.** If the first card is 1, the second must be 3. The fresh draw reveals something about the previous step, so the cross term can survive. The figure counts updates. Computing both gradients at the same point reads an extra card, so this count alone cannot tell you elapsed time.
 
 [Landscapes and gradient descent](https://d2l.ai/chapter_optimization/gd.html)
+
+<div class="ml-next" markdown>
+
+Changing the numeric codes for cats, dogs and rabbits changes squared error. How can a loss avoid depending on the codes?
+
+[Regression and classification](../ROUTES/ml.md#core-3) [Classification losses :material-arrow-right:](../BASICS/09.md)
+
+</div>

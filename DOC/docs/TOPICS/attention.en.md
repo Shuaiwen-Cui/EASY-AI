@@ -4,7 +4,7 @@ In “Cat / is / chasing / ball”, imagine you are at “chasing” and have ro
 
 ## What to keep before erasing the scores { #intuition }
 
-[Lesson 29](../LLM/index.md) used the whole row at once and got an output of about **1.2314**. We'll use the same row and causal mask. Can three numbers carry everything we need into the next step?
+[Causal attention](../LLM/index.md) used the whole row at once and got an output of about **1.2314**. We'll use the same row and causal mask. Can three numbers carry everything we need into the next step?
 
 Each token has a score $s$ and a value $v$. Thin bars show weights $w$ on a scale from 0 to 1. In the last step they switch to final probabilities $p=w/\ell$. The diagram keeps the old scores visible so you can check the math. The algorithm needs only the sums and the current maximum.
 
@@ -20,7 +20,7 @@ $$
 o=\frac{w_1v_1+w_2v_2+w_3v_3}{w_1+w_2+w_3}
 $$
 
-That gives us a choice of scale. Follow the [stable softmax in Lesson 09](../BASICS/09.md) and use the highest score $m$ as the reference. Set $w_i=e^{s_i-m}$. The highest score gets weight 1, and no other weight exceeds 1. Keep **the reference $m$, the sum of weights $\ell$, and the sum of weighted values $u$**. The output is $o=u/\ell$.
+That gives us a choice of scale. Follow the [stable softmax](../BASICS/09.md) and use the highest score $m$ as the reference. Set $w_i=e^{s_i-m}$. The highest score gets weight 1, and no other weight exceeds 1. Keep **the reference $m$, the sum of weights $\ell$, and the sum of weighted values $u$**. The output is $o=u/\ell$.
 
 ### Work through the row on paper
 
@@ -48,7 +48,7 @@ u_A' &= 2e^{-1/\sqrt 2}\\
 \end{aligned}
 $$
 
-**Steps 4 and 5. Add, then divide once.** B already uses the global maximum. Adding across each row of bars gives $\ell\approx 1.6129$ and $u\approx 1.9861$. Dividing before rounding gives $o\approx 1.2314$. We can even recover the final probability of “Cat”, about $0.4931/1.6129\approx 0.306$, just as in Lesson 29.
+**Steps 4 and 5. Add, then divide once.** B already uses the global maximum. Adding across each row of bars gives $\ell\approx 1.6129$ and $u\approx 1.9861$. Dividing before rounding gives $o\approx 1.2314$. We can even recover the final probability of “Cat”, about $0.4931/1.6129\approx 0.306$, as in [causal attention](../LLM/index.md).
 
 Pause at the end and set **Score shift** to **+1000**. The maximum now exceeds 1001. Exponentiating it directly would overflow a standard double. Check the scale factor and output. Then turn off the causal mask. “Ball” enters with value 9, taking the output to about **6.8118**. Which change altered the relative weights?
 

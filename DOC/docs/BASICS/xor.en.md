@@ -1,6 +1,6 @@
 # Two perfect fits, two opposite predictions
 
-Replace the [two switches in Lesson 19](19.md) with dials. Teach a machine just four settings. Both dials turned all the way to the same side leave a lamp off. Turn them to opposite ends and the lamp comes on.
+Replace the [two switches](19.md) with dials. Teach a machine just four settings. Both dials turned all the way to the same side leave a lamp off. Turn them to opposite ends and the lamp comes on.
 
 | Left dial $x$ | Right dial $y$ | Lamp $t$ |
 | ---: | ---: | --- |

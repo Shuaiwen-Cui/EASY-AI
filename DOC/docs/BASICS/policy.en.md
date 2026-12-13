@@ -4,7 +4,7 @@ You flip a coin at a fork in the road, take B and score zero. Should the chance 
 
 ## Intuition · How does one draw change the next choice? { #intuition }
 
-We are back at the fork from [lesson 33](33.md). Last time we updated two entries in a $Q$ table and used them to choose a route. This time we learn the **policy** directly. At this fork, the policy specifies the probability of taking each road.
+We are back at the fork from [the exploration example](33.md). Last time we updated two entries in a $Q$ table and used them to choose a route. This time we learn the **policy** directly. At this fork, the policy specifies the probability of taking each road.
 
 We will give B a precise random rule. Each episode lasts one step and ends with a reward $R$. A always pays 2. Each time you choose B, a fresh fair coin decides whether you get 0 or 6, independently of previous episodes. B pays 3 on average. **Zero looks bad in hindsight, even though B is the better bet before the toss.** We know the rules, so we can check the algorithm against the true answer. The learner only gets to see the reward on the road it took.
 
@@ -301,7 +301,7 @@ The first line should give **0.3775**. For each $p$, the four variances use zero
 
 **Try a counterfactual.** Raise the high reward on B from 6 to 10. Wins are just as frequent but the margin is larger. At $p=0.5$ the true gradient becomes $(5-2)\times0.25=0.75$. Copy only the code from `tickets` onward and change that 6-point ticket to 10. Predict the four target values before changing them in the assertion loop. They should be 0.375, 0.75, 0.75 and 0. Why does a fixed 2.5 still preserve the expectation even though it no longer matches the mean reward?
 
-For a longer episode, first identify which future rewards follow an action, then decide what return should weight it. Revisit [discounted returns in lesson 32](32.md) or [compare action values and choice probabilities in lesson 33](33.md).
+For a longer episode, first identify which future rewards follow an action, then decide what return should weight it. Revisit [discounted returns](32.md) or [compare action values and choice probabilities](33.md).
 
 ## PPO · How far should one update go? { #ppo }
 

@@ -8,7 +8,7 @@ Page counts in chronological order form a time series. For **time series forecas
 
 ## Close tomorrow's page and make a guess { #intuition }
 
-Return to the [reading diary from Lesson 03](03.md#windows). Start on a Monday. Each night you record the day's page count and then predict tomorrow's. We made up five weeks of data so you can check each step by hand. The first three weeks supply initial history, week 4 helps choose a method and week 5 stays on hold until the choice is made. For now, each entry is visible as soon as you write it.
+Return to the [reading diary](03.md#windows). Start on a Monday. Each night you record the day's page count and then predict tomorrow's. We made up five weeks of data so you can check each step by hand. The first three weeks supply initial history, week 4 helps choose a method and week 5 stays on hold until the choice is made. For now, each entry is visible as soon as you write it.
 
 In each cell, the small number above is the day and the larger number below is the page count. Press **Day 22**, then choose **3 pairs** and **Predict**. The orange outline marks the coming Monday. The purple outline marks the previous Monday. Look at the teal stripes. Would you go above or below the purple number? Press **Reveal**. The teal boxes below the calendar show the later day in each pair above the change in pages. A negative number means you read less.
 
@@ -85,7 +85,7 @@ a_d&=|y_d-\hat y_d|,\\
 \end{aligned}
 $$
 
-Fitting and evaluation serve different purposes. With changes of 1, 1 and 10, squared loss favors the mean of 4. The absolute errors then sum to 12, whereas the median of 1 gives a sum of 9. We could include a median rule as another candidate if we specified it before evaluation. Revisit [the two lines in Lesson 07](../EXPERIMENTS/two-lines.md) to see how changing the penalty can change the ranking.
+Fitting and evaluation serve different purposes. With changes of 1, 1 and 10, squared loss favors the mean of 4. The absolute errors then sum to 12, whereas the median of 1 gives a sum of 9. We could include a median rule as another candidate if we specified it before evaluation. Revisit [the two lines](../EXPERIMENTS/two-lines.md) to see how changing the penalty can change the ranking.
 
 ### Write the forecast tonight, check it tomorrow
 
@@ -136,7 +136,7 @@ If our goal is to choose a weekly plan, validation should also forecast seven da
 
 ### What must leave the window if entries arrive one day late?
 
-Starting with day 29, each diary entry syncs the following evening, just before forecasting. Earlier records all arrived on time, so the validation choice stays unchanged. Select **1 day late** and stay on day 31. Reading on day 30 has finished, but the record has yet to sync. An ellipsis marks day 30. As with the [scoreboard in Lesson 34](34.md), check the arrival time.
+Starting with day 29, each diary entry syncs the following evening, just before forecasting. Earlier records all arrived on time, so the validation choice stays unchanged. Select **1 day late** and stay on day 31. Reading on day 30 has finished, but the record has yet to sync. An ellipsis marks day 30. As with the [scoreboard](34.md), check the arrival time.
 
 Let $A(i)$ be the arrival day of entry $i$, and $o$ the evening of the forecast. Records arrive in order here. The latest visible day is
 

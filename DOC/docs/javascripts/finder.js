@@ -78,11 +78,11 @@
   const row=make("div","ff-search");
   const input=make("input","ff-query");
   input.type="search";
-  input.placeholder=t("梯度、attention、第 06 讲","Gradient, 注意力, lesson 06");
+  input.placeholder=t("梯度、注意力、PCA","Gradient, attention, PCA");
   input.maxLength=320;
   input.autocomplete="off";
   input.spellcheck=false;
-  input.setAttribute("aria-label",t("按问题、概念或讲次找图","Find a figure by question, concept or lesson number"));
+  input.setAttribute("aria-label",t("按概念或问题找图","Find a figure by concept or question"));
   input.setAttribute("aria-controls",list.id);
   const reset=make("button","ff-reset",t("重置","Reset"));
   const filters=make("div","ff-filters");
@@ -118,10 +118,9 @@
   let source=null, active=0, stage=-1, showAll=false, page=0;
   const size=6;
   function card(record) {
-    const {label,chapter,stage,number,route,key,question,cases}=record;
+    const {label,chapter,stage,route,key,question,cases}=record;
     const item=make("li","ff-card ff-s"+stage);
-    const heading=number && number!=="00" ? number+" · "+chapter[lang] : chapter[lang];
-    const type=make("span","",heading);
+    const type=make("span","",chapter[lang]);
     const title=make("a","ff-open");
     title.href=route+"#figure-"+key;
     title.append(make("strong","",label[lang]),question[lang]);

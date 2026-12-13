@@ -6,7 +6,7 @@ We will find a third answer, calculate an actual parameter update and use the sa
 
 ## Intuition · Generating a title and judging a pair { #intuition }
 
-To account for every outcome, suppose the model can write just three complete titles. Besides A and B there is **C “A Moment by the Window”**. The reader never saw C, so we have no judgment about it. The model samples one of the three titles according to its probabilities, as in [lesson 30](../BASICS/30.md).
+To account for every outcome, suppose the model can write just three complete titles. Besides A and B there is **C “A Moment by the Window”**. The reader never saw C, so we have no judgment about it. The model samples one of the three titles according to its probabilities, as in [sampling](../BASICS/30.md).
 
 **Direct preference optimization** (DPO) gets two answers to the same prompt and a record of which one the reader chose. It keeps a fixed **reference model** to measure change in the model being trained. Here the reference is a copy of the starting model.
 

@@ -42,7 +42,7 @@ $$
 Av_1=3u_1,\quad Av_2=u_2.
 $$
 
-Split any input along the two axes. From [projection in Lesson 04](../FOUNDATIONS/index.md), its signed lengths are $a=v_1^\top x$ along $v_1$ and $b=v_2^\top x$ along $v_2$. The matrix acts on each part separately and adds the results.
+Split any input along the two axes. From [projection](../FOUNDATIONS/index.md), its signed lengths are $a=v_1^\top x$ along $v_1$ and $b=v_2^\top x$ along $v_2$. The matrix acts on each part separately and adds the results.
 
 $$
 \begin{aligned}
@@ -170,7 +170,7 @@ $$
 
 When $\sigma_i=0$, the image $Av_i$ is zero, so skip that term. For an $m$ by $n$ matrix $A$ of rank $r$, keeping all positive singular values gives the compact SVD. $U$ has $m$ rows and $r$ columns, $V$ has $n$ rows and $r$ columns, and $\Sigma$ is a diagonal matrix of order $r$. The two outer matrices $U$ and $V$ each have orthonormal columns. Flipping the signs of both $u_i$ and $v_i$ leaves the product unchanged.
 
-Revisit [the four points in Lesson 18](18.md). Stack the centered points as rows of $X$. Its singular values are 4 and 2. Keeping one term gives squared reconstruction error $2^2=4$. Divide by the four points to recover the mean error of 1 from that lesson.
+Revisit [the four points](18.md). Stack the centered points as rows of $X$. Its singular values are 4 and 2. Keeping one term gives squared reconstruction error $2^2=4$. Divide by the four points to recover the mean error of 1 from that lesson.
 
 ### From one ruler to any rank
 

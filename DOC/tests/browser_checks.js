@@ -11,6 +11,20 @@
   const diagrams = all('article div[id^="figure-"], article [data-reading]');
   check(html.scrollWidth <= html.clientWidth + 1, 'page overflows');
   check(!all('article details:not([open])').length, 'folded explanation');
+  for (const toggle of all("article .jump-open")) {
+    const list = document.getElementById(toggle.getAttribute("popovertarget"));
+    const links = Array.from(list.querySelectorAll("a"));
+    const labels = links.map(a=>a.textContent.trim());
+    check(links.length>1 && labels.every(Boolean) && new Set(labels).size===links.length,
+          "missing or duplicate shortcut names");
+    check(links.every(a=>document.getElementById(a.hash.slice(1))), "missing shortcut destination");
+    toggle.click();
+    const rect=list.getBoundingClientRect();
+    check(list.matches(":popover-open") && rect.width>0 && rect.left>=-1 && rect.right<=html.clientWidth+1 &&
+          list.scrollWidth<=list.clientWidth+1, "shortcut menu overflow");
+    list.querySelector("button").click();
+    check(!list.matches(":popover-open"), "shortcut menu did not close");
+  }
   for (const img of all('article img')) {
     if (img.loading !== 'lazy') check(img.complete && img.naturalWidth > 0, 'broken illustration '+img.src);
   }
@@ -771,7 +785,10 @@
       check(refs().includes("#figure-gallery-flow"),"activation alias "+q);
     }
     await search("第 06 讲");
-    check(refs().length===2 && refs()[0]==="#figure-b06","lesson number");
+    check(all(".ff-results .ff-card > span").length===3 &&
+          all(".ff-results .ff-card > span").every(e=>!e.textContent.includes("06")),
+          "legacy search should return topic names");
+    check(refs().join(",")==="#figure-b06,#figure-b06a,#figure-diaryslope","lesson 06 and reading example");
     await search("gradient");
     check(refs().length===6,"gradient paging");
     const before=refs();

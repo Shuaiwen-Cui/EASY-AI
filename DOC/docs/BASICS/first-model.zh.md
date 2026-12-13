@@ -41,7 +41,7 @@
   <output aria-live="polite"></output>
 </div>
 
-想换个故事，可以去[第 01 讲看雨量游戏](01.md)。也可以带着刚才的 14 页往下看。怎样判断它比图里两种猜法好还是差？
+能区分训练和预测，就可以继续学[任务定义](01.md)。想知道为什么有人会猜 14 页，可以接着读，或学完[概率](05.md)和[损失](../EXPERIMENTS/two-lines.md)再回来。
 
 ## 如果未来有两种可能 { #derive }
 
@@ -82,7 +82,7 @@ $$
   <output aria-live="polite"></output>
 </div>
 
-[第 07 讲比较不同计分规则](../EXPERIMENTS/two-lines.md) · [第 08 讲推导每分钟 2 页是怎样学到的](../MACHINE_LEARNING/descent.md#reading)
+[比较不同计分规则](../EXPERIMENTS/two-lines.md) · [推导每分钟 2 页的由来](../MACHINE_LEARNING/descent.md#reading)
 
 ## 把一个结论放到新数据上检验 { #research }
 
@@ -126,3 +126,11 @@ for n in (0, 25, 50, 75, 100):
 3. 同时报总体平均和每位读者的误差。若方向相反，先查记录多的人是否主导了总体平均。只有一个人的日记时，无法据此得出适用于新读者的结论。
 
 想把这种对照做得更严谨，继续看[怎样划分数据](03.md#windows)、[为什么要比较多次训练](12.md)和[总体与分组为何会得出相反结论](36.md)。
+
+<div class="ml-next" markdown>
+
+若只问能否读到 10 页，猜 12 页和猜 15 页还有区别吗？
+
+[数据与任务](../ROUTES/ml.md#core-1) [任务定义 :material-arrow-right:](01.md)
+
+</div>

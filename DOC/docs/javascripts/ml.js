@@ -13,7 +13,7 @@ function mlLabs({tr,fmt}) {
     ${rows.map(([cls,...ds])=>ds.map(v=>`<b class="${cls}">${v}</b>`).join("")).join("")}</div>`;
   const svg=(h,view)=>`<svg viewBox="0 0 320 ${h}" aria-hidden="true">${view}</svg>`;
   const line=(x,y,u,v,c="grid",w=1,d="none")=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="var(--a-${c})" stroke-width="${w}" stroke-dasharray="${d}"/>`;
-  const txt=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+  const txt=(x,y,s,cls="")=>`<text class="${cls}" x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
   const dot=(x,y,c="line",r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--a-${c})"/>`;
   const path=(pts,c)=>`<polyline fill="none" points="${pts.join(" ")}" stroke-width="2.6" stroke="var(--a-${c})"/>`;
   const signed=(v,p=2)=>v>0?"+"+fmt(v,p):fmt(v,p);
@@ -90,7 +90,106 @@ function mlLabs({tr,fmt}) {
   const kernelPoints=[[-1,-1],[1,-1],[-1,1],[1,1]];
   const folds=[[1,4],[1,4],[7,2]];
   const handoff=tr("留出组","Holdout");
+  // The prologue's five observations are the only training records throughout.
+  const diary=[2,5,5,7,11].map((pages,i)=>{
+    const x=i+1;
+    return {x,pages,label:Number(pages>=6),p:1/(1+Math.exp(3-x))};
+  });
+  const errorsAt=w=>mean(diary.map(({x,pages})=>(w*x-pages)**2));
+  const meanTime=mean(diary.map(d=>d.x)),meanPages=mean(diary.map(d=>d.pages));
+  const percent=p=>fmt(p*100,1)+"%";
+  // Both charts keep the same scales and ordering when we introduce a threshold.
+  function probabilityChart(focus,cutoff){
+    const Y=p=>158-117*p;
+    return svg(197,[0,.5,1].map(v=>line(34,Y(v),312,Y(v))+txt(15,Y(v)+5,v)).join("")+
+      diary.map(({x,p,label})=>{
+        const a=64+52*(x-1),hit=cutoff!=null&&Number(p>=cutoff)!==label;
+        const color=hit?"red":focus===x?"line":"teal";
+        return line(a,Y(0),a,Y(p),color,13)+
+          txt(a,179,"x="+x)+txt(a,18,"y="+label)+
+          (hit?line(a-15,188,a+15,188,"red",3):"");
+      }).join("")+(cutoff==null?"":line(34,Y(cutoff),312,Y(cutoff),"tan",2.5,"5 3"))+
+      diary.map(({x,p})=>txt(64+52*(x-1),Y(p)-10,percent(p),"ml-cut")).join(""));
+  }
   return {
+    diarysplit:lab(tr("第六次页数","Held-out pages"),9,16,12,y=>{
+      const train=meanPages,pooled=(train*diary.length+y)/(diary.length+1);
+      const Y=v=>181-9*v;
+      const chart=svg(221,line(14,181,311,181)+line(254,15,254,208,"faint",1,"4 4")+
+        [...diary,{x:6,pages:y}].map(({x,pages})=>{
+          const a=42+43*(x-1)+(x===6?25:0);
+          return line(a,181,a,Y(pages),x===6?"tan":"teal",15)+
+            txt(a,Y(pages)-(pages===5?31:14),pages)+txt(a,205,x);
+        }).join("")+line(14,Y(train),310,Y(train),"line",2.6)+
+        line(14,Y(pooled),310,Y(pooled),"tan",2.5,"5 4"));
+      return card(tr("前五次训练 · 第六次测试","Train on 1–5 · test on 6"),chart+
+        row(tr("实线 · 训练均值","Solid · training mean"),fmt(train,2))+
+        row(tr("虚线 · 混入测试","Dashed · leaked mean"),fmt(pooled,2)),
+        tr("预测不变，绝对误差","Fixed prediction · absolute error")+" "+Math.abs(y-train));
+    },{stops:[9,12,15],seconds:1.8}),
+    diaryslope:lab(tr("每分钟页数 w","Pages per minute w"),0,8,2,k=>{
+      const w=k/4+1,slope=mean(diary.map(({x,pages})=>2*x*(w*x-pages)));
+      const X=v=>160+118*(v-2),Y=v=>166-v*11,L=errorsAt(w);
+      const tangent=u=>L+slope*(u-w);
+      const l=Math.max(1,w-.32),r=Math.min(3,w+.32);
+      const curve=range(81).map(i=>1+i/40).map(v=>[X(v),Y(errorsAt(v))]);
+      const chart=svg(201,line(26,166,298,166)+line(26,15,26,166)+
+        [0,5,10].map(v=>txt(12,Y(v)+5,v)+line(26,Y(v),298,Y(v))).join("")+
+        [1,1.5,2,2.5,3].map(v=>txt(X(v),189,v)).join("")+
+        path(curve,"line")+line(X(w),166,X(w),Y(L),"faint",1.4,"4 4")+
+        line(X(l),Y(tangent(l)),X(r),Y(tangent(r)),"tan",3)+dot(X(w),Y(L),"tan",6));
+      return card(tr("横轴是速度 w · 纵轴是均方误差","Speed w vs mean squared error"),chart+
+        row(tr("均方误差","MSE"),fmt(L,4))+row(tr("切线斜率","Slope"),signed(slope,1)),
+        slope<0?tr("向右走一小步","Take a small step right"):slope>0?tr("向左走一小步","Take a small step left"):tr("谷底 · 斜率为零","Minimum · zero slope"));
+    },{display:k=>fmt(1+k/4,2),stops:[2,4,6],seconds:1.8}),
+    diaryscore:lab(tr("阅读分钟 x","Minutes x"),1,5,3,x=>{
+      const {p,label}=diary[x-1],assigned=label?p:1-p;
+      return card(tr("柱高是预测达标概率 · y 是真值","Bar height is P(pass) · y is observed"),probabilityChart(x,null)+
+        row("x − 3",x-3)+row(tr("真实类别的概率","Probability of true class"),percent(assigned)),
+        tr("对数损失","Log loss")+" "+fmt(-Math.log(assigned),3));
+    },{stops:[2,3,4],seconds:2.5}),
+    diarycut:lab(tr("达标判定阈值","Decision threshold"),1,9,5,k=>{
+      const t=k/10;
+      const fp=diary.filter(d=>!d.label&&d.p>=t).length,fn=diary.filter(d=>d.label&&d.p<t).length;
+      return card(tr("虚线是阈值 · 红色下划线标错判","Dashed cutoff · errors underlined"),probabilityChart(null,t)+
+        row(tr("误报","False positives"),fp)+row(tr("漏报","False negatives"),fn),
+        tr("这批记录答对","Correct on this set")+" "+(5-fp-fn)+" / 5");
+    },{display:k=>k*10+"%",stops:[5,7,8],seconds:2.2}),
+    diaryvotes:lab(tr("第 2 条的标签","Label of record 2"),0,1,0,flip=>{
+      const labels=diary.map(d=>d.x===2?flip:d.label);
+      const order=diary.map(d=>d.x).sort((a,b)=>Math.abs(a-2.1)-Math.abs(b-2.1));
+      const sizes=[1,3,5];
+      const votes=sizes.map(k=>Number(sum(order.slice(0,k).map(x=>labels[x-1]))>k/2));
+      const chart=svg(187,order.map((x,i)=>txt(97+42*i,23,"x="+x)).join("")+
+        sizes.map((k,j)=>{
+          const y=55+49*j;
+          return txt(34,y+5,"k = "+k)+order.map((x,i)=>{
+            const a=97+i*42;
+            return i<k?dot(a,y,x===2?"tan":"line",14)+
+              '<text class="ml-sign" x="'+a+'" y="'+(y+5)+'" text-anchor="middle">'+labels[x-1]+'</text>':
+              dot(a,y,"faint",3);
+          }).join("")+txt(294,y+5,"→ "+votes[j]);
+        }).join(""));
+      return card(tr("离 2.1 分钟从近到远","Nearest to farthest from 2.1 min"),chart+
+        row(tr("支持达标的模型","Votes for a pass"),sum(votes)+" / 3"),
+        tr("多数票预测","Majority prediction")+" · "+Number(sum(votes)>=2));
+    },{stops:[0,1],seconds:3.3}),
+    diaryaxis:lab(tr("直线与横轴夹角","Angle from horizontal"),0,18,0,k=>{
+      const a=k*Math.PI/36,u=Math.cos(a),v=Math.sin(a);
+      const at=(x,y)=>[160+20*x,130-20*y];
+      let loss=0;
+      const chart=svg(256,line(...at(-6,0),...at(6,0))+line(...at(0,-5.7),...at(0,5.7))+
+        txt(300,135,"x")+txt(176,19,"y")+
+        line(...at(-6*u,-6*v),...at(6*u,6*v),"line",2.4)+diary.map(d=>{
+          const x=d.x-meanTime,y=d.pages-meanPages,z=x*u+y*v;
+          const p=at(x,y),q=at(z*u,z*v);
+          loss+=(x-z*u)**2+(y-z*v)**2;
+          return line(...p,...q,"tan",2,"4 2")+dot(...p,"teal",5)+dot(...q,"line",3.5);
+        }).join(""));
+      return card(tr("横轴分钟 · 纵轴页数 · 已减均值","Centered minutes x and pages y"),chart+
+        row(tr("重建误差平方和","Total squared error"),fmt(loss,3)),
+        tr("直线经过均值点","Line through means")+" (3, 6)");
+    },{display:k=>5*k+"°",stops:[0,12,13,18],seconds:1.2}),
     kernellift:lab(tr("交互项系数 t","Interaction t"),0,6,0,x=>{
       const t=x/4;
       const xy=(a,b,z=0)=>[160+70*a-43*b,126+20*a+32*b-36*z];

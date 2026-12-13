@@ -1,9 +1,9 @@
-# Lesson index
+# Course index
 
-You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Explore **92 interactive diagrams in 36 lessons across 12 chapters**. Read in order or start with a picture that catches your eye.
+Start with a prediction, see how a model learns and test it on new data.
 
 [Predict session six](first-model.md){ .md-button }
-[Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
+[Problem definition :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [Roadmap](../index.md#map){ .md-button }
 [Concept glossary](terms.md){ .md-button }
 
@@ -15,57 +15,49 @@ You see a cat. A model gives you a score. What did the model learn, and what wou
 
 ## Reading the animations
 
-Choose **Reset** to pause at the example in the text. Move one slider and watch what changes and what stays fixed. Step through a calculation with **Back** and **Next**, play it at **0.5×**, or use **Enlarge** on a small screen.
+**Predict, then compare.** Move one slider and watch which quantities change. Switch between A and B to compare [the cost of errors at equal accuracy](../MACHINE_LEARNING/index.md#figure-classification) or see how many bits it costs to [halve a probability](information.md#figure-information-surprise).
 
-For a slower read, turn off **Autoplay in this tab**. All diagrams pause and you can play any one of them. Turn it back on and frames you adjusted or opened from a bookmark stay in place. The preference follows you between lessons and languages in this tab. If your browser blocks storage, it applies only to this page. System reduced motion starts each diagram paused.
+**Control playback.** Choose Reset to return to the example in the text. Step through a calculation, slow it down or enlarge the view. With autoplay off, you can still play individual diagrams. Reduced motion starts them paused.
 
-The opening lesson, numbered lessons, worked examples and research topics all pair two frames, **A and B**, below each animation. Read the question, predict what a single change will do, then switch back and forth. Try the [two cutoffs for finding cats](../MACHINE_LEARNING/index.md#figure-classification). Accuracy stays fixed while the cost changes tenfold. Then try [halving a probability](information.md#figure-information-surprise). How many extra bits does it cost?
+**Save a frame.** The link icon copies a bookmark with the current settings. Try [a gradient step that goes too far](06.md?lab=b06a&x=0&mode=2#figure-b06a) or [a flow that reverses order](../TOPICS/flow.md?scene=flow-solve.1.2.3#figure-flow-solve).
 
-Use the **link icon** on a diagram to copy the current frame. Bookmark it to reopen the same input and settings, paused. Try the frame where [a downhill step goes too far](06.md?lab=b06a&x=0&mode=2#figure-b06a).
+**Read the notation.** $x_i$ means item $i$ and $\sum$ means sum. With a prediction $\hat{y}=6$ and observation $y=5$, the difference $\hat{y}-y=1$ tells us we overestimated by one page.
 
-In worked examples and deep dives, **Copy frame link** also preserves settings and draws. Open [a flow that reverses order after two evaluations](../TOPICS/flow.md?scene=flow-solve.1.2.3#figure-flow-solve). Which side of the center holds the point marked +1? Switch to Chinese and check whether it still lands at 1.38.
-
-In the equations, $x_i$ means item $i$, $\sum$ means add the terms, $y$ is an observation and $\hat{y}$ is a prediction. Predict six pages and read five, and $\hat{y}-y=1$. The positive sign tells you the prediction was one page too high.
-
-**Want to check the numbers?** Start with [the opening example’s output](first-model.md#read-output). Why do two 4.5s lead to 2.25 in line 3? Read the highlighted line and its explanation, or download the script. Open a terminal in the download folder and run the command below the output. If you normally start Python 3 with `python3` or `py`, use that in place of `python`.
-
-Select **Compare** and paste just the printed results. The page flags the first difference. Press Esc to hide the panel and keep editing later on this page. Use **Clear and close** to discard your input. Try changing the last value on line 3 to 2.5. Can you trace it back to the calculation?
-
-Each chapter ends with a calculation you can try on three sets of data. Check one answer or read its solution. Switching sets on the same page keeps your inputs. Answers are never stored by the site.
+**Check your reasoning.** In [the first prediction](first-model.md#read-output), why do two 4.5s lead to 2.25? Download the Python example, run the command shown and use Compare to locate differences. Try another dataset in the chapter exercises.
 
 <!-- easy-ai-pack -->
 
-## Fourteen worked examples { #examples }
+## Worked examples { #examples }
 
-Read these alongside the numbered lessons. Change one condition, watch what stays fixed, then check your explanation by hand and in code.
+Change one condition, watch what stays fixed, then check your explanation by hand and in code.
 
-- **[Matrix multiplication](matrices.md)**　Edit one game score. Which outputs change? (After 02 and 04)
+- **[Matrix multiplication](matrices.md)**　Edit one game score. Which outputs change? Prerequisite · Tensors and dot products
 
-- **[Entropy and KL](information.md)**　What does a wrong distribution cost, even if the top choice is right? (After 05 and 09)
+- **[Entropy and KL](information.md)**　What does a wrong distribution cost, even if the top choice is right? Prerequisite · Probability and cross-entropy
 
-- **[Probability calibration](calibration.md)**　Does 80% confidence require eight correct answers in every ten? (After 09 and 11)
+- **[Probability calibration](calibration.md)**　Does 80% confidence require eight correct answers in every ten? Prerequisite · Classification and calibration
 
-- **[Second-order boosting](boost.md)**　Three seeds sprout and three do not. Why isolate only the last seed? (After 09 and 15)
+- **[Second-order boosting](boost.md)**　Three seeds sprout and three do not. Why isolate only the last seed? Prerequisite · Losses and ensembles
 
-- **[Model selection](pipeline.md)**　How do you compare four predictors with missing data? (After 03, 07 and 13)
+- **[Model selection](pipeline.md)**　How do you compare four predictors with missing data? Prerequisite · Data splits and neighbors
 
-- **[Singular values](svd.md)**　Stretch a circle into an ellipse. Which direction would you keep? (After 04 and 18)
+- **[Singular values](svd.md)**　Stretch a circle into an ellipse. Which direction would you keep? Prerequisite · Projection and PCA
 
-- **[Training XOR](xor.md)**　Two networks fit the corners. What do they predict in the middle? (After 19–21)
+- **[Training XOR](xor.md)**　Two networks fit the corners. What do they predict in the middle? Prerequisite · Activations and backpropagation
 
-- **[Automatic differentiation](autodiff.md)**　One input takes two paths. Which gradient comes back? (After 06 and 21–22)
+- **[Automatic differentiation](autodiff.md)**　One input takes two paths. Which gradient comes back? Prerequisite · Derivatives and gradients
 
-- **[Normalization axes](norms.md)**　Can the next frame change the output for the first one? (After 02 and 24)
+- **[Normalization axes](norms.md)**　Can the next frame change the output for the first one? Prerequisite · Tensors and training stability
 
-- **[Network diagnostics](fitnet.md)**　Why does a background swap break every prediction? (After 19–24)
+- **[Network diagnostics](fitnet.md)**　Why does a background swap break every prediction? Prerequisite · Network training
 
-- **[CTC alignment](ctc.md)**　Two drumbeats, three frames. Where do the labels go? (After 09 and 27)
+- **[CTC alignment](ctc.md)**　Two drumbeats, three frames. Where do the labels go? Prerequisite · Classification and recurrence
 
-- **[Tiny decoder](decoder.md)**　Can we catch a model peeking at the answer by training just one weight? (After 28–30)
+- **[Tiny decoder](decoder.md)**　Can we catch a model peeking at the answer by training just one weight? Prerequisite · Tokens and attention
 
-- **[Policy gradients](policy.md)**　Can a zero reward improve the next choice? (After 32–33)
+- **[Policy gradients](policy.md)**　Can a zero reward improve the next choice? Prerequisite · Values and policies
 
-- **[Time series forecasting](series.md)**　Is forecasting a week tonight the same as predicting tomorrow every day? (After 03 and 34)
+- **[Time series forecasting](series.md)**　Is forecasting a week tonight the same as predicting tomorrow every day? Prerequisite · Splits and time features
 
 ## Machine learning · data and math { #01-from-examples-to-predictions }
 
@@ -77,11 +69,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Data and tasks**
 
-[01　Problem definition](01.md)
+[Problem definition](01.md)
 
-[02　Tensors and broadcasting](02.md)
+[Tensors and broadcasting](02.md)
 
-[03　Splitting data](03.md)
+[Splitting data](03.md)
 
 [Practice · Center two columns](03.md#practice){ .book-practice }
 
@@ -93,11 +85,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Mathematical tools**
 
-[04　Vector projection](../FOUNDATIONS/index.md)
+[Vector projection](../FOUNDATIONS/index.md)
 
-[05　Bayes' rule](05.md)
+[Bayes' rule](05.md)
 
-[06　Derivatives](06.md)
+[Derivatives](06.md)
 
 [Practice · Weather and loss](06.md#practice){ .book-practice }
 
@@ -105,15 +97,15 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 <div class="ai-chapter" markdown>
 
-![Regression and optimization](../static/images/chapters/3.svg)
+![Regression and classification](../static/images/chapters/3.svg)
 
-**Regression and optimization**
+**Regression and classification**
 
-[07　Regression losses](../EXPERIMENTS/two-lines.md)
+[Regression losses](../EXPERIMENTS/two-lines.md)
 
-[08　Gradient descent](../MACHINE_LEARNING/descent.md)
+[Gradient descent](../MACHINE_LEARNING/descent.md)
 
-[09　Classification losses](09.md)
+[Classification losses](09.md)
 
 [Practice · Four cards, one step](09.md#practice){ .book-practice }
 
@@ -131,11 +123,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Evaluation and generalization**
 
-[10　Confusion matrix](../MACHINE_LEARNING/index.md)
+[Confusion matrix](../MACHINE_LEARNING/index.md)
 
-[11　ROC, PR and calibration](11.md)
+[ROC, PR and calibration](11.md)
 
-[12　Generalization](12.md)
+[Generalization](12.md)
 
 [Practice · Pick meteor photos](12.md#practice){ .book-practice }
 
@@ -147,11 +139,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Classical supervised learning**
 
-[13　KNN and SVM](13.md)
+[KNN and SVM](13.md)
 
-[14　Trees](14.md)
+[Trees](14.md)
 
-[15　Ensembles](15.md)
+[Ensembles](15.md)
 
 [Practice · A second tree for seedlings](15.md#practice){ .book-practice }
 
@@ -163,11 +155,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Unsupervised learning**
 
-[16　K-means](16.md)
+[K-means](16.md)
 
-[17　Mixtures and EM](17.md)
+[Mixtures and EM](17.md)
 
-[18　PCA and SVD](18.md)
+[PCA and SVD](18.md)
 
 [Practice · Compress a park map](18.md#practice){ .book-practice }
 
@@ -185,11 +177,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Neural networks**
 
-[19　Perceptrons and XOR](19.md)
+[Perceptrons and XOR](19.md)
 
-[20　Activations](../DEEP_LEARNING/index.md)
+[Activations](../DEEP_LEARNING/index.md)
 
-[21　Backpropagation](../DEEP_LEARNING/backprop.md)
+[Backpropagation](../DEEP_LEARNING/backprop.md)
 
 [Practice · Trace a rhythm score](../DEEP_LEARNING/backprop.md#practice){ .book-practice }
 
@@ -201,11 +193,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Training and debugging**
 
-[22　Training loops](22.md)
+[Training loops](22.md)
 
-[23　Optimizers](23.md)
+[Optimizers](23.md)
 
-[24　Training stability](24.md)
+[Training stability](24.md)
 
 [Practice · A brightness update](24.md#practice){ .book-practice }
 
@@ -217,11 +209,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Images and sequences**
 
-[25　Convolution](25.md)
+[Convolution](25.md)
 
-[26　CNNs and residual blocks](26.md)
+[CNNs and residual blocks](26.md)
 
-[27　Recurrent networks](27.md)
+[Recurrent networks](27.md)
 
 [Practice · Read two pixel frames](27.md#practice){ .book-practice }
 
@@ -239,11 +231,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Transformers and language models**
 
-[28　Tokens and embeddings](28.md)
+[Tokens and embeddings](28.md)
 
-[29　Causal attention](../LLM/index.md)
+[Causal attention](../LLM/index.md)
 
-[30　Sampling](30.md)
+[Sampling](30.md)
 
 [Practice · Predict the next word](30.md#practice){ .book-practice }
 
@@ -255,11 +247,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Search and reinforcement learning**
 
-[31　BFS and A\*](31.md)
+[BFS and A\*](31.md)
 
-[32　Values and returns](32.md)
+[Values and returns](32.md)
 
-[33　Exploration](33.md)
+[Exploration](33.md)
 
 [Practice · Treasure by the bridge](33.md#practice){ .book-practice }
 
@@ -271,11 +263,11 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 **Engineering and experimentation**
 
-[34　Features in time](34.md)
+[Features in time](34.md)
 
-[35　Inference services](35.md)
+[Inference services](35.md)
 
-[36　Online evaluation](36.md)
+[Online evaluation](36.md)
 
 [Practice · Compare two filters](36.md#practice){ .book-practice }
 

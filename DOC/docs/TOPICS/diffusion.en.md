@@ -76,7 +76,7 @@ This follows [equations (2) and (4) in the DDPM paper by Ho et al.](https://arxi
 
 ### Where does 75% come from?
 
-Let $p$ be the posterior probability of the right cushion given $X_t=x$, and $m$ the conditional mean of the original position. Apply [Bayes' rule from lesson 05](../BASICS/05.md). The reading is continuous, so the probability of any one exact value is zero. Consider the same narrow interval around $x$ for both groups. As the interval shrinks, the ratio of probabilities of landing inside approaches the ratio of densities.
+Let $p$ be the posterior probability of the right cushion given $X_t=x$, and $m$ the conditional mean of the original position. Apply [Bayes' rule](../BASICS/05.md). The reading is continuous, so the probability of any one exact value is zero. Consider the same narrow interval around $x$ for both groups. As the interval shrinks, the ratio of probabilities of landing inside approaches the ratio of densities.
 
 Equal prior probabilities and equal Gaussian variances make the common factors cancel in the ratio.
 
@@ -112,7 +112,7 @@ Guessing 0.5 minimizes the error at 0.75. Guessing +1 misses by two units one qu
 
 ### How does predicting noise give a direction?
 
-During training draw a clean example, a time step and one noise value. Generate a noisy input directly with the formula above. Ask the network to predict the noise from $(x,t)$ and minimize squared error using the [training loop in lesson 22](../BASICS/22.md). See [DDPM Algorithm 1](https://arxiv.org/pdf/2006.11239#page=4) and [equation (14)](https://arxiv.org/pdf/2006.11239#page=5).
+During training draw a clean example, a time step and one noise value. Generate a noisy input directly with the formula above. Ask the network to predict the noise from $(x,t)$ and minimize squared error using the [training loop](../BASICS/22.md). See [DDPM Algorithm 1](https://arxiv.org/pdf/2006.11239#page=4) and [equation (14)](https://arxiv.org/pdf/2006.11239#page=5).
 
 The same noisy observation can come from different examples paired with different noise values. The ideal squared-error prediction is the conditional mean of the noise. Solve the forward equation for $Z$, then replace the unknown original position with $m$.
 

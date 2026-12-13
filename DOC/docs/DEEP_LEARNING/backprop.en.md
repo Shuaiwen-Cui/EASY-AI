@@ -186,7 +186,7 @@ The default gives $r=-1$, whose square is exactly 1. At learning rate 0.4, $r=-0
 
 </div>
 
-When writing a training loop, decide **where to evaluate each gradient**. To reproduce A, follow [lesson 22](../BASICS/22.md) and finish the backward pass before calling the optimizer. Even if the parameters are written separately, the gradients stay the same as long as the backward pass still reads the original values.
+When writing a training loop, decide **where to evaluate each gradient**. To reproduce A, follow [training loops](../BASICS/22.md) and finish the backward pass before calling the optimizer. Even if the parameters are written separately, the gradients stay the same as long as the backward pass still reads the original values.
 
 We constructed B by hand. [PyTorch’s in-place checks](https://docs.pytorch.org/docs/stable/notes/autograd.html#in-place-correctness-checks) record versions of tensors saved for backward. Reading a saved tensor after its version changes raises an error. Follow the [worked example of automatic differentiation](../BASICS/autodiff.md#research) to see how a backward pass reads its records.
 

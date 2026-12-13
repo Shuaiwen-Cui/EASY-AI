@@ -8,24 +8,21 @@
 .ml-track i {position:absolute;top:0;height:100%;border-radius:.15rem}
 .ml-view .pr-note {overflow-wrap:anywhere}
 
-.ml-road {position:relative;margin:1rem 0;padding-left:1.4rem}
-.ml-road::before {content:"";position:absolute;left:.32rem;top:1.1rem;bottom:1.1rem;width:2px;background:var(--ai-border)}
-.md-typeset .ml-road p {
-  --ml-accent:var(--md-typeset-a-color);
-  position:relative;
-  margin:.5rem 0;
-  padding:.66rem .86rem;
-  border:1px solid var(--ai-border);
-  border-radius:.56rem;
-  background:linear-gradient(115deg,var(--ai-soft),transparent);
-  font-size:.76rem;
-  line-height:1.75;
+/* Follow the chapter from its question through the worked example. */
+.md-typeset h3:is([id^="core-"],[id^="further-"]) {
+  margin:1.65rem 0 .35rem;
+  padding-left:.62rem;
+  border-inline-start:.2rem solid var(--md-typeset-a-color);
+  font-size:1rem;font-weight:720;color:var(--ai-head)
 }
-.ml-road p:nth-child(even) {--ml-accent:var(--md-accent-fg-color)}
-.ml-road p::before {content:"";position:absolute;top:1.02rem;left:-1.39rem;width:.58rem;height:.58rem;border-radius:50%;background:var(--ml-accent);box-shadow:0 0 0 .17rem var(--md-default-bg-color)}
-.ml-road p strong {display:block;margin-bottom:.13rem;color:var(--ai-head);font-size:.86rem}
-.ml-road p a {font-weight:600}
-.md-typeset .ml-road p:focus-within {border-color:var(--ml-accent)}
+.md-typeset h3[id^="further-"] {border-color:var(--md-accent-fg-color)}
+.md-typeset h3:is([id^="core-"],[id^="further-"])+p {margin:.5rem 0 .75rem;font-size:.78rem}
+.md-typeset a.ml-diary-link {
+  display:block;border-radius:.45rem;padding:.55rem .65rem;
+  background:var(--ai-soft);font-size:.74rem;font-weight:650;
+}
+.md-typeset a.ml-diary-link:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 1px currentColor}
+.md-typeset .route-list+p:has(.ml-diary-link) {margin-top:.2rem}
 .ml-view .ml-cut {paint-order:stroke;stroke:var(--md-default-bg-color);stroke-width:4px;stroke-linejoin:round}
 
 .ml-links p {display:flex;flex-wrap:wrap;gap:.35rem .48rem;margin:.65rem 0}

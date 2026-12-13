@@ -41,7 +41,7 @@ The forecast of 15 pages assumes **the latest trend will continue**. The two car
   <output aria-live="polite"></output>
 </div>
 
-Try [the rain game in lesson 01](01.md) for a different story, or bring the 14-page guess into the next experiment. How does it compare with both predictions in the picture?
+Once you can distinguish training from prediction, continue to [problem definition](01.md). For the 14-page estimate, read on or return after [probability](05.md) and [losses](../EXPERIMENTS/two-lines.md).
 
 ## When two outcomes are possible { #derive }
 
@@ -82,7 +82,7 @@ In the last step, add $9p^2$ to the first two terms to complete the square, then
   <output aria-live="polite"></output>
 </div>
 
-[Compare losses in lesson 07](../EXPERIMENTS/two-lines.md) · [Derive two pages per minute in lesson 08](../MACHINE_LEARNING/descent.md#reading)
+[Compare losses](../EXPERIMENTS/two-lines.md) · [Derive two pages per minute](../MACHINE_LEARNING/descent.md#reading)
 
 ## Testing a claim on new data { #research }
 
@@ -126,3 +126,11 @@ Here is a comparison you could run with reading records.
 3. Report both the overall average and each reader’s errors. If the conclusions differ, check whether frequent readers dominate the overall score. A diary from just one person cannot establish how well a rule will work for a new reader.
 
 Continue with [data splitting](03.md#windows), [repeated training runs](12.md) and [why aggregate and group results can disagree](36.md).
+
+<div class="ml-next" markdown>
+
+If the goal is ten pages, do predictions of twelve and fifteen lead to different decisions?
+
+[Data and tasks](../ROUTES/ml.md#core-1) [Problem definition :material-arrow-right:](01.md)
+
+</div>

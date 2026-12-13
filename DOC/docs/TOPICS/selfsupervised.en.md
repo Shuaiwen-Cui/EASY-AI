@@ -87,7 +87,7 @@ There is a subtle difference from [batch normalization](../BASICS/norms.md#intui
 
 ### Does a penalty guarantee recovery from collapse?
 
-Stay with “Copy” and allow $a$ to have either sign. Near $a=0$ there is still a shortfall. Use the [derivative from Lesson 06](../BASICS/06.md) to find its slope with respect to $a$.
+Stay with “Copy” and allow $a$ to have either sign. Near $a=0$ there is still a shortfall. Use the [derivative](../BASICS/06.md) to find its slope with respect to $a$.
 
 $$
 \begin{aligned}

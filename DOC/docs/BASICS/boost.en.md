@@ -77,7 +77,7 @@ This uses the score in [Section 2.2 of Chen and Guestrin’s XGBoost paper](http
 
 The star marks the best cut. The outline marks your selection. Below are the two leaf updates before multiplying by the learning rate. Bars rescale separately for each rule. **Compare ranks within a rule.**
 
-1. **Choose “Residual”.** As in [lesson 15](15.md), fit a least-squares tree to the residuals $y-p$. Each leaf predicts the mean residual. Replacing $H$ with the number of examples and setting $\lambda=0$ gives the improvement in half the residual sum of squares. Cut 3 wins with 0.6533.
+1. **Choose “Residual”.** As in [ensembles](15.md), fit a least-squares tree to the residuals $y-p$. Each leaf predicts the mean residual. Replacing $H$ with the number of examples and setting $\lambda=0$ gives the improvement in half the residual sum of squares. Cut 3 wins with 0.6533.
 2. **Choose “Newton · λ = 0”.** At cut 3 the left leaf scores $1.4^2/1.12=1.75$ and the right scores $1.4^2/0.84$. Together they earn $1.75+2.3333\approx4.0833$. For cut 5, the last seed alone earns $0.9^2/0.18=4.5$ and the left side adds about 0.4551. With so little curvature on the right, the proposed update subtracts **10 score units** at once.
 3. **Choose “Newton · λ = 1”.** The proposed move for the last seed shrinks to $-0.9/1.09\approx-0.826$. Isolating it now earns 0.5858, less than the 1.3183 for cut 3. Regularizing the size of the updates can change the tree structure itself.
 

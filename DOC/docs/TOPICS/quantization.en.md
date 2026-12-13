@@ -68,7 +68,7 @@ Inside the range the nearest level is at most half a step away, so $|Q(v)-v|\le\
 
 Try a surprising comparison. Return to $A=1.5$ and switch from three bits to four. The value 0.5 was exact and now becomes $2\times1.5/7\approx0.429$. Finer steps lower the worst-case rounding bound, yet the new levels need not include all the old ones. An individual value can get worse.
 
-Other conventions are possible. [Jacob et al., Section 2.1, Equation (1)](https://arxiv.org/pdf/1712.05877#page=3) recover a value with $r=S(q-Z)$, where the integer $Z$ represents real zero. Here we use $Z=0$ and $S=\Delta$. Think back to [zero padding in Lesson 25](../BASICS/25.md). When $Z$ is nonzero, the code written at the edges to represent real zero should be $Z$.
+Other conventions are possible. [Jacob et al., Section 2.1, Equation (1)](https://arxiv.org/pdf/1712.05877#page=3) recover a value with $r=S(q-Z)$, where the integer $Z$ represents real zero. Here we use $Z=0$ and $S=\Delta$. Think back to [zero padding](../BASICS/25.md). When $Z$ is nonzero, the code written at the edges to represent real zero should be $Z$.
 
 ## Why can better weights give a worse layer output? { #derive }
 

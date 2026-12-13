@@ -91,43 +91,49 @@ plugins:
             Model selection workshop: 从原始表格到独立测试
             Network diagnostics: 网络学到了什么
             Machine Learning overview: 机器学习导读
-            Getting started: 从数据开始
-            First prediction: "序章 · 第六次预测"
-            "01 · Problem definition": "01 · 任务定义"
-            "02 · Tensors and broadcasting": "02 · 张量与广播"
-            "03 · Splitting data": "03 · 数据划分"
-            Mathematical tools: 数学直觉
-            "04 · Vector projection": "04 · 向量与投影"
-            "05 · Bayes' rule": "05 · 概率与贝叶斯"
-            "06 · Derivatives": "06 · 导数与梯度"
-            Matrix product: 矩阵相乘
+            Data and tasks: 数据与任务
+            Mathematical tools: 数学工具
             Regression and classification: 回归与分类
-            "07 · Regression losses": "07 · 误差与回归"
-            "08 · Gradient descent": "08 · 梯度下降"
-            "09 · Classification losses": "09 · 分类与交叉熵"
-            Entropy and KL: 熵与 KL 散度
             Evaluation and generalization: 评估与泛化
-            "10 · Confusion matrix": "10 · 混淆矩阵"
-            "11 · ROC, PR and calibration": "11 · ROC、PR 与校准"
-            "12 · Generalization": "12 · 泛化与正则化"
+            Classical supervised learning: 经典监督学习
+            Unsupervised learning: 无监督学习
+            Features and decision boundaries: 特征与决策边界
+            Model diagnostics: 拟合与诊断
+            Decisions under uncertainty: 概率与决策
+            Model selection and interpretation: 模型选择与解释
+            Statistical inference and model comparison: 统计推断与模型比较
+            Geometry and labeling: 几何结构与标注
+            Association and causality: 相关与因果
+            First prediction: 初识预测
+            "Problem definition": "任务定义"
+            "Tensors and broadcasting": "张量与广播"
+            "Splitting data": "数据划分"
+            "Vector projection": "向量与投影"
+            "Bayes' rule": "概率与贝叶斯"
+            "Derivatives": "导数与梯度"
+            Matrix product: 矩阵相乘
+            "Regression losses": "误差与回归"
+            "Gradient descent": "梯度下降"
+            "Classification losses": "分类与交叉熵"
+            Entropy and KL: 熵与 KL 散度
+            "Confusion matrix": "混淆矩阵"
+            "ROC, PR and calibration": "ROC、PR 与校准"
+            "Generalization": "泛化与正则化"
             Probability calibration: 概率校准
             Prediction intervals: 预测区间
             Double descent: 双下降
-            Neighbors, margins and trees: 近邻、间隔与树
-            "13 · KNN and SVM": "13 · KNN 与 SVM"
-            "14 · Trees": "14 · 决策树"
-            "15 · Ensembles": "15 · 集成学习"
+            "KNN and SVM": "KNN 与 SVM"
+            "Trees": "决策树"
+            "Ensembles": "集成学习"
             Second-order boosting: 二阶提升树
-            Unsupervised learning: 无监督学习
-            "16 · K-means": "16 · K-means"
-            "17 · Mixtures and EM": "17 · 高斯混合与 EM"
-            "18 · PCA and SVD": "18 · PCA 与 SVD"
+            "K-means": "K-means"
+            "Mixtures and EM": "高斯混合与 EM"
+            "PCA and SVD": "PCA 与 SVD"
             Low-rank approximation: 低秩近似
             Kernel methods and feature maps: 核方法与特征映射
             Multiple testing and false discoveries: 多重检验与错误发现率
             Semi-supervised learning: 半监督学习与伪标签
             Case study · Diagnosing model errors: 综合案例 · 跨算法诊断
-            Putting ML together: 综合判断
             Samples and standard error: 抽样分布与标准误
             Residual diagnostics: 残差诊断
             Odds and separation: 对数几率与完全分离
@@ -137,28 +143,27 @@ plugins:
             Hierarchical clustering: 层次聚类与链接准则
             Neighborhoods and manifolds: 邻域图与流形距离
             Case study · A change of routes: 综合案例 · 路线占比变化
-            Data selection and causality: 数据选择与因果
             Anomaly detection: 异常检测
             Active learning: 主动学习
             Causal inference: 因果推断
             Deep Learning: 深度学习
             Deep Learning overview: 深度学习导读
             Neural networks: 神经网络
-            "19 · Perceptrons and XOR": "19 · 感知机与 XOR"
-            "20 · Activations": "20 · 激活函数"
-            "21 · Backpropagation": "21 · 反向传播"
+            "Perceptrons and XOR": "感知机与 XOR"
+            "Activations": "激活函数"
+            "Backpropagation": "反向传播"
             Training XOR: 训练异或网络
             Activation atlas: 激活函数图鉴
             Training and debugging: 训练与调试
-            "22 · Training loops": "22 · 训练循环"
-            "23 · Optimizers": "23 · 优化器"
-            "24 · Training stability": "24 · 训练稳定性"
+            "Training loops": "训练循环"
+            "Optimizers": "优化器"
+            "Training stability": "训练稳定性"
             Automatic differentiation: 自动微分
             Normalization axes: 归一化的范围
             Images and sequences: 图像与序列
-            "25 · Convolution": "25 · 卷积与感受野"
-            "26 · CNNs and residual blocks": "26 · CNN 与残差块"
-            "27 · Recurrent networks": "27 · RNN、LSTM 与 GRU"
+            "Convolution": "卷积与感受野"
+            "CNNs and residual blocks": "CNN 与残差块"
+            "Recurrent networks": "RNN、LSTM 与 GRU"
             CTC alignment: CTC 序列对齐
             Selective state space models: 选择性状态空间模型
             Representation learning: 表示学习
@@ -175,9 +180,9 @@ plugins:
             Large Models: 大模型
             Large Models overview: 大模型导读
             Transformers and generation: Transformer 与生成
-            "28 · Tokens and embeddings": "28 · 分词与嵌入"
-            "29 · Causal attention": "29 · 注意力与因果掩码"
-            "30 · Sampling": "30 · 语言建模与采样"
+            "Tokens and embeddings": "分词与嵌入"
+            "Causal attention": "注意力与因果掩码"
+            "Sampling": "语言建模与采样"
             Tiny decoder: 微型解码器
             Rotary position embeddings: 旋转位置编码
             Scaling and adaptation: 规模与适配
@@ -199,10 +204,10 @@ plugins:
             Embodied AI: 具身智能
             Embodied AI overview: 具身智能导读
             Planning and navigation: 规划与导航
-            "31 · BFS and A*": "31 · BFS 与 A*"
+            "BFS and A*": "BFS 与 A*"
             Reinforcement learning: 强化学习
-            "32 · Values and returns": "32 · 价值与回报"
-            "33 · Exploration": "33 · 探索与策略"
+            "Values and returns": "价值与回报"
+            "Exploration": "探索与策略"
             Policy gradients: 策略梯度
             State estimation: 状态估计
             Kalman filter: 卡尔曼滤波
@@ -235,16 +240,16 @@ plugins:
             Generative adversarial networks: 生成对抗网络
             Game trees: 博弈树
             Engineering and evaluation: 工程与实验设计
-            "34 · Features in time": "34 · 特征与时间"
-            "35 · Inference services": "35 · 推理服务"
-            "36 · Online evaluation": "36 · 线上评估"
+            "Features in time": "特征与时间"
+            "Inference services": "推理服务"
+            "Online evaluation": "线上评估"
             Applications: 跨领域应用
             Time series forecasting: 时间序列预测
             Recommender systems: 推荐系统
             Physics-informed learning: 物理约束
             Book indexes: 全书索引
             Concept glossary: 中英概念速查
-            Lesson index: 按讲次查找
+            Course index: 课程目录
             Explore by question: 按问题选读
 
 extra:
@@ -334,81 +339,86 @@ nav:
   - Roadmap: index.md
   - Machine Learning:
       - Machine Learning overview: ROUTES/ml.md
-      - Getting started:
+      - Data and tasks:
           - First prediction: BASICS/first-model.md
-          - "01 · Problem definition": BASICS/01.md
-          - "02 · Tensors and broadcasting": BASICS/02.md
-          - "03 · Splitting data": BASICS/03.md
+          - "Problem definition": BASICS/01.md
+          - "Tensors and broadcasting": BASICS/02.md
+          - "Splitting data": BASICS/03.md
       - Mathematical tools:
-          - "04 · Vector projection": FOUNDATIONS/index.md
-          - "05 · Bayes' rule": BASICS/05.md
-          - Samples and standard error: MACHINE_LEARNING/sampling.md
-          - "06 · Derivatives": BASICS/06.md
-          - Matrix product: BASICS/matrices.md
+          - "Vector projection": FOUNDATIONS/index.md
+          - "Bayes' rule": BASICS/05.md
+          - "Derivatives": BASICS/06.md
       - Regression and classification:
-          - "07 · Regression losses": EXPERIMENTS/two-lines.md
-          - Residual diagnostics: MACHINE_LEARNING/residuals.md
-          - "08 · Gradient descent": MACHINE_LEARNING/descent.md
-          - "09 · Classification losses": BASICS/09.md
-          - Odds and separation: MACHINE_LEARNING/logodds.md
-          - Likelihood and prediction: PRINCIPLES/likelihood.md
-          - Entropy and KL: BASICS/information.md
+          - "Regression losses": EXPERIMENTS/two-lines.md
+          - "Gradient descent": MACHINE_LEARNING/descent.md
+          - "Classification losses": BASICS/09.md
       - Evaluation and generalization:
-          - "10 · Confusion matrix": MACHINE_LEARNING/index.md
-          - "11 · ROC, PR and calibration": BASICS/11.md
-          - Base rates and decisions: PRINCIPLES/shift.md
-          - "12 · Generalization": BASICS/12.md
-          - Collinearity and ridge regression: MACHINE_LEARNING/ridgepath.md
-          - Paired model comparison: PRINCIPLES/compare.md
-          - Multiple testing and false discoveries: MACHINE_LEARNING/multitest.md
-          - Paired and grouped bootstrap: MACHINE_LEARNING/pairedboot.md
-          - Probability calibration: BASICS/calibration.md
-          - Prediction intervals: TOPICS/conformal.md
-          - Double descent: TOPICS/descent2.md
-      - Neighbors, margins and trees:
-          - "13 · KNN and SVM": BASICS/13.md
+          - "Confusion matrix": MACHINE_LEARNING/index.md
+          - "ROC, PR and calibration": BASICS/11.md
+          - "Generalization": BASICS/12.md
+      - Classical supervised learning:
+          - "KNN and SVM": BASICS/13.md
+          - "Trees": BASICS/14.md
+          - "Ensembles": BASICS/15.md
+      - Unsupervised learning:
+          - "K-means": BASICS/16.md
+          - "Mixtures and EM": BASICS/17.md
+          - "PCA and SVD": BASICS/18.md
+      - Features and decision boundaries:
+          - Matrix product: BASICS/matrices.md
           - Kernel methods and feature maps: MACHINE_LEARNING/kernellift.md
-          - "14 · Trees": BASICS/14.md
-          - "15 · Ensembles": BASICS/15.md
-          - Feature importance: PRINCIPLES/reliance.md
+          - Case study · Diagnosing model errors: MACHINE_LEARNING/modelclinic.md
+      - Model diagnostics:
+          - Residual diagnostics: MACHINE_LEARNING/residuals.md
+          - Collinearity and ridge regression: MACHINE_LEARNING/ridgepath.md
+          - Likelihood and prediction: PRINCIPLES/likelihood.md
+          - Odds and separation: MACHINE_LEARNING/logodds.md
+          - Entropy and KL: BASICS/information.md
+          - Double descent: TOPICS/descent2.md
+      - Decisions under uncertainty:
+          - Probability calibration: BASICS/calibration.md
+          - Base rates and decisions: PRINCIPLES/shift.md
+          - Prediction intervals: TOPICS/conformal.md
+      - Model selection and interpretation:
           - Second-order boosting: BASICS/boost.md
+          - Feature importance: PRINCIPLES/reliance.md
           - Model selection workshop: BASICS/pipeline.md
           - Nested cross-validation: MACHINE_LEARNING/nesting.md
-      - Unsupervised learning:
-          - "16 · K-means": BASICS/16.md
+      - Statistical inference and model comparison:
+          - Samples and standard error: MACHINE_LEARNING/sampling.md
+          - Paired and grouped bootstrap: MACHINE_LEARNING/pairedboot.md
+          - Paired model comparison: PRINCIPLES/compare.md
+          - Multiple testing and false discoveries: MACHINE_LEARNING/multitest.md
+      - Geometry and labeling:
           - Hierarchical clustering: MACHINE_LEARNING/linkage.md
-          - "17 · Mixtures and EM": BASICS/17.md
-          - "18 · PCA and SVD": BASICS/18.md
-          - Neighborhoods and manifolds: MACHINE_LEARNING/geodesic.md
           - Low-rank approximation: BASICS/svd.md
+          - Neighborhoods and manifolds: MACHINE_LEARNING/geodesic.md
           - Anomaly detection: TOPICS/anomaly.md
-      - Data selection and causality:
           - Active learning: TOPICS/acquire.md
           - Semi-supervised learning: MACHINE_LEARNING/pseudolabel.md
+      - Association and causality:
           - Bayesian networks: PRINCIPLES/evidence.md
           - Causal inference: TOPICS/causal.md
-      - Putting ML together:
           - Case study · A change of routes: MACHINE_LEARNING/dispatch.md
-          - Case study · Diagnosing model errors: MACHINE_LEARNING/modelclinic.md
   - Deep Learning:
       - Deep Learning overview: ROUTES/dl.md
       - Neural networks:
-          - "19 · Perceptrons and XOR": BASICS/19.md
-          - "20 · Activations": DEEP_LEARNING/index.md
-          - "21 · Backpropagation": DEEP_LEARNING/backprop.md
+          - "Perceptrons and XOR": BASICS/19.md
+          - "Activations": DEEP_LEARNING/index.md
+          - "Backpropagation": DEEP_LEARNING/backprop.md
           - Training XOR: BASICS/xor.md
           - Activation atlas: TOPICS/activations.md
       - Training and debugging:
-          - "22 · Training loops": BASICS/22.md
-          - "23 · Optimizers": BASICS/23.md
-          - "24 · Training stability": BASICS/24.md
+          - "Training loops": BASICS/22.md
+          - "Optimizers": BASICS/23.md
+          - "Training stability": BASICS/24.md
           - Automatic differentiation: BASICS/autodiff.md
           - Normalization axes: BASICS/norms.md
           - Network diagnostics: BASICS/fitnet.md
       - Images and sequences:
-          - "25 · Convolution": BASICS/25.md
-          - "26 · CNNs and residual blocks": BASICS/26.md
-          - "27 · Recurrent networks": BASICS/27.md
+          - "Convolution": BASICS/25.md
+          - "CNNs and residual blocks": BASICS/26.md
+          - "Recurrent networks": BASICS/27.md
           - Three kinds of attention: PRINCIPLES/routing.md
           - CTC alignment: BASICS/ctc.md
           - Selective state space models: TOPICS/ssm.md
@@ -428,9 +438,9 @@ nav:
   - Large Models:
       - Large Models overview: ROUTES/lm.md
       - Transformers and generation:
-          - "28 · Tokens and embeddings": BASICS/28.md
-          - "29 · Causal attention": LLM/index.md
-          - "30 · Sampling": BASICS/30.md
+          - "Tokens and embeddings": BASICS/28.md
+          - "Causal attention": LLM/index.md
+          - "Sampling": BASICS/30.md
           - Tiny decoder: BASICS/decoder.md
           - Rotary position embeddings: TOPICS/rope.md
       - Scaling and adaptation:
@@ -452,10 +462,10 @@ nav:
   - Embodied AI:
       - Embodied AI overview: ROUTES/embodied.md
       - Planning and navigation:
-          - "31 · BFS and A*": BASICS/31.md
+          - "BFS and A*": BASICS/31.md
       - Reinforcement learning:
-          - "32 · Values and returns": BASICS/32.md
-          - "33 · Exploration": BASICS/33.md
+          - "Values and returns": BASICS/32.md
+          - "Exploration": BASICS/33.md
           - Policy gradients: BASICS/policy.md
       - State estimation:
           - Kalman filter: TOPICS/kalman.md
@@ -480,14 +490,14 @@ nav:
           - Constraint satisfaction: PRINCIPLES/constraints.md
           - Game trees: PRINCIPLES/game.md
       - Engineering and evaluation:
-          - "34 · Features in time": BASICS/34.md
-          - "35 · Inference services": BASICS/35.md
-          - "36 · Online evaluation": BASICS/36.md
+          - "Features in time": BASICS/34.md
+          - "Inference services": BASICS/35.md
+          - "Online evaluation": BASICS/36.md
       - Applications:
           - Time series forecasting: BASICS/series.md
           - Recommender systems: TOPICS/ranking.md
           - Physics-informed learning: TOPICS/physics.md
       - Book indexes:
           - Concept glossary: BASICS/terms.md
-          - Lesson index: BASICS/index.md
+          - Course index: BASICS/index.md
           - Explore by question: TOPICS/index.md

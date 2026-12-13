@@ -37,7 +37,7 @@ $$
 \end{aligned}
 $$
 
-Here $\partial_x L$ denotes the derivative with respect to $x$ with $y$ fixed. In [Lesson 21](../DEEP_LEARNING/backprop.md) we multiplied local slopes along a chain. This input has two paths to the result, so we also add their contributions. **Automatic differentiation** gives operations such as addition and multiplication their own derivative rules. The program can record dependencies as it runs and use those rules to propagate derivatives. The algorithm that just worked back from the result is called **reverse mode**.
+Here $\partial_x L$ denotes the derivative with respect to $x$ with $y$ fixed. In [Backpropagation](../DEEP_LEARNING/backprop.md) we multiplied local slopes along a chain. This input has two paths to the result, so we also add their contributions. **Automatic differentiation** gives operations such as addition and multiplication their own derivative rules. The program can record dependencies as it runs and use those rules to propagate derivatives. The algorithm that just worked back from the result is called **reverse mode**.
 
 ### If 21 is the slope, how many points do we actually gain?
 
@@ -51,7 +51,7 @@ L_{\mathrm{new}}&=(6+3h)(5+h),\\
 \end{aligned}
 $$
 
-For $h=0.01$, the derivative predicts a gain of **0.21** points. The actual gain is **0.2103**. The last $0.0003$ comes from multiplying the two changes together. Divide the difference by $h$ as in [Lesson 06](06.md). The extra $3h$ vanishes in the limit as $h$ approaches zero.
+For $h=0.01$, the derivative predicts a gain of **0.21** points. The actual gain is **0.2103**. The last $0.0003$ comes from multiplying the two changes together. Divide the difference by $h$ as in [Derivatives](06.md). The extra $3h$ vanishes in the limit as $h$ approaches zero.
 
 At step 7, switch between these three cases. In the last two, we allow negative energy to represent penalties.
 
@@ -61,7 +61,7 @@ At step 7, switch between these three cases. In the last two, we allow negative 
 | $(-1,2)$ | The $x$ derivative is 0 | The path through $a$ gives $1\times2=2$. The path through $b$ gives $-2$. Both matter, and they cancel. |
 | $(2,-2)$ | The score is 0 | Since $b=0$, the contribution via $a$ vanishes. But $a=-4$, so each input still receives $-4$ via $b$. |
 
-In [Lesson 22](22.md), clearing gradients starts an independent update. **Within one reverse pass**, all uses of a value count. If that value also has inputs of its own, wait for all its contributions before sending them further back. Visiting each node once in reverse evaluation order does exactly that.
+In [Training loops](22.md), clearing gradients starts an independent update. **Within one reverse pass**, all uses of a value count. If that value also has inputs of its own, wait for all its contributions before sending them further back. Visiting each node once in reverse evaluation order does exactly that.
 
 <div class="ai-quiz" role="group" aria-label="Using one input twice">
   <strong>Connect both inputs of a multiplication to x, so z = x × x. At x = 2, start the reverse pass with 1 at z. How much reaches x?</strong>

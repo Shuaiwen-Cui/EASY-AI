@@ -132,7 +132,7 @@ Count zero in the numerator when there aren't enough records to choose from. Und
 
 Now consider future runs. Suppose each run starts afresh from the same initial state and succeeds independently with probability $s$. The true chance of a perfect set is $s^k$, and the chance of at least one success is $1-(1-s)^k$. If the $n$ records were collected this way, each fixed set of distinct indices would have these same probabilities. Averaging over sets preserves the expectations, making the two fractions unbiased estimates. Sets share records, so six pairs cannot be counted as six independent experiments.
 
-**Our four runs were chosen deliberately, with one reply edited.** They test the counting method. They cannot estimate a real model's reliability. The paper computes the rates for each task before averaging. Imagine two tasks. One always succeeds and the other always fails. The mean probability of two successes is $1/2$. Averaging single-run success rates and then squaring would give just $1/4$. Compare [Lesson 36 on grouping](../BASICS/36.md).
+**Our four runs were chosen deliberately, with one reply edited.** They test the counting method. They cannot estimate a real model's reliability. The paper computes the rates for each task before averaging. Imagine two tasks. One always succeeds and the other always fails. The mean probability of two successes is $1/2$. Averaging single-run success rates and then squaring would give just $1/4$. Compare [grouping](../BASICS/36.md).
 
 <div class="ai-quiz" role="group" aria-label="Retry or whole task">
   <strong>Consider only runs 2 and 4 under Follow rules. How many complete tasks pass in this set?</strong>

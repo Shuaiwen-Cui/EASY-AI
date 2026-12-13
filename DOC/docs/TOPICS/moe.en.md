@@ -2,7 +2,7 @@
 
 Compare “chase the ball” with “a formal ball.” Suppose both uses of “ball” occupy one token each. After reading different contexts, the model can represent them with different vectors. Must those vectors still go through exactly the same computations?
 
-[Attention in Lesson 29](../LLM/index.md) lets a position read information from other positions. At the [feed-forward stage of a Transformer](../BASICS/30.md), a mixture of experts (MoE) can also use each position’s vector to choose which feed-forward networks to run. These networks are **experts**. The module that scores and selects them is the **router**. We can call the experts A, B and C. Discovering what each learns takes experiments.
+[Attention](../LLM/index.md) lets a position read information from other positions. At the [feed-forward stage of a Transformer](../BASICS/30.md), a mixture of experts (MoE) can also use each position’s vector to choose which feed-forward networks to run. These networks are **experts**. The module that scores and selects them is the **router**. We can call the experts A, B and C. Discovering what each learns takes experiments.
 
 ## Follow “ball” through one layer { #intuition }
 
@@ -93,7 +93,7 @@ $$
 
 All $P_i$ equal $1/3$ in both batches, so both have $J=1$. This number cannot tell us how many tokens missed out. **If the loss values match, do the routers also get the same training signal?**
 
-Let $z_{tj}$ be token $t$’s score for expert $j$ before softmax. Stay away from ranking boundaries and hold the fractions $f_i$ fixed. Focus on one row and temporarily omit $t$. Differentiate the numerator and denominator of [softmax from Lesson 09](../BASICS/09.md). Every probability feels the change in the denominator. Only term $j$ also changes its numerator. Let $I_{ij}$ equal 1 if the indices match and 0 otherwise. This gives
+Let $z_{tj}$ be token $t$’s score for expert $j$ before softmax. Stay away from ranking boundaries and hold the fractions $f_i$ fixed. Focus on one row and temporarily omit $t$. Differentiate the numerator and denominator of [softmax](../BASICS/09.md). Every probability feels the change in the denominator. Only term $j$ also changes its numerator. Let $I_{ij}$ equal 1 if the indices match and 0 otherwise. This gives
 
 $$
 \frac{\partial p_i}{\partial z_j}

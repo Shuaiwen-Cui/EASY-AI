@@ -30,7 +30,7 @@ Press **Reset** and keep **Model score**. Only books to the left of the orange g
 
 ### Does retrieving more always make the list better?
 
-Count every book with $y>0$ as relevant. There are 6 in the whole catalog, so all three fractions under the diagram use 6 as their denominator. This is like asking how many of all the real cat photos we recovered in [Lesson 10](../MACHINE_LEARNING/index.md).
+Count every book with $y>0$ as relevant. There are 6 in the whole catalog, so all three fractions under the diagram use 6 as their denominator. This is like asking how many of all the real cat photos we recovered in [The confusion matrix example](../MACHINE_LEARNING/index.md).
 
 - **Pool hits** counts how many relevant books reached the candidate pool. Call this number $h$. Retrieval recall is $h/6$.
 - **Hit limit** imagines putting the relevant candidates first. Only five books fit, and a missing book cannot take a slot.

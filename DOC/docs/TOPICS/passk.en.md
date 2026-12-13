@@ -16,11 +16,11 @@ We made up six cards and scores for this problem. The verifier scores each card 
 - **Vote**. Each card casts one vote for its answer. The most votes win, with ties going to the answer that appeared first. Among the first three cards, 11 wins with two votes. Card 4 creates a 2–2 tie, so 14 wins. Card 5 gives 14 a third vote. A star marks every card backing the winner. Read the total just once per answer.
 - **Fix #4**. Lower just one score, from 9 to 6 on card 4, then pick by score again. Card 2 wins even with all six cards on the table. The generated answers stayed exactly the same.
 
-The front of each card shows only the final number. Imagine the verifier also read the work on the back. That explains how two cards giving the same number can score differently. A 9 here gives a high rank. To interpret it as a 90% chance of being right, we would need evidence like the calibration check in [Lesson 11](../BASICS/11.md).
+The front of each card shows only the final number. Imagine the verifier also read the work on the back. That explains how two cards giving the same number can score differently. A 9 here gives a high rank. To interpret it as a 90% chance of being right, we would need evidence like the calibration check in [The calibration example](../BASICS/11.md).
 
 ### Keep a separate tally for each judge
 
-Fix the problem and generation procedure. Repeat the experiment of generating $k$ candidates and submitting one. Let $H_k$ be the probability that at least one is correct, and $S_k$ the probability of submitting a correct answer. A correct submission requires a correct card in the batch. For $H_k>0$, [conditional probability from Lesson 05](../BASICS/05.md) gives
+Fix the problem and generation procedure. Repeat the experiment of generating $k$ candidates and submitting one. Let $H_k$ be the probability that at least one is correct, and $S_k$ the probability of submitting a correct answer. A correct submission requires a correct card in the batch. For $H_k>0$, [conditional probability](../BASICS/05.md) gives
 
 $$
 \begin{aligned}

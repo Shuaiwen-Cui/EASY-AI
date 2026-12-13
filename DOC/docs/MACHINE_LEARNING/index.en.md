@@ -1,6 +1,6 @@
 # Same 98% accuracy, how many cats did we find?
 
-Return to the photo filter in lesson 05. This time two of 100 photos show cats. Higher scores mean the model thinks a cat is more likely. The chart sorts scores from high to low. **Squares show cats and circles show other photos.** Compare **0.95** and **0.40**. Both yield 98% accuracy. Do they find the same cats?
+Return to the photo filter from [conditional probability](../BASICS/05.md). This time two of 100 photos show cats. Higher scores mean the model thinks a cat is more likely. The chart sorts scores from high to low. **Squares show cats and circles show other photos.** Compare **0.95** and **0.40**. Both yield 98% accuracy. Do they find the same cats?
 
 <div data-ai-demo="classification" data-autoplay="true"></div>
 
@@ -136,6 +136,14 @@ In practice, define the costs, tune the cutoff on validation data, and evaluate 
 
 Suppose the filter finds every cat and picks one in a hundred photos with no cat. Album A has 100 cat photos and 900 others, giving precision $100/(100+9)$, about 92%. Album B has 10 cat photos and 900 others, giving $10/(10+9)$, about 53%.
 
-Both albums give 100% recall and a 1% false positive rate. Only the share of cat photos changed. Recall the two branches from lesson 05. Next we will plot the results across thresholds.
+Both albums give 100% recall and a 1% false positive rate. Only the share of cat photos changed. Recall the two branches of the probability tree. Next we will plot the results across thresholds.
 
 [Precision and recall](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html)
+
+<div class="ml-next" markdown>
+
+As the threshold falls, which two counts in the confusion matrix can never decrease?
+
+[Evaluation and generalization](../ROUTES/ml.md#core-4) [ROC, PR and calibration :material-arrow-right:](../BASICS/11.md)
+
+</div>

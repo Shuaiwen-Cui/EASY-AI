@@ -4,7 +4,7 @@ Does zero output imply zero gradient? Stop at **0** and compare Tanh, ReLU and S
 
 <div data-ai-demo="activation" data-autoplay="true"></div>
 
-## 1. Separate height from slope
+## Separate height from slope { #1-separate-height-from-slope }
 
 All three functions output zero. A small increase in input produces almost the same increase in Tanh and about half as much in SiLU. Move left from zero and ReLU stays flat. Move right and its output increases by the full amount. The two slopes disagree, so the plot draws no tangent at zero. The dash in the gradient field signals that there is no unique derivative here.
 
@@ -28,9 +28,9 @@ b&=W_2b_1+b_2.
 \end{aligned}
 $$
 
-The two layers still collapse into one. Now feed $x$ to one ReLU and $-x$ to another, then sum their outputs. Only the first unit gives a positive output on the right of zero, only the second on the left. Together they trace the V shape of $|x|$ from [lesson 06](../BASICS/06.md). At inputs −1, 0 and 1 they give 1, 0 and 1. The straight line through the two ends would give 1 in the middle too.
+The two layers still collapse into one. Now feed $x$ to one ReLU and $-x$ to another, then sum their outputs. Only the first unit gives a positive output on the right of zero, only the second on the left. Together they trace the V shape of $|x|$ from [derivatives](../BASICS/06.md). At inputs −1, 0 and 1 they give 1, 0 and 1. The straight line through the two ends would give 1 in the middle too.
 
-## 2. How can the gradient change sign?
+## How can the gradient change sign? { #2-how-can-the-gradient-change-sign }
 
 Let $a=f(x)$ and let $L$ be the loss. The **upstream gradient** $g=\partial L/\partial a$ tells us how sensitive the loss is to the output. Start at a differentiable point and suppose $x$ affects the loss only through $a$. Along this path the two rates of change multiply.
 
@@ -68,7 +68,7 @@ Set $g$ back to −2 and move to $x=-1.28$. Press the right arrow once to reach 
 
 At zero, $s=1/2$. The second product-rule term vanishes because it contains $x$, leaving the first term at $1/2$. The input gradient is $(-2)\times(1/2)=-1$. Reading the point's height alone would miss it.
 
-## 3. What happens to a batch?
+## What happens to a batch? { #3-what-happens-to-a-batch }
 
 All four functions see **the same 256 inputs**. Predict what happens to the number of exact zeros in ReLU as the mean moves from 0 to −2.
 
@@ -95,7 +95,7 @@ We pair 128 fixed normal draws with their negatives, rescale to a population sta
 
 **Compare side by side**　[Send the same 256 inputs through eight activations](../TOPICS/activations.md) and check what ReLU², GELU and SwiGLU do to the outputs.
 
-## 4. Check the arithmetic independently
+## Check the arithmetic independently { #4-check-the-arithmetic-independently }
 
 Check the SiLU slope at −2. Move the input by $h$ on either side and divide the output difference by $2h$. This central difference should approximate the tangent slope at this smooth point.
 

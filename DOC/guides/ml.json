@@ -362,5 +362,173 @@
       "同样能拟合干净数据的规则，遇到标签错误后可能做出不同判断。",
       "Rules that agree on clean data can react differently to a labeling error."
     ]
+  },
+  "diarysplit": {
+    "question": [
+      "如果预测写在纸上，翻开答案后它还能变吗？",
+      "Should a written prediction change when you reveal the answer?"
+    ],
+    "frames": [
+      [
+        12,
+        0,
+        "实测 12 页",
+        "Observed 12",
+        "训练均值 6，混算得到 7。",
+        "Training mean 6, pooled mean 7."
+      ],
+      [
+        15,
+        0,
+        "实测 15 页",
+        "Observed 15",
+        "训练均值 6，混算得到 7.5。",
+        "Training mean 6, pooled mean 7.5."
+      ]
+    ],
+    "insight": [
+      "改变测试答案可以改变误差。若预测也跟着动，就要查训练过程看到了什么。",
+      "Changing a test answer can change the error. If the prediction moves too, check what was visible during training."
+    ]
+  },
+  "diaryslope": {
+    "question": [
+      "两次的误差相同，更新方向也相同吗？",
+      "Does equal error imply the same update direction?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "每分钟 1.5 页",
+        "1.5 pages per minute",
+        "均方误差 3.55，斜率 −11。",
+        "Mean squared error 3.55, slope −11."
+      ],
+      [
+        6,
+        0,
+        "每分钟 2.5 页",
+        "2.5 pages per minute",
+        "均方误差 3.55，斜率 +11。",
+        "Mean squared error 3.55, slope +11."
+      ]
+    ],
+    "insight": [
+      "误差告诉你离目标有多远，斜率告诉你在附近往哪边走能降低误差。",
+      "The error quantifies the cost. The slope tells you which small move lowers it."
+    ]
+  },
+  "diaryscore": {
+    "question": [
+      "模型报出的概率不同，损失一定不同吗？",
+      "Can different reported probabilities give equal loss?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "第 2 次",
+        "Session 2",
+        "达标概率 26.9%，实际未达标。",
+        "Pass probability 26.9%, observed failure."
+      ],
+      [
+        4,
+        0,
+        "第 4 次",
+        "Session 4",
+        "达标概率 73.1%，实际达标。",
+        "Pass probability 73.1%, observed pass."
+      ]
+    ],
+    "insight": [
+      "两次都给真实类别分了 73.1% 的概率，所以损失一样。",
+      "Both allocate 73.1% to the observed class, giving equal loss."
+    ]
+  },
+  "diarycut": {
+    "question": [
+      "门槛越高，错的次数就越少吗？",
+      "Does a higher cutoff always reduce errors?"
+    ],
+    "frames": [
+      [
+        5,
+        0,
+        "至少 50%",
+        "At least 50%",
+        "误报 1 次，漏报 0 次。",
+        "1 false positive, 0 false negatives."
+      ],
+      [
+        8,
+        0,
+        "至少 80%",
+        "At least 80%",
+        "误报 0 次，漏报 1 次。",
+        "0 false positives, 1 false negative."
+      ]
+    ],
+    "insight": [
+      "两边都答对 4 次，错误却落在不同的记录上。",
+      "Both get 4 right, but on different records."
+    ]
+  },
+  "diaryvotes": {
+    "question": [
+      "同一处错标能让几位投票者改变主意？",
+      "How many voters can one corrupted label sway?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "第 2 条标成 0",
+        "Record 2 labeled 0",
+        "支持达标的票数为 0。",
+        "0 votes for a pass."
+      ],
+      [
+        1,
+        0,
+        "第 2 条改为 1",
+        "Record 2 changed to 1",
+        "支持达标的票数变成 2。",
+        "2 votes for a pass."
+      ]
+    ],
+    "insight": [
+      "投票者共享了同一条错标。增加票数能否改善判断，要看它们会不会一起犯错。",
+      "The voters share a corrupted label. The benefit of more votes depends on how often their errors coincide."
+    ]
+  },
+  "diaryaxis": {
+    "question": [
+      "只保留时长或只保留页数，重建代价一样吗？",
+      "Do time alone and pages alone give equal reconstruction error?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "水平 0°",
+        "Horizontal 0°",
+        "只保留时长，平方和 44。",
+        "Keep time alone, squared error 44."
+      ],
+      [
+        18,
+        0,
+        "竖直 90°",
+        "Vertical 90°",
+        "只保留页数，平方和 10。",
+        "Keep pages alone, squared error 10."
+      ]
+    ],
+    "insight": [
+      "转到 65°，误差降到约 0.752。一个斜向坐标同时利用了两列的变化。",
+      "At 65° the error falls to about 0.752. One tilted coordinate captures variation in both columns."
+    ]
   }
 }

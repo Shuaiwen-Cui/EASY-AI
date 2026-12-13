@@ -4,64 +4,106 @@
 
 ![](../static/images/chapters/1.svg)
 
-**只有五次阅读记录，第六次能读多少页？**
+**模型怎样学习？**
 
-先把一部分数据留作测试，用其余的点拟合直线，看看新样本上错了多少。接着比较近邻和树怎样预测，再去掉标签，观察数据还能分成哪些组。
+模型根据预测误差调整参数，再用新数据检验学到的规律。没有标签时，还可以从样本之间的关系中发现结构。
 
-[从第一次预测开始 :material-arrow-right:](../BASICS/first-model.md) [八种算法动画](../BASICS/index.md#algorithm-tour)
+[初识预测 :material-arrow-right:](../BASICS/first-model.md) [算法动画对照](../BASICS/index.md#algorithm-tour)
 
 </div>
+
+## 学习主线 { #path }
+
+各章沿用同一份阅读记录，比较预测、分类和压缩各自的评价标准。
 
 <div class="ml-links" markdown>
 
-[五步主线](#path)
-[按问题补强](#questions)
-[路线决策](../MACHINE_LEARNING/dispatch.md)
-[模型诊断](../MACHINE_LEARNING/modelclinic.md)
+[进阶选读](#questions) [综合练习](#checkpoint)
 
 </div>
 
-## 第一次读，从这五步走 { #path }
+### 数据与任务 { #core-1 }
 
-<div class="ml-road" markdown>
+<!-- ml-list BASICS/first-model.md -->
 
-**01–03　先定问题**[一条记录代表谁？](../BASICS/01.md)<br>
-写出预测时刻、允许看见的输入和要预测的量。如果同一个人出现十次，先决定[怎样划分训练和测试](../BASICS/03.md)。
+[阅读案例 · 基线预测能用测试集的均值吗？ :material-arrow-right:](../BASICS/03.md#diary){ .ml-diary-link }
 
-**04–06　学会量差异**[投影](../FOUNDATIONS/index.md) · [概率](../BASICS/05.md) · [导数](../BASICS/06.md)<br>
-用一个向量描述数据，一张概率表表示不确定性，一个导数解释参数为什么往这个方向动。
+### 数学工具 { #core-2 }
 
-**07–12　拟合与验证**[回归](../EXPERIMENTS/two-lines.md) · [分类](../BASICS/09.md) · [阈值](../BASICS/11.md) · [泛化](../BASICS/12.md)<br>
-先给一个简单基线，再拟合模型。分开回答误差有多大、错在哪里、换一批数据还能否重现。
+<!-- ml-list FOUNDATIONS/index.md -->
 
-**13–15　比较候选**[近邻与间隔](../BASICS/13.md) · [树](../BASICS/14.md) · [集成](../BASICS/15.md)<br>
-改变一个单位或添一个离群点，先猜谁的边界会动，再做[完整行程预测](../BASICS/pipeline.md)。
+[阅读案例 · 损失相同，调整方向也相同吗？ :material-arrow-right:](../BASICS/06.md#diary){ .ml-diary-link }
 
-**16–18　没有标签时**[分组](../BASICS/16.md) · [软分配](../BASICS/17.md) · [降维](../BASICS/18.md)<br>
-说出算法希望保留什么。检查换尺度、换邻域后，得到的结构是否稳定。
+### 回归与分类 { #core-3 }
 
-</div>
+<!-- ml-list EXPERIMENTS/two-lines.md -->
 
-## 按问题补强 { #questions }
+[阅读案例 · 怎样估计读到六页的概率？ :material-arrow-right:](../BASICS/09.md#diary){ .ml-diary-link }
 
-- **换一批测试结果还稳吗？** 从[抽样分布](../MACHINE_LEARNING/sampling.md)走到[配对分类](../PRINCIPLES/compare.md)与[分组自助法](../MACHINE_LEARNING/pairedboot.md)。估计平均误差时，也要区分[单次预测区间](../TOPICS/conformal.md)。
-- **评分一样，错法也一样吗？** 对照[残差诊断](../MACHINE_LEARNING/residuals.md)、[对数几率与完全分离](../MACHINE_LEARNING/logodds.md)和[共线性](../MACHINE_LEARNING/ridgepath.md)。
-- **概率怎么变成决策？** 对照[估计与预测](../PRINCIPLES/likelihood.md)、[基率与代价](../PRINCIPLES/shift.md)。能从混淆矩阵指出自己在除以谁。
-- **模型用了什么信息？** 在[特征重要性](../PRINCIPLES/reliance.md)中打乱一列，再读[贝叶斯网络](../PRINCIPLES/evidence.md)与[因果推断](../TOPICS/causal.md)，解释观察和干预的区别。
-- **图中的两群真的分开了吗？** 改变[层次聚类的链接方式](../MACHINE_LEARNING/linkage.md)与[邻域图的连边半径](../MACHINE_LEARNING/geodesic.md)。找出让判断翻转的那条边。
-- **一条直线分不开，换坐标能解决吗？** 在[核方法](../MACHINE_LEARNING/kernellift.md)里把正方形的对角抬高，算出另一种升维为什么失败。
-- **试了十个特征才找到一个显著的，还能相信吗？** 在[多重检验](../MACHINE_LEARNING/multitest.md)中比较至少误报一次的风险与误报比例的期望。
-- **多拿一些无标签数据就能学得更好吗？** 逐轮检查[半监督学习](../MACHINE_LEARNING/pseudolabel.md)里的第一个错标，追踪它会影响谁。
+### 评估与泛化 { #core-4 }
 
-## 怎样判断自己学会了？ { #checkpoint }
+<!-- ml-list MACHINE_LEARNING/index.md -->
 
-1. 不运行代码，先算出[行程预测](../BASICS/pipeline.md)第一折的平均绝对误差，再说出哪些统计量必须在每一折重新计算。
-2. 轮流遮住[嵌套交叉验证](../MACHINE_LEARNING/nesting.md)中的一组，解释为什么赢家的成绩不能直接代表选择流程的表现。
-3. 做[综合题 · 新路线要换模型吗？](../MACHINE_LEARNING/dispatch.md) 给出选择、计算依据、最容易失效的假设，以及下一批应该收集什么数据。
-4. 做[综合题 · 模型为什么犯错？](../MACHINE_LEARNING/modelclinic.md) 只改一个标签，再单独移动真实分界，区分表达能力不足、标签噪声和特征丢失。
+[阅读案例 · 五次全对，阈值就选好了吗？ :material-arrow-right:](../BASICS/12.md#diary){ .ml-diary-link }
 
-## AI Infra · 训练为什么慢？
+### 经典监督学习 { #core-5 }
 
-模型选好后，用[时间线](../INFRA/profile.md)区分读数据、计算和等待。沿着[数据管线](../INFRA/prefetch.md)判断多加读取线程是否有用，再用[服务目标](../INFRA/goodput.md)检查模型上线后的速度与质量。
+<!-- ml-list BASICS/13.md -->
 
-<!-- easy-ai-route -->
+[阅读案例 · 一次错标能改变多少票？ :material-arrow-right:](../BASICS/15.md#diary){ .ml-diary-link }
+
+### 无监督学习 { #core-6 }
+
+<!-- ml-list BASICS/16.md -->
+
+[阅读案例 · 预测和压缩为什么选出不同的直线？ :material-arrow-right:](../BASICS/18.md#diary){ .ml-diary-link }
+
+## 进阶选读 { #questions }
+
+### 特征与决策边界 { #further-1 }
+
+从[点积](../FOUNDATIONS/index.md)出发，研究特征的选择如何改变模型能画出的边界。
+
+<!-- ml-list BASICS/matrices.md -->
+
+### 拟合与诊断 { #further-2 }
+
+结合[泛化误差](../BASICS/12.md)，区分模型表达能力、样本波动和优化过程对预测误差的影响。
+
+<!-- ml-list MACHINE_LEARNING/residuals.md -->
+
+### 概率与决策 { #further-3 }
+
+从[概率校准](../BASICS/11.md)走向决策。人群或误判代价改变时，原来的阈值还合适吗？
+
+<!-- ml-list BASICS/calibration.md -->
+
+### 模型选择与解释 { #further-4 }
+
+从[树的集成](../BASICS/15.md)出发，考察预测依赖哪些特征，再用独立数据检验选出的模型。
+
+<!-- ml-list BASICS/boost.md -->
+
+### 统计推断与模型比较 { #further-5 }
+
+沿用[行程预测](../BASICS/pipeline.md)的数据，判断分数差距能否用抽样波动解释。
+
+<!-- ml-list MACHINE_LEARNING/sampling.md -->
+
+### 几何结构与标注 { #further-6 }
+
+改变距离或维度，观察[聚类](../BASICS/16.md)结果怎样变化，再决定哪些点值得补充标签。
+
+<!-- ml-list MACHINE_LEARNING/linkage.md -->
+
+### 相关与因果 { #further-7 }
+
+从[条件概率](../BASICS/05.md)出发，区分观察到的差异与主动干预产生的效果。
+
+<!-- ml-list PRINCIPLES/evidence.md -->
+
+## 综合练习 { #checkpoint }
+
+[新路线要换模型吗？](../MACHINE_LEARNING/dispatch.md) 根据验证结果做出选择，说明哪些条件改变会让结论失效。
+
+[模型为什么犯错？](../MACHINE_LEARNING/modelclinic.md) 每次只改一个条件，区分表达能力不足、标签噪声和特征丢失。

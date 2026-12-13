@@ -10,6 +10,8 @@
 
 对任意两个非零向量，让其中一个方向成为横轴。另一个向量沿这个方向的有符号长度，再乘上第一个向量的长度，就是点积。
 
+**先用两列数算一次。** 假设两次阅读分别用了 1、2 分钟，读了 2、5 页。把时间排成向量 $x=(1,2)$，页数排成向量 $y=(2,5)$。按位置相乘得到 2 和 10，再相加得到 12。这一个数写作 $x^\top y$。上标 $\top$ 表示把列转成行，$\sum_i$ 就是让下标依次走过每个位置，把乘积加起来。下式把这种逐项计算和刚才的投影联系起来。
+
 $$
 u^\top v=\sum_i u_i v_i=\lVert u\rVert\lVert v\rVert\cos\theta
 $$
@@ -64,6 +66,14 @@ for angle in (60, 90, 120):
   <output aria-live="polite"></output>
 </div>
 
-[把点积用到注意力中 →](../LLM/index.md) · [第 07 讲 · 比较两条直线](../EXPERIMENTS/two-lines.md) · [线性代数图解](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
+[把点积用到注意力中 →](../LLM/index.md) · [比较两条直线](../EXPERIMENTS/two-lines.md) · [线性代数图解](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
 
 **专题延伸**　[两个向量做点积时，哪一项的舍入误差影响最大？](../TOPICS/quantization.md)
+
+<div class="ml-next" markdown>
+
+十张猫照能找回九张，是否意味着入选的十张里有九张猫照？
+
+[数学工具](../ROUTES/ml.md#core-2) [概率与贝叶斯 :material-arrow-right:](../BASICS/05.md)
+
+</div>

@@ -10,6 +10,8 @@ Choose **60°** and length 3. The orange guide drops the tip to the horizontal a
 
 For two nonzero vectors, align the horizontal axis with one vector. Project the other onto that direction, keep the sign and multiply by the first vector’s length.
 
+**Try two columns first.** Two reading sessions take 1 and 2 minutes and cover 2 and 5 pages. Put the times in $x=(1,2)$ and counts in $y=(2,5)$. Multiply matching entries to get 2 and 10, then add for 12. Write this single number as $x^\top y$. The superscript $\top$ turns a column into a row. The symbol $\sum_i$ means to visit each position and add its product. The formula below connects this calculation to the projection.
+
 $$
 u^\top v=\sum_i u_i v_i=\lVert u\rVert\lVert v\rVert\cos\theta
 $$
@@ -64,6 +66,14 @@ Scale every nonzero candidate to unit length. For a fixed nonzero query the deno
   <output aria-live="polite"></output>
 </div>
 
-[Use dot products in attention →](../LLM/index.md) · [Lesson 07 · Comparing two lines](../EXPERIMENTS/two-lines.md) · [Linear algebra](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
+[Use dot products in attention →](../LLM/index.md) · [Comparing two lines](../EXPERIMENTS/two-lines.md) · [Linear algebra](https://d2l.ai/chapter_preliminaries/linear-algebra.html)
 
 **Deep dive**　[Which rounding error matters most in a dot product?](../TOPICS/quantization.md)
+
+<div class="ml-next" markdown>
+
+If a filter finds nine in ten cat photos, are nine in ten selected photos of cats?
+
+[Mathematical tools](../ROUTES/ml.md#core-2) [Bayes' rule :material-arrow-right:](../BASICS/05.md)
+
+</div>

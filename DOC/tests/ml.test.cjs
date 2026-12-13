@@ -140,3 +140,62 @@ test("diagnosis separates label flips, representation loss and boundary shifts",
   assert.deepEqual(counts(0,1),[[2,4],[0,0],[2,4],[0,0]]);
   assert.deepEqual(counts(3,0),[[3,8],[0,2],[1,4],[0,2]]);
 });
+
+test("reading diary · the held-out outcome cannot affect the training baseline",()=>{
+  for(let y=9;y<=16;y++){
+    const view=plain("diarysplit",y);
+    assert.match(view,/training mean 6\.00/);
+    assert.ok(view.includes("leaked mean "+((30+y)/6).toFixed(2)));
+    assert.ok(view.endsWith("absolute error "+(y-6)));
+  }
+});
+
+test("reading diary · slope and cost agree with the completed square",()=>{
+  for(let k=0;k<=8;k++){
+    const d=k/4-1;
+    const view=plain("diaryslope",k);
+    assert.ok(view.includes("MSE "+(11*d*d+.8).toFixed(4)));
+    assert.ok(view.includes("Slope "+(d>0?"+":"")+(22*d).toFixed(1)));
+  }
+  assert.match(plain("diaryslope",2),/step right$/);
+  assert.match(plain("diaryslope",6),/step left$/);
+});
+
+test("reading diary · thresholding reuses the same probabilities and includes ties",()=>{
+  const expected=["11.9% x=1 y=0","26.9% x=2 y=0","50.0% x=3 y=0","73.1% x=4 y=1","88.1% x=5 y=1"];
+  // Values sit above the bars in a final paint pass, preserving the text at crossings.
+  const compare=view=>{
+    const labels=view.match(/x=\d y=\d/g);
+    const p=view.match(/\d+\.\d%/g);
+    assert.deepEqual(labels.map((label,i)=>p[i]+" "+label),expected);
+  };
+  for(let x=1;x<=5;x++){
+    const view=plain("diaryscore",x);
+    compare(view);
+    assert.ok(view.endsWith("Log loss "+Math.log1p(Math.exp(-Math.abs(x-3))).toFixed(3)));
+  }
+  const pairs=[[3,0],[2,0],[1,0],[1,0],[1,0],[0,0],[0,0],[0,1],[0,2]];
+  pairs.forEach(([fp,fn],j)=>{
+    const view=plain("diarycut",j+1);
+    compare(view);
+    assert.ok(view.includes("False positives "+fp+" False negatives "+fn));
+    assert.ok(view.endsWith((5-fp-fn)+" / 5"));
+  });
+});
+
+test("reading diary · a single bad label changes both the first and last voter",()=>{
+  assert.match(plain("diaryvotes",0),/k = 1 0 → 0 k = 3 0 0 0 → 0 k = 5 0 0 0 1 1 → 0/);
+  assert.match(plain("diaryvotes",1),/k = 1 1 → 1 k = 3 1 0 0 → 0 k = 5 1 0 0 1 1 → 1/);
+});
+
+test("reading diary · projection errors agree with the centered scatter matrix",()=>{
+  let minimum=Infinity,best;
+  for(let i=0;i<=18;i++){
+    const a=i*Math.PI/36;
+    const expected=10*Math.sin(a)**2+44*Math.cos(a)**2-20*Math.sin(2*a);
+    const view=plain("diaryaxis",i);
+    assert.ok(view.includes("Total squared error "+expected.toFixed(3)),view);
+    if(expected<minimum){minimum=expected;best=i;}
+  }
+  assert.equal(best*5,65);
+});

@@ -20,6 +20,7 @@ ML_LABS = frozenset({
     "sampling", "residuals", "logodds", "ridgepath", "pairedboot",
     "nesting", "linkage", "geodesic", "dispatch",
     "kernellift", "multitest", "pseudolabel", "modelclinic",
+    "diarysplit", "diaryslope", "diaryscore", "diarycut", "diaryvotes", "diaryaxis",
 })
 
 guides = {}
@@ -27,6 +28,7 @@ scene_guides = {}
 finder = {}
 hints = {}
 course_questions = {}
+figure_titles = {}
 
 
 def on_config(config):
@@ -101,27 +103,39 @@ def build_finder(config, subjects):
             if key in listings or len(record) != 3 or not all(str(s).strip() for s in record):
                 raise ValueError(f"Invalid figure labels for {key} in {path}")
             listings[key] = record
+    figure_titles.clear()
+    figure_titles.update(listings)
     data = {**guides, **scene_guides}
     if data.keys() != listings.keys():
         raise ValueError(f"Different questions and figure labels: {listings.keys() ^ data.keys()}")
 
+    # Older copies of the book used numeric searches. Keep these aliases
+    # independent of the displayed course titles and the current reading order.
+    aliases = {f"BASICS/{n:02}.md": f"{n:02}" for n in range(1, 37)}
+    aliases.update({
+        "FOUNDATIONS/index.md": "04", "EXPERIMENTS/two-lines.md": "07",
+        "MACHINE_LEARNING/descent.md": "08", "MACHINE_LEARNING/index.md": "10",
+        "DEEP_LEARNING/index.md": "20", "DEEP_LEARNING/backprop.md": "21",
+        "LLM/index.md": "29",
+    })
+
     def lessons(language):
         home = (root / f"index.{language}.md").read_text(encoding="utf-8")
         topics = (root / f"TOPICS/index.{language}.md").read_text(encoding="utf-8")
-        first = ("序章", "已知五次阅读记录，第六次能读多少页？") if language == "zh" else (
+        first = ("初识预测", "已知五次阅读记录，第六次能读多少页？") if language == "zh" else (
             "First prediction", "Given five reading sessions, how many pages will you read next?"
         )
         yield "BASICS/first-model.md", "00", *first
-        rows = re.findall(r'^\[<b>(.*?)</b> \*\*(.*?)\*\* <span>(.*?)</span>\]\(([^)]+)\)', home, re.M)
-        for number, title, question, url in rows:
-            yield url, number if number.isdigit() else "", title.replace(r"\*", "*"), question
+        rows = re.findall(r'^\[(?:<b>.*?</b> )?\*\*(.*?)\*\* <span>(.*?)</span>\]\(([^)]+)\)', home, re.M)
+        for title, question, url in rows:
+            yield url, aliases.get(url, ""), title.replace(r"\*", "*"), question
         locale = 0 if language == "zh" else 1
         for source in subjects:
             key = Path(source).stem
             if source.startswith("MACHINE_LEARNING/") and key in ML_LABS:
                 yield source, "", listings[key][locale], data[key]["question"][locale]
         for title, question, url in re.findall(r'<span class="study-label">([^<]+)</span>\s*### \[(.*?)\]\(([^)]+)\)', topics):
-            yield "TOPICS/" + url, "", title.split(maxsplit=1)[-1], question
+            yield "TOPICS/" + url, "", title, question
 
     book, visited = [], set()
     labels = list(lessons("zh")), list(lessons("en"))
@@ -176,14 +190,13 @@ def figure_finder(zh):
     for key in ("classification", "information-surprise", "dpo-trajectory"):
         item = by_key[key]
         path = item["route"]
-        prefix = item["number"] + " · " if item["number"] else ""
         frames = "".join(
             f'<a href="{path}?{escape(row[0])}#figure-{key}"><b>{letter}</b> {escape(row[i+1])}</a>'
             for letter, row in zip("AB", item["cases"])
         )
         cards.append(
             f'<li class="ff-card ff-s{item["stage"]}">'
-            f'<span>{prefix}{escape(item["chapter"][i])}</span>'
+            f'<span>{escape(item["chapter"][i])}</span>'
             f'<a class="ff-open" href="{path}#figure-{key}">'
             f'<strong>{escape(item["label"][i])}</strong>{escape(item["question"][i])}</a>'
             f'<div class="ff-pair">{frames}</div></li>'
@@ -259,7 +272,7 @@ def page_assets(html, extra):
         scripts.append("mathjax")
         if extra.get("math_bundle"):
             scripts.append(extra["math_bundle"])
-    if 'class="ml-road"' in html:
+    if 'class="ml-links"' in html:
         styles.append("ml")
     if roadmap:
         styles.extend(["atlas", "finder"])
@@ -320,19 +333,26 @@ def page_assets(html, extra):
     return styles, scripts
 
 
-def route_catalog(page, zh):
-    """List all sections of this tab, including examples and research, in nav order."""
-    blocks = []
-    for group in page.parent.children[1:]:
-        blocks.extend([f"## {group.title}", '<div class="route-list" markdown>'])
-        for lesson in group.children:
-            source = re.sub(r"\.(?:zh|en)\.md$", ".md", lesson.file.src_uri)
-            prompt = course_questions.get(source, ("", ""))[0 if zh else 1]
-            description = f" <span>{escape(prompt)}</span>" if prompt else ""
-            title = escape(lesson.title).replace("*", "&#42;")
-            blocks.append(f"[**{title}**{description}](../{source})")
-        blocks.append("</div>")
+def lesson_source(lesson):
+    return re.sub(r"\.(?:zh|en)\.md$", ".md", lesson.file.src_uri)
+
+
+def route_list(group, zh):
+    """Use the sidebar as the sole source of lesson order and titles."""
+    blocks = ['<div class="route-list" markdown>']
+    for lesson in group.children:
+        source = lesson_source(lesson)
+        prompt = course_questions.get(source, ("", ""))[0 if zh else 1]
+        description = f" <span>{escape(prompt)}</span>" if prompt else ""
+        title = escape(lesson.title).replace("*", "&#42;")
+        blocks.append(f"[**{title}**{description}](../{source})")
+    blocks.append("</div>")
     return "\n\n".join(blocks)
+
+
+def route_catalog(page, zh):
+    return "\n\n".join(f"## {g.title}\n\n{route_list(g, zh)}"
+                        for g in page.parent.children[1:])
 
 
 def on_page_markdown(markdown, *, page, config, **kwargs):
@@ -340,6 +360,15 @@ def on_page_markdown(markdown, *, page, config, **kwargs):
     marker = "<!-- easy-ai-route -->"
     if marker in markdown:
         markdown = markdown.replace(marker, route_catalog(page, config.theme["language"] == "zh"))
+    if lesson_source(page) == "ROUTES/ml.md":
+        groups = page.parent.children[1:]
+        starts = [lesson_source(g.children[0]) for g in groups]
+        pattern = r"<!-- ml-list (\S+) -->"
+        if re.findall(pattern, markdown) != starts:
+            raise ValueError("Keep both ML reading paths in the same order as the sidebar")
+        listings = {key: route_list(group, config.theme["language"] == "zh")
+                    for key, group in zip(starts, groups)}
+        markdown = re.sub(pattern, lambda m: listings[m[1]], markdown)
     page.shared_sections = set(re.findall(
         r'^#{2,5} .+?\{\s*#([a-zA-Z][\w-]*)\s*\}\s*$', markdown, re.M
     ))
@@ -353,12 +382,14 @@ def paired_headings(html, page):
     def mark(match):
         nonlocal count
         # Extra algorithm panels have stable bilingual IDs. Keep all old section-N links.
-        if match[1].startswith("algorithm-"):
+        if match[1].startswith("algorithm-") or match[1] == "diary":
             return match[0]
         count += 1
         if match[1] in page.shared_sections or match[1].startswith(("term-", "terms-")):
             return match[0]
-        alias = f"section-{count}"
+        # The systems overview now follows networks and representations.
+        position = {1: 2, 2: 3, 3: 1}.get(count, count) if lesson_source(page) == "ROUTES/dl.md" else count
+        alias = f"section-{position}"
         if page.present_anchor_ids is not None:
             page.present_anchor_ids.add(alias)
         return match[0] + f'<span class="section-alias" id="{alias}" aria-hidden="true"></span>'
@@ -366,11 +397,43 @@ def paired_headings(html, page):
     return re.sub(r'<h[2-5] id="([^"]+)">', mark, html)
 
 
-def numbered_stops(html, page, zh, components):
+def jump_group(key, title, targets, zh):
+    """Keep one direct link or offer a list of named destinations."""
+    if len(targets) == 1:
+        return f'<a href="#{targets[0][0]}">{title}</a>'
+    close = "关闭" if zh else "Close"
+    items = "".join(f'<a href="#{anchor}">{escape(name)}</a>' for anchor, name in targets)
+    return (f'<button type="button" class="jump-open" popovertarget="jump-{key}">{title}</button>'
+            f'<span class="jump-list" id="jump-{key}" popover="auto" role="group" aria-label="{title}">'
+            f'<strong>{title}</strong>'
+            f'<button type="button" popovertarget="jump-{key}" popovertargetaction="hide" '
+            f'aria-label="{close}">×</button>{items}</span>')
+
+
+def example_titles(html, page, zh):
+    # Some pairs of code blocks share one heading but test different claims.
+    pairs = {
+        "BASICS/09.md": (("分类概率", "交叉熵的梯度"), ("Class probabilities", "Cross-entropy gradients")),
+        "DEEP_LEARNING/index.md": (("中心差分", "自动微分"), ("Central differences", "Automatic differentiation")),
+        "EXPERIMENTS/two-lines.md": (("比较两条直线", "最小二乘拟合"), ("Compare two lines", "Least squares")),
+    }
+    if lesson_source(page) in pairs:
+        return pairs[lesson_source(page)][0 if zh else 1]
+    names = []
+    for m in re.finditer(r'<h[1-5] [^>]+>(.*?)</h[1-5]>|<div class="language-python highlight"', html, re.S):
+        if m[1] is not None:
+            heading = unescape(re.sub("<[^>]+>", "", m[1])).rstrip("¶").strip()
+        else:
+            names.append(heading)
+    return names
+
+
+def lesson_stops(html, page, zh, components):
     """Create addressable figures, quizzes and code examples from the article."""
     keys = "|".join(re.escape(s) for s in ("ai-demo", *components))
     figures = []
     links = []
+    shortcuts = []
 
     def mark_figure(m):
         kind, name = m.groups()
@@ -379,7 +442,7 @@ def numbered_stops(html, page, zh, components):
         if anchor in figures:
             raise ValueError(f"Duplicate diagram on {page.url}: {slug}")
         figures.append(anchor)
-        links.append((anchor, ("图 " if zh else "Fig. ") + str(len(figures))))
+        links.append((anchor, figure_titles[slug][0 if zh else 1]))
         return f'<div id="{anchor}" data-{kind}="{name}"'
 
     html = re.sub(rf'<div data-({keys})="([a-z0-9-]+)"', mark_figure, html)
@@ -403,23 +466,36 @@ def numbered_stops(html, page, zh, components):
 
     html = re.sub(r'<div id="figure-([a-z][a-z0-9]*-[a-z0-9-]+)"[^>]*>[^<]*</div>',
                   after_scene, html)
+    shortcuts.append(jump_group("figures", "动画" if zh else "Animations", links, zh))
     for css, anchor, cn, en in [
         ("ai-quiz", "quiz", "自测", "Quiz"),
         ("language-python highlight", "run-example", "复算", "Python"),
     ]:
         token = f'<div class="{css}"'
         total = html.count(token)
+        if not total:
+            continue
         parts = html.split(token)
+        if total == 1:
+            names = [cn if zh else en]
+        elif anchor == "quiz":
+            names = [unescape(re.sub("<[^>]+>", "", re.search(r"<strong>(.*?)</strong>", part, re.S)[1]))
+                     for part in parts[1:]]
+        else:
+            names = example_titles(html, page, zh)
+        if len(names) != total or len(set(names)) != total:
+            raise ValueError(f"Missing or repeated {anchor} shortcut titles on {page.url}")
         for i in range(1, total + 1):
             stop = anchor if i == 1 else f"{anchor}-{i}"
-            number = f" {i}" if total > 1 else ""
-            links.append((stop, (cn if zh else en) + number))
+            links.append((stop, names[i - 1]))
             parts[i] = f'<div id="{stop}" class="{css}"' + parts[i]
+        shortcuts.append(jump_group(anchor, cn if zh else en, links[-total:], zh))
         html = "".join(parts)
     if '<div data-practice="' in html:
         if '<h2 id="practice">' not in html:
             raise ValueError(f"Missing #practice heading on {page.url}")
         links.append(("practice", "章末练习" if zh else "Practice"))
+        shortcuts.append(jump_group("practice", links[-1][1], links[-1:], zh))
         variants = ("practice-2", "practice-3")
         aliases = "".join(
             f'<span class="practice-alias" aria-hidden="true" id="{key}"></span>' for key in variants
@@ -429,8 +505,7 @@ def numbered_stops(html, page, zh, components):
             page.present_anchor_ids.update(variants)
     if page.present_anchor_ids is not None:
         page.present_anchor_ids.update(key for key, _ in links)
-    stops = "".join(f'<a href="#{key}">{text}</a>' for key, text in links)
-    return html, stops
+    return html, "".join(shortcuts)
 
 
 
@@ -490,7 +565,7 @@ def on_page_content(html, *, page, config, **kwargs):
         if page.present_anchor_ids is not None:
             page.present_anchor_ids.add("find")
     html = paired_headings(html, page)
-    html, stops = numbered_stops(html, page, zh, config["extra"]["course_components"])
+    html, stops = lesson_stops(html, page, zh, config["extra"]["course_components"])
     html = quiz_hints(html, page, zh)
     long_lesson = all(f'<h2 id="{key}"' in html for key, *_ in STOPS)
     if not long_lesson and not stops:
@@ -513,8 +588,8 @@ def on_page_content(html, *, page, config, **kwargs):
             or page.url.rstrip("/").split("/")[-1] in ML_LABS):
         steps = (*STOPS[:2], ("research", "换条件再想", "Change one assumption"))
     links = "".join(
-        f'<a href="#{key}"><span>{i:02}</span>{cn if zh else en}</a>'
-        for i, (key, cn, en) in enumerate(steps, 1)
+        f'<a href="#{key}">{cn if zh else en}</a>'
+        for key, cn, en in steps
     )
     marker = '<h2 id="intuition"'
     rail = (f'<nav aria-label="{label}"><div class="study-path">{links}</div>'

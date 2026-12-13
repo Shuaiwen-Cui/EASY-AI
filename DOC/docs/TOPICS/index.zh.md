@@ -33,7 +33,7 @@ hide:
 
 ![](../static/images/topics/lora.svg)
 
-<span class="study-label">01　微调 · LoRA</span>
+<span class="study-label">微调 · LoRA</span>
 
 ### [两张小表能教会模型什么？](lora.md) { #lora }
 
@@ -41,7 +41,7 @@ hide:
 
 [看动画 →](lora.md#intuition) [第一步谁在更新？](lora.md#derive) [秩越高越好吗？](lora.md#research)
 
-回顾基础　[18 · 矩阵的秩](../BASICS/18.md)
+回顾基础　[矩阵的秩](../BASICS/18.md)
 
 </div>
 
@@ -49,7 +49,7 @@ hide:
 
 ![](../static/images/topics/diffusion.svg)
 
-<span class="study-label">02　生成模型 · 扩散</span>
+<span class="study-label">生成模型 · 扩散</span>
 
 ### [给数据加噪之后，怎样走回去？](diffusion.md) { #diffusion }
 
@@ -57,7 +57,7 @@ hide:
 
 [看动画 →](diffusion.md#intuition) [怎样反推上一步？](diffusion.md#derive) [方差有什么用？](diffusion.md#research)
 
-回顾基础　[17 · 高斯混合](../BASICS/17.md)
+回顾基础　[高斯混合](../BASICS/17.md)
 
 </div>
 
@@ -65,7 +65,7 @@ hide:
 
 ![](../static/images/topics/vae.svg)
 
-<span class="study-label">03　生成模型 · 变分自编码器</span>
+<span class="study-label">生成模型 · 变分自编码器</span>
 
 ### [自编码器加了一点噪声，为什么就能生成新样本？](vae.md) { #vae }
 
@@ -81,7 +81,7 @@ hide:
 
 ![](../static/images/topics/dpo.svg)
 
-<span class="study-label">04　直接偏好优化 · DPO</span>
+<span class="study-label">直接偏好优化 · DPO</span>
 
 ### [偏好损失更低，喜欢的回答反而更少了？](dpo.md) { #dpo }
 
@@ -89,7 +89,7 @@ hide:
 
 [看动画 →](dpo.md#intuition) [沿梯度走一步](dpo.md#derive) [复核 Cal-DPO](dpo.md#research)
 
-回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+回顾基础　[语言建模与采样](../BASICS/30.md)
 
 </div>
 
@@ -99,7 +99,7 @@ hide:
 
 ![](../static/images/topics/activations.svg)
 
-<span class="study-label">05　激活函数 · 稀疏性</span>
+<span class="study-label">激活函数 · 稀疏性</span>
 
 ### [八种激活函数，怎样改变同一批数？](activations.md) { #activations }
 
@@ -107,7 +107,7 @@ hide:
 
 [看动画 →](activations.md#intuition) [零点有没有导数？](activations.md#derive) [小输出可以删吗？](activations.md#research)
 
-回顾基础　[20 · 激活函数](../DEEP_LEARNING/index.md)
+回顾基础　[激活函数](../DEEP_LEARNING/index.md)
 
 </div>
 
@@ -115,7 +115,7 @@ hide:
 
 ![](../static/images/topics/vision.svg)
 
-<span class="study-label">06　视觉 Transformer · ViT</span>
+<span class="study-label">视觉 Transformer · ViT</span>
 
 ### [把屋顶搬到地面，模型看得出来吗？](vision.md) { #vision }
 
@@ -123,7 +123,7 @@ hide:
 
 [看动画 →](vision.md#intuition) [算一行注意力](vision.md#derive) [哪些排法同分？](vision.md#research)
 
-回顾基础　[26 · CNN 与池化](../BASICS/26.md)
+回顾基础　[CNN 与池化](../BASICS/26.md)
 
 </div>
 
@@ -131,7 +131,7 @@ hide:
 
 ![](../static/images/topics/detection.svg)
 
-<span class="study-label">07　目标检测 · IoU 与 NMS</span>
+<span class="study-label">目标检测 · IoU 与 NMS</span>
 
 ### [两个框都圈住了同一只猫，该留哪一个？](detection.md) { #detection }
 
@@ -139,7 +139,7 @@ hide:
 
 [看动画 →](detection.md#intuition) [算 IoU 与 AP](detection.md#derive) [不用 NMS 行吗？](detection.md#research)
 
-回顾基础　[11 · PR 曲线与 AP](../BASICS/11.md)
+回顾基础　[PR 曲线与 AP](../BASICS/11.md)
 
 </div>
 
@@ -147,7 +147,7 @@ hide:
 
 ![](../static/images/topics/clip.svg)
 
-<span class="study-label">08　图文对比学习 · CLIP</span>
+<span class="study-label">图文对比学习 · CLIP</span>
 
 ### [为什么另一句正确的描述会受罚？](clip.md) { #clip }
 
@@ -155,7 +155,7 @@ hide:
 
 [看动画 →](clip.md#intuition) [手算双向损失](clip.md#derive) [修正假负例](clip.md#research)
 
-回顾基础　[09 · 交叉熵](../BASICS/09.md)
+回顾基础　[交叉熵](../BASICS/09.md)
 
 </div>
 
@@ -163,7 +163,7 @@ hide:
 
 ![](../static/images/topics/graph.svg)
 
-<span class="study-label">09　图神经网络 · GNN</span>
+<span class="study-label">图神经网络 · GNN</span>
 
 ### [一个六边形和两个三角形，模型能分清吗？](graph.md) { #graph }
 
@@ -181,7 +181,7 @@ hide:
 
 ![](../static/images/topics/conformal.svg)
 
-<span class="study-label">10　预测区间 · 共形预测</span>
+<span class="study-label">预测区间 · 共形预测</span>
 
 ### [猜 20 页，读了 28 页，算意外吗？](conformal.md) { #conformal }
 
@@ -189,7 +189,7 @@ hide:
 
 [看动画 →](conformal.md#intuition) [为什么算第八个？](conformal.md#derive) [换一群人还准吗？](conformal.md#research)
 
-回顾基础　[07 · 误差](../EXPERIMENTS/two-lines.md)
+回顾基础　[误差](../EXPERIMENTS/two-lines.md)
 
 </div>
 
@@ -197,7 +197,7 @@ hide:
 
 ![](../static/images/topics/rag.svg)
 
-<span class="study-label">11　检索增强生成 · RAG</span>
+<span class="study-label">检索增强生成 · RAG</span>
 
 ### [找到了资料，为什么还会答错？](rag.md) { #rag }
 
@@ -205,7 +205,7 @@ hide:
 
 [看动画 →](rag.md#intuition) [找全了就够吗？](rag.md#derive) [原始 RAG 怎么算？](rag.md#research)
 
-回顾基础　[11 · 召回与精确率](../BASICS/11.md)
+回顾基础　[召回与精确率](../BASICS/11.md)
 
 </div>
 
@@ -213,7 +213,7 @@ hide:
 
 ![](../static/images/topics/passk.svg)
 
-<span class="study-label">12　生成评估 · pass@k</span>
+<span class="study-label">生成评估 · pass@k</span>
 
 ### [多答几次，交卷时反而更容易错？](passk.md) { #passk }
 
@@ -221,7 +221,7 @@ hide:
 
 [看动画 →](passk.md#intuition) [穷举所有组合](passk.md#derive) [多试何时有害？](passk.md#research)
 
-回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+回顾基础　[语言建模与采样](../BASICS/30.md)
 
 </div>
 
@@ -229,7 +229,7 @@ hide:
 
 ![](../static/images/topics/causal.svg)
 
-<span class="study-label">13　因果推断 · 混杂</span>
+<span class="study-label">因果推断 · 混杂</span>
 
 ### [用了提示，怎么反而更少人拼完拼图？](causal.md) { #causal }
 
@@ -237,7 +237,7 @@ hide:
 
 [看动画 →](causal.md#intuition) [统一难度构成](causal.md#derive) [检验因果假设](causal.md#research)
 
-回顾基础　[36 · 评估与分组](../BASICS/36.md)
+回顾基础　[评估与分组](../BASICS/36.md)
 
 </div>
 
@@ -247,7 +247,7 @@ hide:
 
 ![](../static/images/topics/attention.svg)
 
-<span class="study-label">14　推理 · FlashAttention</span>
+<span class="study-label">推理 · FlashAttention</span>
 
 ### [擦掉一半分数，还能算对注意力吗？](attention.md) { #attention }
 
@@ -255,7 +255,7 @@ hide:
 
 [看动画 →](attention.md#intuition) [如何修正旧结果？](attention.md#derive) [究竟省了什么？](attention.md#research)
 
-回顾基础　[29 · 注意力](../LLM/index.md)
+回顾基础　[注意力](../LLM/index.md)
 
 </div>
 
@@ -263,7 +263,7 @@ hide:
 
 ![](../static/images/topics/kvcache.svg)
 
-<span class="study-label">15　推理加速 · KV 缓存与 GQA</span>
+<span class="study-label">推理加速 · KV 缓存与 GQA</span>
 
 ### [接着写一个词，前面还要重算吗？](kvcache.md) { #kvcache }
 
@@ -271,7 +271,7 @@ hide:
 
 [看动画 →](kvcache.md#intuition) [算缓存大小](kvcache.md#derive) [合并头有何代价？](kvcache.md#research)
 
-回顾基础　[29 · 因果注意力](../LLM/index.md)
+回顾基础　[因果注意力](../LLM/index.md)
 
 </div>
 
@@ -279,7 +279,7 @@ hide:
 
 ![](../static/images/topics/quantization.svg)
 
-<span class="study-label">16　模型压缩 · 低比特量化</span>
+<span class="study-label">模型压缩 · 低比特量化</span>
 
 ### [一声鼓点，为什么能让四个轻音消失？](quantization.md) { #quantization }
 
@@ -287,7 +287,7 @@ hide:
 
 [看动画 →](quantization.md#intuition) [一层会错多少？](quantization.md#derive) [怎样选缩放倍数？](quantization.md#research)
 
-回顾基础　[04 · 向量与点积](../FOUNDATIONS/index.md)
+回顾基础　[向量与点积](../FOUNDATIONS/index.md)
 
 </div>
 
@@ -295,7 +295,7 @@ hide:
 
 ![](../static/images/topics/precision.svg)
 
-<span class="study-label">17　训练效率 · 混合精度</span>
+<span class="study-label">训练效率 · 混合精度</span>
 
 ### [同一个梯度，存成 FP16 为什么会变成 0？](precision.md) { #precision }
 
@@ -303,7 +303,7 @@ hide:
 
 [看动画 →](precision.md#intuition) [推导范围与缩放](precision.md#derive) [完整训练方案](precision.md#research)
 
-回顾基础　[24 · 梯度裁剪](../BASICS/24.md#clipping)
+回顾基础　[梯度裁剪](../BASICS/24.md#clipping)
 
 </div>
 
@@ -311,7 +311,7 @@ hide:
 
 ![](../static/images/topics/moe.svg)
 
-<span class="study-label">18　混合专家 · MoE</span>
+<span class="study-label">混合专家 · MoE</span>
 
 ### [两个“球”字会走进同一个专家吗？](moe.md) { #moe }
 
@@ -319,7 +319,7 @@ hide:
 
 [看动画 →](moe.md#intuition) [算各专家的负载](moe.md#derive) [偏置加在哪里？](moe.md#research)
 
-回顾基础　[15 · 集成学习](../BASICS/15.md)
+回顾基础　[集成学习](../BASICS/15.md)
 
 </div>
 
@@ -329,7 +329,7 @@ hide:
 
 ![](../static/images/topics/flow.svg)
 
-<span class="study-label">19　流匹配</span>
+<span class="study-label">流匹配</span>
 
 ### [用直线教模型，为什么生成时走的是曲线？](flow.md) { #flow }
 
@@ -337,7 +337,7 @@ hide:
 
 [看动画 →](flow.md#intuition) [算出速度场](flow.md#derive) [对照解析解](flow.md#research)
 
-回顾基础　[06 · 导数与切线](../BASICS/06.md)
+回顾基础　[导数与切线](../BASICS/06.md)
 
 </div>
 
@@ -345,7 +345,7 @@ hide:
 
 ![](../static/images/topics/physics.svg)
 
-<span class="study-label">20　物理约束</span>
+<span class="study-label">物理约束</span>
 
 ### [弹簧的位置都对了，为什么运动还会错？](physics.md) { #physics }
 
@@ -361,7 +361,7 @@ hide:
 
 ![](../static/images/topics/kalman.svg)
 
-<span class="study-label">21　状态估计 · 卡尔曼滤波</span>
+<span class="study-label">状态估计 · 卡尔曼滤波</span>
 
 ### [车轮会打滑，传感器又不准，小车怎样知道自己在哪？](kalman.md) { #kalman }
 
@@ -369,7 +369,7 @@ hide:
 
 [看动画 →](kalman.md#intuition) [推导增益](kalman.md#derive) [推广到机器人](kalman.md#research)
 
-回顾基础　[05 · 概率与贝叶斯](../BASICS/05.md)
+回顾基础　[概率与贝叶斯](../BASICS/05.md)
 
 </div>
 
@@ -377,7 +377,7 @@ hide:
 
 ![](../static/images/topics/pid.svg)
 
-<span class="study-label">22　机器人控制 · PID</span>
+<span class="study-label">机器人控制 · PID</span>
 
 ### [小车开向终点，为什么会冲过头再晃回来？](pid.md) { #pid }
 
@@ -385,7 +385,7 @@ hide:
 
 [看动画 →](pid.md#intuition) [推导误差与阻尼](pid.md#derive) [在机器人里的位置](pid.md#research)
 
-回顾基础　[31 · 路径规划](../BASICS/31.md)
+回顾基础　[路径规划](../BASICS/31.md)
 
 </div>
 
@@ -393,7 +393,7 @@ hide:
 
 ![](../static/images/topics/imitation.svg)
 
-<span class="study-label">23　模仿学习 · DAgger</span>
+<span class="study-label">模仿学习 · DAgger</span>
 
 ### [照着专家开车，为什么一个坑就让模型冲出车道？](imitation.md) { #imitation }
 
@@ -401,7 +401,7 @@ hide:
 
 [看动画 →](imitation.md#intuition) [算误差上界](imitation.md#derive) [今天的机器人怎样学](imitation.md#research)
 
-回顾基础　[33 · 探索与策略](../BASICS/33.md)
+回顾基础　[探索与策略](../BASICS/33.md)
 
 </div>
 
@@ -409,7 +409,7 @@ hide:
 
 ![](../static/images/topics/anomaly.svg)
 
-<span class="study-label">24　异常检测 · 马氏距离</span>
+<span class="study-label">异常检测 · 马氏距离</span>
 
 ### [温度和电流都在正常范围里，为什么还算异常？](anomaly.md) { #anomaly }
 
@@ -417,7 +417,7 @@ hide:
 
 [看动画 →](anomaly.md#intuition) [推导距离与阈值](anomaly.md#derive) [高维与时间序列](anomaly.md#research)
 
-回顾基础　[18 · 主成分分析](../BASICS/18.md)
+回顾基础　[主成分分析](../BASICS/18.md)
 
 </div>
 
@@ -425,7 +425,7 @@ hide:
 
 ![](../static/images/topics/ranking.svg)
 
-<span class="study-label">25　推荐系统</span>
+<span class="study-label">推荐系统</span>
 
 ### [最想读的那本书，为什么没上推荐榜？](ranking.md) { #ranking }
 
@@ -433,7 +433,7 @@ hide:
 
 [看动画 →](ranking.md#intuition) [折算排名得分](ranking.md#derive) [重排前五本](ranking.md#research)
 
-回顾基础　[11 · 排序与召回](../BASICS/11.md)
+回顾基础　[排序与召回](../BASICS/11.md)
 
 </div>
 
@@ -441,7 +441,7 @@ hide:
 
 ![](../static/images/topics/agents.svg)
 
-<span class="study-label">26　工具调用</span>
+<span class="study-label">工具调用</span>
 
 ### [同样答「还剩 48 页」，哪一次有据可查？](agents.md) { #agents }
 
@@ -449,7 +449,7 @@ hide:
 
 [看动画 →](agents.md#intuition) [推算重试代价](agents.md#derive) [核对执行记录](agents.md#research)
 
-回顾基础　[30 · 文本生成](../BASICS/30.md)
+回顾基础　[文本生成](../BASICS/30.md)
 
 </div>
 
@@ -459,7 +459,7 @@ hide:
 
 ![](../static/images/topics/rope.svg)
 
-<span class="study-label">27　旋转位置编码</span>
+<span class="study-label">旋转位置编码</span>
 
 ### [两个词一起往后挪，为什么注意力分数没变？](rope.md) { #rope }
 
@@ -467,7 +467,7 @@ hide:
 
 [看动画 →](rope.md#intuition) [推导相对位置](rope.md#derive) [核对有效长度](rope.md#research)
 
-回顾基础　[28 · 词元与位置](../BASICS/28.md)
+回顾基础　[词元与位置](../BASICS/28.md)
 
 </div>
 
@@ -475,7 +475,7 @@ hide:
 
 ![](../static/images/topics/ssm.svg)
 
-<span class="study-label">28　选择性状态空间模型</span>
+<span class="study-label">选择性状态空间模型</span>
 
 ### [空一拍和收到 0，记忆会一样吗？](ssm.md) { #ssm }
 
@@ -483,7 +483,7 @@ hide:
 
 [看动画 →](ssm.md#intuition) [展开记忆权重](ssm.md#derive) [检查并行计算](ssm.md#research)
 
-回顾基础　[27 · 循环网络](../BASICS/27.md)
+回顾基础　[循环网络](../BASICS/27.md)
 
 </div>
 
@@ -491,7 +491,7 @@ hide:
 
 ![](../static/images/topics/constrained.svg)
 
-<span class="study-label">29　约束解码</span>
+<span class="study-label">约束解码</span>
 
 ### [格式全对，为什么猫卡反而多了？](constrained.md) { #constrained }
 
@@ -499,7 +499,7 @@ hide:
 
 [看动画 →](constrained.md#intuition) [追踪词元边界](constrained.md#derive) [比较成品概率](constrained.md#research)
 
-回顾基础　[28 · 分词与词元](../BASICS/28.md)
+回顾基础　[分词与词元](../BASICS/28.md)
 
 </div>
 
@@ -507,7 +507,7 @@ hide:
 
 ![](../static/images/topics/speculative.svg)
 
-<span class="study-label">30　推测解码</span>
+<span class="study-label">推测解码</span>
 
 ### [草稿猜错了，还能按大模型的概率生成吗？](speculative.md) { #speculative }
 
@@ -515,7 +515,7 @@ hide:
 
 [看动画 →](speculative.md#intuition) [计算拒绝后的分布](speculative.md#derive) [估算加速比](speculative.md#research)
 
-回顾基础　[30 · 语言建模与采样](../BASICS/30.md)
+回顾基础　[语言建模与采样](../BASICS/30.md)
 
 </div>
 
@@ -525,7 +525,7 @@ hide:
 
 ![](../static/images/topics/acquire.svg)
 
-<span class="study-label">31　主动学习</span>
+<span class="study-label">主动学习</span>
 
 ### [只准测一次，应该挑最拿不准的那一档吗？](acquire.md) { #acquire }
 
@@ -541,7 +541,7 @@ hide:
 
 ![](../static/images/topics/augmentation.svg)
 
-<span class="study-label">32　数据增强 · 迁移学习</span>
+<span class="study-label">数据增强 · 迁移学习</span>
 
 ### [多造一些旋转后的样本，为什么有时帮忙、有时帮倒忙？](augmentation.md) { #augmentation }
 
@@ -549,7 +549,7 @@ hide:
 
 [看动画 →](augmentation.md#intuition) [算错标比例](augmentation.md#derive) [迁移与自监督](augmentation.md#research)
 
-回顾基础　[12 · 泛化与正则化](../BASICS/12.md)
+回顾基础　[泛化与正则化](../BASICS/12.md)
 
 </div>
 
@@ -557,7 +557,7 @@ hide:
 
 ![](../static/images/topics/selfsupervised.svg)
 
-<span class="study-label">33　自监督学习</span>
+<span class="study-label">自监督学习</span>
 
 ### [两种视图的表示完全一致，模型就学会了吗？](selfsupervised.md) { #selfsupervised }
 
@@ -565,7 +565,7 @@ hide:
 
 [看动画 →](selfsupervised.md#intuition) [防止表示坍塌](selfsupervised.md#derive) [检验特征冗余](selfsupervised.md#research)
 
-回顾基础　[18 · 主成分分析](../BASICS/18.md)
+回顾基础　[主成分分析](../BASICS/18.md)
 
 </div>
 
@@ -573,7 +573,7 @@ hide:
 
 ![](../static/images/topics/descent2.svg)
 
-<span class="study-label">34　双下降</span>
+<span class="study-label">双下降</span>
 
 ### [训练误差归零后，再加参数会怎样？](descent2.md) { #descent2 }
 
@@ -589,7 +589,7 @@ hide:
 
 ![](../static/images/topics/scaling.svg)
 
-<span class="study-label">35　模型缩放定律</span>
+<span class="study-label">模型缩放定律</span>
 
 ### [训练预算不变，模型越大越好吗？](scaling.md) { #scaling }
 

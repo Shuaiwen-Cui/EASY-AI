@@ -2,7 +2,7 @@
 
 Ask a typing assistant to continue the same prompt with one letter, A, B or C. The large model chooses A with probability 40%. The small model chooses it with probability 60%. **Both rank A first. Can the small model take over?**
 
-In [lesson 30](../BASICS/30.md) we drew tokens according to their probabilities. Here we want every string to be just as likely as when sampling from the large model alone. **Speculative decoding** lets a faster model draft several tokens. The target model checks multiple positions in one pass. Whether this saves time depends on how much of the draft survives and what the work costs.
+In [sampling](../BASICS/30.md) we drew tokens according to their probabilities. Here we want every string to be just as likely as when sampling from the large model alone. **Speculative decoding** lets a faster model draft several tokens. The target model checks multiple positions in one pass. Whether this saves time depends on how much of the draft survives and what the work costs.
 
 ## If A ranks first, why reject it? { #intuition }
 

@@ -2,7 +2,7 @@
 
 Complete “The kitten chases the …” with one word. Two players both pick **Ball**. One gives it a 50% chance, the other 75%. If the answer is Ball, the second player gets a better score. What happens over a thousand rounds?
 
-Take the three choices from [Lesson 30](30.md). This time we write them on four cards. Two say Ball, one says Fish and one says Light. Each round, draw one card uniformly at random, read the word, put the card back and shuffle. That gives us a known distribution $P$. Each player submits a forecast $Q$ whose three probabilities sum to 1.
+Take the three choices from [Sampling](30.md). This time we write them on four cards. Two say Ball, one says Fish and one says Light. Each round, draw one card uniformly at random, read the word, put the card back and shuffle. That gives us a known distribution $P$. Each player submits a forecast $Q$ whose three probabilities sum to 1.
 
 **Even someone who knows exactly what is on the cards pays 1.5 bits per word on average when reporting the true probabilities.** To isolate the cost of getting the probabilities wrong, start with the score for one word.
 
@@ -24,7 +24,7 @@ $$
 - Choose **0**. This is a separate case that removes the last square. No finite number of halvings reaches zero. An event assigned zero probability costs $+\infty$ if it occurs.
 - Return to **1/8** and choose **nat**. The natural logarithm gives $3\ln 2\approx2.079$. Every cost scales by the same positive factor. Probabilities and the order of the forecasts stay the same.
 
-Why does this scoring rule work so well for sequences? By [conditional probability in Lesson 05](05.md), the joint probability of two words is the probability $a$ of the first times the conditional probability $b$ of the second given the first. The logarithm turns that product into a sum.
+Why does this scoring rule work so well for sequences? By [conditional probability](05.md), the joint probability of two words is the probability $a$ of the first times the conditional probability $b$ of the second given the first. The logarithm turns that product into a sum.
 
 $$
 \ell(ab)=\ell(a)+\ell(b).
@@ -151,7 +151,7 @@ The first term reaches its minimum of zero at $Q=P_A$. The second is fixed at ab
 
 ### Training gives us just one answer. Where is P?
 
-In [Lesson 09](09.md), a single example assigns 1 to the correct word and 0 to all others. This label distribution has entropy zero and its cross-entropy is just $-\ln q_{\text{correct}}$. The same prompt can yield different words in different rounds. Averaging losses across many rounds estimates the expectation above. **Drawing one Ball card does not tell us that every card says Ball.**
+In [Classification losses](09.md), a single example assigns 1 to the correct word and 0 to all others. This label distribution has entropy zero and its cross-entropy is just $-\ln q_{\text{correct}}$. The same prompt can yield different words in different rounds. Averaging losses across many rounds estimates the expectation above. **Drawing one Ball card does not tell us that every card says Ball.**
 
 Real text rarely gives us thousands of independent draws for exactly the same context. Reported loss also averages across contexts. Keep the evaluation text, tokenization and units fixed when comparing models. Substituting the model’s own entropy $H(Q)$ can be especially misleading. Always picking Ball gives zero model entropy and infinite expected cross-entropy in our game.
 

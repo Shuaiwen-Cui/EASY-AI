@@ -122,7 +122,7 @@ print(round(w, 3), round(b, 3))
 
 绝对误差总和在 $0\le c\le9$ 时是 $9+c$。从 0 向右，每走一步，离两个 0 都更远，只离一个 9 更近。往左走则三个距离都增加。因此 MAE 选择中位数 0。把 9 改成 90，均值移到 30，中位数仍为 0。
 
-[第 08 讲 · 学习率如何改变拟合过程 →](../MACHINE_LEARNING/descent.md) · [回归指标](https://scikit-learn.org/stable/modules/model_evaluation.html)
+[学习率如何改变拟合过程 →](../MACHINE_LEARNING/descent.md) · [回归指标](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
 **专题延伸**　[把一条线固定下来，怎样用新误差给下次预测画个范围？](../TOPICS/conformal.md)
 
@@ -143,4 +143,12 @@ $$
 
 **多一列输入会怎样？** 若同时使用街区数和路口数，把每条记录写成一行 $(1,x_1,x_2)$，堆成矩阵 $X$。常数列负责截距。沿每列分别求导并令导数为零，得到正规方程 $X^\top Xw=X^\top y$。若路口数恰好总是街区数的两倍，把第一项斜率加 2、第二项减 1，预测完全不变。这叫完全共线性。此时最小二乘解不唯一，可以用[奇异值分解](../BASICS/svd.md)理解缺失的方向，或看[岭回归](../BASICS/12.md)怎样约束权重。
 
-**继续推理**　[误差分数相同，把线弯一下为什么会有相反结果？](../MACHINE_LEARNING/residuals.md)
+**进阶选读**　[误差分数相同，把线弯一下为什么会有相反结果？](../MACHINE_LEARNING/residuals.md)
+
+<div class="ml-next" markdown>
+
+只知道当前的损失和斜率，怎样逐步接近最优解？
+
+[回归与分类](../ROUTES/ml.md#core-3) [梯度下降 :material-arrow-right:](../MACHINE_LEARNING/descent.md)
+
+</div>

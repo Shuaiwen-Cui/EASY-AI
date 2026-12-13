@@ -32,21 +32,21 @@ EASY-AI is an open-source textbook in English and Chinese. Pause an animation an
 
 </div>
 
-**Where does each field fit?** AI studies how systems reason, learn and act. Explicit rules allow a [search for feasible solutions](PRINCIPLES/constraints.md). Machine learning estimates patterns from data. Deep learning is a branch of machine learning that learns representations through multiple layers. Large language models use deep networks for language. Generative AI also covers images, audio and more. Embodied systems often combine learning, planning and feedback control.
+AI studies how systems reason, learn and act. Known rules let us [search for feasible solutions](PRINCIPLES/constraints.md). Machine learning infers patterns from data. Deep learning uses multilayer networks to learn representations. Language models use these representations to process text, while embodied systems also combine perception, planning and control.
 
 <div class="atlas-jumps" markdown>
 
 [Eight algorithms in motion](BASICS/index.md#algorithm-tour)
 [AI Infra](#infra)
-[Ten questions about AI](#principles)
-[Fourteen worked examples](#examples)
+[Principles and derivations](#principles)
+[Worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
 [Concept glossary](BASICS/terms.md)
 
 </div>
 
-Start with the [introduction](BASICS/first-model.md) and follow the 36 lessons in order, or choose a subject and [trace a question to the original research](#bridges).
+Start with [a prediction](BASICS/first-model.md) or [choose a question](#bridges).
 
 <!-- easy-ai-finder -->
 
@@ -64,11 +64,11 @@ Data and tasks
 
 </div>
 
-[<b>01</b> **Problem definition** <span>Can the same rainfall data predict a number, a category or a decision?</span>](BASICS/01.md)
+[**Problem definition** <span>Can the same rainfall data predict a number, a category or a decision?</span>](BASICS/01.md)
 
-[<b>02</b> **Tensors and broadcasting** <span>Slide offsets along the batch or feature axis. Which entries change together?</span>](BASICS/02.md)
+[**Tensors and broadcasting** <span>Slide offsets along the batch or feature axis. Which entries change together?</span>](BASICS/02.md)
 
-[<b>03</b> **Splitting data** <span>Move a held-out point. Can it change standardized training values?</span>](BASICS/03.md)
+[**Splitting data** <span>Move a held-out point. Can it change standardized training values?</span>](BASICS/03.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -88,11 +88,11 @@ Mathematical tools
 
 </div>
 
-[<b>04</b> **Vector projection** <span>Triple the length. Compare the dot product with the cosine.</span>](FOUNDATIONS/index.md)
+[**Vector projection** <span>Triple the length. Compare the dot product with the cosine.</span>](FOUNDATIONS/index.md)
 
-[<b>05</b> **Bayes' rule** <span>If fewer photos contain cats, can we still trust the matches?</span>](BASICS/05.md)
+[**Bayes' rule** <span>If fewer photos contain cats, can we still trust the matches?</span>](BASICS/05.md)
 
-[<b>06</b> **Derivatives** <span>Bring two points closer. When will a secant approach a tangent?</span>](BASICS/06.md)
+[**Derivatives** <span>Bring two points closer. When will a secant approach a tangent?</span>](BASICS/06.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -108,15 +108,15 @@ Mathematical tools
 
 ![](static/images/chapters/3.svg)
 
-Regression and optimization
+Regression and classification
 
 </div>
 
-[<b>07</b> **Regression losses** <span>Move one point. Can the two error metrics disagree?</span>](EXPERIMENTS/two-lines.md)
+[**Regression losses** <span>Move one point. Can the two error metrics disagree?</span>](EXPERIMENTS/two-lines.md)
 
-[<b>08</b> **Gradient descent** <span>Which steps cross the minimum and still converge?</span>](MACHINE_LEARNING/descent.md)
+[**Gradient descent** <span>Which steps cross the minimum and still converge?</span>](MACHINE_LEARNING/descent.md)
 
-[<b>09</b> **Classification losses** <span>Shift all logits together. Do probabilities or cross-entropy change?</span>](BASICS/09.md)
+[**Classification losses** <span>Shift all logits together. Do probabilities or cross-entropy change?</span>](BASICS/09.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -140,11 +140,11 @@ Evaluation and generalization
 
 </div>
 
-[<b>10</b> **Confusion matrix** <span>Which missed cats reappear as the threshold falls?</span>](MACHINE_LEARNING/index.md)
+[**Confusion matrix** <span>Which missed cats reappear as the threshold falls?</span>](MACHINE_LEARNING/index.md)
 
-[<b>11</b> **ROC, PR and calibration** <span>What happens to ROC and PR when fewer photos contain cats?</span>](BASICS/11.md)
+[**ROC, PR and calibration** <span>What happens to ROC and PR when fewer photos contain cats?</span>](BASICS/11.md)
 
-[<b>12</b> **Generalization** <span>Resample the training set. How much do the fitted curves move?</span>](BASICS/12.md)
+[**Generalization** <span>Resample the training set. How much do the fitted curves move?</span>](BASICS/12.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -164,11 +164,11 @@ Classical supervised learning
 
 </div>
 
-[<b>13</b> **KNN and SVM** <span>Add a neighbor or move a support vector. Where does the boundary change?</span>](BASICS/13.md)
+[**KNN and SVM** <span>Add a neighbor or move a support vector. Where does the boundary change?</span>](BASICS/13.md)
 
-[<b>14</b> **Trees** <span>Slide the split. How much impurity disappears?</span>](BASICS/14.md)
+[**Trees** <span>Slide the split. How much impurity disappears?</span>](BASICS/14.md)
 
-[<b>15</b> **Ensembles** <span>Add one tree at a time. Compare voting with fitting negative gradients.</span>](BASICS/15.md)
+[**Ensembles** <span>Add one tree at a time. Compare voting with fitting negative gradients.</span>](BASICS/15.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -188,11 +188,11 @@ Unsupervised learning
 
 </div>
 
-[<b>16</b> **K-means** <span>Change only the starting centers. Which groups switch?</span>](BASICS/16.md)
+[**K-means** <span>Change only the starting centers. Which groups switch?</span>](BASICS/16.md)
 
-[<b>17</b> **Mixtures and EM** <span>Separate two distributions. How do assignment probabilities change?</span>](BASICS/17.md)
+[**Mixtures and EM** <span>Separate two distributions. How do assignment probabilities change?</span>](BASICS/17.md)
 
-[<b>18</b> **PCA and SVD** <span>Rotate one axis. What happens to reconstruction error when projected variance peaks?</span>](BASICS/18.md)
+[**PCA and SVD** <span>Rotate one axis. What happens to reconstruction error when projected variance peaks?</span>](BASICS/18.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -218,11 +218,11 @@ Neural networks
 
 </div>
 
-[<b>19</b> **Perceptrons and XOR** <span>Follow four points through a nonlinear hidden layer. Can a line separate them now?</span>](BASICS/19.md)
+[**Perceptrons and XOR** <span>Follow four points through a nonlinear hidden layer. Can a line separate them now?</span>](BASICS/19.md)
 
-[<b>20</b> **Activations** <span>Use identical inputs to compare outputs, slopes and gradients.</span>](DEEP_LEARNING/index.md)
+[**Activations** <span>Use identical inputs to compare outputs, slopes and gradients.</span>](DEEP_LEARNING/index.md)
 
-[<b>21</b> **Backpropagation** <span>Walk backward. Which local multiplier blocks the gradient?</span>](DEEP_LEARNING/backprop.md)
+[**Backpropagation** <span>Walk backward. Which local multiplier blocks the gradient?</span>](DEEP_LEARNING/backprop.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -242,11 +242,11 @@ Training and debugging
 
 </div>
 
-[<b>22</b> **Training loops** <span>Skip a gradient reset. Which extra term survives?</span>](BASICS/22.md)
+[**Training loops** <span>Skip a gradient reset. Which extra term survives?</span>](BASICS/22.md)
 
-[<b>23</b> **Optimizers** <span>Compare SGD, momentum and AdamW in a narrow valley.</span>](BASICS/23.md)
+[**Optimizers** <span>Compare SGD, momentum and AdamW in a narrow valley.</span>](BASICS/23.md)
 
-[<b>24</b> **Training stability** <span>How does a shortcut change the paths a gradient can take?</span>](BASICS/24.md)
+[**Training stability** <span>How does a shortcut change the paths a gradient can take?</span>](BASICS/24.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -266,11 +266,11 @@ Images and sequences
 
 </div>
 
-[<b>25</b> **Convolution** <span>Slide a kernel. Which input pixels affect one output point?</span>](BASICS/25.md)
+[**Convolution** <span>Slide a kernel. Which input pixels affect one output point?</span>](BASICS/25.md)
 
-[<b>26</b> **CNNs and residual blocks** <span>Change stride and pooling. Which details are lost?</span>](BASICS/26.md)
+[**CNNs and residual blocks** <span>Change stride and pooling. Which details are lost?</span>](BASICS/26.md)
 
-[<b>27</b> **Recurrent networks** <span>Move a cue to the beginning. How long does its effect remain?</span>](BASICS/27.md)
+[**Recurrent networks** <span>Move a cue to the beginning. How long does its effect remain?</span>](BASICS/27.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -296,11 +296,11 @@ Transformers and language models
 
 </div>
 
-[<b>28</b> **Tokens and embeddings** <span>Retokenize a phrase. How do sequence length and positions change?</span>](BASICS/28.md)
+[**Tokens and embeddings** <span>Retokenize a phrase. How do sequence length and positions change?</span>](BASICS/28.md)
 
-[<b>29</b> **Causal attention** <span>Change only a future value. Should the current output change?</span>](LLM/index.md)
+[**Causal attention** <span>Change only a future value. Should the current output change?</span>](LLM/index.md)
 
-[<b>30</b> **Sampling** <span>Change temperature for fixed logits. What happens to rare tokens?</span>](BASICS/30.md)
+[**Sampling** <span>Change temperature for fixed logits. What happens to rare tokens?</span>](BASICS/30.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -326,11 +326,11 @@ Search and reinforcement learning
 
 </div>
 
-[<b>31</b> **BFS and A\*** <span>Change the heuristic and compare visited cells in the same maze.</span>](BASICS/31.md)
+[**BFS and A\*** <span>Change the heuristic and compare visited cells in the same maze.</span>](BASICS/31.md)
 
-[<b>32</b> **Values and returns** <span>Move the reward farther away. Does discounting change the chosen path?</span>](BASICS/32.md)
+[**Values and returns** <span>Move the reward farther away. Does discounting change the chosen path?</span>](BASICS/32.md)
 
-[<b>33</b> **Exploration** <span>Change exploration probability. When does a better route appear?</span>](BASICS/33.md)
+[**Exploration** <span>Change exploration probability. When does a better route appear?</span>](BASICS/33.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -356,11 +356,11 @@ Engineering and experimentation
 
 </div>
 
-[<b>34</b> **Features in time** <span>Turn the clock back. Was this value available at prediction time?</span>](BASICS/34.md)
+[**Features in time** <span>Turn the clock back. Was this value available at prediction time?</span>](BASICS/34.md)
 
-[<b>35</b> **Inference services** <span>Increase batch size. Do throughput and latency move together?</span>](BASICS/35.md)
+[**Inference services** <span>Increase batch size. Do throughput and latency move together?</span>](BASICS/35.md)
 
-[<b>36</b> **Online evaluation** <span>Can you do better on both easy and hard questions and still score lower overall?</span>](BASICS/36.md)
+[**Online evaluation** <span>Can you do better on both easy and hard questions and still score lower overall?</span>](BASICS/36.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -414,7 +414,7 @@ Start with [one training trace](INFRA/profile.md). Locate time, account for memo
 
 </div>
 
-## Ten questions about AI { #principles }
+## Principles and derivations { #principles }
 
 Predict what changes when one condition moves. Check the animation and the arithmetic. Then explain which assumption the conclusion depends on.
 
@@ -442,39 +442,39 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 </div>
 
-## Fourteen worked examples { #examples }
+## Worked examples { #examples }
 
 <!-- easy-ai-pack -->
 
 <div class="atlas-worked" markdown>
 
-[<b>After 02 and 04</b> **Matrix multiplication** <span>Edit one game score. Which outputs change?</span>](BASICS/matrices.md)
+[<b>Prerequisite · Tensors and dot products</b> **Matrix multiplication** <span>Edit one game score. Which outputs change?</span>](BASICS/matrices.md)
 
-[<b>After 05 and 09</b> **Entropy and KL** <span>What does a wrong distribution cost, even if the top choice is right?</span>](BASICS/information.md)
+[<b>Prerequisite · Probability and cross-entropy</b> **Entropy and KL** <span>What does a wrong distribution cost, even if the top choice is right?</span>](BASICS/information.md)
 
-[<b>After 09 and 11</b> **Probability calibration** <span>Does 80% confidence require eight correct answers in every ten?</span>](BASICS/calibration.md)
+[<b>Prerequisite · Classification and calibration</b> **Probability calibration** <span>Does 80% confidence require eight correct answers in every ten?</span>](BASICS/calibration.md)
 
-[<b>After 09 and 15</b> **Second-order boosting** <span>Three seeds sprout and three do not. Why isolate only the last seed?</span>](BASICS/boost.md)
+[<b>Prerequisite · Losses and ensembles</b> **Second-order boosting** <span>Three seeds sprout and three do not. Why isolate only the last seed?</span>](BASICS/boost.md)
 
-[<b>After 03, 07 and 13</b> **Model selection** <span>How do you compare four predictors with missing data?</span>](BASICS/pipeline.md)
+[<b>Prerequisite · Data splits and neighbors</b> **Model selection** <span>How do you compare four predictors with missing data?</span>](BASICS/pipeline.md)
 
-[<b>After 04 and 18</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
+[<b>Prerequisite · Projection and PCA</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
 
-[<b>After 19–21</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](BASICS/xor.md)
+[<b>Prerequisite · Activations and backpropagation</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](BASICS/xor.md)
 
-[<b>After 06 and 21–22</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](BASICS/autodiff.md)
+[<b>Prerequisite · Derivatives and gradients</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](BASICS/autodiff.md)
 
-[<b>After 02 and 24</b> **Normalization axes** <span>Split a 3D tensor to see how the next frame can affect the first.</span>](BASICS/norms.md)
+[<b>Prerequisite · Tensors and training stability</b> **Normalization axes** <span>Split a 3D tensor to see how the next frame can affect the first.</span>](BASICS/norms.md)
 
-[<b>After 19–24</b> **Network diagnostics** <span>Why does a background swap break every prediction?</span>](BASICS/fitnet.md)
+[<b>Prerequisite · Network training</b> **Network diagnostics** <span>Why does a background swap break every prediction?</span>](BASICS/fitnet.md)
 
-[<b>After 09 and 27</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](BASICS/ctc.md)
+[<b>Prerequisite · Classification and recurrence</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](BASICS/ctc.md)
 
-[<b>After 28–30</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](BASICS/decoder.md)
+[<b>Prerequisite · Tokens and attention</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](BASICS/decoder.md)
 
-[<b>After 32–33</b> **Policy gradients** <span>Can a zero reward improve the next choice?</span>](BASICS/policy.md)
+[<b>Prerequisite · Values and policies</b> **Policy gradients** <span>Can a zero reward improve the next choice?</span>](BASICS/policy.md)
 
-[<b>After 03 and 34</b> **Time series forecasting** <span>Is forecasting a week tonight the same as predicting tomorrow every day?</span>](BASICS/series.md)
+[<b>Prerequisite · Splits and time features</b> **Time series forecasting** <span>Is forecasting a week tonight the same as predicting tomorrow every day?</span>](BASICS/series.md)
 
 </div>
 

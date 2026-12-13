@@ -59,7 +59,7 @@ The kept boxes still need to be scored. A box is a **hit** (TP) only if its IoU 
 
 <div data-ai-demo="b26e" data-autoplay="true"></div>
 
-Counting down from the top score, each additional box gives one precision and one recall, which traces the PR curve of [lesson 11](../BASICS/11.md#auc-ap). The area under it is **average precision** (AP). At $\tau=0.5$ the first three boxes are all hits and AP is 1. At $\tau=0.55$ the 0.81 box has IoU of only 0.52, the third cat is never found and AP falls to 0.667.
+Counting down from the top score, each additional box gives one precision and one recall, which traces the PR curve of [the calibration example](../BASICS/11.md#auc-ap). The area under it is **average precision** (AP). At $\tau=0.5$ the first three boxes are all hits and AP is 1. At $\tau=0.55$ the 0.81 box has IoU of only 0.52, the third cat is never found and AP falls to 0.667.
 
 Datasets use different values of $\tau$. PASCAL VOC uses $\tau=0.5$, written AP@0.5. COCO takes $\tau$ from 0.5 to 0.95 in steps of 0.05, 10 thresholds in all, and averages them, written AP@[.50:.95]. The figure borrows these ten thresholds and uses all-point interpolation at each, giving 0.533. This simplified example does not reproduce the full COCO evaluation procedure. **mAP** then averages over all classes.
 
@@ -89,7 +89,7 @@ print(round(mean(scores), 3))
 
 ## From anchor boxes to detectors without NMS { #research }
 
-**Two-stage and one-stage.** [Faster R-CNN](https://arxiv.org/abs/1506.01497) first places a few preset **anchor boxes** at every position and lets the network decide which may contain an object, then classifies and refines these candidates. One-stage detectors such as [YOLO](https://arxiv.org/abs/1506.02640) output all boxes in one pass and run faster. A one-stage detector faces tens of thousands of background boxes and only a few objects, which is why [RetinaNet](https://arxiv.org/abs/1708.02002) introduced focal loss. See [class imbalance in lesson 11](../BASICS/11.md#imbalance) for the idea.
+**Two-stage and one-stage.** [Faster R-CNN](https://arxiv.org/abs/1506.01497) first places a few preset **anchor boxes** at every position and lets the network decide which may contain an object, then classifies and refines these candidates. One-stage detectors such as [YOLO](https://arxiv.org/abs/1506.02640) output all boxes in one pass and run faster. A one-stage detector faces tens of thousands of background boxes and only a few objects, which is why [RetinaNet](https://arxiv.org/abs/1708.02002) introduced focal loss. See [class imbalance](../BASICS/11.md#imbalance) for the idea.
 
 **Soft-NMS.** With the overlapping cats above, the trouble with NMS is that it is all or nothing: any box over the threshold is deleted. [Soft-NMS](https://arxiv.org/abs/1704.04503) instead multiplies the score of an overlapping box by a factor that shrinks as IoU grows, for example $s\leftarrow s\,(1-\mathrm{IoU})$. The right cat’s 0.90 box has IoU 0.42 with the top box, so its score becomes $0.90\times0.58\approx0.52$. The other overlapping boxes all fall to 0.36 or below after the discount, so it ranks lower but does not disappear.
 

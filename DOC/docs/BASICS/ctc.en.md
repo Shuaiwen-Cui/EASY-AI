@@ -2,7 +2,7 @@
 
 A short recording comes with just two words, “boom boom”. You know someone hit the drum twice. Nobody marked where each beat starts. If a model divides the clip into four pieces, does the first beat belong in piece 1 or piece 2? **Do we need both timestamps before we can teach the model to listen?**
 
-In [Lesson 27](27.md), a network reads a sequence in order. Now ask a network to score a few symbols at each position. **Connectionist Temporal Classification (CTC)** lets us train it using just the ordered transcript. We count every way of producing that transcript.
+In [Recurrent networks](27.md), a network reads a sequence in order. Now ask a network to score a few symbols at each position. **Connectionist Temporal Classification (CTC)** lets us train it using just the ordered transcript. We count every way of producing that transcript.
 
 ## See how one blank keeps two beats apart { #intuition }
 

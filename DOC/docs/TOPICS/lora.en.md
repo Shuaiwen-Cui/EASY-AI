@@ -66,7 +66,7 @@ $$
 
 We apply $A$ first, so it appears on the right of the product. The shape of $A$ is $r\times n$ and that of $B$ is $m\times r$. Every correction combines the $r$ columns of $B$, giving $\operatorname{rank}(\Delta W)\le \min(m,n,r)$. The diagram fixes $W_0=I$ and sets $\alpha=r$ in each mode, keeping $s=1$ to isolate the change in directions.
 
-[Lesson 18](../BASICS/18.md) used PCA to keep as much sample variance as possible. LoRA learns directions from the new task's loss. It can train $A,B$ directly on examples without first constructing and decomposing a dense update.
+[Dimensionality reduction](../BASICS/18.md) used PCA to keep as much sample variance as possible. LoRA learns directions from the new task's loss. It can train $A,B$ directly on examples without first constructing and decomposing a dense update.
 
 In a language model, $x$ might be the vector representing one token at a particular layer. [An example in section 4.2 of the original paper](https://arxiv.org/pdf/2106.09685#page=5) applies LoRA to the query and value matrices in attention. Each adapted matrix gets its own pair of tables. Tokens share the tables, yet their readings $Ax$ can differ and so can their corrections.
 
@@ -83,7 +83,7 @@ The ratio is $1/256$ for this matrix's trainable parameters. The original weight
 
 ### Why does training stall if both tables start at zero?
 
-Recall the [chain rule from lesson 21](../DEEP_LEARNING/backprop.md). Let $g=\partial L/\partial y$ be the incoming gradient as a column vector. Differentiate with respect to $B$, then follow $z$ back to $A$.
+Recall the [chain rule](../DEEP_LEARNING/backprop.md). Let $g=\partial L/\partial y$ be the incoming gradient as a column vector. Differentiate with respect to $B$, then follow $z$ back to $A$.
 
 $$
 \begin{aligned}
@@ -110,7 +110,7 @@ L&=\tfrac12(ab-1)^2,\\
 \end{aligned}
 $$
 
-At $(1,0)$ the derivatives are $(0,-1)$. Following [lesson 22's training loop](../BASICS/22.md), compute both gradients from the same old pair. At learning rate 0.25, step one reaches $(1,0.25)$ with $L=0.28125$. Both parameters can move on step two. Start at $(0,0)$ instead and ordinary gradient descent stays put despite a loss of 0.5. Even fitting the 0° sample perfectly cannot close the 90° gap in this one-column model.
+At $(1,0)$ the derivatives are $(0,-1)$. Following [the training loop](../BASICS/22.md), compute both gradients from the same old pair. At learning rate 0.25, step one reaches $(1,0.25)$ with $L=0.28125$. Both parameters can move on step two. Start at $(0,0)$ instead and ordinary gradient descent stays put despite a loss of 0.5. Even fitting the 0° sample perfectly cannot close the 90° gap in this one-column model.
 
 <div class="ai-quiz" role="group" aria-label="Same initial correction">
   <strong>Swap the starting values to a = 0, b = 1. The target shift is still 1, the learning rate 0.25. Evaluate both gradients at the old parameters. Where does the first step land?</strong>

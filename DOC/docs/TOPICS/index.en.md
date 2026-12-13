@@ -33,7 +33,7 @@ Start with a question. Make a prediction in the diagram, jump to the derivation 
 
 ![](../static/images/topics/lora.svg)
 
-<span class="study-label">01　Fine-tuning · LoRA</span>
+<span class="study-label">Fine-tuning · LoRA</span>
 
 ### [What can two small matrices teach a model?](lora.md) { #lora }
 
@@ -41,7 +41,7 @@ Move a pen along a tangent. Give it a second direction and see which targets com
 
 [Explore →](lora.md#intuition) [Which factor moves first?](lora.md#derive) [Is higher rank better?](lora.md#research)
 
-Review　[18 · Matrix rank](../BASICS/18.md)
+Review　[Matrix rank](../BASICS/18.md)
 
 </div>
 
@@ -49,7 +49,7 @@ Review　[18 · Matrix rank](../BASICS/18.md)
 
 ![](../static/images/topics/diffusion.svg)
 
-<span class="study-label">02　Generation · Diffusion</span>
+<span class="study-label">Generation · Diffusion</span>
 
 ### [How do we reverse the noise?](diffusion.md) { #diffusion }
 
@@ -57,7 +57,7 @@ Watch two peaks blur into one. Step backward using a mean or a random draw and c
 
 [Explore →](diffusion.md#intuition) [Reverse one step](diffusion.md#derive) [Why learn the variance?](diffusion.md#research)
 
-Review　[17 · Gaussian mixtures](../BASICS/17.md)
+Review　[Gaussian mixtures](../BASICS/17.md)
 
 </div>
 
@@ -65,7 +65,7 @@ Review　[17 · Gaussian mixtures](../BASICS/17.md)
 
 ![](../static/images/topics/vae.svg)
 
-<span class="study-label">03　Generative models · Variational autoencoders</span>
+<span class="study-label">Generative models · Variational autoencoders</span>
 
 ### [Why does adding a little noise to an autoencoder let it generate new samples?](vae.md) { #vae }
 
@@ -81,7 +81,7 @@ Review　[Entropy and KL divergence](../BASICS/information.md)
 
 ![](../static/images/topics/dpo.svg)
 
-<span class="study-label">04　Direct preference optimization · DPO</span>
+<span class="study-label">Direct preference optimization · DPO</span>
 
 ### [Can a lower loss make a preferred answer rarer?](dpo.md) { #dpo }
 
@@ -89,7 +89,7 @@ A model can give three answers. A reader compares two. Track the share that goes
 
 [Explore →](dpo.md#intuition) [Take a gradient step](dpo.md#derive) [Check Cal-DPO](dpo.md#research)
 
-Review　[30 · Language modeling and sampling](../BASICS/30.md)
+Review　[Language modeling and sampling](../BASICS/30.md)
 
 </div>
 
@@ -99,7 +99,7 @@ Review　[30 · Language modeling and sampling](../BASICS/30.md)
 
 ![](../static/images/topics/activations.svg)
 
-<span class="study-label">05　Activations · Sparsity</span>
+<span class="study-label">Activations · Sparsity</span>
 
 ### [Eight activations, one batch of numbers](activations.md) { #activations }
 
@@ -107,7 +107,7 @@ Follow one probe from input to output. Why might the same 128 zeros have very di
 
 [Explore →](activations.md#intuition) [What happens at zero?](activations.md#derive) [Can we drop tiny outputs?](activations.md#research)
 
-Review　[20 · Activations](../DEEP_LEARNING/index.md)
+Review　[Activations](../DEEP_LEARNING/index.md)
 
 </div>
 
@@ -115,7 +115,7 @@ Review　[20 · Activations](../DEEP_LEARNING/index.md)
 
 ![](../static/images/topics/vision.svg)
 
-<span class="study-label">06　Vision Transformer · ViT</span>
+<span class="study-label">Vision Transformer · ViT</span>
 
 ### [Can a model tell when the roof is on the ground?](vision.md) { #vision }
 
@@ -123,7 +123,7 @@ Rearrange four patches of a house. Move the labels with them or keep the labels 
 
 [Explore →](vision.md#intuition) [Compute a row](vision.md#derive) [Which layouts tie?](vision.md#research)
 
-Review　[26 · CNNs and pooling](../BASICS/26.md)
+Review　[CNNs and pooling](../BASICS/26.md)
 
 </div>
 
@@ -131,7 +131,7 @@ Review　[26 · CNNs and pooling](../BASICS/26.md)
 
 ![](../static/images/topics/detection.svg)
 
-<span class="study-label">07　Object detection · IoU and NMS</span>
+<span class="study-label">Object detection · IoU and NMS</span>
 
 ### [Two boxes cover the same cat. Which one should stay?](detection.md) { #detection }
 
@@ -139,7 +139,7 @@ Tune the overlap threshold and watch duplicate boxes disappear. When two cats ov
 
 [Explore →](detection.md#intuition) [Compute IoU and AP](detection.md#derive) [Can we skip NMS?](detection.md#research)
 
-Review　[11 · PR curves and AP](../BASICS/11.md)
+Review　[PR curves and AP](../BASICS/11.md)
 
 </div>
 
@@ -147,7 +147,7 @@ Review　[11 · PR curves and AP](../BASICS/11.md)
 
 ![](../static/images/topics/clip.svg)
 
-<span class="study-label">08　Image–text contrast · CLIP</span>
+<span class="study-label">Image–text contrast · CLIP</span>
 
 ### [Why can another correct caption get penalized?](clip.md) { #clip }
 
@@ -155,7 +155,7 @@ Arrange three images and three captions in a grid. Read the same cell as an imag
 
 [Explore →](clip.md#intuition) [Average both losses](clip.md#derive) [Fix false negatives](clip.md#research)
 
-Review　[09 · Cross-entropy](../BASICS/09.md)
+Review　[Cross-entropy](../BASICS/09.md)
 
 </div>
 
@@ -163,7 +163,7 @@ Review　[09 · Cross-entropy](../BASICS/09.md)
 
 ![](../static/images/topics/graph.svg)
 
-<span class="study-label">09　Graph neural networks · GNN</span>
+<span class="study-label">Graph neural networks · GNN</span>
 
 ### [Can a model tell one hexagon from two triangles?](graph.md) { #graph }
 
@@ -181,7 +181,7 @@ Review　[Matrix products](../BASICS/matrices.md)
 
 ![](../static/images/topics/conformal.svg)
 
-<span class="study-label">10　Intervals · Conformal prediction</span>
+<span class="study-label">Intervals · Conformal prediction</span>
 
 ### [You predicted 20 pages. Is 28 surprising?](conformal.md) { #conformal }
 
@@ -189,7 +189,7 @@ Hide one card at a time. Watch the same prediction go from a miss to a hit as yo
 
 [Explore →](conformal.md#intuition) [Why the eighth score?](conformal.md#derive) [What if the group changes?](conformal.md#research)
 
-Review　[07 · Errors](../EXPERIMENTS/two-lines.md)
+Review　[Errors](../EXPERIMENTS/two-lines.md)
 
 </div>
 
@@ -197,7 +197,7 @@ Review　[07 · Errors](../EXPERIMENTS/two-lines.md)
 
 ![](../static/images/topics/rag.svg)
 
-<span class="study-label">11　Retrieval · RAG</span>
+<span class="study-label">Retrieval · RAG</span>
 
 ### [Why can RAG find the right sources and still get the answer wrong?](rag.md) { #rag }
 
@@ -205,7 +205,7 @@ Find two facts in five notices. Track them into the final answer and check what 
 
 [Explore →](rag.md#intuition) [Is recall enough?](rag.md#derive) [How did the original RAG work?](rag.md#research)
 
-Review　[11 · Recall and precision](../BASICS/11.md)
+Review　[Recall and precision](../BASICS/11.md)
 
 </div>
 
@@ -213,7 +213,7 @@ Review　[11 · Recall and precision](../BASICS/11.md)
 
 ![](../static/images/topics/passk.svg)
 
-<span class="study-label">12　Generation evaluation · pass@k</span>
+<span class="study-label">Generation evaluation · pass@k</span>
 
 ### [More attempts, fewer correct submissions?](passk.md) { #passk }
 
@@ -221,7 +221,7 @@ The right answer is on the table. Turn over another card and compare the verifie
 
 [Explore →](passk.md#intuition) [Count subsets](passk.md#derive) [When does it hurt?](passk.md#research)
 
-Review　[30 · Sampling](../BASICS/30.md)
+Review　[Sampling](../BASICS/30.md)
 
 </div>
 
@@ -229,7 +229,7 @@ Review　[30 · Sampling](../BASICS/30.md)
 
 ![](../static/images/topics/causal.svg)
 
-<span class="study-label">13　Causal inference · Confounding</span>
+<span class="study-label">Causal inference · Confounding</span>
 
 ### [Why do fewer players finish with a hint?](causal.md) { #causal }
 
@@ -237,7 +237,7 @@ Compare easy and hard puzzles separately. Change just their proportions to rever
 
 [Explore →](causal.md#intuition) [Match difficulty](causal.md#derive) [Test assumptions](causal.md#research)
 
-Review　[36 · Group comparisons](../BASICS/36.md)
+Review　[Group comparisons](../BASICS/36.md)
 
 </div>
 
@@ -247,7 +247,7 @@ Review　[36 · Group comparisons](../BASICS/36.md)
 
 ![](../static/images/topics/attention.svg)
 
-<span class="study-label">14　Inference · FlashAttention</span>
+<span class="study-label">Inference · FlashAttention</span>
 
 ### [Can you erase half the scores and still get attention right?](attention.md) { #attention }
 
@@ -255,7 +255,7 @@ Read one block at a time. Let the largest score arrive late and watch earlier co
 
 [Explore →](attention.md#intuition) [How do we rescale?](attention.md#derive) [What gets cheaper?](attention.md#research)
 
-Review　[29 · Attention](../LLM/index.md)
+Review　[Attention](../LLM/index.md)
 
 </div>
 
@@ -263,7 +263,7 @@ Review　[29 · Attention](../LLM/index.md)
 
 ![](../static/images/topics/kvcache.svg)
 
-<span class="study-label">15　Inference · KV cache and GQA</span>
+<span class="study-label">Inference · KV cache and GQA</span>
 
 ### [What can we reuse for the next token?](kvcache.md) { #kvcache }
 
@@ -271,7 +271,7 @@ Let the tiny decoder read a sentence, then edit the beginning. Trace the first e
 
 [Explore →](kvcache.md#intuition) [Size the cache](kvcache.md#derive) [What changes with GQA?](kvcache.md#research)
 
-Review　[29 · Causal attention](../LLM/index.md)
+Review　[Causal attention](../LLM/index.md)
 
 </div>
 
@@ -279,7 +279,7 @@ Review　[29 · Causal attention](../LLM/index.md)
 
 ![](../static/images/topics/quantization.svg)
 
-<span class="study-label">16　Compression · Quantization</span>
+<span class="study-label">Compression · Quantization</span>
 
 ### [Why can one drumbeat silence four quiet notes?](quantization.md) { #quantization }
 
@@ -287,7 +287,7 @@ Give a sound a limited set of levels. Follow rounding errors through one layer t
 
 [Explore →](quantization.md#intuition) [Measure layer error](quantization.md#derive) [Choose the scale](quantization.md#research)
 
-Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
+Review　[Vectors and dot products](../FOUNDATIONS/index.md)
 
 </div>
 
@@ -295,7 +295,7 @@ Review　[04 · Vectors and dot products](../FOUNDATIONS/index.md)
 
 ![](../static/images/topics/precision.svg)
 
-<span class="study-label">17　Training efficiency · Mixed precision</span>
+<span class="study-label">Training efficiency · Mixed precision</span>
 
 ### [Why does a gradient become 0 when stored as FP16?](precision.md) { #precision }
 
@@ -303,7 +303,7 @@ Compare how large and how fine a number FP32, FP16 and BF16 can hold, then drag 
 
 [Explore →](precision.md#intuition) [Derive range and scaling](precision.md#derive) [The full recipe](precision.md#research)
 
-Review　[24 · Gradient clipping](../BASICS/24.md#clipping)
+Review　[Gradient clipping](../BASICS/24.md#clipping)
 
 </div>
 
@@ -311,7 +311,7 @@ Review　[24 · Gradient clipping](../BASICS/24.md#clipping)
 
 ![](../static/images/topics/moe.svg)
 
-<span class="study-label">18　Mixture of experts · MoE</span>
+<span class="study-label">Mixture of experts · MoE</span>
 
 ### [Will two uses of “ball” reach the same expert?](moe.md) { #moe }
 
@@ -319,7 +319,7 @@ Follow a router as it chooses experts. With six tokens and six slots, find out w
 
 [Explore →](moe.md#intuition) [Count assignments](moe.md#derive) [Where does bias go?](moe.md#research)
 
-Review　[15 · Ensembles](../BASICS/15.md)
+Review　[Ensembles](../BASICS/15.md)
 
 </div>
 
@@ -329,7 +329,7 @@ Review　[15 · Ensembles](../BASICS/15.md)
 
 ![](../static/images/topics/flow.svg)
 
-<span class="study-label">19　Flow matching</span>
+<span class="study-label">Flow matching</span>
 
 ### [Why do straight training lines produce curved paths?](flow.md) { #flow }
 
@@ -337,7 +337,7 @@ Choose a velocity where two paths meet. Give two solvers the same number of eval
 
 [Explore →](flow.md#intuition) [Derive the field](flow.md#derive) [Check the exact solution](flow.md#research)
 
-Review　[06 · Derivatives](../BASICS/06.md)
+Review　[Derivatives](../BASICS/06.md)
 
 </div>
 
@@ -345,7 +345,7 @@ Review　[06 · Derivatives](../BASICS/06.md)
 
 ![](../static/images/topics/physics.svg)
 
-<span class="study-label">20　Physics-informed learning</span>
+<span class="study-label">Physics-informed learning</span>
 
 ### [Why can a spring hit every marked position and still move incorrectly?](physics.md) { #physics }
 
@@ -361,7 +361,7 @@ Review　[Automatic differentiation](../BASICS/autodiff.md)
 
 ![](../static/images/topics/kalman.svg)
 
-<span class="study-label">21　State estimation · Kalman filter</span>
+<span class="study-label">State estimation · Kalman filter</span>
 
 ### [The wheels slip and the sensor is noisy. How does the cart know where it is?](kalman.md) { #kalman }
 
@@ -369,7 +369,7 @@ Track a slipping cart and compare trusting the plan, trusting the sensor and wei
 
 [Explore →](kalman.md#intuition) [Derive the gain](kalman.md#derive) [Scale up to robots](kalman.md#research)
 
-Review　[05 · Probability and Bayes](../BASICS/05.md)
+Review　[Probability and Bayes](../BASICS/05.md)
 
 </div>
 
@@ -377,7 +377,7 @@ Review　[05 · Probability and Bayes](../BASICS/05.md)
 
 ![](../static/images/topics/pid.svg)
 
-<span class="study-label">22　Robot control · PID</span>
+<span class="study-label">Robot control · PID</span>
 
 ### [Why does a cart overshoot its goal and swing back?](pid.md) { #pid }
 
@@ -385,7 +385,7 @@ Drive a cart to its target against a headwind and add P, I and D one at a time t
 
 [Explore →](pid.md#intuition) [Derive error and damping](pid.md#derive) [Where it sits in a robot](pid.md#research)
 
-Review　[31 · Path planning](../BASICS/31.md)
+Review　[Path planning](../BASICS/31.md)
 
 </div>
 
@@ -393,7 +393,7 @@ Review　[31 · Path planning](../BASICS/31.md)
 
 ![](../static/images/topics/imitation.svg)
 
-<span class="study-label">23　Imitation learning · DAgger</span>
+<span class="study-label">Imitation learning · DAgger</span>
 
 ### [The model copied an expert driver. Why does one pothole send it off the road?](imitation.md) { #imitation }
 
@@ -401,7 +401,7 @@ A model that only saw demonstrations in the lane center cannot recover after a p
 
 [Explore →](imitation.md#intuition) [Bound the error](imitation.md#derive) [How robots learn today](imitation.md#research)
 
-Review　[33 · Exploration](../BASICS/33.md)
+Review　[Exploration](../BASICS/33.md)
 
 </div>
 
@@ -409,7 +409,7 @@ Review　[33 · Exploration](../BASICS/33.md)
 
 ![](../static/images/topics/anomaly.svg)
 
-<span class="study-label">24　Anomaly detection · Mahalanobis distance</span>
+<span class="study-label">Anomaly detection · Mahalanobis distance</span>
 
 ### [Temperature and current are both in range. Why is this still an anomaly?](anomaly.md) { #anomaly }
 
@@ -417,7 +417,7 @@ Compare per-reading limits with the Mahalanobis distance. After whitening, the t
 
 [Explore →](anomaly.md#intuition) [Derive distance and threshold](anomaly.md#derive) [High dimensions and time series](anomaly.md#research)
 
-Review　[18 · PCA](../BASICS/18.md)
+Review　[PCA](../BASICS/18.md)
 
 </div>
 
@@ -425,7 +425,7 @@ Review　[18 · PCA](../BASICS/18.md)
 
 ![](../static/images/topics/ranking.svg)
 
-<span class="study-label">25　Recommender systems</span>
+<span class="study-label">Recommender systems</span>
 
 ### [Why didn’t the book you wanted most make the list?](ranking.md) { #ranking }
 
@@ -433,7 +433,7 @@ Follow a book as the candidate pool grows from five to seven. Adjust the reranke
 
 [Explore →](ranking.md#intuition) [Discount by rank](ranking.md#derive) [Rerank the top five](ranking.md#research)
 
-Review　[11 · Ranking and recall](../BASICS/11.md)
+Review　[Ranking and recall](../BASICS/11.md)
 
 </div>
 
@@ -441,7 +441,7 @@ Review　[11 · Ranking and recall](../BASICS/11.md)
 
 ![](../static/images/topics/agents.svg)
 
-<span class="study-label">26　Tool use</span>
+<span class="study-label">Tool use</span>
 
 ### [Both say “48 pages left.” Which answer has evidence?](agents.md) { #agents }
 
@@ -449,7 +449,7 @@ Check the edition and the borrowing record. Let a lookup time out and decide whe
 
 [Explore →](agents.md#intuition) [Work out retry costs](agents.md#derive) [Audit the trace](agents.md#research)
 
-Review　[30 · Text generation](../BASICS/30.md)
+Review　[Text generation](../BASICS/30.md)
 
 </div>
 
@@ -459,7 +459,7 @@ Review　[30 · Text generation](../BASICS/30.md)
 
 ![](../static/images/topics/rope.svg)
 
-<span class="study-label">27　Rotary position embeddings</span>
+<span class="study-label">Rotary position embeddings</span>
 
 ### [Why can two tokens move together without changing their attention score?](rope.md) { #rope }
 
@@ -467,7 +467,7 @@ Turn two hands together and cancel their shared angle. Stretch the window by fou
 
 [Explore →](rope.md#intuition) [Derive the relative angle](rope.md#derive) [Check effective length](rope.md#research)
 
-Review　[28 · Tokens and positions](../BASICS/28.md)
+Review　[Tokens and positions](../BASICS/28.md)
 
 </div>
 
@@ -475,7 +475,7 @@ Review　[28 · Tokens and positions](../BASICS/28.md)
 
 ![](../static/images/topics/ssm.svg)
 
-<span class="study-label">28　Selective state space models</span>
+<span class="study-label">Selective state space models</span>
 
 ### [A missing beat or a real zero — does memory change?](ssm.md) { #ssm }
 
@@ -483,7 +483,7 @@ Pass a series of readings through a memory cell. Track what remains of the first
 
 [Explore →](ssm.md#intuition) [Expand the weights](ssm.md#derive) [Check the parallel scan](ssm.md#research)
 
-Review　[27 · Recurrent networks](../BASICS/27.md)
+Review　[Recurrent networks](../BASICS/27.md)
 
 </div>
 
@@ -491,7 +491,7 @@ Review　[27 · Recurrent networks](../BASICS/27.md)
 
 ![](../static/images/topics/constrained.svg)
 
-<span class="study-label">29　Constrained decoding</span>
+<span class="study-label">Constrained decoding</span>
 
 ### [Why so many cat cards when every card is valid?](constrained.md) { #constrained }
 
@@ -499,7 +499,7 @@ Build cat and dog cards piece by piece. Compare allowing each legal next step wi
 
 [Explore →](constrained.md#intuition) [Trace token boundaries](constrained.md#derive) [Compare card probabilities](constrained.md#research)
 
-Review　[28 · Tokenization](../BASICS/28.md)
+Review　[Tokenization](../BASICS/28.md)
 
 </div>
 
@@ -507,7 +507,7 @@ Review　[28 · Tokenization](../BASICS/28.md)
 
 ![](../static/images/topics/speculative.svg)
 
-<span class="study-label">30　Speculative decoding</span>
+<span class="study-label">Speculative decoding</span>
 
 ### [Can a wrong draft still give the target distribution?](speculative.md) { #speculative }
 
@@ -515,7 +515,7 @@ Split two models’ probabilities into ten pieces and recover the missing mass. 
 
 [Explore →](speculative.md#intuition) [Derive the correction](speculative.md#derive) [Estimate the speedup](speculative.md#research)
 
-Review　[30 · Language modeling](../BASICS/30.md)
+Review　[Language modeling](../BASICS/30.md)
 
 </div>
 
@@ -525,7 +525,7 @@ Review　[30 · Language modeling](../BASICS/30.md)
 
 ![](../static/images/topics/acquire.svg)
 
-<span class="study-label">31　Active learning</span>
+<span class="study-label">Active learning</span>
 
 ### [With one test, should you pick the most uncertain setting?](acquire.md) { #acquire }
 
@@ -541,7 +541,7 @@ Review　[Entropy](../BASICS/information.md)
 
 ![](../static/images/topics/augmentation.svg)
 
-<span class="study-label">32　Data augmentation · Transfer learning</span>
+<span class="study-label">Data augmentation · Transfer learning</span>
 
 ### [Why do extra rotated samples sometimes help and sometimes hurt?](augmentation.md) { #augmentation }
 
@@ -549,7 +549,7 @@ The same rotated copies lift a radius task from 56% to 95% yet drag a top-or-bot
 
 [Explore →](augmentation.md#intuition) [Count wrong labels](augmentation.md#derive) [Transfer and self-supervision](augmentation.md#research)
 
-Review　[12 · Generalization](../BASICS/12.md)
+Review　[Generalization](../BASICS/12.md)
 
 </div>
 
@@ -557,7 +557,7 @@ Review　[12 · Generalization](../BASICS/12.md)
 
 ![](../static/images/topics/selfsupervised.svg)
 
-<span class="study-label">33　Self-supervised learning</span>
+<span class="study-label">Self-supervised learning</span>
 
 ### [If two views match perfectly, has the model learned anything?](selfsupervised.md) { #selfsupervised }
 
@@ -565,7 +565,7 @@ Tint the same picture two ways. Watch four images collapse into a single point, 
 
 [Explore →](selfsupervised.md#intuition) [Prevent collapse](selfsupervised.md#derive) [Test redundancy](selfsupervised.md#research)
 
-Review　[18 · Principal components](../BASICS/18.md)
+Review　[Principal components](../BASICS/18.md)
 
 </div>
 
@@ -573,7 +573,7 @@ Review　[18 · Principal components](../BASICS/18.md)
 
 ![](../static/images/topics/descent2.svg)
 
-<span class="study-label">34　Double descent</span>
+<span class="study-label">Double descent</span>
 
 ### [What happens if we add parameters after a perfect fit?](descent2.md) { #descent2 }
 
@@ -589,7 +589,7 @@ Review　[Low-rank approximation](../BASICS/svd.md)
 
 ![](../static/images/topics/scaling.svg)
 
-<span class="study-label">35　Scaling laws</span>
+<span class="study-label">Scaling laws</span>
 
 ### [Does a bigger model win on a fixed training budget?](scaling.md) { #scaling }
 

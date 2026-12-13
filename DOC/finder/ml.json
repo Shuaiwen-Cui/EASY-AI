@@ -63,5 +63,35 @@
     "综合案例 · 跨算法诊断",
     "Case study · Diagnosing model errors",
     "模型诊断 过拟合 归纳偏置 近邻 决策树 特征工程 model choice outlier generalization"
+  ],
+  "diarysplit": [
+    "训练均值与泄漏",
+    "Training mean and leakage",
+    "阅读记录 测试集 基线 holdout leakage"
+  ],
+  "diaryslope": [
+    "阅读速度与切线",
+    "Reading speed and tangent slope",
+    "阅读记录 导数 均方误差 速度 gradient"
+  ],
+  "diaryscore": [
+    "从页数到类别",
+    "From page counts to classes",
+    "阅读记录 分类 概率 sigmoid 交叉熵"
+  ],
+  "diarycut": [
+    "门槛与验证",
+    "Thresholds and validation",
+    "阅读记录 验证 阈值 误报 漏报 threshold"
+  ],
+  "diaryvotes": [
+    "共享样本与投票",
+    "Voting on shared data",
+    "阅读记录 集成 KNN 相关错误 ensemble"
+  ],
+  "diaryaxis": [
+    "五次阅读的压缩",
+    "Compressing five sessions",
+    "阅读记录 PCA 投影 重建 compression"
   ]
 }

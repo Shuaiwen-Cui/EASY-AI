@@ -135,6 +135,36 @@ body[data-md-color-scheme="slate"] {
   .lesson-path > span:last-child { width:100%; border-block:1px solid var(--ai-border); justify-content:space-around; }
   .md-typeset .lesson-path > span:last-child a { padding-block:.55rem; }
 }
+/* Lesson shortcuts use the same labels as the animation finder. */
+.md-typeset .jump-open {
+  padding:.35rem .42rem; border-radius:.32rem; cursor:pointer;
+  color:var(--md-typeset-a-color); font:inherit; font-size:.69rem; font-weight:650;
+}
+.md-typeset .jump-open::after {
+  content:""; display:inline-block; margin:0 .08rem .16rem .27rem;
+  width:.27rem; height:.27rem; transform:rotate(45deg);
+  border:solid currentColor; border-width:0 1.5px 1.5px 0;
+}
+.md-typeset .jump-open:is(:hover,:focus-visible) { background:var(--ai-soft); }
+.md-typeset .jump-list {
+  inset:0; margin:auto; padding:.65rem; border:1px solid var(--ai-border);
+  width:min(25rem, 91vw); max-height:75vh; overflow:auto; border-radius:.7rem;
+  color:var(--ai-head); background:var(--md-default-bg-color);
+  font-size:.8rem; line-height:1.55; box-shadow:0 .5rem 2rem #12173525;
+}
+.jump-list::backdrop { background:#11173836; }
+.jump-list > strong { display:inline-block; padding:.36rem .55rem; }
+.jump-list > button { float:right; font-size:1.18rem; width:2rem; height:1.9rem; cursor:pointer; }
+.md-typeset nav :is(.study-shortcuts,span:last-child) .jump-list a {
+  display:block; width:100%; border-top:1px solid var(--ai-border);
+  border-radius:0; padding:.7rem .55rem; font-size:.78rem; font-weight:550;
+  line-height:1.55; overflow-wrap:anywhere; background:none;
+}
+.md-typeset nav .jump-list a:is(:hover,:focus-visible) { background:var(--ai-soft); }
+@supports not selector(:popover-open) {
+  .jump-open, .jump-list > button { display:none; }
+  .md-typeset .jump-list { display:block; width:100%; box-shadow:none; }
+}
 .md-typeset .lesson-path + h1 { margin-bottom:.6em; font-size:1.75rem; }
 @media(max-width:43em) {
   .md-typeset { font-size:.83rem; }
@@ -263,3 +293,16 @@ body[data-md-color-scheme="slate"] {
 .py-pack a:hover {text-decoration:underline;text-underline-offset:.16em}
 .py-pack span {flex:1 1 16rem;min-width:0;font-size:.7rem}
 @media print { .md-typeset .py-pack {display:none} }
+
+/* Each core ML lesson ends with a question that motivates the next one. */
+.md-typeset .ml-next {
+  margin:1.6rem 0 .5rem;
+  padding:.8rem 1rem;border-inline-start:.2rem solid var(--md-typeset-a-color);
+  border-radius:0 .55rem .55rem 0;background:var(--ai-soft)
+}
+.md-typeset .ml-next p {margin:0;font-size:.78rem;line-height:1.75}
+.md-typeset .ml-next p:last-child {
+  margin-top:.48rem;display:flex;align-items:baseline;justify-content:space-between;
+  gap:.25rem 1rem;flex-wrap:wrap;font-weight:650
+}
+.md-typeset .ml-next p:last-child a:first-child {font-size:.7rem;color:var(--md-default-fg-color--light)}

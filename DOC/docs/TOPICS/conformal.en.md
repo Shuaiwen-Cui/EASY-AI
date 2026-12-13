@@ -2,7 +2,7 @@
 
 You have 28 pages left in a book. A model guesses that tomorrow you will have time for 20. How surprising would it be to finish? If the model usually misses by two or three pages, finishing would be quite a surprise. If it often misses by a dozen, the guess tells you very little about how much time to set aside.
 
-In [Lesson 07](../EXPERIMENTS/two-lines.md) we used errors to choose a line. This time we freeze the model and use errors on fresh records to draw an interval for **one new reading session**. We will start with a reading club where we can count the odds, then see what carries over to your own diary.
+In [The regression example](../EXPERIMENTS/two-lines.md) we used errors to choose a line. This time we freeze the model and use errors on fresh records to draw an interval for **one new reading session**. We will start with a reading club where we can count the odds, then see what carries over to your own diary.
 
 ## Intuition · Hide one card. What do the other nine tell us? { #intuition }
 
@@ -119,7 +119,7 @@ The first line, `75% 8 7`, counts successes with the corrected and ordinary rank
 
 Suppose eight cards represent short stories with errors from 0 to 7. Two represent weekends with a novel, with errors 8 and 9. Keep the 80% rule. A randomly hidden card is covered eight times out of ten. **Given that the hidden card is a weekend, coverage is zero.**
 
-The first number describes **marginal coverage**, averaging over the calibration sample and the new reader's circumstances. The second describes coverage conditional on being in a particular group. In [Lesson 36](../BASICS/36.md), changing the proportions of groups changed the total score. Here too, it matters where the two misses occur.
+The first number describes **marginal coverage**, averaging over the calibration sample and the new reader's circumstances. The second describes coverage conditional on being in a particular group. In [Online evaluation](../BASICS/36.md), changing the proportions of groups changed the total score. Here too, it matters where the two misses occur.
 
 Could we leave more room on weekends? Suppose a separate diary suggested twice as much error on weekends before we saw any of these ten cards. Divide weekend errors by two before ranking them, then multiply the radius by two when predicting for a weekend. This is the idea behind [locally weighted scores in Lei et al., Section 5.2](https://arxiv.org/pdf/1604.04173#page=31).
 

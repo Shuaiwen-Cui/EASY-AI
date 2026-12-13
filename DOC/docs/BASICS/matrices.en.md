@@ -4,7 +4,7 @@ Qing scores **1, 2, 3** over three rounds. Lan scores **4, 5, 6**. The scoreboar
 
 ## Explore · Read rows and columns on a scoreboard { #intuition }
 
-Take the scores from [Lesson 02](02.md). Put the two players in the rows of $X$ and the two scoring rules in the columns of $W$.
+Take the scores from [Tensors and broadcasting](02.md). Put the two players in the rows of $X$ and the two scoring rules in the columns of $W$.
 
 | Round | Qing | Lan | Total weight | Gain weight |
 | ---: | ---: | ---: | ---: | ---: |
@@ -60,7 +60,7 @@ After editing a rule, “Gain” identifies the original column. Its new rule no
 
 ## Derive · Where does the middle dimension go? { #derive }
 
-Read player $i$'s scores across a row and rule $j$'s weights down a column. Line them up by round $k$, multiply each pair and add the products. This is the [dot product from Lesson 04](../FOUNDATIONS/index.md).
+Read player $i$'s scores across a row and rule $j$'s weights down a column. Line them up by round $k$, multiply each pair and add the products. This is the [dot product](../FOUNDATIONS/index.md).
 
 $$
 Y_{ij}=\sum_{k=1}^{3}X_{ik}W_{kj}
@@ -119,7 +119,7 @@ $$
 
 The first player gets only the total rule. The second gets only the gain rule. Even summing each row leaves us with just 6 and 2, missing the other two player-rule combinations.
 
-**Transposition.** A transpose exchanges rows and columns. If you started by writing the two rules as rows of $R=W^\top$, use $XR^\top$ so each rule becomes a column again. In [Lesson 29](../LLM/index.md), queries and keys are both stored as rows. The product $QK^\top$ pairs each query with **every key** for the same reason. See [Section 3.2.1 of the Transformer paper](https://arxiv.org/pdf/1706.03762#page=4).
+**Transposition.** A transpose exchanges rows and columns. If you started by writing the two rules as rows of $R=W^\top$, use $XR^\top$ so each rule becomes a column again. In [Causal attention](../LLM/index.md), queries and keys are both stored as rows. The product $QK^\top$ pairs each query with **every key** for the same reason. See [Section 3.2.1 of the Transformer paper](https://arxiv.org/pdf/1706.03762#page=4).
 
 **Reversing the order.** Here we can also compute $WX$. This time we sum over the dimension of length 2 and obtain three rows and three columns.
 
@@ -160,7 +160,7 @@ G=Y-T=
 \begin{bmatrix}1&-2\\-1&1\end{bmatrix}
 $$
 
-Remember how increasing `W[2,2]` by 1 raised the second column by 2 and 5? Those same coefficients apply to tiny changes. Use the [chain rule from Lesson 21](../DEEP_LEARNING/backprop.md). Along each path multiply the coefficient by the corresponding output gradient, then add both players' contributions.
+Remember how increasing `W[2,2]` by 1 raised the second column by 2 and 5? Those same coefficients apply to tiny changes. Use the [chain rule](../DEEP_LEARNING/backprop.md). Along each path multiply the coefficient by the corresponding output gradient, then add both players' contributions.
 
 $$
 \begin{aligned}

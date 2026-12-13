@@ -32,21 +32,21 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-**先分清几个概念。** 人工智能研究怎样让系统推理、学习和行动。给定规则可以直接[搜索可行解](PRINCIPLES/constraints.md)。如果规则难以写清，可以通过机器学习从数据中估计规律。深度学习是机器学习的一支，用多层网络学习表示。大语言模型用深度网络处理语言，生成式 AI 还可以建模图像、声音等。具身系统常把学习、规划和反馈控制结合起来。
+人工智能研究怎样让系统推理、学习和行动。规则已知时，可以直接[搜索可行解](PRINCIPLES/constraints.md)。机器学习从数据中归纳规律，深度学习用多层神经网络学习表示。大语言模型用这些表示处理语言，具身系统还要结合感知、规划与控制。
 
 <div class="atlas-jumps" markdown>
 
 [八种经典算法动画](BASICS/index.md#algorithm-tour)
 [AI Infra](#infra)
-[十个原理问题](#principles)
-[十四个完整算例](#examples)
+[原理与推导](#principles)
+[完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
 [中英概念速查](BASICS/terms.md)
 
 </div>
 
-初次学习可以从[序章](BASICS/first-model.md)开始，按顺序读完 36 讲。已有基础，可以直接选择感兴趣的方向，或[从一个问题读到原始论文](#bridges)。
+从[初识预测](BASICS/first-model.md)开始，或[按问题选读](#bridges)。
 
 <!-- easy-ai-finder -->
 
@@ -64,11 +64,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>01</b> **任务定义** <span>同一组雨量，能预测数值、类别，还是决定要不要收衣服？</span>](BASICS/01.md)
+[**任务定义** <span>同一组雨量，能预测数值、类别，还是决定要不要收衣服？</span>](BASICS/01.md)
 
-[<b>02</b> **张量与广播** <span>沿批次和特征两个方向分别平移同一组数，结果一样吗？</span>](BASICS/02.md)
+[**张量与广播** <span>沿批次和特征两个方向分别平移同一组数，结果一样吗？</span>](BASICS/02.md)
 
-[<b>03</b> **数据划分** <span>先标准化再划分，测试集的信息怎样进入了训练集？</span>](BASICS/03.md)
+[**数据划分** <span>先标准化再划分，测试集的信息怎样进入了训练集？</span>](BASICS/03.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -84,15 +84,15 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 ![](static/images/chapters/2.svg)
 
-数学直觉
+数学工具
 
 </div>
 
-[<b>04</b> **向量与投影** <span>把向量长度增至三倍，点积和余弦各变多少？</span>](FOUNDATIONS/index.md)
+[**向量与投影** <span>把向量长度增至三倍，点积和余弦各变多少？</span>](FOUNDATIONS/index.md)
 
-[<b>05</b> **概率与贝叶斯** <span>相册里有猫的照片变少，搜索结果还一样可信吗？</span>](BASICS/05.md)
+[**概率与贝叶斯** <span>相册里有猫的照片变少，搜索结果还一样可信吗？</span>](BASICS/05.md)
 
-[<b>06</b> **导数与梯度** <span>移动两个采样点，何时割线能逼近切线？</span>](BASICS/06.md)
+[**导数与梯度** <span>移动两个采样点，何时割线能逼近切线？</span>](BASICS/06.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -108,15 +108,15 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 ![](static/images/chapters/3.svg)
 
-回归与优化
+回归与分类
 
 </div>
 
-[<b>07</b> **误差与回归** <span>只拖一个点，哪种误差更容易改变两条线的排名？</span>](EXPERIMENTS/two-lines.md)
+[**误差与回归** <span>只拖一个点，哪种误差更容易改变两条线的排名？</span>](EXPERIMENTS/two-lines.md)
 
-[<b>08</b> **梯度下降** <span>沿同一条曲线，何时跨过谷底反而越走越远？</span>](MACHINE_LEARNING/descent.md)
+[**梯度下降** <span>沿同一条曲线，何时跨过谷底反而越走越远？</span>](MACHINE_LEARNING/descent.md)
 
-[<b>09</b> **分类与交叉熵** <span>给全部分数加同一个常量，Softmax 和交叉熵会变吗？</span>](BASICS/09.md)
+[**分类与交叉熵** <span>给全部分数加同一个常量，Softmax 和交叉熵会变吗？</span>](BASICS/09.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -140,11 +140,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>10</b> **混淆矩阵** <span>降低阈值，哪些漏掉的猫会重新被找到？</span>](MACHINE_LEARNING/index.md)
+[**混淆矩阵** <span>降低阈值，哪些漏掉的猫会重新被找到？</span>](MACHINE_LEARNING/index.md)
 
-[<b>11</b> **ROC、PR 与校准** <span>有猫的照片占比变了，ROC 和 PR 会一起变吗？</span>](BASICS/11.md)
+[**ROC、PR 与校准** <span>有猫的照片占比变了，ROC 和 PR 会一起变吗？</span>](BASICS/11.md)
 
-[<b>12</b> **泛化与正则化** <span>反复换训练集，模型曲线的摆动能告诉你什么？</span>](BASICS/12.md)
+[**泛化与正则化** <span>反复换训练集，模型曲线的摆动能告诉你什么？</span>](BASICS/12.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -164,11 +164,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>13</b> **KNN 与 SVM** <span>加一个近邻或移动一个支持向量，哪段边界会变化？</span>](BASICS/13.md)
+[**KNN 与 SVM** <span>加一个近邻或移动一个支持向量，哪段边界会变化？</span>](BASICS/13.md)
 
-[<b>14</b> **决策树** <span>滑动一次切分线，父节点和子节点的混杂程度怎样变化？</span>](BASICS/14.md)
+[**决策树** <span>滑动一次切分线，父节点和子节点的混杂程度怎样变化？</span>](BASICS/14.md)
 
-[<b>15</b> **集成学习** <span>逐棵加入决策树，对比森林投票与逐轮拟合负梯度。</span>](BASICS/15.md)
+[**集成学习** <span>逐棵加入决策树，对比森林投票与逐轮拟合负梯度。</span>](BASICS/15.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -188,11 +188,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>16</b> **K-means** <span>固定样本改变初始中心，分组为什么会不同？</span>](BASICS/16.md)
+[**K-means** <span>固定样本改变初始中心，分组为什么会不同？</span>](BASICS/16.md)
 
-[<b>17</b> **高斯混合与 EM** <span>拉开两个分布，边界上的样本怎样改变归属概率？</span>](BASICS/17.md)
+[**高斯混合与 EM** <span>拉开两个分布，边界上的样本怎样改变归属概率？</span>](BASICS/17.md)
 
-[<b>18</b> **PCA 与 SVD** <span>旋转投影轴，方差最大时，重建误差怎样变化？</span>](BASICS/18.md)
+[**PCA 与 SVD** <span>旋转投影轴，方差最大时，重建误差怎样变化？</span>](BASICS/18.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -218,11 +218,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>19</b> **感知机与 XOR** <span>加一层非线性，原来分不开的四个点怎样重新排列？</span>](BASICS/19.md)
+[**感知机与 XOR** <span>加一层非线性，原来分不开的四个点怎样重新排列？</span>](BASICS/19.md)
 
-[<b>20</b> **激活函数** <span>对同一批输入比较输出、斜率和传回的梯度。</span>](DEEP_LEARNING/index.md)
+[**激活函数** <span>对同一批输入比较输出、斜率和传回的梯度。</span>](DEEP_LEARNING/index.md)
 
-[<b>21</b> **反向传播** <span>沿计算图反向走，哪个乘数会让权重收不到梯度？</span>](DEEP_LEARNING/backprop.md)
+[**反向传播** <span>沿计算图反向走，哪个乘数会让权重收不到梯度？</span>](DEEP_LEARNING/backprop.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -242,11 +242,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>22</b> **训练循环** <span>漏掉一次梯度清零，下一次更新多了哪一项？</span>](BASICS/22.md)
+[**训练循环** <span>漏掉一次梯度清零，下一次更新多了哪一项？</span>](BASICS/22.md)
 
-[<b>23</b> **优化器** <span>同一狭长谷底，SGD、动量法和 AdamW 各走哪条路？</span>](BASICS/23.md)
+[**优化器** <span>同一狭长谷底，SGD、动量法和 AdamW 各走哪条路？</span>](BASICS/23.md)
 
-[<b>24</b> **训练稳定性** <span>为什么多加一条捷径，梯度就多了一条路？</span>](BASICS/24.md)
+[**训练稳定性** <span>为什么多加一条捷径，梯度就多了一条路？</span>](BASICS/24.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -266,11 +266,11 @@ EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调�
 
 </div>
 
-[<b>25</b> **卷积与感受野** <span>移动卷积核，输出中的一个点依赖哪些原始像素？</span>](BASICS/25.md)
+[**卷积与感受野** <span>移动卷积核，输出中的一个点依赖哪些原始像素？</span>](BASICS/25.md)
 
-[<b>26</b> **CNN 与残差块** <span>改变步幅和池化，哪些细节不能恢复？</span>](BASICS/26.md)
+[**CNN 与残差块** <span>改变步幅和池化，哪些细节不能恢复？</span>](BASICS/26.md)
 
-[<b>27</b> **RNN、LSTM 与 GRU** <span>把关键信号放到序列开头，跟踪记忆随时间怎样变化。</span>](BASICS/27.md)
+[**RNN、LSTM 与 GRU** <span>把关键信号放到序列开头，跟踪记忆随时间怎样变化。</span>](BASICS/27.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -296,11 +296,11 @@ Transformer 与语言模型
 
 </div>
 
-[<b>28</b> **分词与嵌入** <span>改变分词方式，序列长度和位置编码怎样变化？</span>](BASICS/28.md)
+[**分词与嵌入** <span>改变分词方式，序列长度和位置编码怎样变化？</span>](BASICS/28.md)
 
-[<b>29</b> **注意力与因果掩码** <span>只改未来词元的值，当前输出应该变吗？</span>](LLM/index.md)
+[**注意力与因果掩码** <span>只改未来词元的值，当前输出应该变吗？</span>](LLM/index.md)
 
-[<b>30</b> **语言建模与采样** <span>让同一组分数经过不同温度，低概率词元会怎样？</span>](BASICS/30.md)
+[**语言建模与采样** <span>让同一组分数经过不同温度，低概率词元会怎样？</span>](BASICS/30.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -326,11 +326,11 @@ Transformer 与语言模型
 
 </div>
 
-[<b>31</b> **BFS 与 A\*** <span>在同一迷宫里换启发函数，搜索会访问哪些格子？</span>](BASICS/31.md)
+[**BFS 与 A\*** <span>在同一迷宫里换启发函数，搜索会访问哪些格子？</span>](BASICS/31.md)
 
-[<b>32</b> **价值与回报** <span>把奖励移远，折扣因子如何改变路径选择？</span>](BASICS/32.md)
+[**价值与回报** <span>把奖励移远，折扣因子如何改变路径选择？</span>](BASICS/32.md)
 
-[<b>33</b> **探索与策略** <span>调节探索概率，短期奖励和长期发现如何权衡？</span>](BASICS/33.md)
+[**探索与策略** <span>调节探索概率，短期奖励和长期发现如何权衡？</span>](BASICS/33.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -356,11 +356,11 @@ Transformer 与语言模型
 
 </div>
 
-[<b>34</b> **特征与时间** <span>把时间拨回昨天，预测时真的能拿到这个数吗？</span>](BASICS/34.md)
+[**特征与时间** <span>把时间拨回昨天，预测时真的能拿到这个数吗？</span>](BASICS/34.md)
 
-[<b>35</b> **推理服务** <span>增大批次，吞吐量和单次请求等待时间如何变化？</span>](BASICS/35.md)
+[**推理服务** <span>增大批次，吞吐量和单次请求等待时间如何变化？</span>](BASICS/35.md)
 
-[<b>36</b> **线上评估** <span>简单题和难题都答得更好，总分为什么反而低了？</span>](BASICS/36.md)
+[**线上评估** <span>简单题和难题都答得更好，总分为什么反而低了？</span>](BASICS/36.md)
 
 <div class="atlas-challenge" markdown>
 
@@ -414,7 +414,7 @@ Transformer 与语言模型
 
 </div>
 
-## 十个原理问题 { #principles }
+## 原理与推导 { #principles }
 
 先猜改变一个条件会发生什么，再看动画、手算和反例。最后试着向别人解释，哪些假设一旦去掉，结论就会改变。
 
@@ -442,39 +442,39 @@ Transformer 与语言模型
 
 </div>
 
-## 十四个完整算例 { #examples }
+## 完整算例 { #examples }
 
 <!-- easy-ai-pack -->
 
 <div class="atlas-worked" markdown>
 
-[<b>学过 02、04</b> **矩阵相乘** <span>改一格游戏得分，哪些结果会跟着变？</span>](BASICS/matrices.md)
+[<b>先修 · 张量与点积</b> **矩阵相乘** <span>改一格游戏得分，哪些结果会跟着变？</span>](BASICS/matrices.md)
 
-[<b>学过 05、09</b> **熵与 KL 散度** <span>最常出现的词猜对了，为什么还要付出额外代价？</span>](BASICS/information.md)
+[<b>先修 · 概率与交叉熵</b> **熵与 KL 散度** <span>最常出现的词猜对了，为什么还要付出额外代价？</span>](BASICS/information.md)
 
-[<b>学过 09、11</b> **概率校准** <span>说有八成把握，十张照片就必须猜对八张吗？</span>](BASICS/calibration.md)
+[<b>先修 · 分类与校准</b> **概率校准** <span>说有八成把握，十张照片就必须猜对八张吗？</span>](BASICS/calibration.md)
 
-[<b>学过 09、15</b> **二阶提升树** <span>三粒发芽、三粒没发芽，树为什么只挑出最后一粒？</span>](BASICS/boost.md)
+[<b>先修 · 分类损失与集成</b> **二阶提升树** <span>三粒发芽、三粒没发芽，树为什么只挑出最后一粒？</span>](BASICS/boost.md)
 
-[<b>学过 03、07、13</b> **从表格到独立测试** <span>里程缺了一格，怎样公平比较四种预测方法？</span>](BASICS/pipeline.md)
+[<b>先修 · 数据划分与近邻</b> **从表格到独立测试** <span>里程缺了一格，怎样公平比较四种预测方法？</span>](BASICS/pipeline.md)
 
-[<b>学过 04、18</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
+[<b>先修 · 投影与降维</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
 
-[<b>学过 19–21</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](BASICS/xor.md)
+[<b>先修 · 激活与反向传播</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](BASICS/xor.md)
 
-[<b>学过 06、21–22</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](BASICS/autodiff.md)
+[<b>先修 · 导数与梯度</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](BASICS/autodiff.md)
 
-[<b>学过 02、24</b> **归一化的范围** <span>展开立方体，看下一帧怎样影响第一帧的输出。</span>](BASICS/norms.md)
+[<b>先修 · 张量与训练稳定性</b> **归一化的范围** <span>展开立方体，看下一帧怎样影响第一帧的输出。</span>](BASICS/norms.md)
 
-[<b>学过 19–24</b> **网络学到了什么** <span>训练全对，为什么换个背景就全错？</span>](BASICS/fitnet.md)
+[<b>先修 · 网络训练</b> **网络学到了什么** <span>训练全对，为什么换个背景就全错？</span>](BASICS/fitnet.md)
 
-[<b>学过 09、27</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](BASICS/ctc.md)
+[<b>先修 · 分类与循环网络</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](BASICS/ctc.md)
 
-[<b>学过 28–30</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](BASICS/decoder.md)
+[<b>先修 · 分词与注意力</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](BASICS/decoder.md)
 
-[<b>学过 32–33</b> **策略梯度** <span>拿到 0 分的那一次，能让下一次选择更好吗？</span>](BASICS/policy.md)
+[<b>先修 · 价值与策略</b> **策略梯度** <span>拿到 0 分的那一次，能让下一次选择更好吗？</span>](BASICS/policy.md)
 
-[<b>学过 03、34</b> **时间序列预测** <span>今晚一次猜完七天，和每天猜明天一样吗？</span>](BASICS/series.md)
+[<b>先修 · 划分与时间特征</b> **时间序列预测** <span>今晚一次猜完七天，和每天猜明天一样吗？</span>](BASICS/series.md)
 
 </div>
 

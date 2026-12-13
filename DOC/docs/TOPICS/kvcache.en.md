@@ -14,7 +14,7 @@ The top panel records the **key K** and **value V** at each position. Purple mar
 
 ### Read two rows, then add a third
 
-In [Lesson 29](../LLM/index.md), a query asks which positions match, keys determine those matches, and values supply the content. Here a key and a value are each just one number, so the scale factor is 1. Write each token’s two input coordinates as $(a,b)$. The projections are
+In [Causal attention](../LLM/index.md), a query asks which positions match, keys determine those matches, and values supply the content. Here a key and a value are each just one number, so the scale factor is 1. Write each token’s two input coordinates as $(a,b)$. The projections are
 
 $$
 \begin{aligned}
@@ -40,7 +40,7 @@ $$
 
 Even with value 0, “chase” takes part of the denominator. In the miniature decoder, 0.75 passes through a residual connection and a vocabulary readout before we obtain about 57.3% probability for “balls” as the next word.
 
-**Row 3 reads “balls”.** Following [Lesson 30](../BASICS/30.md), first select “balls” and then feed it back to the model. Only now do we have the third K/V pair. The new query $q=0$ gives three zero scores. All three exponentials equal 1, giving a simple average.
+**Row 3 reads “balls”.** Following [Sampling](../BASICS/30.md), first select “balls” and then feed it back to the model. Only now do we have the third K/V pair. The new query $q=0$ gives three zero scores. All three exponentials equal 1, giving a simple average.
 
 $$
 c_3=\frac{1+0+2}{3}=1.

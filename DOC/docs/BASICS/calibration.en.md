@@ -6,7 +6,7 @@ Start with a fictional album and learn to read a chart. Then see if moving just 
 
 ## Group photos by confidence { #intuition }
 
-[Lesson 11](11.md) asked about the probability that a photo **contains a cat**. Here we ask whether **the chosen label is correct**. We use the highest class probability as confidence. If the model gives cat 20% and dog 80%, it picks dog with 80% confidence. If it gives cat 80% and dog 20%, it picks cat with the same 80% confidence.
+[The calibration example](11.md) asked about the probability that a photo **contains a cat**. Here we ask whether **the chosen label is correct**. We use the highest class probability as confidence. If the model gives cat 20% and dog 80%, it picks dog with 80% confidence. If it gives cat 80% and dog 20%, it picks cat with the same 80% confidence.
 
 <div data-calibration="reliability">The first ten photos at 80% confidence yield seven hits. Another ten bring the total to 15/20. With all 50 photos, confidence levels of 60%, 70%, 80% and 90% have observed accuracies of 40%, 90%, 75% and 100%.</div>
 
@@ -146,7 +146,7 @@ Select **Fit**. Drag from 1 to 2 and then to 3. Bars represent adjusted confiden
 
 ### Why does temperature 2 match both groups here?
 
-Recall [Softmax in Lesson 9](09.md). In our two-class problem, let the winning raw score exceed the other by $d$. The winning probability is $c$. Divide it by the probability of the other class to get odds $o$. The two Softmax denominators cancel.
+Recall [Softmax](09.md). In our two-class problem, let the winning raw score exceed the other by $d$. The winning probability is $c$. Divide it by the probability of the other class to get odds $o$. The two Softmax denominators cancel.
 
 $$
 o=\frac{c}{1-c}=e^d.

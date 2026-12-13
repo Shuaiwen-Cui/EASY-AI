@@ -18,7 +18,7 @@ Select **Easy**. On the left, 4 of 5 bright circles have checks. On the right, 1
 | Hard | 8/20 | 1/5 | +20 pp |
 | All | 12/25 | 13/25 | −4 pp |
 
-We always subtract the no-hint rate from the hint rate. The unit pp means percentage points. Easy puzzles give 80% minus 60%. Hard puzzles give 40% minus 20%. Both gaps are positive, yet pooling the groups gives 48% minus 52%. This is **Simpson’s reversal** from [Lesson 36](../BASICS/36.md).
+We always subtract the no-hint rate from the hint rate. The unit pp means percentage points. Easy puzzles give 80% minus 60%. Hard puzzles give 40% minus 20%. Both gaps are positive, yet pooling the groups gives 48% minus 52%. This is **Simpson’s reversal** from [Online evaluation](../BASICS/36.md).
 
 ### Who asks for help?
 

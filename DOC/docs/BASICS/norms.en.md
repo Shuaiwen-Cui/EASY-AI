@@ -6,7 +6,7 @@ A1 is untouched. Yet after normalization its first output jumps from about −1.
 
 ## Find the entries that share a calculation { #intuition }
 
-In [Lesson 24](24.md#figure-b24a) each example had just one row. Now we have a time axis too. Let $N$ count clips, $T$ count frames per clip and $C$ count features per frame. All three axes happen to have length 2. Swap two axes and the input shape can still look perfectly right.
+In [Training stability](24.md#figure-b24a) each example had just one row. Now we have a time axis too. Let $N$ count clips, $T$ count frames per clip and $C$ count features per frame. All three axes happen to have length 2. Swap two axes and the input shape can still look perfectly right.
 
 <div data-norms="axes">Select C1 of A1 and switch from batch U to V. Training BN by feature changes the output from about −1.3416 to 0. Per-frame LN and RMSNorm stay near −1 and 0.4472 respectively.</div>
 

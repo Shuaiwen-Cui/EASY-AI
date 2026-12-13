@@ -14,9 +14,9 @@ Follow data, compute, communication and serving to reason about speed, memory an
 
 ## AI Infra · AI infrastructure
 
-1. **Locate the bottleneck.** Use a [training trace](../INFRA/profile.md), [GPU limits](../INFRA/roofline.md) and [prefetching](../INFRA/prefetch.md).
-2. **Scale training.** Trace [gradient synchronization](../INFRA/collective.md), budget [memory](../INFRA/sharding.md), choose [parallelism](../INFRA/pipelinepp.md) and test [recovery](../INFRA/recovery.md).
-3. **Evaluate service quality.** Compare [KV paging](../INFRA/paging.md) and [prefill scheduling](../INFRA/prefilling.md), then measure [goodput](../INFRA/goodput.md).
+- **Locate the bottleneck.** Use a [training trace](../INFRA/profile.md), [GPU limits](../INFRA/roofline.md) and [prefetching](../INFRA/prefetch.md).
+- **Scale training.** Trace [gradient synchronization](../INFRA/collective.md), budget [memory](../INFRA/sharding.md), choose [parallelism](../INFRA/pipelinepp.md) and test [recovery](../INFRA/recovery.md).
+- **Evaluate service quality.** Compare [KV paging](../INFRA/paging.md) and [prefill scheduling](../INFRA/prefilling.md), then measure [goodput](../INFRA/goodput.md).
 
 ## Reasoning from rules
 

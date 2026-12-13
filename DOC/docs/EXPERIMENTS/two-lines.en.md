@@ -122,7 +122,7 @@ Take targets 0, 0 and 9. The sum of squares is $2c^2+(9-c)^2$, with derivative $
 
 For $0\le c\le9$ the absolute errors sum to $9+c$. Each step right increases both distances to zero and decreases only the distance to 9. A step left from zero increases all three distances. The median, 0, minimizes MAE. Replace 9 with 90 and the mean moves to 30 while the median stays at 0.
 
-[Lesson 08 · How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
+[How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
 **Deep dive**　[Keep the line fixed. How do fresh errors give us a prediction interval?](../TOPICS/conformal.md)
 
@@ -143,4 +143,12 @@ This reduces squared error by about 92.7% relative to that constant reference. O
 
 **Add another feature.** Stack rows $(1,x_1,x_2)$ of a constant, block count and crossing count into $X$. The constant supplies the intercept. Setting the derivative along each column to zero yields the normal equations $X^\top Xw=X^\top y$. If there are always two crossings per block, adding 2 to the first slope and subtracting 1 from the second leaves every prediction unchanged. This perfect collinearity makes the least-squares solution nonunique. Explore the missing direction with [SVD](../BASICS/svd.md) or constrain the weights with [ridge regression](../BASICS/12.md).
 
-**Follow-up**　[Why can the same bend help one regression and hurt another?](../MACHINE_LEARNING/residuals.md)
+**Further study**　[Why can the same bend help one regression and hurt another?](../MACHINE_LEARNING/residuals.md)
+
+<div class="ml-next" markdown>
+
+How can the current loss and its slope guide us toward a minimum?
+
+[Regression and classification](../ROUTES/ml.md#core-3) [Gradient descent :material-arrow-right:](../MACHINE_LEARNING/descent.md)
+
+</div>
