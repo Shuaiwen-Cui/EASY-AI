@@ -4,9 +4,9 @@
 
 ![](../static/images/chapters/7.svg)
 
-**Which information should a network keep?**
+**How are features learned, and what must they preserve?**
 
-Slide an arrow one pixel to the right. Its direction stays the same, but its mask must move. That distinction guides the choice of features, network structure and training objective.
+A network maps inputs $x$ to features $h$ and then to predictions. The loss measures error. Gradients flow backward to guide parameter updates. Follow this process before comparing how images, sequences and graphs exchange information.
 
 [Start with the perceptron :material-arrow-right:](../BASICS/19.md) [Review matrix multiplication](../BASICS/matrices.md) [Find diagrams](../BASICS/index.md?subject=dl#find)
 
@@ -24,7 +24,7 @@ A change of coordinates can make a straight boundary sufficient. How do hidden l
 
 ## Training and diagnosis { #training }
 
-Use gradients to fit XOR, then change the background of an image. Does the network use arrow direction or background brightness?
+Gradients and optimizers set the update direction. Depth and normalization affect signal scale. Change the validation distribution to separate optimization failures from generalization failures.
 
 <!-- dl-list BASICS/22.md -->
 
@@ -66,16 +66,16 @@ Move from describing an observation to sampling a new one. Compare what each mod
 
 <!-- dl-list TOPICS/vae.md -->
 
-## Synthesis { #synthesis }
+## One transformation across tasks { #synthesis }
 
-A right-facing arrow stays entirely in frame. Predict which labels each transformation must change before reading the table. Assume brightness changes never obscure the arrow.
+Let $T$ translate an object inside the frame. The same transformation imposes different constraints on different tasks.
 
-| Change | Direction | Bounding box | Foreground mask |
-| --- | --- | --- | --- |
-| Shift one cell right | Still right | Move one cell right | Shift every foreground cell right |
-| Flip horizontally | Now left | Reflect the left and right edges | Reverse every row |
-| Change background brightness only | Unchanged | Unchanged | Unchanged |
+| Task | Desired response | Where to look |
+| --- | --- | --- |
+| Classification | Preserve the class, $f(Tx)=f(x)$ | [Background correlations](../BASICS/fitnet.md) |
+| Localization | Translate the box | [Position encoding](../TOPICS/vision.md) and [label transforms](../TOPICS/augmentation.md#targets) |
+| Segmentation | Translate the mask, $f(Tx)=T f(x)$ | [Pooling](../BASICS/26.md#figure-b26) and [multi-scale fusion](../DEEP_LEARNING/readout.md#multiscale) |
 
-If changing the background reverses the predicted direction, check [training correlations](../BASICS/fitnet.md). If a mask stays put after translation, compare [features before and after pooling](../BASICS/26.md#figure-b26), then check [labels during augmentation](../TOPICS/augmentation.md#targets). Both the representation and the supervision can cause the same error.
+The first property is **invariance**. The others illustrate **equivariance**. These are desired responses. Strides, boundary padding and sampling can break the relationships in a real network.
 
-**Now ask the model to draw a right-facing arrow.** In the training images, half of the right-facing arrows are at the top and half at the bottom. A generator always draws a right-facing arrow at the top. Its direction accuracy is 100%, yet the entire lower group is missing. Position can be irrelevant to a classifier and still be part of the [distribution a generator must learn](../PRINCIPLES/adversary.md).
+Generation also has to recover the distribution over locations. Producing only a subset of positions can indicate [mode collapse](../PRINCIPLES/adversary.md) even when every generated image has the correct class.

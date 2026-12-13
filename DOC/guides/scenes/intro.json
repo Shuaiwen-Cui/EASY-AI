@@ -24,7 +24,7 @@
     "insight": ["看第 6 档的柱子。若先测 4，即使知道答案，第 6 档仍会错 20 次。直接测 6 能把这 20 次都省掉。", "Watch the bars at level 6. Even after testing 4, level 6 accounts for 20 errors. Testing 6 eliminates all 20."]
   },
   "diffusion-forward": {
-    "question": ["颜色还在，位置还认得出小猫的来处吗？", "Keep the colors. How much does position still reveal about the original cushion?"],
+    "question": ["加噪后还能根据位置判断样本来源吗？", "Keep the colors. How much does position still reveal about the original point?"],
     "frames": [
       [[1, 0, 0], "第 1 步", "Step 1", "右组中心 0.707", "Right center 0.707"],
       [[8, 0, 0], "第 8 步", "Step 8", "右组中心 0.0625", "Right center 0.0625"]
@@ -34,18 +34,18 @@
   "diffusion-posterior": {
     "question": ["看到同一个正数，时间为什么影响判断？", "Why does the same positive observation mean less at a later time?"],
     "frames": [
-      [[12, 0, 0], "t = 2", "t = 2", "右垫 75.0%", "Right 75.0%"],
-      [[12, 2, 0], "t = 8", "t = 8", "右垫 52.6%", "Right 52.6%"]
+      [[12, 0, 0], "t = 2", "t = 2", "右侧位置 75.0%", "Right 75.0%"],
+      [[12, 2, 0], "t = 8", "t = 8", "右侧位置 52.6%", "Right 52.6%"]
     ],
-    "insight": ["都观察到约 0.824。到第 8 步，两条曲线在这里几乎同高，支持右垫的证据变弱了。", "Both observations are about 0.824. At step 8 the curves are almost equally high there, weakening the evidence for the right cushion."]
+    "insight": ["都观察到约 0.824。到第 8 步，两条曲线在这里几乎同高，支持右侧位置的证据变弱了。", "Both observations are about 0.824. At step 8 the curves are almost equally high there, weakening the evidence for the right point."]
   },
   "diffusion-reverse": {
-    "question": ["粗紫线倒数第二步偏左，最后一定在左垫吗？", "The bold path is on the left. Must it finish on the left cushion?"],
+    "question": ["粗紫线倒数第二步偏左，最后一定在左侧位置吗？", "The bold path is on the left. Must it finish on the left point?"],
     "frames": [
       [[7, 0, 0], "已退 7 步", "7 steps back", "到达 −0.795", "At −0.795"],
       [[8, 0, 0], "已退 8 步", "8 steps back", "到达 1.000", "At 1.000"]
     ],
-    "insight": ["最后一步仍有约 9.5% 的机会选右垫。这条路径刚好抽中。临时选过左边，下一步还会重新算。", "There is still about a 9.5% chance of the right cushion, and this path draws it. Each step recomputes the probabilities."]
+    "insight": ["最后一步仍有约 9.5% 的机会选右侧位置。这条路径刚好抽中。临时选过左边，下一步还会重新算。", "There is still about a 9.5% chance of the right point, and this path draws it. Each step recomputes the probabilities."]
   },
   "dpo-calibrate": {
     "question": ["固定 A/B = 4，多给 C 份额，校准项能看见吗？", "At A/B = 4, does calibration notice the extra weight on C?"],

@@ -1,18 +1,18 @@
-# A missing beat or a real zero — does memory change?
+# State space models and selective updates
 
-Send brightness commands to a lamp. To soften each change, average the current brightness with every number that arrives. When a beat carries no command, keep the lamp as it is.
+Consider the scalar update $h_t=(h_{t-1}+x_t)/2$. A zero observation halves the state. If a missing observation should preserve the state, the update must become the identity.
 
-Start with the lamp off and send **8, blank, 2, 0**. How bright will it be at the end? Would filling the blank with a zero change your answer?
+Start at 0 and process **8, missing, 2, 0**. Brightness encodes the state. Trace how a single zero imputation affects every subsequent output.
 
-## How can a lamp skip a beat with one number in memory? { #intuition }
+## How does a missingness indicator control the update? { #intuition }
 
 <div data-ssm="tape">Start at 0. The purple square treats the blank as zero and gives 4, 2, 2, 1. The teal ring skips the blank and gives 4, 4, 3, 1.5. The real zero at the end halves both lamps’ brightness.</div>
 
-Stop at beat 2. The purple square updates on every beat. It fills the gap with zero, taking brightness from 4 to 2. The teal ring sees the blank marker and stays at 4. Jump to beat 4. Both lamps really did receive **0**, so each halves its own brightness.
+The second observation is missing. Zero imputation halves the purple state from 4 to 2. Skipping that update preserves the teal state at 4. The fourth observation is a valid zero and halves both states.
 
-### Write the rule in one line
+### Recurrence and gating
 
-Call the number at beat $t$ the input $x_t$. The brightness the lamp stores is its **state** $h_t$. Both rules can store 0 in the numeric field of a blank. The difference is whether we keep a marker saying the command was missing. The teal lamp uses $g_t=1/2$ for a number and $g_t=0$ for a blank. The purple lamp always uses $1/2$.
+Let $x_t$ denote the input and $h_t$ the **state**. Both rules can fill a missing numeric input with 0. They differ in the update coefficient $g_t$. The purple trace always uses $g_t=1/2$. The teal trace uses $1/2$ for valid observations and 0 for missing ones.
 
 $$
 \begin{aligned}
@@ -22,25 +22,25 @@ h_t&=r_t h_{t-1}+b_t.
 \end{aligned}
 $$
 
-Both calculations in the figure multiply the old brightness by the fraction retained, then add the new contribution. On a blank the teal lamp has $r_t=1$ and $b_t=0$. It writes nothing and loses nothing. Zeroing the input alone can still erase half the state.
+Both calculations in the figure multiply the old brightness by the fraction retained, then add the new contribution. On a blank the teal trace has $r_t=1$ and $b_t=0$. It writes nothing and loses nothing. Zeroing the input alone can still erase half the state.
 
 This is a one-dimensional discrete **state space model** (SSM). In general we also need a rule to read the output from the state. Here we simply read the brightness. As in [the recurrent memory](../BASICS/27.md#write-read), the latest state is enough to process the next beat.
 
 <div class="ai-quiz" role="group" aria-label="Move the blank">
-  <strong>Keep the initial brightness at 0. Move the blank to beat 3, giving 8, 2, blank, 0. Where do the purple and teal lamps finish?</strong>
-  <button type="button" data-why="At beat 2 the purple lamp reads 2 and reaches 3, then halves twice. Moving a blank matters to this lamp.">Purple 1, teal 1.5</button>
+  <strong>Keep the initial brightness at 0. Move the blank to beat 3, giving 8, 2, blank, 0. Where do the purple and teal traces finish?</strong>
+  <button type="button" data-why="At beat 2 the purple trace reads 2 and reaches 3, then halves twice. Moving a blank matters to this lamp.">Purple 1, teal 1.5</button>
   <button type="button" data-correct="true" data-why="Purple goes from 4 to 3, 1.5 and 0.75. Teal only updates on 8, 2 and 0, in that order, wherever the blank falls.">Purple 0.75, teal 1.5</button>
   <button type="button" data-why="The final zero is a real command. Teal must also halve its brightness from 3 to 1.5.">Purple 0.75, teal 3</button>
   <output aria-live="polite"></output>
 </div>
 
-### Can the lamp recover the original commands?
+### Which histories can a state distinguish?
 
-Start at 0. Sending 8 then 0 gives brightness 2. Sending 0 then 4 also gives brightness 2. From now on, identical commands will keep these two lamps at identical brightness. If someone asks what arrived on the first beat, this state falls short. Design the state around what you will need to read later.
+From 0, both $(8,0)$ and $(0,4)$ reach state 2. Identical future inputs then yield identical trajectories, so the first observation cannot be recovered. The prediction target determines which history the state needs to retain.
 
 ## When will one convolution kernel do? { #derive }
 
-Follow the purple lamp. The first 8 contributes 4 to brightness at beat 1. One beat later its contribution is 2, then 1, then 0.5. Every number starts with a factor of $1/2$ and gets another factor of $1/2$ per beat. Only the lag $d$ matters for its coefficient.
+Follow the purple trace. The first 8 contributes 4 to brightness at beat 1. One beat later its contribution is 2, then 1, then 0.5. Every number starts with a factor of $1/2$ and gets another factor of $1/2$ per beat. Only the lag $d$ matters for its coefficient.
 
 $$
 \begin{aligned}
@@ -85,7 +85,7 @@ Beat 1 writes 4. Beat 2 holds it. Two more halvings leave $4\times1\times(1/2)^2
 <div class="ai-quiz" role="group" aria-label="Convolution and matrix multiplication">
   <strong>Keep the blank marker on beat 2 and double all the numbers. What is the final teal brightness? Start at 0 with no brightness cap.</strong>
   <button type="button" data-why="Only the marker stayed fixed. Both nonzero writes doubled.">1.5</button>
-  <button type="button" data-why="That is the purple lamp. It halves its brightness on the blank.">2</button>
+  <button type="button" data-why="That is the purple trace. It halves its brightness on the blank.">2</button>
   <button type="button" data-correct="true" data-why="With the same markers the matrix stays fixed. The contributions from beats 1 and 3 go from 1 and 0.5 to 2 and 1.">3</button>
   <output aria-live="polite"></output>
 </div>
@@ -94,7 +94,7 @@ There is a shortcut for this special rule. Remove the blanks, apply a fixed conv
 
 ## Can we start the next beat before finishing this one? { #research }
 
-Go back to the teal lamp and **8, blank, 2, 0**. We already have all the commands. Even before we know the brightness at beat 2, we can work out how the last two beats will transform an arbitrary incoming value $z$.
+Go back to the teal trace and **8, blank, 2, 0**. We already have all the commands. Even before we know the brightness at beat 2, we can work out how the last two beats will transform an arbitrary incoming value $z$.
 
 <div data-ssm="scan">The first two beats give L(z)=z/2+4. The last two give R(z)=z/4+0.5. From 0, L followed by R gives 1.5. Drop the incoming state and we get just 0.5. Applying R then L gives 4.25.</div>
 
@@ -153,7 +153,7 @@ For fixed-size cards like these, both passes of a balanced tree together take a 
 
 ### How does Mamba decide how much to write?
 
-[Equation (5) in Mamba’s Theorem 1](https://arxiv.org/pdf/2312.00752#page=8) gives a special case that matches our lamp. Take a single state with continuous system parameters $A=-1,B=1$, giving $\dot h=-h+x_t$. Hold the input constant for one short interval and the difference between state and input decays exponentially. Call the interval length $\Delta_t$. The [appendix derivation](https://arxiv.org/pdf/2312.00752#page=27) gives
+[Equation (5) in Mamba’s Theorem 1](https://arxiv.org/pdf/2312.00752#page=8) gives a special case that matches this recurrence. Take a single state with continuous system parameters $A=-1,B=1$, giving $\dot h=-h+x_t$. Hold the input constant for one short interval and the difference between state and input decays exponentially. Call the interval length $\Delta_t$. The [appendix derivation](https://arxiv.org/pdf/2312.00752#page=27) gives
 
 $$
 \begin{aligned}
@@ -226,7 +226,7 @@ print(both, join(right, left))
 print(round(0.999**1000, 4))
 ```
 
-The first line gives both lamps’ trajectories and the second gives two coefficients at lag one. Change the second write fraction from 0 to 0.5. The two trajectories now match and both coefficients become 0.25. The final line separately checks retention across 1000 beats.
+The first line gives the two trajectories and the second gives two coefficients at lag one. Change the second write fraction from 0 to 0.5. The two trajectories now match and both coefficients become 0.25. The final line separately checks retention across 1000 beats.
 
 [Review writing and reading in recurrent networks](../BASICS/27.md#write-read) · [Compare how attention reads earlier positions](../LLM/index.md)
 

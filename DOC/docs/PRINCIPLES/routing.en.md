@@ -1,6 +1,6 @@
-# Who asks the question and which keys are visible?
+# Attention masks and weight allocation
 
-A [recurrent network](../BASICS/27.md) writes history into a state. Alternatively, keep one record per position and retrieve records by relevance to a query. First decide which records are accessible. Then decide how much to read from each.
+A [recurrent network](../BASICS/27.md) compresses history into a state. Attention keeps keys and values available for retrieval. A mask determines which positions are visible. Softmax then normalizes the visible scores. Hold the query fixed and observe how removing a position redistributes weight.
 
 ## Keep the second query and switch memory sources { #intuition }
 

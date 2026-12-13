@@ -465,7 +465,7 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 [<b>Prerequisite · Convolution and pooling</b> **Classification and semantic segmentation** <span>How can a correct class and a perfect box still miss a pixel?</span>](../DEEP_LEARNING/readout.md)
 
-[<b>Prerequisite · Classification and recurrence</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](../BASICS/ctc.md)
+[<b>Prerequisite · Classification and recurrence</b> **CTC alignment** <span>How do we sum over alignments with only sequence labels?</span>](../BASICS/ctc.md)
 
 [<b>Prerequisite · Tokens and attention</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](../BASICS/decoder.md)
 
@@ -586,7 +586,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/vision.svg)
 
-[**Can a model detect a rearranged house?**](../TOPICS/vision.md#intuition)
+[**Which features survive a permutation of image patches?**](../TOPICS/vision.md#intuition)
 
 [Pooling](../BASICS/26.md) → [Add positions](../TOPICS/vision.md#derive) → [Check the ViT ablation](../TOPICS/vision.md#research)
 
@@ -616,7 +616,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/detection.svg)
 
-[**Two boxes cover the same cat. Which one should stay?**](../TOPICS/detection.md#intuition)
+[**Do overlapping boxes refer to the same object?**](../TOPICS/detection.md#intuition)
 
 [Convolution finds edges](../BASICS/26.md) → [Compute IoU and AP](../TOPICS/detection.md#derive) → [Can we skip NMS?](../TOPICS/detection.md#research)
 

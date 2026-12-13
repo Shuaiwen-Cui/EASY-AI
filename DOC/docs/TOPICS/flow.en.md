@@ -1,8 +1,8 @@
-# Why do straight training lines produce curved paths?
+# Conditional velocities and trajectories in flow matching
 
-Imagine a map covered in arrows. Place a dot somewhere on it, read the arrow under the dot and move a little. A moment later, look up the arrow at the new position. If these instructions carry a cloud of random noise into the distribution we want, we can use the map to generate samples.
+Flow matching learns a velocity field $v(x,t)$ over space and time. Training targets can come from straight lines between paired samples. At generation time, start from noise and integrate $\mathrm dx/\mathrm dt=v(x,t)$.
 
-This is one way to use **flow matching**. In training we know both ends of each pair and can draw a straight line between them. During generation we give the model just the position and time. When two lines meet at the same instant, which instruction should it follow?
+When multiple training paths cross at the same time, squared error favors their conditional mean velocity. That mean can change with position, so the integrated trajectory can curve.
 
 ## One intersection, two opposing instructions { #intuition }
 

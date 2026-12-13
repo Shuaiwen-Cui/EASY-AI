@@ -1,8 +1,8 @@
-# Two drumbeats, but which frames should get a label?
+# CTC with unknown time alignment
 
-A short recording comes with just two words, “boom boom”. You know someone hit the drum twice. Nobody marked where each beat starts. If a model divides the clip into four pieces, does the first beat belong in piece 1 or piece 2? **Do we need both timestamps before we can teach the model to listen?**
+Given four frames and the target $AA$, symbol order is known but timing is latent. Framewise cross-entropy requires an alignment. Connectionist temporal classification (CTC) sums the probabilities of all paths that collapse to the target.
 
-In [Recurrent networks](27.md), a network reads a sequence in order. Now ask a network to score a few symbols at each position. **Connectionist Temporal Classification (CTC)** lets us train it using just the ordered transcript. We count every way of producing that transcript.
+The output layer of a [recurrent network](27.md) can predict a distribution over symbols and a blank at each frame. First distinguish repeated symbols, then use dynamic programming to avoid enumerating every path.
 
 ## See how one blank keeps two beats apart { #intuition }
 

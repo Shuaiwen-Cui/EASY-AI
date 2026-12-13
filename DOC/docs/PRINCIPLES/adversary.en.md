@@ -1,6 +1,6 @@
-# Can fooling a fixed critic miss half the data?
+# Adversarial learning, optimal discriminators and mode collapse
 
-An artist draws one convincing pattern again and again. Can a critic detect the missing pattern just from frequencies? Think of the artist as a generator G and the critic as a discriminator D.
+In a generative adversarial network (GAN), the discriminator estimates whether a sample came from the data. The generator adjusts its distribution using that feedback. Holding a discriminator fixed and reoptimizing it after each change give different objectives. A two-mode distribution lets us compute both exactly.
 
 ## Mix real and generated examples { #intuition }
 

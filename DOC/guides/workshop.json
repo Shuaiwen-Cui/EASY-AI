@@ -166,5 +166,61 @@
       "两个形状有相同的池化结果。L 形与整块的外接框相同，内部却差一格。",
       "Both shapes give the same pooled map. The L and the square have identical boxes but differ by one cell."
     ]
+  },
+  "convgrad": {
+    "question": [
+      "四个窗口都覆盖中心，中心梯度一定更大吗？",
+      "Does covering the center four times increase its gradient?"
+    ],
+    "frames": [
+      [
+        4,
+        1,
+        "仅左上",
+        "Top left only",
+        "中心 +1，核左上 1",
+        "Center +1, kernel corner 1"
+      ],
+      [
+        4,
+        0,
+        "全部",
+        "All",
+        "中心 0，核左上 9",
+        "Center 0, kernel corner 9"
+      ]
+    ],
+    "insight": [
+      "同一输入位置收到的贡献可能抵消，共享核的梯度则要跨位置求和。",
+      "Overlaps can cancel at an input pixel. A shared weight sums contributions across locations."
+    ]
+  },
+  "multiscale": {
+    "question": [
+      "增加细图权重总能改善分割吗？",
+      "Does more fine detail always improve segmentation?"
+    ],
+    "frames": [
+      [
+        75,
+        0,
+        "α = 75%",
+        "α = 75%",
+        "误检 4，IoU 0.839",
+        "4 extra, IoU 0.839"
+      ],
+      [
+        100,
+        0,
+        "α = 100%",
+        "α = 100%",
+        "误检 12，IoU 0.703",
+        "12 extra, IoU 0.703"
+      ]
+    ],
+    "insight": [
+      "小目标命中数相同，细图中的噪声却让更多背景越过阈值。",
+      "Small-object hits stay fixed while noise pushes more background pixels across the threshold."
+    ]
   }
 }

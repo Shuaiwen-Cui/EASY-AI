@@ -1,8 +1,8 @@
-# Why can CLIP penalize another correct caption?
+# Image–text contrastive loss and false negatives in CLIP
 
-A picture shows a green disc. You have two labels, “green disc” and “disc”. Which one fits? Both do. But suppose the training record only attaches the first label to this picture. **Giving the second label a higher score can now cost the model points.**
+CLIP encodes images and text into vectors and constructs a batch similarity matrix. The standard one-to-one objective treats the diagonal as positive. Other pairs in each row and column compete for probability mass.
 
-Start with three pictures that each have one clear answer. We’ll track where the penalty comes from, then replace one image and one caption to see what breaks.
+Read a row for image-to-text retrieval and a column for text-to-image retrieval. When two captions describe the same image, trace the gradient on the valid pair omitted by the labels.
 
 ## How do images and words share a scale? { #intuition }
 

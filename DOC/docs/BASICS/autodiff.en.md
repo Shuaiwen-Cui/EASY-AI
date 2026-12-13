@@ -1,8 +1,8 @@
-# How does automatic differentiation combine gradients from two paths?
+# Automatic differentiation on a branching graph
 
-In a two-player game, the characters have energy levels $x=2$ and $y=3$. Their team score has an unusual rule. Take the **product** of their energies and the **sum**, then multiply those two results together. Right now $L=6\times5=30$. How many points would the team gain if only the first character got 0.01 more energy?
+Compute $a=xy$, $b=x+y$ and $L=ab$. At $(x,y)=(2,3)$, $L=30$. The variable $x$ affects both $a$ and $b$, giving two contributions to $\partial L/\partial x$.
 
-One player predicts $0.01\times3\times5=0.15$. That calculation misses something. **The same $x$ appears in the sum too.** Let's have a program keep track of both contributions.
+The product path contributes $by=15$ and the sum path contributes $a=6$. Increasing $x$ by 0.01 gives $\Delta L\approx0.21$ to first order. Follow the two contributions as they meet in the graph.
 
 ## Multiply along a path and add where paths meet { #intuition }
 
@@ -53,7 +53,7 @@ $$
 
 For $h=0.01$, the derivative predicts a gain of **0.21** points. The actual gain is **0.2103**. The last $0.0003$ comes from multiplying the two changes together. Divide the difference by $h$ as in [Derivatives](06.md). The extra $3h$ vanishes in the limit as $h$ approaches zero.
 
-At step 7, switch between these three cases. In the last two, we allow negative energy to represent penalties.
+At step 7, compare overwriting a gradient, a zero contribution and cancellation between paths.
 
 | Button | Observation | Reason |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ In [Training loops](22.md), clearing gradients starts an independent update. **W
 
 ## Two inputs and three outputs — which way should we go? { #derive }
 
-Suppose the game now reports three numbers in order, $L,a,b$. At $(2,3)$, put the partial derivatives with respect to $x,y$ in each output's row. This table is the **Jacobian matrix** $J$.
+Extend the output to $(L,a,b)$. At $(2,3)$ the derivatives of each output with respect to $x,y$ form one row of the **Jacobian** $J$.
 
 $$
 \begin{aligned}
@@ -84,9 +84,9 @@ J&=\begin{bmatrix}
 \end{aligned}
 $$
 
-**Read the first column.** If only $x$ rises at one unit per second, the instantaneous rates for the score, product and sum are 21, 3 and 1. Now let one player gain what the other loses. Will the sum change?
+The first column gives the three rates when only $x$ changes, namely 21, 3 and 1. Changing $x,y$ at opposite unit rates subtracts the columns, giving zero in the third row.
 
-The vector $v$ above the table sets both energy rates. The vector $u$ on the left weights the three outputs. Stay on **Opposite**. Watch steps 1 through 3, then 4 through 6. Each uses the row and column dot products from [matrix multiplication](matrices.md) for a different purpose.
+The vector $v$ specifies an input direction and $u$ the output weights. Select opposite input changes. Compare the order of operations in $Jv$ and $J^\top u$ using [matrix multiplication](matrices.md).
 
 <div data-autodiff="products"></div>
 
@@ -124,7 +124,7 @@ Notice the two terms in $\bar a$. The direct output $a$ costs 2, but its path th
 
 ### Can we calculate the same rate both ways?
 
-Step 6 connects the two ends. With inputs changing along $v$, find the instantaneous rate of $S$ by weighting the output rates, or dot the input gradient with the input direction.
+Step 6 verifies two ways of computing the directional derivative of $S$ along $v$. Weight the output rates or take the inner product of the input gradient with the direction.
 
 $$
 \begin{aligned}

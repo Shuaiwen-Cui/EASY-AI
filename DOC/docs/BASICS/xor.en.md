@@ -1,33 +1,33 @@
-# Two perfect fits, two opposite predictions
+# Initialization, symmetry and decision boundaries
 
-Replace the [two switches](19.md) with dials. Teach a machine just four settings. Both dials turned all the way to the same side leave a lamp off. Turn them to opposite ends and the lamp comes on.
+Recode [XOR](19.md) on $[-1,1]^2$ and label only the four corners. Zero training error constrains four locations. What determines how the decision boundary extends into the interior?
 
-| Left dial $x$ | Right dial $y$ | Lamp $t$ |
-| ---: | ---: | --- |
-| −1 | −1 | ■ Off, 0 |
-| −1 | +1 | ● On, 1 |
-| +1 | −1 | ● On, 1 |
-| +1 | +1 | ■ Off, 0 |
+| $x$ | $y$ | $t$ |
+| ---: | ---: | ---: |
+| −1 | −1 | ■ 0 |
+| −1 | +1 | ● 1 |
+| +1 | −1 | ● 1 |
+| +1 | +1 | ■ 0 |
 
-What should happen if you set both dials to **0.25**? Keep your guess. We will train several networks from scratch, then ask each one.
+Compare the predicted probabilities at $(0.25,0.25)$ across initializations.
 
-## Watch the light spread { #intuition }
+## From training points to decision regions { #intuition }
 
-Start at the square in the top right. **The shapes are the labels we supplied. The background shows the model’s guess.** Deep teal puts the probability $p$ of light near 1. Deep purple puts it near 0. Grey means close to 0.5. Thin lines separate regions with opposite predictions.
+Squares and circles mark the labels. Background color shows the prediction. Teal indicates positive probability $p$ near 1 and purple indicates values near 0. The thin contour is $p=0.5$.
 
-<div data-xor="train">A gets two corners right after seven updates and four after eight. By step 60 the bright region is a diagonal strip from the top left to the bottom right.</div>
+<div data-xor="train">A gets two corners right after seven updates and four after eight. By step 60 the positive region is a diagonal strip from the top left to the bottom right.</div>
 
-Hit **Reset** and keep **A · Sum**. The horizontal axis is the left dial and the vertical axis is the right one. Each step computes an average gradient over all four examples and updates all parameters. Pick a numbered button to pause at that step or scrub back with the slider. The curves track the top right and top left corners.
+Select **Reset** and keep **A · Sum**. The axes are $x$ and $y$. Each step averages the gradients of all four samples and updates every parameter. The curves show positive probabilities at the top right and top left.
 
-1. **Step 0**. Every corner gets $p=0.5$. Ties count as on, so orange rings mark both squares as mistakes. Even a constant guess gets half the training set right.
+1. **Step 0**. Every corner gets $p=0.5$. Ties count as positive, so orange rings mark both squares as mistakes. Even a constant guess gets half the training set right.
 2. **Step 7 → 8**. The squares go from about 0.5044 to 0.4997. Both cross 0.5, so the count jumps from two to four. Mean loss only drops from 0.635 to 0.621. A hit cares which side of the threshold we land on. Loss also cares how much probability went to the right answer.
 3. **Step 60**. All four are still correct. Loss is down to about 0.075. Switch to **B · Diff**. Compare the corners first, then the center. Where did the colors flip?
 
-The browser computes each step from the equations below and saves the results for replay. Changing networks keeps the step count. **A and B each have two hidden units.** The only initial difference is the sign of the two weights from the right dial. **A + B** trains both pairs together in one network. **All zero** sets every parameter of a two-unit network to zero.
+The browser computes each step from the equations below and saves the results for replay. Changing networks keeps the step count. **A and B each have two hidden units.** The only initial difference is the sign of the two weights from the second input. **A + B** trains both pairs together in one network. **All zero** sets every parameter of a two-unit network to zero.
 
 <div class="ai-quiz" role="group" aria-label="Reading the curves">
   <strong>The training count stays at four from step 8 to step 60. Has the network stopped changing?</strong>
-  <button type="button" data-why="The count only checks the side of the threshold. The top right probability falls further while staying on the off side.">Yes. All labels are correct.</button>
+  <button type="button" data-why="The count only checks the side of the threshold. The top right probability falls further while staying below the threshold.">Yes. All labels are correct.</button>
   <button type="button" data-correct="true" data-why="The curves keep moving apart. More probability goes to the correct label and cross-entropy drops.">No. Probabilities and mean loss keep changing.</button>
   <button type="button" data-why="Only four labels contribute to training. The other positions visualize current predictions and never enter the gradient.">No. Each update adds more training examples.</button>
   <output aria-live="polite"></output>
@@ -35,7 +35,7 @@ The browser computes each step from the equations below and saves the results fo
 
 ## Derive the first update and inspect the second { #derive }
 
-### Read the dials along two directions
+### Projection directions of the hidden units
 
 Each hidden unit takes $x,y$, multiplies them by weights $a_j,b_j$ and adds a bias $d_j$. The [tanh activation](../TOPICS/activations.md) squeezes the result into $(-1,1)$. The output layer multiplies each signal by $v_j$, sums the results and adds $c$. A sigmoid turns this score into a probability.
 
@@ -55,7 +55,7 @@ $$
 | B · 1 | 0.5 | −0.5 | 0.5 | 0 |
 | B · 2 | −0.5 | 0.5 | 0.5 | 0 |
 
-All networks start with $c=0$. Look at the first row. Unit 1 halves the sum of the dials. Unit 2 takes the opposite sign. Both add 0.5, so their signals generally do not cancel.
+All networks start with $c=0$. Look at the first row. Unit 1 halves the sum of the inputs. Unit 2 takes the opposite sign. Both add 0.5, so their signals generally do not cancel.
 
 ### Why do only the output weights move first?
 
@@ -79,13 +79,13 @@ q_j&=\delta\, v_j(1-h_j^2),\\
 \end{aligned}
 $$
 
-**Why does the bias receive $\delta$ directly?** On one example, raising $c$ raises the score $z$ by the same amount, so $\partial z/\partial c=1$. The chain rule gives $\partial\ell/\partial c=(p-t)\times1$. For the first row the lamp is off, yet the network assigns it a one-half chance of being on. The gradient is positive. Updating from that row alone would lower the bias.
+**Why does the bias receive $\delta$ directly?** On one example, raising $c$ raises the score $z$ by the same amount, so $\partial z/\partial c=1$. The chain rule gives $\partial\ell/\partial c=(p-t)\times1$. For the first row the label is 0, yet the network assigns it a one-half chance of being on. The gradient is positive. Updating from that row alone would lower the bias.
 
 The subscript on each derivative specifies the parameter. Each bar is one example’s contribution, negative to the left and positive to the right. Bars rescale to the largest absolute value of the four. Read the numbers to compare across steps.
 
 <div data-xor="trace">On A’s first update, v₁ rises from 0 to about 0.06015. The input weight a₁ stays at 0.5. After the second update it reaches about 0.50462.</div>
 
-Select **0 → 1** and **Output weight**. Tap the first row $(-1,-1)$. We have $r_1=-0.5$ and $h_1\approx-0.4621$. The lamp is off, so $\delta=0.5$ and the contribution for $v_1$ is about $-0.23106$. Add up the four rows and divide by four.
+Select **0 → 1** and **Output weight**. Tap the first row $(-1,-1)$. We have $r_1=-0.5$ and $h_1\approx-0.4621$. The label is 0, so $\delta=0.5$ and the contribution for $v_1$ is about $-0.23106$. Add up the four rows and divide by four.
 
 $$
 \begin{aligned}
@@ -102,11 +102,11 @@ The learning rate is 1. Subtract the mean gradient from the old value to move $v
 
 Pick **1 → 2**. Now $v_1$ is nonzero. The four input gradients are about $-0.02397$, $+0.02300$, $-0.02300$, $+0.00551$, averaging to $-0.00462$. This puts $a_1\approx0.50462$ after step two. Follow another branching path in [automatic differentiation](autodiff.md).
 
-**Why is All zero stuck?** On this balanced batch, the gradient of $c$ cancels. Every $h_j$ multiplying the error for $v_j$ is zero. Nothing changes on the next step. If three of the four labels were on, the derivative for $c$ would be $0.5-0.75=-0.25$. A constant prediction could change, while the all-zero hidden units and their output weights would still receive no signal.
+**Why is All zero stuck?** On this balanced batch, the gradient of $c$ cancels. Every $h_j$ multiplying the error for $v_j$ is zero. Nothing changes on the next step. If three of the four labels were positive, the derivative for $c$ would be $0.5-0.75=-0.25$. A constant prediction could change, while the all-zero hidden units and their output weights would still receive no signal.
 
 ## Separate two rules with 100 new settings { #research }
 
-Now specify a rule. **Opposite signs turn the lamp on, equal signs turn it off. Leave points on the axes undefined.** This is an extra assumption. It fits all four corners, but those labels alone cannot tell us how the middle should work.
+Extend the labels to the test region. Set $xy<0$ positive and $xy>0$ negative. Exclude the axes. This is an additional assumption that the four training points cannot uniquely determine.
 
 Both maps show step 500. Tap either map to move both crosshairs. You can also use the two sliders, with arrow keys moving 0.05 at a time. Crosses mark errors on a fixed grid. Each axis takes the values $-0.9,-0.7,\ldots,0.9$. The 100 pairs never enter training.
 
@@ -117,12 +117,12 @@ Hit **Reset** and try three changes in order.
 | Keep fixed | Change one thing | What to check |
 | --- | --- | --- |
 | Four corners, A and B | Move from $(0.25,0.25)$ to $(0.25,-0.25)$ | A gives about 0.9875 at the first setting and B gives 0.0043. At the second setting the correct model switches from B to A. |
-| A and B, 500 steps | **Add 4 points** at one quarter of each corner’s coordinates | Both fit the new points. Move to $(0.9,-0.1)$. A now predicts off where it used to predict on. Both strips narrowed. |
+| A and B, 500 steps | **Add 4 points** at one quarter of each corner’s coordinates | Both fit the new points. Move to $(0.9,-0.1)$. A now predicts negative where it used to predict positive. Both strips narrowed. |
 | Eight training points, 500 steps | Change the right map to **A + B** | Training two differently oriented pairs together gets all 100 grid points right here. |
 
 ### Would another million steps help A?
 
-Every unit in A starts with $a_j=b_j$. It can only read $x+y$. Swapping the dials preserves both prediction and label. Every $(x,y)$ has an equally weighted partner $(y,x)$. The difference between the two weight gradients, summed over this pair, is
+Every unit in A starts with $a_j=b_j$. It can only read $x+y$. Swapping the inputs preserves both prediction and label. Every $(x,y)$ has an equally weighted partner $(y,x)$. The difference between the two weight gradients, summed over this pair, is
 
 $$
 q_j(x-y)+q_j(y-x)=0.

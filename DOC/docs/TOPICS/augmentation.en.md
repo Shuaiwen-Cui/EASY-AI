@@ -1,8 +1,8 @@
-# Why do extra rotated samples sometimes help and sometimes hurt?
+# Data augmentation and label transformations
 
-Flip a photo of a cat horizontally and it is still a cat. Flip the [arrow](../BASICS/fitnet.md) and its direction label must switch. **Data augmentation** changes examples and must account for how their targets change. Reuse an unchanged label only when the task permits it.
+An input transform $T$ requires a task-specific rule for the target. Radius is invariant to rotation, but a half-plane label can change. A horizontal flip in [direction classification](../BASICS/fitnet.md) also requires swapping the left and right labels.
 
-First keep every original label deliberately. Watch the same rotations supply missing examples for one task and incorrect answers for another.
+Hold the training inputs, classifier and rotations fixed. Change only the labeling rule. Locate the regions where augmentation improves coverage or introduces inconsistent supervision.
 
 ## The same rotation, two outcomes { #intuition }
 

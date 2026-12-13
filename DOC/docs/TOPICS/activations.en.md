@@ -3,9 +3,9 @@ hide:
   - toc
 ---
 
-# Eight activations, one batch of numbers
+# Response curves and output distributions of eight activations
 
-Send the same 256 numbers through eight gates. Do they bunch up, spread out or reverse direction? Find two gates that turn exactly half the inputs into zero yet treat the other half quite differently.
+Compare both pointwise responses and batch distributions on 256 fixed inputs. Inspect the negative side, the origin and the positive tail. ReLU and squared ReLU both send half the samples to zero. Why do their output variances still differ?
 
 ## Follow one point, then the whole batch { #intuition }
 

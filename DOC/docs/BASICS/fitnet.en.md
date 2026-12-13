@@ -1,6 +1,6 @@
-# Training loss is 0.008. Why does a background swap break every prediction?
+# Distribution shift and shortcut learning
 
-An arrow points left or right. Compress the image to two numbers. A positive direction signal $x$ means right, a negative one left. Positive $b$ means a bright background, negative means dark. The label depends only on $x$. In training, all right arrows happen to have bright backgrounds.
+Represent direction classification with two features. The sign of $x$ determines whether an arrow points right or left. The sign of $b$ indicates a bright or dark background. Labels depend only on $x$, yet background and direction correlate in training. Flip $b$ at fixed $x$ to test what the network uses.
 
 Combine [backpropagation](../DEEP_LEARNING/backprop.md), [training loops](22.md) and [augmentation](../TOPICS/augmentation.md). Find the first update that makes the network depend on background.
 

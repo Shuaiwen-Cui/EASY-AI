@@ -1,6 +1,6 @@
-# How do activations change gradients?
+# Activation values and local gradients
 
-Does zero output imply zero gradient? Stop at **0** and compare Tanh, ReLU and SiLU. The horizontal axis gives the input. The height of the purple point gives the output. Check which way each orange dashed line tilts, then read its slope. Which plot has no tangent here?
+For $y=f(x)$, the forward pass reads the height of the curve. Backpropagation scales the upstream gradient by the local slope $f'(x)$. At **0**, Tanh, ReLU and SiLU give the same value, but their derivatives are 1, undefined and $1/2$. Distinguish the mathematical derivative from the convention used at a kink.
 
 <div data-ai-demo="activation" data-autoplay="true"></div>
 

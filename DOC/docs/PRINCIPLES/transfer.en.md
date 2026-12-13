@@ -1,6 +1,6 @@
-# Can a new head recover a missing distinction?
+# Transfer learning and the limits of frozen features
 
-An old task recognizes color and a new one recognizes shape. If the network keeps only “red,” can ten more layers tell a red circle from a red square?
+Suppose a frozen encoder maps two inputs to the same $z$ but a new task requires different labels. Any deterministic head that sees only $z$ must return the same prediction. Check information retention first and linear separability second.
 
 ## Compress four inputs onto one line { #intuition }
 

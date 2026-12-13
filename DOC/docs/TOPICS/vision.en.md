@@ -1,8 +1,8 @@
-# Can a vision transformer tell that the roof is on the ground?
+# Image patches and positional encoding in vision Transformers
 
-Cut a picture of a house along its two center lines. You have two roof tiles and two wall tiles. Swap the top and bottom rows. The mistake jumps out at you. Yet one way of reading images gives both arrangements **exactly the same output**.
+Split an image into four patches. Swapping the rows preserves the set of patches but changes the spatial layout. Content-only self-attention followed by order-independent pooling gives the same global representation.
 
-Where did the information disappear? First use a single number to describe a patch. Then see if an attention head can recover the layout. Finally, check all 24 permutations for a pair that fools it.
+Check which within-patch differences survive projection. Then enumerate all $4!=24$ arrangements to test what positional information makes distinguishable. Roof and wall textures identify the patches.
 
 ## Read an image as four tokens { #intuition }
 

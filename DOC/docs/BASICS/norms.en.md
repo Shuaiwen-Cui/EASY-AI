@@ -1,8 +1,8 @@
-# Why can changing the next frame change the first output?
+# Normalization axes and information leakage
 
-Feed two short clips, A and B, into a network. Each has just two frames. Each frame gives us two numbers, features C1 and C2. Frame A1 gives $(1,3)$. Now edit a single number in the next frame, A2. **Change 3 to −9.**
+Normalization couples the entries in a statistical group. Take two sequences A and B, each with two frames and two channels. Hold A1 at $(1,3)$ and change one entry of A2 from 3 to $-9$.
 
-A1 is untouched. Yet after normalization its first output jumps from about −1.34 to zero. If the model is trying to predict the next frame from the first, information from the future may already have slipped in. Which path did it take?
+For some choices of axes, the first output at A1 moves from about $-1.34$ to 0. For a causal predictor, check whether any statistic includes future time steps.
 
 ## Find the entries that share a calculation { #intuition }
 

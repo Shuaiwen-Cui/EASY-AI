@@ -100,3 +100,33 @@ test("one pooled map supports a perfect box with a wrong mask",()=>{
   assert.equal(empty.dice,null);
   assert.deepEqual([empty.present,empty.boxIoU,empty.maskIoU,empty.accuracy],[false,null,null,1]);
 });
+
+test("Convolution gradients match independent central differences for every running sum",()=>{
+  const offsets=[0,1,3,4], h=1e-5;
+  for(const mode of ["single","all"]) for(let n=0;n<=4;n++) {
+    const {g,dx,dk}=W.convgrad(n,mode);
+    const x=W.planes[0].slice(), k=[-1,1,-1,1];
+    const loss=()=>offsets.slice(0,n).reduce((sum,b,i)=>
+      sum+g[i]*offsets.reduce((s,d,j)=>s+x[b+d]*k[j],0),0);
+    for(const [values,grads] of [[x,dx],[k,dk]]) values.forEach((v,i)=>{
+      values[i]=v+h; const plus=loss();
+      values[i]=v-h; const minus=loss();
+      values[i]=v;
+      near((plus-minus)/(2*h),grads[i]);
+    });
+  }
+  assert.deepEqual(W.convgrad(4,"all").dx,[-1,0,1,-2,0,2,-1,0,1]);
+  assert.deepEqual(W.convgrad(4,"all").dk,[9,17,15,26]);
+});
+test("Fusion holds the noise fixed and counts small-object hits independently of IoU",()=>{
+  for(const [p,miss,extra,hits] of [[0,19,12,0],[50,8,3,1],[75,5,4,3],[100,7,12,3]]) {
+    const m=W.multiscale(p,.65);
+    assert.deepEqual(m.fine,W.multiscale(0,.65).fine);
+    assert.deepEqual([m.missed,m.extra,m.hits],[miss,extra,hits]);
+    near(m.iou,(52-miss)/(52+extra));
+  }
+  const clean=W.multiscale(100,0);
+  assert.equal(clean.iou,1);
+  near(clean.coarse[5*12+9],2/9);
+  assert.equal(W.multiscale(0,0).hits,0);
+});

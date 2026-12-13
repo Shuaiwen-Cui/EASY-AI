@@ -465,7 +465,7 @@ Transformer 与语言模型
 
 [<b>先修 · 卷积与池化</b> **图像分类与语义分割** <span>分类正确、框也准确，像素为什么还会标错？</span>](../DEEP_LEARNING/readout.md)
 
-[<b>先修 · 分类与循环网络</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](../BASICS/ctc.md)
+[<b>先修 · 分类与循环网络</b> **CTC 序列对齐** <span>只有序列标签时，如何对所有可能的时间对齐求和？</span>](../BASICS/ctc.md)
 
 [<b>先修 · 分词与注意力</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](../BASICS/decoder.md)
 
@@ -586,7 +586,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/vision.svg)
 
-[**交换拼图，模型还能认出原来的小屋吗？**](../TOPICS/vision.md#intuition)
+[**调换图块的顺序，哪些信息仍然保留？**](../TOPICS/vision.md#intuition)
 
 [位置与池化](../BASICS/26.md) → [给图块加位置](../TOPICS/vision.md#derive) → [复核 ViT 消融](../TOPICS/vision.md#research)
 
@@ -616,7 +616,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/detection.svg)
 
-[**两个框都圈住了同一只猫，该留哪一个？**](../TOPICS/detection.md#intuition)
+[**重叠的候选框来自同一个目标吗？**](../TOPICS/detection.md#intuition)
 
 [卷积找边缘](../BASICS/26.md) → [算 IoU 与 AP](../TOPICS/detection.md#derive) → [不用 NMS 行吗？](../TOPICS/detection.md#research)
 

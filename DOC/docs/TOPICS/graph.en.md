@@ -1,22 +1,22 @@
-# Can a model tell one hexagon from two triangles?
+# Neighborhood aggregation and the expressivity of graph networks
 
-Six people form a circle and pass notes. Six others form two separate circles. You can see the difference at a glance. If each person can see only their note and ask their two neighbors, how many rounds will it take them to tell which group they are in?
+Compare a six-cycle with two disjoint triangles. The numbers of connected components differ, but every node has degree 2. Can local message passing detect this global difference when all initial features coincide?
 
-Follow one message first. Then let everyone start with the same note. Finally, give each message a way to report how many steps it took to return to its starting point.
+Track the influence of one node, then equalize all initial features. Finally count closed walks of length three to see which structural information breaks the symmetry.
 
 ## Who receives the next message? { #intuition }
 
 Make each pixel a node and connect its four nearest grid neighbors. A convolution can weight left and right differently. Summing neighbors without direction can make bright-left and bright-right patterns indistinguishable. Direction and edge type affect which structures a model can tell apart.
 
-Draw people as **nodes**. Connect each pair that can exchange notes with an **edge**. This is a graph. Each node holds one number, its feature. A starts with 6. The other five nodes start with 0. Each person adds their number to those of their two neighbors and divides by 3. Everyone swaps notes simultaneously. One exchange is one layer.
+Each **node** in the undirected graph carries a scalar feature. **Edges** specify which neighbors can exchange information. Only A starts at 6. All other values start at 0. Each layer simultaneously averages every node with its two neighbors.
 
 <div data-graph="send">After one layer A, B and F each have 2. The others have 0. D first receives a signal at layer three, reaching 4/9.</div>
 
 Choose **Reset**. The orange ring marks receiver B. Dashed teal lines lead to its two neighbors. Read the old numbers in the circles and the new ones on the buttons. Choose a letter to change receivers.
 
-1. **Inspect B at layer 0.** A supplies 6, B and C each supply 0. B gets $(6+0+0)/3=2$ in the next layer. A and F also get 2. All old notes disappear together. Nobody can pass those twos on yet.
-2. **Stay at layer 0 and inspect C.** Its neighbor B still holds 0. Getting $2/3$ here would mean you used B's new note a round early. Move to layer 1 to see C receiving $2/3$ next.
-3. **Choose D and move to layer 2.** One signal came via B and C, the other via F and E. C and E each hold $2/3$ while D still holds 0. After one more exchange D gets $4/9$.
+1. **Select B at layer 0.** From A, B and C we get $B_1=(6+0+0)/3=2$. Likewise $A_1=F_1=2$.
+2. **Select C at the same layer.** C reads $B_0=0$, giving $C_1=0$. Only at the next update does $B_1$ contribute to $C_2=2/3$. This distinguishes simultaneous updates from in-place updates.
+3. **Select D at layer 2.** The shortest paths arrive through C and E. With $C_2=E_2=2/3$, the two signals meet at D.
 
 **Why does D show about 0.44 when the numbers in the circles give 0.45?** Circles and buttons show at most two decimal places. Replacing both copies of $2/3$ by 0.67 nudges both contributions upward. Use the fractions beside the receiver and round only after averaging.
 
@@ -27,7 +27,7 @@ D_3&=\frac{2/3+0+2/3}{3}\\
 \end{aligned}
 $$
 
-Here $D_3$ is D's value at layer 3. With the slider at layer 2 the circles show the old notes, while the buttons already show layer 3.
+Here $D_3$ is the value of D at layer 3. At layer 2, the circles show the current features and the buttons show the next layer.
 
 Count routes to check the $4/9$ at layer 3. The shortest routes from A to D use three edges, one route in each direction. Each edge multiplies the contribution by $1/3$. Together they deliver $2\times6/3^3=4/9$. With an extra layer you would also count routes with a single stay in place.
 
@@ -41,9 +41,9 @@ Count routes to check the $4/9$ at layer 3. The shortest routes from A to D use 
 
 ## Does more depth always bring more information? { #derive }
 
-### From three notes to a graph convolution
+### Adjacency matrices and graph convolution
 
-Let $A$ denote the adjacency matrix. A 1 in row $i$, column $j$ means those two nodes are neighbors. Stack the numbers into a column $h$. In [matrix multiplication](../BASICS/matrices.md) the dot product with row $i$ sums both neighbors. The identity matrix $I$ lets each node see itself as well. On this hexagon the update is
+Let $A$ be the adjacency matrix with $A_{ij}=1$ for neighboring nodes $i,j$. Stack features in a column $h$. Entry $i$ of the [matrix product](../BASICS/matrices.md) $Ah$ sums the features of its neighbors. Adding the identity $I$ introduces self-loops. On the six-cycle the update is
 
 $$
 \begin{aligned}
@@ -67,11 +67,11 @@ $S$ decides how much to send and where. Shared weights $W$ mix features and $\si
 
 ### How can an average increase the total?
 
-Let three people stand in a line and talk only to adjacent neighbors. Their notes start at $0,6,0$ from left to right. Everyone still includes their own note. Each end sees two notes and gets $6/2=3$. The middle sees three and gets $6/3=2$. The new total is **8**. Each end counted half the middle note, and the middle counted another third.
+Use a three-node path with features $(0,6,0)$. Including self-loops, both endpoints average to $6/2=3$ and the center to $6/3=2$. The total grows from 6 to **8**. The center feature contributes with weights $1/2,1/3,1/2$, whose sum exceeds 1.
 
-This makes the choice of propagation rule matter. Let $d_i$ be the sum in $\tilde A$ along row $i$, the number of notes read including one's own. Row averaging uses $P=\tilde D^{-1}\tilde A$. Along an edge, receiver $i$ gives sender $j$ weight $1/d_i$. The GCN above uses $1/\sqrt{d_i d_j}$. Keeping the unit weight and identity activation, each end gets $6/\sqrt6$. On a connected graph the two rules coincide everywhere only when every node has the same degree.
+This makes the choice of propagation rule matter. Let $d_i$ be the sum in $\tilde A$ along row $i$, the degree including self-loops. Row averaging uses $P=\tilde D^{-1}\tilde A$. Along an edge, receiver $i$ gives sender $j$ weight $1/d_i$. The GCN above uses $1/\sqrt{d_i d_j}$. Keeping the unit weight and identity activation, each end gets $6/\sqrt6$. On a connected graph the two rules coincide everywhere only when every node has the same degree.
 
-**What does row averaging still conserve?** On an undirected graph, multiply each person's number by the number of notes they read, then add. We started with $3\times6=18$. Each end now contributes $2\times3$ and the middle contributes $3\times2$, still totaling 18. The coefficient of any old value $h_j$ in the new weighted sum remains
+**What does row averaging still conserve?** On an undirected graph, sum the features weighted by their degrees including self-loops. We started with $3\times6=18$. Each end now contributes $2\times3$ and the middle contributes $3\times2$, still totaling 18. The coefficient of any old value $h_j$ in the new weighted sum remains
 
 $$
 \begin{aligned}
@@ -142,7 +142,7 @@ At layer 3 the large cycle should read $572/81\approx7.06$. The mean accounts fo
 
 Both terms vanish in the limit, leaving six ones on the large cycle. The two triangles average only within each component and stay at three twos and three zeros. Try “Neighbors only” in the first figure. Now each round maps the alternating pattern $v$ to $-v$ without shrinking its amplitude. This even cycle without self-loops alternates between odd and even steps. The argument depends on the propagation matrix. Other deep networks can behave differently.
 
-## Can we find two small cycles without singling anyone out? { #research }
+## Can we distinguish cycles without node identifiers? { #research }
 
 [Xu et al., Lemma 2](https://arxiv.org/pdf/1810.00826#page=4) relate neighborhood aggregation to the Weisfeiler–Lehman (WL) test for distinguishing graphs. Start every node with the same color. At each round recolor nodes according to their own color and how many neighbors of each color they see. Every node in our two graphs sees two neighbors of the same color. No second color ever appears. This exposes a blind spot of the test.
 

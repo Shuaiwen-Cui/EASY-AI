@@ -28,5 +28,15 @@
     "分类、定位与语义分割",
     "Classification, localization and segmentation",
     "计算机视觉 特征图 语义分割 图像分类 定位 目标检测 上采样 掩码 像素 准确率 跳跃连接 IoU FCN mask computer vision pixel accuracy semantic segmentation upsampling skip connection"
+  ],
+  "convgrad": [
+    "卷积的反向传播",
+    "Backpropagation through convolution",
+    "卷积 梯度 权重共享 反向传播 kernel overlap shared gradients convolution backpropagation"
+  ],
+  "multiscale": [
+    "多尺度融合与小目标分割",
+    "Multi-scale segmentation",
+    "图像 分割 多尺度融合 噪声 小目标 跳跃连接 spatial fusion skip connection segmentation mask recall IoU noise"
   ]
 }

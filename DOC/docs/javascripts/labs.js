@@ -315,7 +315,7 @@
       if (o.seconds) {
         elapsed += dt;
         if (elapsed >= o.seconds * (position === o.max ? 1.6 : 1))
-          seek(position === o.max ? o.min : position + 1);
+          seek(position === o.max ? o.min : position + o.step);
       } else if (elapsed > 0) {
         elapsed -= dt;
       } else if (o.timeline && position === o.max) {
@@ -383,7 +383,9 @@
           pause();
           const delta = Number(b.dataset.by);
           const value = b.hasAttribute("data-by")
-            ? (delta > 0 ? Math.floor(+input.value) : Math.ceil(+input.value)) + delta
+            ? o.seconds
+              ? Number(input.value) + delta * o.step
+              : (delta > 0 ? Math.floor(+input.value) : Math.ceil(+input.value)) + delta
             : Number(b.dataset.value);
           seek(Math.max(o.min, Math.min(o.max, value)));
           translateFrame();

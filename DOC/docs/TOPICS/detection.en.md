@@ -1,8 +1,8 @@
-# Two boxes cover the same cat. Which one should stay?
+# Object detection, non-maximum suppression and average precision
 
-[One object](../DEEP_LEARNING/readout.md) fits inside a box defined by four coordinates. With two cats, a single box around all foreground loses their individual identities. A detector produces a set of predictions, each with a class, location and confidence.
+Moving from [localization](../DEEP_LEARNING/readout.md) to detection gives a variable-size set of predictions. Each contains a class, a box and a confidence score. High overlap can indicate duplicate predictions or distinct nearby instances.
 
-One cat can produce several confident predictions. How do we suppress duplicates without losing a neighboring cat?
+Fix the scores and vary the non-maximum suppression (NMS) threshold. Track both surviving duplicates and suppressed neighboring objects.
 
 ## Delete the duplicates first { #intuition }
 

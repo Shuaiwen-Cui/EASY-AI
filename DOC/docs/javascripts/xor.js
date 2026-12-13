@@ -146,9 +146,9 @@
     let step=0,mode=0;
     area.innerHTML=tabs("net",tr(["A · 和","B · 差","A + B","全零"],["A · Sum","B · Diff","A + B","All zero"]),tr("初始网络","Initial network"))+
       `<div class="xr-panels">${field()}<div class="xr-chart">
-        <b>${tr("亮灯概率 p 随步数的变化","Probability of light vs. step")}</b>
+        <b>${tr("正类概率 p 随步数的变化","Positive probability vs. step")}</b>
         <div class="xr-lines"></div><div class="xr-keys"></div></div></div>
-       <div class="xr-legend">${tr("● 亮　■ 灭　橙圈标错　细线是 0.5 分界","● On　■ Off　Orange rings mark errors. Thin line at 0.5.")}</div>
+       <div class="xr-legend">${tr("● 正类　■ 负类　橙圈标错　细线是 0.5 分界","● 1　■ 0　Orange rings mark errors. Thin line at 0.5.")}</div>
        <div class="xr-stats"></div>
        <label class="xr-range">${tr("训练步","Step")} <input type="range" min="0" max="60" value="0"></label>`+
        tabs("at",stopList.map(String),tr("跳到训练步","Jump to step"));
@@ -261,7 +261,7 @@
         el.nextElementSibling.textContent=fmt(probe[i],2);
       });
       const target=x*y===0?tr("轴上未规定答案","No label on an axis"):
-        tr("按异号规则应","Sign rule → ")+(x*y<0?tr("亮灯","on"):tr("灭灯","off"));
+        tr("按异号规则应","Sign rule → ")+(x*y<0?tr("正类","positive"):tr("负类","negative"));
       const reports=[];
       const states=["A",pair?"AB":"B"].map((key,i)=>{
         const state=snapshot(key,count,500), {net}=state,{misses,hits}=evaluate(net);

@@ -51,5 +51,5 @@
   "vision-swap": ["交换图块与位置编码", "Swapping patches and position codes", "ViT 自注意力 置换不变性 CLS attention Transformer"],
   "xor-compare": ["训练点之外的异或预测", "XOR predictions beyond training points", "泛化 插值 归纳偏置 决策边界 MLP generalization"],
   "xor-trace": ["第二步才更新的权重", "A weight updated on step two", "XOR 零初始化 反向传播 输出权重 梯度 backpropagation"],
-  "xor-train": ["异或决策边界怎样形成", "Learning the XOR decision boundary", "分类阈值 亮灯概率 准确率 训练 MLP accuracy"]
+  "xor-train": ["异或决策边界怎样形成", "Learning the XOR decision boundary", "分类阈值 正类概率 准确率 训练 MLP accuracy"]
 }

@@ -328,7 +328,7 @@ def page_assets(html, extra):
                 bundle = "algorithms" if demo.endswith("b") else lesson_bundle(int(match[1]))
                 if bundle not in scripts:
                     scripts.append(bundle)
-        if set(demos) & {"pipeline", "fitnet", "channels", "density", "patchmix", "pixelhead"}:
+        if set(demos) & {"pipeline", "fitnet", "channels", "density", "patchmix", "pixelhead", "convgrad", "multiscale"}:
             scripts.append("workshop")
         if set(demos) & {"constraints", "game", "likelihood", "shift", "compare",
                          "reliance", "evidence", "routing", "transfer", "adversary"}:

@@ -1,6 +1,6 @@
-# Why do two attention heads read the same image differently?
+# Multi-head attention and the Transformer block
 
-To tell if a bright spot exists, its total response may be enough. To tell if it lies in the upper left, we need location as well. **One representation can support several ways of reading.** A Transformer combines those readings to update each position.
+Each attention head takes a weighted sum over positions. With equal weights, permutations preserve the result. With a preference for the upper left, moving the same peak can change the readout. Compare two heads and trace how their outputs combine into one representation.
 
 ## Fix the query and move the peak { #intuition }
 

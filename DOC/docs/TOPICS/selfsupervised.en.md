@@ -1,8 +1,8 @@
-# If two views match perfectly, has the model learned anything?
+# Self-supervised learning and representation collapse
 
-Print two copies of a small circle, a large circle, a small square and a large square. Use purple ink for one set and teal for the other. Give the model no labels for shape or size. All it knows is which prints came from the same original. After training, you want to tell the four originals apart using just two numbers per image.
+Encode two views of the same sample as $z$ and $z'$. A constant map minimizes the pairing loss $\lVert z-z'\rVert^2$ while discarding every difference between samples.
 
-**What score would the model get for writing two zeros on every print?**
+With four fixed pairs, compare within-pair distances, variance across samples and covariance across coordinates. Which degeneracies can each criterion exclude?
 
 ## Can we recognize an image after a color change? { #intuition }
 

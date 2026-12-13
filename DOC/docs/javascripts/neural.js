@@ -1920,7 +1920,7 @@ function neuralLabs({ tr, fmt }) {
     const sub = "₀₁₂₃";
     const number = (x, digits = 4) => String(+x.toFixed(digits)).replace("-", "−");
     const product = (x, y) => number(x) + "×" + (y < 0 ? "(" + number(y) + ")" : number(y));
-    const tokens = [tr("毛线球", "Yarn"), tr("桌脚", "Table"), tr("它", "It")];
+    const tokens = [tr("写入", "Write"), tr("保留", "Hold"), tr("读出", "Read")];
     const w = Math.max(232, width),
       span = Math.min(w - 12, 582);
     const mid = w / 2,

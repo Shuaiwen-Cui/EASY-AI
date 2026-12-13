@@ -224,11 +224,11 @@
     "insight": ["回传要乘更新前的输出权重。第一步它是 0，截断了四项贡献，第二步才用上非零的输出权重。", "Backpropagation uses the old output weight. It starts at 0 and blocks all four contributions until the second update uses the new weight."]
   },
   "xor-train": {
-    "question": ["亮灯概率只动了一点，怎么一下多答对两个角？", "How does a tiny change in light probability fix two corners at once?"],
+    "question": ["正类概率的微小变化为何能同时纠正两个误判？", "How does a tiny change in positive probability fix two corners at once?"],
     "frames": [
       [[7, 0], "网络 A，第 7 步", "Network A, step 7", "右上 0.5044，答对 2/4", "Top right 0.5044, 2/4 correct"],
       [[8, 0], "网络 A，第 8 步", "Network A, step 8", "右上 0.4997，答对 4/4", "Top right 0.4997, 4/4 correct"]
     ],
-    "insight": ["右上角和左下角的亮灯概率因对称而相同。两者一起跌过 0.5，就同时改判为灭灯。", "Symmetry gives the top right and bottom left equal probabilities. Both cross below 0.5 together, so both predictions switch to off."]
+    "insight": ["右上角和左下角的正类概率因对称而相同。两者一起跌过 0.5，就同时改判为负类。", "Symmetry gives the top right and bottom left equal probabilities. Both cross below 0.5 together, so both predictions become negative."]
   }
 }

@@ -1,8 +1,8 @@
-# Why can a spring hit every marked position and still move incorrectly?
+# Physical constraints, initial conditions and sampling error
 
-Pull a cart attached to a spring to the right and let go. A camera takes just a few pictures. You draw a trajectory through every recorded position, then check the equation of motion at the time of every picture. It passes each check. **Can you tell what happened between pictures?**
+A harmonic oscillator trajectory must satisfy both initial conditions and the equation of motion. A residual term in the loss brings known physics to bear on predictions between sparse observations.
 
-Scientific machine learning can combine observations and known laws in a training objective. We will run two carts together, update one parameter by hand and finally build an incorrect trajectory that passes every scheduled check.
+Vary the initial velocity, residual weight and sampling locations. A trajectory can have zero residual at every sampled time and still diverge from the true solution between them.
 
 ## Can a glance at a cart tell us where it goes next? { #intuition }
 

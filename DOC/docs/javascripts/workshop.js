@@ -115,7 +115,44 @@ const Workshop = (() => {
     return {fine,pooled,truth,mask,a,b,hits,union,dice:union?2*hits/(union+hits):null,present:pooled.some(v=>v>5),
             boxIoU,maskIoU:union?hits/union:null,accuracy:1-(union-hits)/16};
   }
-  return {features,mix,readout,dev,fold,run,train,valid,points,cluster,planes,convolve};
+  // Differentiate the first input plane and its kernel, keeping the other plane fixed.
+  function convgrad(count,mode) {
+    const g=mode==="single"?[1,0,0,0]:[1,1,1,1], kernel=[-1,1,-1,1];
+    const dx=Array(9).fill(0), dk=Array(4).fill(0);
+    let window=[];
+    for(let i=0;i<count;i++) {
+      const {start}=convolve(i,1);
+      window=[0,1,3,4].map(k=>start+k);
+      window.forEach((p,j)=>{
+        dx[p]+=g[i]*kernel[j];
+        dk[j]+=g[i]*planes[0][p];
+      });
+    }
+    return {g,dx,dk,window};
+  }
+  // Fixed noise realization across the alpha sweep. Fine values are scores, not probabilities.
+  function multiscale(percent,amplitude) {
+    const truth=[], fine=[], sums=Array(16).fill(0), blocks=[], small=[];
+    let seed=121;
+    for(let y=0;y<12;y++) for(let x=0;x<12;x++) {
+      const isSmall=x>=9 && x<=10 && y>=5 && y<=6;
+      const v=Number(isSmall || (x>=1 && x<=6 && y>=2 && y<=9));
+      if(isSmall) small.push(fine.length);
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const f=v+amplitude*(seed/2147483648-1);
+      const block=Math.floor(y/3)*4+Math.floor(x/3);
+      truth.push(v); fine.push(f); sums[block]+=f; blocks.push(block);
+    }
+    const coarse=blocks.map(b=>sums[b]/9), a=percent/100;
+    const score=fine.map((v,i)=>a*v+(1-a)*coarse[i]);
+    const mask=score.map(v=>Number(v>=.5));
+    const missed=mask.filter((v,i)=>v<truth[i]).length;
+    const extra=mask.filter((v,i)=>v>truth[i]).length;
+    const total=truth.reduce((s,v)=>s+v,0);
+    const hits=small.filter(p=>mask[p]).length;
+    return {truth,fine,coarse,score,mask,missed,extra,hits,iou:(total-missed)/(total+extra)};
+  }
+  return {convgrad,multiscale,features,mix,readout,dev,fold,run,train,valid,points,cluster,planes,convolve};
 })();
 if (typeof module!=="undefined") module.exports = {...Workshop, labs:workshopLabs};
 
@@ -274,12 +311,78 @@ function workshopLabs({tr,fmt}) {
       [tr("有目标吗","Object?"),m.present?tr("有","Yes"):tr("无","No")],
       [tr("框 IoU","Box IoU"),show(m.boxIoU)],[tr("前景 IoU","Mask IoU"),show(m.maskIoU)],["Dice",show(m.dice)]]);
   }
+  function panelGrid(w,n) {
+    const cols=w<510?2:4, span=w/cols, size=Math.min(span-18,n===3?123:162);
+    const origin=i=>[span*(i%cols+.5)-size/2,32+Math.floor(i/cols)*(size+43)];
+    return {size,cell:size/n,origin,end:Math.ceil(4/cols)*(size+43)};
+  }
+  const outline=(x,y,size,c)=>`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="none" stroke="${c}" stroke-width="2" rx="3"/>`;
+  function convgrad(count,mode,w) {
+    const {g,dx,dk,window}=W.convgrad(count,mode);
+    const {size,origin,end}=panelGrid(w,3);
+    let svg="";
+    [g,W.planes[0],dx,dk].forEach((a,j)=>{
+      const [x,y]=origin(j), n=Math.sqrt(a.length), d=size/n;
+      svg+=label(x+size/2,y-12,["G","X","∂L/∂X","∂L/∂K"][j]);
+      a.forEach((v,k)=>{
+        const xp=x+(k%n)*d, yp=y+Math.floor(k/n)*d;
+        const c=j===1?V:v<0?O:T, max=[1,9,2,26][j];
+        svg+=box(xp+1,yp+1,d-2,d-2,c,.055+.27*Math.abs(v)/max);
+        if(j===0 && k<count) svg+=line(xp+5,yp+d-5,xp+d-5,yp+d-5,V,2);
+        svg+=label(xp+d/2,yp+d/2+4,v);
+      });
+      if(count>0) {
+        const k=[count-1,window[0],window[0],0][j];
+        svg+=outline(x+k%n*d,y+Math.floor(k/n)*d,j?2*d:d,V);
+      }
+    });
+    svg+=label(w/2,end+10,tr("紫框为当前窗口 · 下划线表示已累加","Box: current · underline: added"));
+    return plot(w,end+24,tr("逐窗口累加输入梯度与共享核梯度","Input and shared kernel gradients by window"),svg,[
+      [tr("已累加","Added"),count+" / 4"],[tr("输入中心","Center ∂X"),dx[4]],[tr("核左上","First ∂K"),dk[0]]]);
+  }
+  function multiscale(percent,amplitude,w) {
+    const m=W.multiscale(percent,amplitude), {size,cell:d,origin,end}=panelGrid(w,12);
+    let svg="";
+    const names=[tr("细图 F","Fine F"),tr("粗图 C","Coarse C"),tr("融合 S","Blend S"),tr("预测与误差","Mask errors")];
+    [m.fine,m.coarse,m.score,m.mask].forEach((a,j)=>{
+      const [x,y]=origin(j);
+      svg+=label(x+size/2,y-12,names[j]);
+      a.forEach((v,k)=>{
+        const xp=x+k%12*d, yp=y+Math.floor(k/12)*d, err=j===3?v-m.truth[k]:0;
+        const c=err<0?O:err>0?V:T;
+        const alpha=err?1:.055+.84*Math.min(1,Math.max(0,v));
+        svg+=`<rect x="${xp}" y="${yp}" width="${d-.45}" height="${d-.45}" fill="${c}" opacity="${alpha}"/>`;
+      });
+      if(j===1) for(let k=3;k<12;k+=3)
+        svg+=line(x+k*d,y,x+k*d,y+size)+line(x,y+k*d,x+size,y+k*d);
+      if(j>1) svg+=outline(x+9*d,y+5*d,2*d,"currentColor");
+    });
+    [[T,tr("命中","Hit")],[O,tr("漏检","Miss")],[V,tr("误检","Extra")]].forEach(([c,t],j)=>{
+      const x=w*(j+.5)/3;
+      svg+=box(x-28,end+3,11,11,c)+label(x+6,end+13,t);
+    });
+    const X=p=>42+(w-64)*p/100, Y=i=>end+104-72*i;
+    svg+=label(3,end+32,"IoU","start");
+    for(const v of [0,.5,1]) svg+=line(X(0),Y(v),X(100),Y(v))+label(33,Y(v)+4,v,"end");
+    for(const p of [0,25,50,75,100]) svg+=label(X(p),end+122,p+"%");
+    const pts=[];
+    for(let p=0;p<=100;p+=5) pts.push(X(p)+","+Y(W.multiscale(p,amplitude).iou));
+    svg+=`<polyline points="${pts.join(" ")}" stroke="${T}" stroke-width="2" fill="none"/>`;
+    svg+=line(X(percent),Y(0),X(percent),Y(m.iou),V,2)+dot(X(percent),Y(m.iou),V,4);
+    return plot(w,end+136,tr("多尺度融合对小目标召回和前景交并比的影响","Fine-scale weight versus small-object recall and foreground IoU"),svg,[
+      [tr("前景 IoU","Mask IoU"),fmt(m.iou,3)],[tr("小目标命中","Small hits"),m.hits+" / 4"],
+      [tr("漏检","Missed"),m.missed],[tr("误检","Extra"),m.extra]]);
+  }
   const vision=(choice,choices,draw)=>({options:{label:tr("峰位置","Peak"),min:0,max:15,
     initial:0,step:1,seconds:1.25,stops:[0,1,2,5,10,15],choice,choices},draw});
   function steps(label,max,seconds,choice,choices,draw) {
     return {options:{label,min:0,max,initial:0,step:1,seconds,choice,choices,display:i=>String(i+1)},draw};
   }
   return {
+    convgrad:{options:{label:tr("窗口数","Windows"),min:0,max:4,initial:0,step:1,seconds:1.6,stops:[0,1,2,3,4],
+      choice:tr("上游梯度 G","Upstream G"),choices:[[tr("全为 1","All ones"),"all"],[tr("仅左上为 1","Top left only"),"single"]]},draw:convgrad},
+    multiscale:{options:{label:tr("细图权重 α","Fine weight α"),min:0,max:100,initial:0,step:5,seconds:.55,display:p=>p+"%",stops:[0,25,50,75,100],
+      choice:tr("噪声幅度","Noise"),choices:[["0.65",.65],["0",0],["0.80",.8]]},draw:multiscale},
     patchmix:vision(tr("头 B","Head B"),[[tr("偏向左上","Favor top left"),5],[tr("等权","Uniform"),1]],patchmix),
     pixelhead:vision(tr("形状与读法","Shape & rule"),[
       [tr("单点 · 粗图","Point · coarse"),"point-coarse"],

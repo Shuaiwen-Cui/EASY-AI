@@ -1,6 +1,6 @@
-# Why does adding a little noise to an autoencoder let it generate new samples?
+# Reconstruction and prior regularization in a VAE
 
-An ordinary autoencoder compresses a sample into a code and then restores it. Reconstruction alone supplies no sampling rule. Pick a code at random and the decoded result rarely looks like any sample, because large unused gaps separate the codes.
+An autoencoder constrains reconstruction at encoded examples. Drawing from a chosen prior can expose the decoder to regions rarely visited during training. Generation therefore depends on how the encoding distribution relates to the sampling distribution.
 
 A **variational autoencoder** (VAE) makes two changes. The encoder outputs a distribution, and a KL divergence pulls these distributions toward one shared prior such as $\mathcal N(0,1)$. The aim is to improve coverage of regions familiar to the decoder. Good samples are not guaranteed. Using a linear VAE that can be solved exactly, this page shows how the strength $\beta$ of that pull trades reconstruction against generation.
 

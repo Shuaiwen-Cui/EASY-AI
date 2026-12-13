@@ -8,7 +8,7 @@
     "insight": ["对 (0,0)，ReLU 把 v 从 −1 截到 0。得分从 2 降到 0，跨过了 0.5 的分界。", "At (0,0), ReLU clips v from −1 to 0. The score falls from 2 to 0, crossing the 0.5 threshold."]
   },
   "b19a": {
-    "question": ["开关全判对了，B 的损失就下降了吗？", "Once every switch pair is correct, has B’s loss gone down?"],
+    "question": ["分类全对了，B 的损失就下降了吗？", "Once all four predictions are correct, has B’s loss gone down?"],
     "frames": [
       [1, 0, "更新前，答对 3/4", "Before, 3/4 correct", "B 的损失为 0.5", "B’s loss is 0.5"],
       [7, 0, "更新后，答对 4/4", "After, 4/4 correct", "B 损失约 0.94531", "B’s loss ≈ 0.94531"]

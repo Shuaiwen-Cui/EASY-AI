@@ -1,12 +1,12 @@
-# Adding noise is easy. How can going backward generate a sample?
+# Noise, denoising and reverse sampling in diffusion models
 
-A kitten sleeps on one of two cushions, equally often on the left at −1 and on the right at +1. A noisy camera reports the position as 0.
+Let $X_0$ take $-1$ or $+1$ with equal probability. After symmetric Gaussian corruption, observing $X_t=0$ gives equal posterior weights to both sources. The optimal squared-error prediction is the conditional mean 0, which has no mass under the original distribution.
 
-**Do you want a number with the smallest average squared error, or a plausible clear photo?** Guessing zero makes mathematical sense. Drawing the kitten at zero puts it on the floor between the cushions. This distinction between prediction and generation matters in diffusion models.
+Compare the conditional mean and conditional draws at the same observation, then follow the samples backward in time. This distinction explains how repeated mean predictions can lose multiple modes.
 
 ## From two positions to a cloud of noise { #intuition }
 
-Represent each photograph by a single number. Position runs horizontally in the top plot. The two rows of dots below share that axis. We separate the rows to keep track of the original cushions. Watch the groups mix, then press **Reset** and step through to $t=2$ and $t=8$.
+The horizontal axis is position. The sample rows originate at $-1$ and $+1$. Watch their distributions overlap. Press **Reset** and compare the distance between centers with the within-group standard deviation at $t=2$ and $t=8$.
 
 <div data-diffusion="forward"></div>
 
@@ -24,7 +24,7 @@ $$
 X_t=\rho X_{t-1}+\sqrt\beta\,Z_t.
 $$
 
-Start on the right cushion. After two steps,
+Start on the right point. After two steps,
 
 $$
 \begin{aligned}
@@ -40,19 +40,19 @@ Simply adding noise would make the variance grow indefinitely. Here each step ha
 
 ### One observation, two different answers
 
-Choose **t = 2**. The orange vertical line marks the observation $x$. Its intersections with the colored curves reveal how much density each group contributes there. The two percentages below give the chance of each original cushion **after** seeing $x$, also called the posterior probabilities. The orange diamond is the position averaged with these weights.
+Fix **t = 2**. The orange line at observation $x$ intersects two curves. Normalize their density contributions to obtain the posterior probabilities below. The orange diamond marks the conditional mean.
 
 <div data-diffusion="posterior"></div>
 
 1. Choose **0**. The contributions match. The diamond sits at 0. Each mark in the bottom row represents an independent draw, a purple circle for −1 and a teal square for +1. Press **New draws**. Are the counts always equal?
-2. Press **Reset**, then choose **≈ 0.824**. The teal height is three times the purple height. The right cushion has probability 75%, and the diamond moves to 0.5. Group 1 has only 12 teal squares in 20 draws. Probabilities describe long-run frequencies. A small experiment can fluctuate.
-3. Keep the observation fixed and choose **t = 8**. The two colored heights are now nearly equal. The right cushion's probability drops to about 52.6%. The same reading carries different amounts of evidence at different noise levels. This is why the denoising network also needs the time step.
+2. Press **Reset**, then choose **≈ 0.824**. The teal height is three times the purple height. The right point has probability 75%, and the diamond moves to 0.5. Group 1 has only 12 teal squares in 20 draws. Probabilities describe long-run frequencies. A small experiment can fluctuate.
+3. Keep the observation fixed and choose **t = 8**. The two colored heights are now nearly equal. The right point's probability drops to about 52.6%. The same reading carries different amounts of evidence at different noise levels. This is why the denoising network also needs the time step.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
-  <strong>The posterior gives the right cushion a 75% chance. Where should a fresh clear photo sampled from this posterior place the kitten?</strong>
+  <strong>The posterior gives the right point a 75% chance. How should we sample from this posterior?</strong>
   <button type="button" data-why="0.5 is the mean position. The original data assign this position zero probability.">Always at 0.5</button>
-  <button type="button" data-why="Always choosing the most likely position drops the one-in-four chance of the left cushion.">Always on the right</button>
-  <button type="button" data-correct="true" data-why="Each draw picks just one cushion. Across many draws the frequencies approach the posterior probabilities.">Right with probability 75%, left otherwise</button>
+  <button type="button" data-why="Always choosing the most likely position drops the one-in-four chance of the left point.">Always on the right</button>
+  <button type="button" data-correct="true" data-why="Each draw picks just one point. Across many draws the frequencies approach the posterior probabilities.">Right with probability 75%, left otherwise</button>
   <output aria-live="polite"></output>
 </div>
 
@@ -76,7 +76,7 @@ This follows [equations (2) and (4) in the DDPM paper by Ho et al.](https://arxi
 
 ### Where does 75% come from?
 
-Let $p$ be the posterior probability of the right cushion given $X_t=x$, and $m$ the conditional mean of the original position. Apply [Bayes' rule](../BASICS/05.md). The reading is continuous, so the probability of any one exact value is zero. Consider the same narrow interval around $x$ for both groups. As the interval shrinks, the ratio of probabilities of landing inside approaches the ratio of densities.
+Let $p$ be the posterior probability of the right point given $X_t=x$, and $m$ the conditional mean of the original position. Apply [Bayes' rule](../BASICS/05.md). The reading is continuous, so the probability of any one exact value is zero. Consider the same narrow interval around $x$ for both groups. As the interval shrinks, the ratio of probabilities of landing inside approaches the ratio of densities.
 
 Equal prior probabilities and equal Gaussian variances make the common factors cancel in the ratio.
 
@@ -130,19 +130,19 @@ $$
 \end{aligned}
 $$
 
-Return to the second plot and select **t = 2** and **≈ 0.824**. The predicted noise is about 0.663, and the score is about −0.765. Why does the arrow point left when the kitten probably started on the right? The posterior concerns the original cushion. The score tells us which way to move slightly to find more common **noisy readings**. The thick curve is falling as we move right here.
+Select **t = 2** and **≈ 0.824** in the second plot. Predicted noise is about 0.663 and the score is about −0.765. Why does the score point left when the posterior favors the positive source? The posterior compares sources at a fixed observation. The score measures local change in log marginal density, which falls to the right here.
 
-These formulas hold for $t\ge1$. At $x=0$ the two contributions cancel exactly. With a score of zero, how can we ever choose a cushion?
+These identities hold for $t\ge1$. At $x=0$ the two score contributions cancel. Repeated conditional means keep the trajectory at the center of symmetry. To recover the two modes, examine the full reverse conditional distribution.
 
 ### Start two reverse rules from the same position
 
-Time runs from $8,7,\ldots,0$ from left to right. The vertical axis shows position. Purple paths sample the **conditional distribution at the preceding time**. Dashed teal paths take its mean at each step. Orange guides mark the cushions. Press **Reset**, then **Play**.
+Time runs from $8,7,\ldots,0$ from left to right. The vertical axis shows position. Purple paths sample the **conditional distribution at the preceding time**. Dashed teal paths take its mean at each step. Orange guides mark the points. Press **Reset**, then **Play**.
 
 <div data-diffusion="reverse"></div>
 
-- Choose **All start at 0**. The 24 purple paths fan out and end only on the cushions. The teal paths stay together at 0. This explores different possibilities given one fixed observation.
+- Choose **All start at 0**. The 24 purple paths fan out and end only on the points. The teal paths stay together at 0. This explores different possibilities given one fixed observation.
 - Choose **Start from q₈** for a full generation experiment. The two rules share 24 starting positions, then each uses its own current position. At $t=0$ in group 1, the mean absolute position is 1 for purple and about 0.085 for teal. Absolute values prevent left and right from canceling.
-- Press **New draws** to cycle through eight groups of fixed random numbers. Each purple path yields a possible sample. There is no particular original photo to recover.
+- Press **New draws** to cycle through eight groups of fixed random numbers. Each purple path yields a possible sample. There is no particular original observation to recover.
 
 ### What exactly do we sample at each step?
 
@@ -158,10 +158,10 @@ $$
 
 At generation time $s$ is unknown. Purple first selects a temporary $s$ using the current probability $p$, then draws the preceding position from that bridge. Discard the temporary choice and recompute probabilities at the new position. This samples the true reverse distribution, a mixture of the two possibilities. At the last step $A_1=1$ and $B_1=\tilde\beta_1=0$, so we output the selected position directly.
 
-Watch a temporary choice change in the third plot. Press **Reset** and move the slider seven steps back. The bold purple path in group 1 has just picked −1 and reached about −0.795. Move one more step. The chance of +1 is now only about 9.5%, yet this path happens to draw it and end on the right cushion. The earlier choice left both endpoints possible.
+Watch a temporary choice change in the third plot. Press **Reset** and move the slider seven steps back. The bold purple path in group 1 has just picked −1 and reached about −0.795. Move one more step. The chance of +1 is now only about 9.5%, yet this path happens to draw it and end on the right point. The earlier choice left both endpoints possible.
 
 <div class="ai-quiz" role="group" aria-label="The next draw after a temporary choice">
-  <strong>Make 1000 copies of the state near −0.795 in the plot. Independently take the final step from each. If the right cushion has probability 9.5%, how many paths go right?</strong>
+  <strong>Make 1000 copies of the state near −0.795 in the plot. Independently take the final step from each. If the right point has probability 9.5%, how many paths go right?</strong>
   <button type="button" data-why="The earlier temporary choice was left. At the new position we recompute probabilities, and a small chance of going right remains.">Zero</button>
   <button type="button" data-why="Independent draws have no quota. A new batch of random numbers can change the count.">Exactly 95 every run</button>
   <button type="button" data-correct="true" data-why="The expectation is 1000 × 0.095 = 95. Copying a single state isolates the randomness of the last draw.">95 on average, with variation</button>
@@ -247,7 +247,7 @@ $$
 \end{aligned}
 $$
 
-Using just $1/3$ understates the uncertainty. Even a Gaussian with matching mean and variance may fail to express the entire mixture. Recall the final step, where no samples may fall between the cushions. The counterexample identifies a failure of repeated conditional averaging. Other deterministic generation methods can follow different rules.
+Using just $1/3$ understates the uncertainty. Even a Gaussian with matching mean and variance may fail to express the entire mixture. Recall the final step, where no samples may fall between the points. The counterexample identifies a failure of repeated conditional averaging. Other deterministic generation methods can follow different rules.
 
 [Nichol and Dhariwal, equations (14)–(15)](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=4), let the network predict reverse variance in log space and use a hybrid training objective. In [Figure 8](https://proceedings.mlr.press/v139/nichol21a/nichol21a.pdf#page=6), the authors reduce the sampling steps from 4,000 on CIFAR-10 and ImageNet 64×64. Their fully trained models with learned variance reach near-optimal FID for those models in 100 steps. Both the training objective and variance treatment enter this comparison.
 

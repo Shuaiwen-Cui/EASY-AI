@@ -1,6 +1,6 @@
-# How can the class and box be right while the pixels are wrong?
+# From feature maps to classification, localization and segmentation
 
-The same image supports different targets. **Image classification** gives an image a label. **Localization** tells us where an object is. **Semantic segmentation** gives every pixel a class. The target determines which information a network must retain.
+One feature map can support a class, a bounding box or a pixel mask. Translating an object within the frame usually preserves its class but should move its box and mask. Compare the three outputs on identical inputs to see which spatial information survives pooling.
 
 ## Read one feature map three ways { #intuition }
 
@@ -69,6 +69,26 @@ Switch to fusion. The coarse map proposes windows. Retain cells whose original r
 - **Translate by one cell.** The class can stay fixed, but the mask should move. Within a window, the coarse prediction cannot follow.
 - **Two touching objects of the same class.** Perfect semantic labels may still leave it unclear which pixels belong to which object. Instance segmentation tracks separate identities.
 
+## How do detail and noise reach the prediction together? { #multiscale }
+
+Relax the assumption of a perfect fine map. A $12\times12$ binary mask contains a large object of 48 pixels and a small one of 4. Add a fixed draw of uniform noise to obtain fine scores $F$. Replace each non-overlapping $3\times3$ block by its mean to form $C$. The weight $\alpha$ controls the contribution of fine detail.
+
+$$
+\begin{aligned}
+S&=(1-\alpha)C+\alpha F\\
+\hat y&=\mathbf 1[S\ge 0.5]
+\end{aligned}
+$$
+
+<div data-ai-demo="multiscale" data-autoplay="true"></div>
+
+The outline marks the small object. Colors in the first three panels saturate at 0 and 1. Computations use the full scores. The last panel distinguishes misses from false positives. The curve plots foreground IoU against fine weight in steps of 5 percentage points.
+
+- **Noise 0.** The small object spans two blocks with 2 foreground pixels each. The coarse score of $2/9$ misses all four. The fine score there is 1. Solving $(1-\alpha)2/9+\alpha\ge 1/2$ gives $\alpha\ge 5/14$. Compare 35% with 40%.
+- **Noise 0.65.** Raising the weight from 75% to 100% keeps 3 hits on the small object but increases false positives from 4 to 12. Foreground IoU falls from $47/56$ to $45/64$. Fine features recover boundaries and also pass through strong background responses.
+
+This controlled comparison fixes the input and threshold. Real networks learn features and how to combine scales. Check overall IoU alongside recall by object size and boundary errors. The best weight on one image need not transfer.
+
 ### Reproduce the metrics with sets
 
 The columns show true positions, box IoU, mask IoU and pixel accuracy. Move the missing corner of the L and predict which numbers stay fixed.
@@ -97,7 +117,7 @@ assert iou({0}, set()) == 0
 
 <div class="dl-next" markdown>
 
-A mask can mark all foreground. When two cats touch, how can we retain one box per cat?
+A semantic mask identifies classes. How can we localize neighboring instances of the same class while avoiding duplicate boxes?
 
 [Prediction targets and outputs](../ROUTES/dl.md#outputs) [Object detection :material-arrow-right:](../TOPICS/detection.md)
 

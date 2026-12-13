@@ -1,6 +1,6 @@
-# How does a weight get its gradient?
+# Backpropagation and the chain rule
 
-In [the activation experiment](index.md) you chose the upstream gradient $g$. Now the loss function will supply it. One neuron takes $x=2$ with fixed bias −1 and target 1. **Does a large loss guarantee a weight update?** Follow the two passes, then switch to ReLU with weight zero.
+Let $z=wx-1$ and $a=f(z)$ with target 1. The weight gradient factors as $\partial L/\partial w=(\partial L/\partial a)f'(z)x$. Fix $x=2$ and set the ReLU weight to 0. Trace backward to locate the factor that blocks the gradient. Compare it with the [activation slope](index.md).
 
 <div data-ai-demo="chain" data-autoplay="true"></div>
 
