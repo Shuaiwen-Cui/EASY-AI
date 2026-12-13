@@ -28,7 +28,7 @@ test("every numbered comparison draws two different, bookmarkable frames", () =>
   for(const tr of [(zh)=>zh,(_,en)=>en]) {
     const tools={tr, fmt:(v,d=3)=>v.toFixed(d)};
     const visited = new Set();
-    for(const group of ["intro","classical","neural","systems"]) {
+    for(const group of ["intro","classical","neural","systems","algorithms"]) {
       const registry = require("../docs/javascripts/"+group+".js");
       const entries = (registry.neuralLabs || registry)(tools,model);
       for(const [name,{draw,options:o}] of Object.entries(entries)) {

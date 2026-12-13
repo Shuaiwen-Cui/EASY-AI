@@ -1,11 +1,17 @@
 # Foundations
 
-You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Each of the **36 lessons across 12 chapters** has two interactive diagrams. Read in order or start with a picture that catches your eye.
+You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Explore **79 interactive diagrams in 36 lessons across 12 chapters**. Read in order or start with a picture that catches your eye.
 
 [Predict session six](first-model.md){ .md-button }
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
 [Learning map](../index.md#map){ .md-button }
 [Concept glossary](terms.md){ .md-button }
+
+## Classic algorithms in motion { #algorithm-tour }
+
+**Follow the same points.** Move the [logistic cutoff](09.md#algorithm-09), compare [KNN and SVM boundaries](13.md#algorithm-13), then see [a tree partition the plane](14.md#algorithm-14) and [a forest vote](15.md#algorithm-15). Remove the labels and track [three K-means centers](16.md#algorithm-16).
+
+**Change the prediction task.** Watch [linear regression find a slope](../EXPERIMENTS/two-lines.md#algorithm-07) or see [naive Bayes fooled by copies](05.md#algorithm-05).
 
 ## Reading the animations
 

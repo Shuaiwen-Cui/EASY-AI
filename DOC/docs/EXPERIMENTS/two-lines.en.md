@@ -76,6 +76,16 @@ For inputs 1 through 6 the denominator is 17.5. Lowering the fifth point by 1 re
 
 [Least squares regression](https://d2l.ai/chapter_linear-regression/linear-regression.html)
 
+## Watch a line turn toward the minimum { #algorithm-07 }
+
+Fix observation five at 11 minutes and start with a horizontal line. Watch the orange residuals on the left and the total effect on the right. Compare updates 1 and 6.
+
+<div data-ai-demo="b07b" data-autoplay="true"></div>
+
+Every line passes through $(3.5,43/6)$. Choose a slope $w$ and the intercept becomes $43/6-3.5w$. The flat line overestimates short walks and underestimates long ones. Turning it upward helps both ends.
+
+Each position on the right represents a line. The horizontal axis gives its slope, the vertical axis the mean of six squared residuals. Subtract 0.1 times the derivative of this curve from the current slope. The first update takes the slope from 0 to about 1.117. The last two points nearly touch. **The updates shrink as the curve flattens.** [Derive the rule in the next lesson](../MACHINE_LEARNING/descent.md).
+
 ## Run the experiment
 
 ```python

@@ -1,0 +1,156 @@
+{
+  "b05b": {
+    "question": ["反复复制同一条阳性结果，可信度会提高吗？","Does copying a positive call make it more reliable?"],
+    "frames": [
+      [
+        1,
+        0,
+        "1 次阳性",
+        "1 positive",
+        "模型报 8.3%",
+        "Model gives 8.3%"
+      ],
+      [
+        3,
+        0,
+        "3 次阳性",
+        "3 positives",
+        "模型报 88.0%",
+        "Model gives 88.0%"
+      ]
+    ],
+    "insight": ["每次复制都让模型把赔率再乘 9。原始证据只有 1 份，实际概率仍为 8.3%。","Each copy multiplies the modeled odds by 9. There is only 1 observation, so the actual probability stays at 8.3%."]
+  },
+  "b07b": {
+    "question": ["直线转过第 1 步，误差减少多少？","How far does the error fall after step 1?"],
+    "frames": [
+      [
+        0,
+        0,
+        "更新前",
+        "Before training",
+        "MSE 11.472",
+        "MSE 11.472"
+      ],
+      [
+        1,
+        0,
+        "更新 1 次",
+        "1 update",
+        "MSE 2.640",
+        "MSE 2.640"
+      ]
+    ],
+    "insight": ["学习率固定时，坡越缓，步子越小。比较第 5 步和第 6 步的斜率。","With a fixed learning rate, a gentler slope means a smaller update. Compare the fitted slopes at steps 5 and 6."]
+  },
+  "b09b": {
+    "question": ["只提高阈值，哪些点会离开 B 区？","Which points leave region B when the cutoff rises?"],
+    "frames": [
+      [
+        50,
+        0,
+        "阈值 50%",
+        "Cutoff 50%",
+        "10 个样本判为 B",
+        "10 predicted B"
+      ],
+      [
+        80,
+        0,
+        "阈值 80%",
+        "Cutoff 80%",
+        "8 个样本判为 B",
+        "8 predicted B"
+      ]
+    ],
+    "insight": ["橙点不计入样本。它的概率仍为 57.9%，但判别从 B 变为 A。","The orange query is excluded from the count. Its probability stays at 57.9%, but the decision changes from B to A."]
+  },
+  "b13b": {
+    "question": ["只改邻居数，谁会改变判断？","Which prediction changes with the neighbor count?"],
+    "frames": [
+      [
+        5.4,
+        0,
+        "K = 3",
+        "K = 3",
+        "KNN 选 A，SVM 选 B",
+        "KNN A, SVM B"
+      ],
+      [
+        5.4,
+        1,
+        "K = 1",
+        "K = 1",
+        "两者都选 B",
+        "Both choose B"
+      ]
+    ],
+    "insight": ["最近的是 B，接下来 2 个却都是 A。SVM 的分界由支持向量决定。","The closest point is B but the next 2 are A. The support vectors set the SVM boundary."]
+  },
+  "b14b": {
+    "question": ["第 2 刀会切到右边的区域吗？","Does split 2 affect the right region?"],
+    "frames": [
+      [
+        1,
+        0,
+        "深度 1",
+        "Depth 1",
+        "分对 19/20",
+        "19/20 correct"
+      ],
+      [
+        2,
+        0,
+        "深度 2",
+        "Depth 2",
+        "分对 20/20",
+        "20/20 correct"
+      ]
+    ],
+    "insight": ["右边的 9 个样本全是 B。下一刀只从左侧单独切出 1 个 B。","All 9 samples on the right are B. The next split isolates 1 B on the left."]
+  },
+  "b15b": {
+    "question": ["加 1 棵树，橙点会换类吗？","Can adding 1 tree flip the orange prediction?"],
+    "frames": [
+      [
+        4,
+        0,
+        "4 棵树",
+        "4 trees",
+        "A 2 ∶ 2 B → A",
+        "A 2 ∶ 2 B → A"
+      ],
+      [
+        5,
+        0,
+        "5 棵树",
+        "5 trees",
+        "A 2 ∶ 3 B → B",
+        "A 2 ∶ 3 B → B"
+      ]
+    ],
+    "insight": ["平票时按约定选 A，第 5 棵树投 B，旧树的判断没变。","A wins ties by convention. Tree 5 votes B without changing earlier votes."]
+  },
+  "b16b": {
+    "question": ["中心刚移动时，样本马上换组吗？","Do points switch groups during a center update?"],
+    "frames": [
+      [
+        0,
+        0,
+        "首次分组",
+        "First assignment",
+        "左图 SSE 186.05",
+        "Left SSE 186.05"
+      ],
+      [
+        1,
+        0,
+        "首次移中心",
+        "First move",
+        "左图 SSE 92.70",
+        "Left SSE 92.70"
+      ]
+    ],
+    "insight": ["先保留连线的归属，把各中心移到组内均值。第 2 步再按距离重新分组。","Keep memberships fixed and move each center to its group mean. Step 2 reassigns points by distance."]
+  }
+}

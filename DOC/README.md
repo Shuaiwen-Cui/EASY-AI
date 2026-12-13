@@ -42,6 +42,8 @@
 
 编号实验的控件与绘图在同一个注册表中。`b01` 到 `b10` 及 `b29` 对应 [intro.js](docs/javascripts/intro.js)，`b11` 到 `b18` 对应 [classical.js](docs/javascripts/classical.js)，`b19` 到 `b27` 对应 [neural.js](docs/javascripts/neural.js)，其余编号在 [systems.js](docs/javascripts/systems.js)。同一讲的第二张图可以加 `a` 后缀。每个实验提供 `options` 和 `draw(x, choice, width)`。上表中的命名实验沿用 [models.js](docs/javascripts/models.js) 和 [diagrams.js](docs/javascripts/diagrams.js)。这些基础篇动画共用 [labs.js](docs/javascripts/labs.js) 播放器。小测由 [questions.js](docs/javascripts/questions.js) 处理。
 
+后缀为 `b` 的第三幅课内图由 [algorithms.js](docs/javascripts/algorithms.js) 提供。分组、树和分类边界共用其中的 20 个点。修改数据后请同步核对两种语言的例子、[定格读数](guides/algorithms.json)和[图目](finder/algorithms.json)。动画的整数步是算法的实际更新，步间位置用于展示移动过程。
+
 ## 维护中英概念速查
 
 [四组词条](glossary/)按课文主题组织。每条包含永久不变的英文短标识、中文名、英文名、别名、定义、算例、易混点和课内链接。定义、例子和提醒各写成中文在前、英文在后的二元素数组，使用纯文字。链接相对于 `docs`，不写语言后缀，指向一幅具体动画或一段讲解，例如 `BASICS/06.md#figure-b06a`。

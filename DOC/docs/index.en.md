@@ -40,6 +40,7 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 [02　Evaluating models](#part-2)
 [03　Neural networks](#part-3)
 [04　Language and decisions](#part-4)
+[Eight algorithms in motion](BASICS/index.md#algorithm-tour)
 [Twelve worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)

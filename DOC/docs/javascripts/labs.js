@@ -107,6 +107,7 @@
   // A lesson bundle provides its controls and its drawing together. Only the
   // bundle used on this page is initialized. Keep one player for every lab.
   const bundles = {
+    algorithms: () => algorithmLabs({ tr, fmt }),
     intro: () => introLabs({ tr, fmt }),
     classical: () => classicalLabs({ tr, fmt }),
     neural: () => neuralLabs({ tr, fmt }),
@@ -116,7 +117,7 @@
   function register(key) {
     const number = Number(key.slice(1, 3));
     if (!/^b\d\d/.test(key)) return;
-    const group =
+    const group = key.endsWith("b") ? "algorithms" :
       number <= 10 || number === 29
         ? "intro"
         : number <= 18
@@ -150,7 +151,7 @@
           `<button type="button" data-value="${x}" aria-label="${o.label} = ${display(x)}">${display(x)}</button>`
       )
       .join("");
-    const steps = o.seconds
+    const steps = o.seconds || o.timeline
       ? '<button type="button" data-by="-1">' +
         tr("上一步", "Back") +
         '</button><button type="button" data-by="1">' +
@@ -238,7 +239,8 @@
       elapsed = 0,
       width = 0;
     let position = saved?.x ?? Number(root.dataset.x ?? o.initial);
-    const checkpoints = [...new Set([o.min, ...(o.stops || []), o.max])].sort((a, b) => a - b);
+    const checkpoints = o.timeline ? Array.from({length:o.max+1},(_,i)=>i)
+      : [...new Set([o.min, ...(o.stops || []), o.max])].sort((a, b) => a - b);
     function reflectGuide() {
       const x = Number(input.value);
       const mode = select?.selectedIndex || 0;
@@ -309,6 +311,9 @@
           seek(position === o.max ? o.min : position + 1);
       } else if (elapsed > 0) {
         elapsed -= dt;
+      } else if (o.timeline && position === o.max) {
+        seek(o.min);
+        elapsed = .95;
       } else {
         const nextStop =
           direction > 0
@@ -319,7 +324,7 @@
                 .find((t) => t < position);
         if (Math.abs(nextStop - position) <= dt * o.speed) {
           position = nextStop;
-          if (nextStop === o.min || nextStop === o.max) direction *= -1;
+          if (!o.timeline && (nextStop === o.min || nextStop === o.max)) direction *= -1;
           elapsed = 0.95;
         } else position += dt * o.speed * direction;
         const next = Number((Math.round(position / o.step) * o.step).toFixed(3));
@@ -369,8 +374,9 @@
         (b.onclick = () => {
           hint.replaceChildren();
           pause();
+          const delta = Number(b.dataset.by);
           const value = b.hasAttribute("data-by")
-            ? Number(input.value) + Number(b.dataset.by)
+            ? (delta > 0 ? Math.floor(+input.value) : Math.ceil(+input.value)) + delta
             : Number(b.dataset.value);
           seek(Math.max(o.min, Math.min(o.max, value)));
           translateFrame();

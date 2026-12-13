@@ -25,12 +25,12 @@ def scope(browser, base, width):
     browser.js(CLICK)
     expect(browser, f"{STATE}.every(v=>!v) && EasyMotion.paused", "Pause all")
     browser.js(CLICK)
-    expect(browser, f"String({STATE})==='false,true'", "Keep an explicit pause")
+    expect(browser, f"String({STATE})==='false,true,true'", "Keep an explicit pause")
     browser.js(CLICK)
     visit("BASICS/09/?lab=b09a&x=1&mode=1#figure-b09a")
     expect(browser, f"{STATE}.every(v=>!v)", "Pause across languages")
     browser.js(CLICK)
-    expect(browser, f"String({STATE})==='true,false'", "Keep bookmarked frame")
+    expect(browser, f"String({STATE})==='true,true,false'", "Keep bookmarked frame")
     browser.js(CLICK)
     visit("zh/")
     expect(browser, f"String({STATE})==='false'", "Pause on the home page")
@@ -57,7 +57,7 @@ def scope(browser, base, width):
     expect(browser, f"{STATE}.every(v=>!v) && document.querySelector('.motion-switch').disabled",
            "Respect reduced motion")
     browser.js("document.querySelector('article button[data-playing]').click()")
-    expect(browser, f"String({STATE})==='true,false'", "Allow manual playback with reduced motion")
+    expect(browser, f"String({STATE})==='true,false,false'", "Allow manual playback with reduced motion")
     visit("zh/")
     # Wait for actual visible frame progress, then check for an absence of drift.
     browser.js("document.querySelector('[data-reading]').scrollIntoView({block:'center',behavior:'instant'})")

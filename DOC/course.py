@@ -250,7 +250,7 @@ def page_assets(html, extra):
         for demo in demos:
             match = re.fullmatch(r"b(\d\d)[a-z]?", demo)
             if match:
-                bundle = lesson_bundle(int(match[1]))
+                bundle = "algorithms" if demo.endswith("b") else lesson_bundle(int(match[1]))
                 if bundle not in scripts:
                     scripts.append(bundle)
         scripts.append("labs")
@@ -287,6 +287,9 @@ def paired_headings(html, page):
 
     def mark(match):
         nonlocal count
+        # Extra algorithm panels have stable bilingual IDs. Keep all old section-N links.
+        if match[1].startswith("algorithm-"):
+            return match[0]
         count += 1
         if match[1] in page.shared_sections or match[1].startswith(("term-", "terms-")):
             return match[0]

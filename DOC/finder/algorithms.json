@@ -1,0 +1,9 @@
+{
+  "b05b": ["朴素贝叶斯与重复证据","Naive Bayes with duplicate evidence","朴素贝叶斯 条件独立 重复计数 Naive Bayes Bernoulli"],
+  "b07b": ["线性回归的拟合轨迹","Fitting a regression line","线性回归 最小二乘 梯度下降 linear regression residuals MSE"],
+  "b09b": ["逻辑回归的概率与分界","Logistic probabilities and boundaries","逻辑回归 二分类 sigmoid logistic regression threshold"],
+  "b13b": ["同一个点，两种分类边界","One query, two decision boundaries","KNN SVM K近邻 支持向量机 最大间隔 二维 classification margin"],
+  "b14b": ["决策树怎样切分平面","A decision tree partitions the plane","决策树 递归切分 叶子 CART decision tree split Gini"],
+  "b15b": ["随机森林逐树投票","How random forest votes accumulate","随机森林 分类 树 投票 random forest bootstrap bagging"],
+  "b16b": ["三个中心的聚类轨迹","Three moving cluster centers","K均值聚类 K-means kmeans 质心 初始化 Lloyd SSE"]
+}

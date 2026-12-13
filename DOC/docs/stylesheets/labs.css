@@ -124,6 +124,21 @@
 html:has(.ai-viewer[open]) {overflow:hidden;}
 .ai-act .adjust :focus-visible,.ai-quiz button:focus-visible { outline:2px solid var(--md-typeset-a-color); outline-offset:2px; }
 .ai-act .stage { width: 100%; overflow: hidden; }
+.ai-act .algo-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:.65rem .5rem .5rem;
+  text-align:center;
+  gap:.7rem;
+}
+.algo-pair svg {display:block;width:100%;margin:.22rem auto;max-width:24rem}
+.algo-pair strong {font-size:.77rem}
+.algo-pair b {display:block;font-size:.72rem;color:var(--a-line)}
+.algo-caption {border-top:1px solid var(--a-grid);padding:.5rem .75rem;font-size:.7rem}
+@container (max-width:550px) {
+  .ai-act .algo-pair {grid-template-columns:minmax(0,1fr)}
+  .algo-pair > div + div {padding-top:.6rem;border-top:1px solid var(--a-grid)}
+}
 .ai-act .readings {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
   text-align: center; font-size: .68rem; border-top: 1px solid var(--a-grid);

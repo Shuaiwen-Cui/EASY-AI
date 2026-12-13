@@ -40,6 +40,7 @@ title: EASY-AI · 用动画理解人工智能
 [02　模型与评估](#part-2)
 [03　神经网络](#part-3)
 [04　语言与决策](#part-4)
+[八种经典算法动画](BASICS/index.md#algorithm-tour)
 [十二个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
