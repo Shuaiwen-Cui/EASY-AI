@@ -105,6 +105,7 @@ def on_page_content(html, *, page, config, **kwargs):
         description = " + ".join(deps) if deps else ("仅用标准库" if zh else "Standard library only")
         save = "下载 .py" if zh else "Download .py"
         view = "看输出 ↓" if zh else "Output ↓"
+        skip = "跳过复算 ↓" if zh else "Skip example ↓"
         back = "回看代码 ↑" if zh else "Source ↑"
         label = "参考输出" if zh else "Expected output"
         focus = f"看第 {row} 行" if zh else f"Read line {row}"
@@ -120,7 +121,7 @@ def on_page_content(html, *, page, config, **kwargs):
             f'<div id="{script_id}" class="py-source">'
             f'<div class="py-strip"><span>Python 3 · {description}</span>'
             f'<a href="{download}" download="{filename}">{save}</a>'
-            f'<a href="#{stop}">{view}</a></div>'
+            f'<a href="#{stop}">{view}</a><a href="#after-{script_id}">{skip}</a></div>'
             f'<div {match[2]}</div>'
             f'<section id="{stop}" class="py-output" aria-labelledby="label-{stop}">'
             f'<div class="py-strip"><strong id="label-{stop}">{label}</strong>'
@@ -129,6 +130,7 @@ def on_page_content(html, *, page, config, **kwargs):
             f'<p class="py-note"><b>{focus}</b> {note}</p>'
             f'<p class="py-run"><span>{"本地运行" if zh else "Run locally"}</span>'
             f'<code>python -X utf8 {filename}</code></p></section>'
+            f'<div id="after-{script_id}" tabindex="-1" class="py-resume"></div>'
         )
 
     updated = BLOCK.sub(render, html)

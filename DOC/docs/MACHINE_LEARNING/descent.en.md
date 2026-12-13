@@ -53,9 +53,15 @@ for rate in (0.4, 1, 1.6, 2, 2.1):
 
 For $L(w)=c(w-2)^2/2$ with $c>0$, the multiplier becomes $1-\eta c$. Convergence from a nonoptimal start requires $0<\eta<2/c$. A rate of 1 solves the original example in one step, but diverges when $c=4$. Always check the scale of the loss.
 
-## Why does the line on the roadmap settle at two? { #reading }
+## Why do two pages per minute minimize the overall error? { #reading }
 
-The [five reading sessions](../index.md) have times $x=(1,2,3,4,5)$ in minutes and page counts $y=(2,5,5,7,11)$. Keep the line through zero. At $w=2$ the predictions minus observations are $0,-1,1,1,-1$. Their squares add up to 4.
+The [five reading sessions from the introduction](../BASICS/first-model.md) have times $x=(1,2,3,4,5)$ in minutes and page counts $y=(2,5,5,7,11)$. The line goes through the origin. Its slope $w$ is the predicted number of pages per minute. Move the slider and watch the orange gaps. Does matching the last observation exactly minimize the overall error?
+
+<div class="atlas-plot" data-reading>
+<p>The observations are (1, 2), (2, 5), (3, 5), (4, 7) and (5, 11). At two pages per minute the mean squared error reaches its minimum of 0.8.</p>
+</div>
+
+At $w=2$ the predictions minus observations are $0,-1,1,1,-1$. Their squares add up to 4.
 
 Change the slope to $2+d$. The one-minute prediction increases by $d$ pages and the five-minute prediction by $5d$. Squaring each gap shows why a longer session can pull harder on the line.
 

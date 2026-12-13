@@ -1,0 +1,52 @@
+{
+  "profile": [
+    "性能分析与关键路径",
+    "Profiling and critical paths",
+    "Amdahl profile profiler trace benchmark 延迟 吞吐 性能分析 MFU"
+  ],
+  "roofline": [
+    "GPU 算力与带宽",
+    "GPU compute and bandwidth",
+    "Roofline GPU CUDA HBM 算术强度 带宽 内核 融合 FLOPS"
+  ],
+  "prefetch": [
+    "数据管线与预取",
+    "Input pipelines",
+    "prefetch DataLoader input CPU 数据加载 I/O 数据管线 数据预取"
+  ],
+  "collective": [
+    "梯度同步与集合通信",
+    "Gradient synchronization",
+    "DDP NCCL ring AllReduce ReduceScatter AllGather 通信 环形归约 梯度同步"
+  ],
+  "sharding": [
+    "训练显存与状态分片",
+    "Training memory and sharding",
+    "ZeRO FSDP Adam 显存 OOM 激活重计算 checkpointing 分片"
+  ],
+  "pipelinepp": [
+    "并行策略与流水线空泡",
+    "Parallelism and pipeline bubbles",
+    "Megatron DP TP PP 并行 流水线 张量 数据 混合并行 microbatch"
+  ],
+  "recovery": [
+    "检查点与故障恢复",
+    "Checkpoints and recovery",
+    "checkpoint recovery reliability 容错 故障恢复 分布式训练 断点续训"
+  ],
+  "paging": [
+    "KV 缓存与分页",
+    "Paged KV memory",
+    "PagedAttention vLLM KV 分页 推理 显存 碎片 服务容量"
+  ],
+  "prefilling": [
+    "预填充与解码调度",
+    "Prefill and decode scheduling",
+    "prefill decode chunked TTFT ITL TPOT continuous batching 延迟 吞吐 分块 连续批处理"
+  ],
+  "goodput": [
+    "服务目标与有效吞吐",
+    "Service objectives and goodput",
+    "SLI SLO P99 goodput observability MLOps monitoring 尾延迟 监控 推理成本"
+  ]
+}

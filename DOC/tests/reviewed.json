@@ -366,5 +366,161 @@
   "TOPICS/vision:1": {
     "sha256": "528e04d7918c72e43f4cfbe6b91e87aee95d2cd515f9b2c2a581d5b65c0326c9",
     "stdout": "[100, 100, -100, -100] [1, 3, 6, 6]\n['CADB', 'DBCA'] -0.3125\n[104, 96, -102, -98] [1, 6, 23, 24]\n224 16 197 38809\n224 8 785 616225\n448 16 785 616225"
+  },
+  "BASICS/pipeline:1": {
+    "sha256": "8bf3a9b3e3c55351c3a141d9ca9ad9ba86e850539662b8fe8b402a4180847b24",
+    "stdout": "0 [6.67, 6.0, 4.67] 5.78\n1 [3, 3, 3] 3\n3 [5.33, 4, 4.67] 4.67\n5 [7, 5, 4.67] 5.56\n1 [10, 25, 25] 1.33"
+  },
+  "BASICS/fitnet:1": {
+    "sha256": "ca1d3ffc71ccea2f6eb4573c11c97b894449430a50841b36f0858d974c3c6614",
+    "stdout": "False 0 0.3937 0.4271\nFalse 1 0.2967 0.4953\nFalse 10 0.0497 1.0104\nFalse 40 0.0081 1.7555\nTrue 0 0.3937 0.4271\nTrue 1 0.3728 0.4078\nTrue 10 0.2177 0.2597\nTrue 40 0.0601 0.0906\n[1, 1, 0, 0] 0.0506"
+  },
+  "TOPICS/anomaly:1": {
+    "sha256": "dfb92a8eea7d595d17c34380c5e8663cefdecbcc0b760a9a313b82750c32512d",
+    "stdout": "0 -1.45 2.016 False\n0 1.45 2.016 False\n0.91 -1.45 6.718 True\n0.91 1.45 1.463 False\n3.035"
+  },
+  "TOPICS/augmentation:1": {
+    "sha256": "92b95b57b429d424ebed3b0532f60081bace596db9a80c245fc845b043512b9b",
+    "stdout": "0 0\n30 60\n60 120\n90 180\n120 240\n150 300\n180 360\n210 300\n240 240\n270 180\n300 120\n330 60\n0.5"
+  },
+  "TOPICS/detection:1": {
+    "sha256": "5a229effef12fb69cef1847d51ca7effd070570bcd3f0e20b710329820c72aec",
+    "stdout": "[1.0, 0.667, 0.667, 0.667, 0.667, 0.667, 0.333, 0.333, 0.333, 0.0]\n0.533"
+  },
+  "TOPICS/vae:1": {
+    "sha256": "82e1c797a3c6337708c5495d3e8bd54837db8c280f3c8cada4cde92497b46ae4",
+    "stdout": "0.01 0.01 3.1073 1.0\n1 1.0 0.8047 1.0\n5 5.0 0.0 1.0\n8 5.0 0.0 1.0"
+  },
+  "PRINCIPLES/constraints:1": {
+    "sha256": "ccd7c9d1966e344217d7f90001dd0d1e9156837f684cda2cd82f40f2f9defc84",
+    "stdout": "[(1, 2, 3), (1, 3, 2), (2, 3, 1)]\n[(1, 3, 2), (2, 3, 1)]\n[(1, 3, 2)]"
+  },
+  "PRINCIPLES/game:1": {
+    "sha256": "198e53586cb1850bcc035a599a0bbe8bd2409ac491e33b39bb4d8e33c2a2eecc",
+    "stdout": "1 [4, 1] [4.5, 6.0]\n4 [4, 4] [4.5, 7.5]\n6 [4, 6] [4.5, 8.5]"
+  },
+  "PRINCIPLES/likelihood:1": {
+    "sha256": "a02731747c33f69021d184e889913cb3c7d8333c5d5fd728f7f1c46613c49bb5",
+    "stdout": "4 2 0.5 0.5 0.5\n4 4 1.0 0.8333 0.75\n40 40 1.0 0.9762 0.9545"
+  },
+  "PRINCIPLES/compare:1": {
+    "sha256": "1f0817cfa4e50ffb47ae09718018e9cf55305f6c29fd4ed51ac13ea1dc518bcc",
+    "stdout": "0 6 6 0.03125\n7 13 20 0.26318\n14 20 34 0.39153"
+  },
+  "PRINCIPLES/evidence:1": {
+    "sha256": "c17adeafa4a788cd3fbff380e21e01f0a8ca6f7f291ba4ac5892da5d6d875e4c",
+    "stdout": "0.1 0.714 0.2\n0.5 0.333 0.2\n0.9 0.217 0.2"
+  },
+  "PRINCIPLES/shift:1": {
+    "sha256": "ef413d3d497cea742525ef5af073c8831506c7cacf29c49a12a82b043841eb01",
+    "stdout": "80 90 0.4706\n8 99 0.0748"
+  },
+  "PRINCIPLES/reliance:1": {
+    "sha256": "40baadbe29491a4f6f110c5233be0421778b5027124815c9cb6c5eaf9d9e95d5",
+    "stdout": "1 0.0 0.5 1.0\n2 0.0 0.0 0.0"
+  },
+  "PRINCIPLES/transfer:1": {
+    "sha256": "63f9f6e7f40d760bc0dfc49902175ed7ae8797ada00fe936a0f4d99085d3c692",
+    "stdout": "0 4 2\n0.5 3 3\n1 2 4"
+  },
+  "PRINCIPLES/routing:1": {
+    "sha256": "d8a4a0f576d6d3847f029176034c22f91f899a7f21565f3ae5c3bbacb158554b",
+    "stdout": "self 7.6667\ncausal 3.0\ncross 10.3333"
+  },
+  "PRINCIPLES/adversary:1": {
+    "sha256": "e08eda1ff9f6f71862a9e9b46b63b64e0725fd4b63d1900b6dda29e50f627137",
+    "stdout": "0 [1.0, 0.3333]\n0.5 [0.5, 0.5]\n1 [0.3333, 1.0]"
+  },
+  "INFRA/profile:1": {
+    "sha256": "2b8c3b3de40aa58b1ebd5b753143fd799edc56b168d66bb5031ebf3062f3836f",
+    "stdout": "1 100.0 1.0 2560\n4 70.0 1.43 3657\n8 65.0 1.54 3938"
+  },
+  "INFRA/roofline:1": {
+    "sha256": "371e29afbe313ebdeff5192f2da7e3d33bed754df0e0ab885f37ce536f94c024",
+    "stdout": "8 13.33 1.6 4.8\n40 40.0 8.0 8.0\n64 49.23 12.8 10.4"
+  },
+  "INFRA/prefetch:1": {
+    "sha256": "6a2ab836603cb7c5a682fc9727cfaf7f16193634ad075603dc06b7343b13e6bc",
+    "stdout": "8 37 9\n5 25 0\n2 22 0"
+  },
+  "INFRA/collective:1": {
+    "sha256": "3f4c9a45f73c20a3badb86d8afbafa0e1978025e519722a0afffdecf86e1f2fd",
+    "stdout": "3 [[1, 10, 8, 5], [3, 2, 10, 7], [6, 5, 3, 10], [10, 9, 7, 4]]\n6 [[10, 10, 10, 10], [10, 10, 10, 10], [10, 10, 10, 10], [10, 10, 10, 10]]"
+  },
+  "INFRA/sharding:1": {
+    "sha256": "7339c59cba7b41fd7561ca84c5cdcba80cd69642a8d65dd1526d87fc1d72b6e0",
+    "stdout": "0 16.0 20.0\n1 7.0 11.0\n2 5.5 9.5\n3 4.0 8.5"
+  },
+  "INFRA/pipelinepp:1": {
+    "sha256": "fc0d89bce0cf14ce98ae484c0060f7c27ae6079524b102c08550845bf5f3bbd1",
+    "stdout": "1 4 4 0.25\n4 7 16 0.571\n8 11 32 0.727"
+  },
+  "INFRA/recovery:1": {
+    "sha256": "b5cb599ae8e5753c55a371514a10d8cb7b52acfe7994a4119a85052d53902ac6",
+    "stdout": "5 20.0 1.25 21.25\n20 5.0 5.0 10.0\n60 1.67 15.0 16.67"
+  },
+  "INFRA/paging:1": {
+    "sha256": "1d30e1ec3eb932372125aa1a124af4b67f6c89c0a8c02af84bc7b695a06268e0",
+    "stdout": "1 0 10 True\n2 2 8 True\n4 6 4 True\n8 10 0 False"
+  },
+  "INFRA/prefilling:1": {
+    "sha256": "be458865385bc1e2c82081c123222a0b5ff2eb0ae47618a715bbc206c1988577",
+    "stdout": "8 9 10\n2 15 4\n4 11 6\n1 23 3"
+  },
+  "INFRA/goodput:1": {
+    "sha256": "bae0a9af632ddd145af3ff7d306f396e56427d55896d28389c358013acba5912",
+    "stdout": "6.0 6.0 45\n10.0 9.9 80\n12.0 8.4 180\n14.0 7.0 300"
+  },
+  "MACHINE_LEARNING/sampling:1": {
+    "sha256": "c66fb2e350531d7a01bad43b2fb5000e4ad9459a05c4bf140ceae94eae566584",
+    "stdout": "2 1.414 0.25\n4 1.0 0.3125\n16 0.5 0.03841\n32 0.354 0.0035"
+  },
+  "MACHINE_LEARNING/pairedboot:1": {
+    "sha256": "ab1e4caac88296cb5af3225a10c1780e7e988503b4e977c639a8fc2e6c4c10f8",
+    "stdout": "1 (-1.0, 3.0) (-1.0, 3.0)\n8 (0.25, 1.75) (-1.0, 3.0)"
+  },
+  "MACHINE_LEARNING/residuals:1": {
+    "sha256": "43bf654f7b6a181b1efa8fd00d4a0dc0d711f83b4693b1d5b1915eb0188a3f8d",
+    "stdout": "0 [2, 2]\n1 [0, 4]"
+  },
+  "MACHINE_LEARNING/logodds:1": {
+    "sha256": "728a1b2fe64500f12aaa7cf1f6f14a82cd57f9983bebc007ac94d094a527a69d",
+    "stdout": "0 0.69315 0.69315\n1 0.31326 0.36326\n2 0.12693 0.32693\n8 0.00034 3.20034"
+  },
+  "MACHINE_LEARNING/ridgepath:1": {
+    "sha256": "2673866f873e568cc087b0fa60091f9e01d6b8c2e97a7635201d28b12408b641",
+    "stdout": "0.5 [(1.8, 0.2), (1.724, 0.259)]\n0.05 [(0.0, 2.0), (0.884, 1.107)]\n0.02 [(-3.0, 5.0), (0.917, 1.074)]\n0 [(1.0, 1), (0.995, 0.995)]"
+  },
+  "MACHINE_LEARNING/nesting:1": {
+    "sha256": "f9882b7af5cefdc230c87c7ba1010253c375667b88cb8be38c9f1f7360ddaba3",
+    "stdout": "1 B 4\n2 B 4\n3 A 7\n3 5"
+  },
+  "MACHINE_LEARNING/linkage:1": {
+    "sha256": "fb4c97e9fea4338304c72c67f5f4a132e78549bfc4706627c967d4e9df9ef519",
+    "stdout": "min [2, 3, 4]\nmax [2, 4, 9]"
+  },
+  "MACHINE_LEARNING/geodesic:1": {
+    "sha256": "59880dd0f633f91b814b304a87ec05dfa5aeae4a5096d3a1084e3fa194ad7006",
+    "stdout": "1 8.0\n1.414 6.828\n2 2.0"
+  },
+  "MACHINE_LEARNING/dispatch:1": {
+    "sha256": "db9633a3b5565bf2fd7b3785f41befbe4468c29c7140b2b5988a585d5b395701",
+    "stdout": "0.1 6.6 -0.6\n0.25 6.0 0.0\n0.5 5.0 1.0"
+  },
+  "MACHINE_LEARNING/kernellift:1": {
+    "sha256": "b0c30c108c084a7d6e1082f7b9d8be8d2389dd0eef03f92f935f488e7f4daaca",
+    "stdout": "0 0.0 0.0\n1 -0.25 -0.25\n2 -1.0 -1.0"
+  },
+  "MACHINE_LEARNING/multitest:1": {
+    "sha256": "d693aed8241b2bb4e3d71bf7287e2fbfe592f8936ba2200b5074e30df9aff16a",
+    "stdout": "0.01 1 0 0\n0.05 5 1 3\n0.1 6 1 5"
+  },
+  "MACHINE_LEARNING/pseudolabel:1": {
+    "sha256": "7802627753796d20fe42e58ddf050bd806922777eefea078a4c96b87165c678d",
+    "stdout": "2 [3, 4] 1\n3 [] 0"
+  },
+  "MACHINE_LEARNING/modelclinic:1": {
+    "sha256": "a5df2bc27cd003431508233a94ab91a4047cca5661f01ea3f47c204cbcd437e4",
+    "stdout": "(0, None) [(3, 6), (0, 0), (0, 0), (0, 0)]\n(0, 0) [(4, 10), (1, 0), (1, 0), (0, 2)]\n(1, None) [(2, 4), (0, 0), (2, 4), (0, 0)]\n(0, 2) [(3, 8), (0, 2), (1, 4), (0, 2)]"
   }
 }

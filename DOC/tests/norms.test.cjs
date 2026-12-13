@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { data, eps, normalize, group, geometry, history, initial, advance, render, layout, mount } = require("../docs/javascripts/norms.js");
+const { data, eps, normalize, group, comparison, geometry, history, initial, advance, render, layout, mount } = require("../docs/javascripts/norms.js");
 const kinds = ["axes", "geometry", "running"];
 const langs = [(cn) => cn, (_cn, en) => en];
 const close = (x, y, tol = 1e-11) => assert.ok(Math.abs(x - y) <= tol, x + " vs " + y);
@@ -267,6 +267,8 @@ test("reduced motion, page policy, visibility, manual stepping and keyboard chan
         function element(dataset = {}) {
           return {
             dataset,
+            style: { setProperty() {} },
+            querySelector: () => element(),
             classList: { toggle() {} },
             setAttribute(k, v) {
               this[k] = v;
@@ -375,4 +377,23 @@ test("reduced motion, page policy, visibility, manual stepping and keyboard chan
       else delete globalThis[key];
     }
   }
+});
+
+test("Cube targets and both endpoints share a fixed −2 to +2 output scale", () => {
+  for (const batch of [0, 1]) {
+    for (let cell = 0; cell < 8; cell++) {
+      const tracks = comparison({batch,cell});
+      assert.equal(tracks.length, 5);
+      tracks.forEach(({pair, left, width, current}, mode) => {
+        const expected = [0, 1].map(b => group(b,mode,cell).result);
+        equalList(pair, expected);
+        close(current / 25 - 2, expected[batch]);
+        close(left / 25 - 2, Math.min(...expected));
+        close((left + width) / 25 - 2, Math.max(...expected));
+        assert.ok(left >= 0 && left + width <= 100);
+        if (!group(batch,mode,cell).inside.includes(2)) assert.equal(width,0);
+      });
+    }
+  }
+  assert.deepEqual(comparison(initial("axes")).map(d => d.width > 0), [true,false,false,true,false]);
 });

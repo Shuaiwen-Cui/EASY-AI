@@ -12,4 +12,8 @@ Follow a sentence from tokens through attention to next-token probabilities. The
 
 </div>
 
+## AI Infra · From one token to many users
+
+Start with the [KV cache](../TOPICS/kvcache.md) and [size its pages](../INFRA/paging.md). [Split a long prompt](../INFRA/prefilling.md) and compare first-token time to gaps within a stream. Use [goodput](../INFRA/goodput.md) to judge whether added capacity pays off.
+
 <!-- easy-ai-route -->

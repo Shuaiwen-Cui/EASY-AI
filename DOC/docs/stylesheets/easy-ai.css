@@ -237,11 +237,6 @@ body[data-md-color-scheme="slate"] {
 .md-typeset .motion-switch:focus-visible { outline:2px solid currentColor; outline-offset:1px; }
 .md-typeset .motion-switch:not(:disabled):hover { background:var(--ai-soft); }
 .md-typeset .motion-switch:disabled { cursor:help; color:var(--md-default-fg-color--light); }
-.md-typeset .atlas-plot .motion-switch {
-  --switch-on:#71f1d5; --switch-off:#b0b9d8; --knob:#182046;
-  display:flex; margin:.26rem auto 0; color:#eff3ff;
-}
-.md-typeset .atlas-plot .motion-switch:not(:disabled):hover { background:#ffffff15; }
 .motion-info {
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
 }

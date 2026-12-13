@@ -55,6 +55,14 @@
     ],
     "insight": ["L₂ 把 −0.05 加上 0.1，梯度变正。AdamW 单独扣掉 0.01，抵不过向右的更新。", "With L₂, adding −0.05 and 0.1 gives a positive gradient. AdamW subtracts 0.01 separately, too little to offset the rightward step."]
   },
+  "b23c": {
+    "question": ["同样从 0.5 出发，最后 10 步的平均损失差多少？", "Starting from the same 0.5, how far apart are the last 10 losses?"],
+    "frames": [
+      [100, 0, "恒定 0.5 · 第 100 步", "Constant 0.5 · step 100", "平均损失 0.015", "Mean loss 0.015"],
+      [100, 2, "预热 + 余弦 · 第 100 步", "Warmup + cosine · step 100", "平均损失 0.0014", "Mean loss 0.0014"]
+    ],
+    "insight": ["噪声留下的损失平台近似与学习率成正比。余弦退火把步子收小，平台从 0.015 降到 0.0014。", "The loss plateau left by noise is roughly proportional to the rate. Cosine decay shrinks the steps, lowering the plateau from 0.015 to 0.0014."]
+  },
   "b24": {
     "question": ["加上捷径，12 层后梯度还会放大或衰减吗？", "Can a gradient still grow or shrink over 12 layers with shortcuts?"],
     "frames": [
@@ -70,6 +78,46 @@
       [1.001, 0, "训练 BN，B₁=1.001", "Training BN, B₁ = 1.001", "A₁ 输出约 −0.156", "A₁ output ≈ −0.156"]
     ],
     "insight": ["只差 0.001 时，分母里的小常数是方差的 40 倍。它把除数撑大，输出更靠近 0。", "With a gap of 0.001, the added constant is 40 times the variance. It enlarges the divisor, pulling the output closer to 0."]
+  },
+  "b24c": {
+    "question": ["同样把尖峰压到 c = 3，方向会变吗？", "Both rules cap the spike at c = 3. Does its direction change?"],
+    "frames": [
+      [3, 0, "按范数 · c = 3", "By norm · c = 3", "偏转 0.0°", "Turn 0.0°"],
+      [3, 1, "按坐标 · c = 3", "By value · c = 3", "偏转 19.7°", "Turn 19.7°"]
+    ],
+    "insight": ["按范数把 (2, 8) 整体缩到长度 3。按坐标只截第二个分量，得到 (2, 3)，方向被掰弯了。", "Clipping by norm scales all of (2, 8) to length 3. Clipping by value cuts only the second component to get (2, 3), bending the direction."]
+  },
+  "b25c": {
+    "question": ["转满一圈的副本，对哪个任务有用？", "Which task does a full turn of copies help?"],
+    "frames": [
+      [11, 0, "按半径 · 11 个副本", "By radius · 11 copies", "准确率 95%", "Accuracy 95%"],
+      [11, 1, "按上下 · 11 个副本", "Top or bottom · 11 copies", "准确率 51%", "Accuracy 51%"]
+    ],
+    "insight": ["半径在旋转下不变，副本都是正确的新样本。上下会被旋转改变，平均一半副本的标签是错的。", "Radius is unchanged by rotation, so every copy is a valid new sample. Top versus bottom changes under rotation, so on average half the copies are mislabeled."]
+  },
+  "b19c": {
+    "question": ["把 β 从 0.1 调到 5，编码会发生什么？", "Raise β from 0.1 to 5. What happens to the codes?"],
+    "frames": [
+      [-1, 0, "β = 0.1", "β = 0.1", "重构误差 0.10 · KL 1.96", "Reconstruction 0.10 · KL 1.96"],
+      [0.7, 0, "β = 5.0", "β = 5.0", "重构误差 5.00 · KL 0.00", "Reconstruction 5.00 · KL 0.00"]
+    ],
+    "insight": ["β 越大，KL 越小、重构越差。β 到 5 时，KL 的代价超过了重构的收益，编码器不再看输入。", "A larger β means a smaller KL and worse reconstruction. At β = 5 the KL cost outweighs the reconstruction gain and the encoder stops looking at its input."]
+  },
+  "b24d": {
+    "question": ["同样 16 位，FP16 和 BF16 存 10⁵ 会怎样？", "Both use 16 bits. What happens when FP16 and BF16 store 10⁵?"],
+    "frames": [
+      [5, 0, "FP16 · 10⁵", "FP16 · 10⁵", "上溢为 ∞", "Overflow to ∞"],
+      [5, 1, "BF16 · 10⁵", "BF16 · 10⁵", "存成 9.984×10⁴", "Stored as 9.984×10⁴"]
+    ],
+    "insight": ["FP16 的最大有限值只有 65504。BF16 有 8 位指数，能存下，但只有 7 位尾数，误差为 1.6×10⁻³。", "The largest finite FP16 value is only 65504. BF16 has 8 exponent bits and fits the number, but its 7-bit mantissa leaves an error of 1.6×10⁻³."]
+  },
+  "b24e": {
+    "question": ["损失乘以 2¹⁶，FP16 的梯度会怎样？", "Multiply the loss by 2¹⁶. What happens to FP16 gradients?"],
+    "frames": [
+      [0, 0, "S = 2⁰", "S = 2⁰", "10.2% 变成 0", "10.2% become 0"],
+      [16, 0, "S = 2¹⁶", "S = 2¹⁶", "0.0% 变成 0", "0.0% become 0"]
+    ],
+    "insight": ["整团梯度在对数坐标上右移约 4.8 格，离开了下溢区，也还没碰到 65504 的上限。", "The whole cloud of gradients shifts about 4.8 decades right on the log scale, leaving the underflow region without reaching the 65504 limit."]
   },
   "b25": {
     "question": ["图里只有一条上升沿，右边怎么会出现负响应？", "Why is the right border response negative with just one rising edge in the image?"],
@@ -102,6 +150,30 @@
       [1, 0, "修正系数 α = 1", "Scale α = 1", "峰顶 17，两旁都是 −3", "Peak 17, both neighbors −3"]
     ],
     "insight": ["峰顶比左右均值高 8，紧邻的两点各比自己的左右均值低 4。系数为正，峰顶升高，邻点下降。", "The peak is 8 above its neighbors’ mean. Each adjacent point is 4 below its neighbors’ mean, so it falls as the peak rises."]
+  },
+  "b26c": {
+    "question": ["输出通道越多，深度可分离卷积省得越多吗？", "Does separable convolution save more as output channels grow?"],
+    "frames": [
+      [4, 0, "3×3 · 输出 4 通道", "3×3 · 4 output channels", "比例 0.361", "Ratio 0.361"],
+      [16, 0, "3×3 · 输出 16 通道", "3×3 · 16 output channels", "比例 0.174", "Ratio 0.174"]
+    ],
+    "insight": ["比例等于 1/C_out + 1/9。从 4 通道到 16 通道，第一项从 0.25 降到 0.0625，比例逐渐逼近 1/9。", "The ratio equals 1/C_out + 1/9. Going from 4 to 16 channels, the first term falls from 0.25 to 0.0625 and the ratio approaches 1/9."]
+  },
+  "b26d": {
+    "question": ["两只猫挨得很近，阈值取多少才能各留一个框？", "With overlapping cats, which threshold keeps one box on each?"],
+    "frames": [
+      [0.3, 0, "t = 0.30", "t = 0.30", "找到 1 / 2 只猫", "1 / 2 cats found"],
+      [0.5, 0, "t = 0.50", "t = 0.50", "找到 2 / 2 只猫", "2 / 2 cats found"]
+    ],
+    "insight": ["右边猫的 0.90 框与最高分框的 IoU 是 0.42。阈值 0.3 把它当成重复删掉，0.5 才放过它。", "The right cat’s 0.90 box has IoU 0.42 with the top box. A threshold of 0.3 deletes it as a duplicate. At 0.5 it survives."]
+  },
+  "b26e": {
+    "question": ["把匹配阈值从 0.5 提到 0.75，AP 会怎样？", "What happens to AP when the match threshold rises from 0.5 to 0.75?"],
+    "frames": [
+      [0.5, 0, "τ = 0.50", "τ = 0.50", "AP 1.000", "AP 1.000"],
+      [0.75, 0, "τ = 0.75", "τ = 0.75", "AP 0.667", "AP 0.667"]
+    ],
+    "insight": ["0.81 的框 IoU 只有 0.52，τ = 0.75 时不再算命中。第三只猫没人认领，召回率停在 2/3。", "The 0.81 box has IoU of only 0.52, so at τ = 0.75 it no longer counts. Nobody claims the third cat and recall stops at 2/3."]
   },
   "b27": {
     "question": ["每步多留 4 个百分点，12 步后能差多少？", "What difference do 4 extra percentage points per step make after 12 steps?"],

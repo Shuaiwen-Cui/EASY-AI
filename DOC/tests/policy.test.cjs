@@ -261,13 +261,13 @@ test("both policy lessons carry the same math, sections, experiments and sources
   for (const text of texts) {
     assert.deepEqual(
       [...text.matchAll(/^## .+ \{ #(\w+) \}$/gm)].map((m) => m[1]),
-      ["intuition", "derive", "research"]
+      ["intuition", "derive", "research", "ppo"]
     );
     assert.deepEqual(
       [...text.matchAll(/data-policy="(\w+)"/g)].map((m) => m[1]),
       ["step", "baseline", "group"]
     );
-    assert.equal(text.match(/data-correct="true"/g).length, 2);
+    assert.equal(text.match(/data-correct="true"/g).length, 3);
     assert.match(text, /arxiv.org\/pdf\/2402\.14740#page=6/);
     assert.match(text, /arxiv.org\/pdf\/2402\.03300#page=13/);
   }

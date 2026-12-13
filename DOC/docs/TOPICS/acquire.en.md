@@ -89,6 +89,8 @@ The numerator already counts each cut once. If you computed separate error rates
 
 These rules ask different questions. How much does the answer tell me? How many mistakes will I make on my task after I know it? [Roy and McCallum, algorithm on page 3](https://groups.csail.mit.edu/rrg/papers/icml01.pdf#page=3) consider possible labels for each candidate and estimate the updated model’s loss on other examples. Here we can enumerate eight worlds and also count the benefit of using the tested setting again.
 
+**Do unlabeled data always help?** Track the first error through [semi-supervised learning](../MACHINE_LEARNING/pseudolabel.md) and identify which predictions it changes.
+
 ## Can we score a model directly on the examples we chose? { #research }
 
 Now **freeze the model**. It always predicts off for the first four settings and on for the rest. Our target is its error rate under equal use of the seven settings. With true $k=6$ it misses just settings 5 and 6, giving $2/7$. The figure reveals the full truth so you can check the arithmetic. A real evaluation would reveal only the answer at the sampled setting.

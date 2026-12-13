@@ -32,10 +32,10 @@ def scope(browser, base, width):
     browser.js(CLICK)
     expect(browser, f"String({STATE})==='true,true,false'", "Keep bookmarked frame")
     browser.js(CLICK)
-    visit("zh/")
-    expect(browser, f"String({STATE})==='false'", "Pause on the home page")
+    visit("zh/MACHINE_LEARNING/descent/")
+    expect(browser, f"{STATE}.every(v=>!v)", "Pause on lesson 08")
     browser.js("document.querySelector('.fit-slider button').click()")
-    expect(browser, f"String({STATE})==='true' && EasyMotion.paused", "Manual playback")
+    expect(browser, "document.querySelector('.fit-slider button').dataset.playing==='true' && EasyMotion.paused", "Manual playback")
     visit("BASICS/01/")
     expect(browser, f"{STATE}.every(v=>!v)", "Manual playback is local")
     browser.js("""(() => {
@@ -58,7 +58,7 @@ def scope(browser, base, width):
            "Respect reduced motion")
     browser.js("document.querySelector('article button[data-playing]').click()")
     expect(browser, f"String({STATE})==='true,false,false'", "Allow manual playback with reduced motion")
-    visit("zh/")
+    visit("zh/MACHINE_LEARNING/descent/")
     # Wait for actual visible frame progress, then check for an absence of drift.
     browser.js("document.querySelector('[data-reading]').scrollIntoView({block:'center',behavior:'instant'})")
     read = "document.querySelector('.fit-slider input').value"
@@ -67,12 +67,12 @@ def scope(browser, base, width):
     while browser.js(read) == start and time.monotonic() < limit:
         time.sleep(.075)
     if start == browser.js(read):
-        raise RuntimeError("Home animation stalled")
+        raise RuntimeError("Reading animation stalled")
     browser.js(CLICK)
     freeze = browser.js(read)
     time.sleep(1.15)
     if freeze != browser.js(read):
-        raise RuntimeError("Home animation drifted while paused")
+        raise RuntimeError("Reading animation drifted while paused")
     browser.js(CLICK)
     print(f"OK {width}px • manual, deep links, navigation, system setting, freeze", flush=True)
 

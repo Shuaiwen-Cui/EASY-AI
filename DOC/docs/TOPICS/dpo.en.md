@@ -138,7 +138,7 @@ $$
 
 KL divergence is nonnegative and vanishes at $p=p^*$, so the expression is maximized there. Now assume the Bradley–Terry preference model. The probability of choosing A over B is $\sigma(R_A-R_B)$. Because both answers share the same prompt, subtracting their scores cancels the common term $\beta\ln Z$ again.
 
-We can therefore replace the unknown $p^*$ with a trainable $p$ and fit choices directly through $q$. This explains how DPO can avoid a separate reward-model training stage. The argument depends on the preference model assumptions. Lower loss on a single example gives no guarantee about the entire model’s distance to the reference.
+We can therefore replace the unknown $p^*$ with a trainable $p$ and fit choices directly through $q$. This explains how DPO can avoid a separate reward-model training stage. Classic RLHF, by contrast, trains a reward model first and then optimizes with [PPO](../BASICS/policy.md#ppo). The argument depends on the preference model assumptions. Lower loss on a single example gives no guarantee about the entire model’s distance to the reference.
 
 ### Does an actual gradient step make A less likely?
 

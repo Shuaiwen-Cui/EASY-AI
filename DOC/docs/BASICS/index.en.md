@@ -1,6 +1,6 @@
 # Lesson index
 
-You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Explore **79 interactive diagrams in 36 lessons across 12 chapters**. Read in order or start with a picture that catches your eye.
+You see a cat. A model gives you a score. What did the model learn, and what would count as a mistake? Explore **92 interactive diagrams in 36 lessons across 12 chapters**. Read in order or start with a picture that catches your eye.
 
 [Predict session six](first-model.md){ .md-button }
 [Start lesson 01 :material-arrow-right:](01.md){ .md-button .md-button--primary }
@@ -35,7 +35,7 @@ Each chapter ends with a calculation you can try on three sets of data. Check on
 
 <!-- easy-ai-pack -->
 
-## Twelve worked examples { #examples }
+## Fourteen worked examples { #examples }
 
 Read these alongside the numbered lessons. Change one condition, watch what stays fixed, then check your explanation by hand and in code.
 
@@ -47,6 +47,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 
 - **[Second-order boosting](boost.md)**　Three seeds sprout and three do not. Why isolate only the last seed? (After 09 and 15)
 
+- **[Model selection](pipeline.md)**　How do you compare four predictors with missing data? (After 03, 07 and 13)
+
 - **[Singular values](svd.md)**　Stretch a circle into an ellipse. Which direction would you keep? (After 04 and 18)
 
 - **[Training XOR](xor.md)**　Two networks fit the corners. What do they predict in the middle? (After 19–21)
@@ -54,6 +56,8 @@ Read these alongside the numbered lessons. Change one condition, watch what stay
 - **[Automatic differentiation](autodiff.md)**　One input takes two paths. Which gradient comes back? (After 06 and 21–22)
 
 - **[Normalization axes](norms.md)**　Can the next frame change the output for the first one? (After 02 and 24)
+
+- **[Network diagnostics](fitnet.md)**　Why does a background swap break every prediction? (After 19–24)
 
 - **[CTC alignment](ctc.md)**　Two drumbeats, three frames. Where do the labels go? (After 09 and 27)
 

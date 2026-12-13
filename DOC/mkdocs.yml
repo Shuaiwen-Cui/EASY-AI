@@ -1,5 +1,5 @@
 site_name: EASY-AI
-site_description: Discover how AI learns through interactive diagrams, worked examples and 36 lessons.
+site_description: EASY-AI is an open-source AI textbook in English and Chinese with interactive animations, mathematical derivations and Python examples.
 site_author: Shuaiwen Cui
 dev_addr: 127.0.0.1:9510
 site_url: !ENV [EASY_AI_SITE_URL, "http://127.0.0.1:9510/"]
@@ -84,10 +84,12 @@ plugins:
         - locale: zh
           name: 简体中文
           build: true
-          site_description: 从五次阅读记录学会预测，用交互动画、手算和论文讲透人工智能。沿路线图探索机器学习、深度学习、大模型与具身智能。
+          site_description: EASY-AI 是一本开源的中英双语人工智能教材，通过交互动画、数学推导和 Python 代码讲解机器学习、深度学习、大模型和具身智能。
           nav_translations:
             Roadmap: 路线图
             Machine Learning: 机器学习
+            Model selection workshop: 从原始表格到独立测试
+            Network diagnostics: 网络学到了什么
             Machine Learning overview: 机器学习导读
             Getting started: 从数据开始
             First prediction: "序章 · 第六次预测"
@@ -121,7 +123,22 @@ plugins:
             "17 · Mixtures and EM": "17 · 高斯混合与 EM"
             "18 · PCA and SVD": "18 · PCA 与 SVD"
             Low-rank approximation: 低秩近似
+            Kernel methods and feature maps: 核方法与特征映射
+            Multiple testing and false discoveries: 多重检验与错误发现率
+            Semi-supervised learning: 半监督学习与伪标签
+            Case study · Diagnosing model errors: 综合案例 · 跨算法诊断
+            Putting ML together: 综合判断
+            Samples and standard error: 抽样分布与标准误
+            Residual diagnostics: 残差诊断
+            Odds and separation: 对数几率与完全分离
+            Paired and grouped bootstrap: 配对与分组自助法
+            Collinearity and ridge regression: 共线性与岭回归
+            Nested cross-validation: 嵌套交叉验证
+            Hierarchical clustering: 层次聚类与链接准则
+            Neighborhoods and manifolds: 邻域图与流形距离
+            Case study · A change of routes: 综合案例 · 路线占比变化
             Data selection and causality: 数据选择与因果
+            Anomaly detection: 异常检测
             Active learning: 主动学习
             Causal inference: 因果推断
             Deep Learning: 深度学习
@@ -145,11 +162,14 @@ plugins:
             CTC alignment: CTC 序列对齐
             Selective state space models: 选择性状态空间模型
             Representation learning: 表示学习
+            Data augmentation: 数据增强
             Self-supervised learning: 自监督学习
             Vision Transformer: 视觉 Transformer
+            Object detection: 目标检测
             Image and text with CLIP: 图文对比学习与 CLIP
             Graph neural networks: 图神经网络
             Generative models: 生成模型
+            Variational autoencoders: 变分自编码器
             Diffusion models: 扩散模型
             Flow matching: 流匹配
             Large Models: 大模型
@@ -169,6 +189,7 @@ plugins:
             Blockwise attention: 分块注意力
             KV cache and GQA: KV 缓存与 GQA
             Low-bit quantization: 低比特量化
+            Mixed precision training: 混合精度训练
             Speculative decoding: 推测解码
             Retrieval, tools and evaluation: 检索、工具与评估
             Retrieval and RAG: 检索增强生成 RAG
@@ -183,8 +204,36 @@ plugins:
             "32 · Values and returns": "32 · 价值与回报"
             "33 · Exploration": "33 · 探索与策略"
             Policy gradients: 策略梯度
+            State estimation: 状态估计
+            Kalman filter: 卡尔曼滤波
+            PID control: PID 控制
+            Imitation learning: 模仿学习
+            Behavior cloning and DAgger: 行为克隆与 DAgger
             Other: 其他
             Applications and indexes: 工程、应用与索引
+            AI Infra · Training: AI Infra · 训练系统
+            AI Infra · Serving: AI Infra · 推理服务
+            Profiling and critical paths: 性能分析与关键路径
+            GPU compute and bandwidth: GPU 算力与带宽
+            Input pipelines: 数据管线与预取
+            Gradient synchronization: 梯度同步与集合通信
+            Training memory and sharding: 训练显存与状态分片
+            Parallelism and pipeline bubbles: 并行策略与流水线空泡
+            Checkpoints and recovery: 检查点与故障恢复
+            Paged KV memory: KV 缓存与分页
+            Prefill and decode scheduling: 预填充与解码调度
+            Service objectives and goodput: 服务目标与有效吞吐
+            Reasoning and games: 推理与博弈
+            Constraint satisfaction: 约束满足
+            Likelihood and prediction: 似然与预测
+            Base rates and decisions: 基率与决策
+            Paired model comparison: 模型的配对比较
+            Feature importance: 特征重要性
+            Bayesian networks: 贝叶斯网络
+            Three kinds of attention: 三种注意力
+            Transfer learning: 迁移学习
+            Generative adversarial networks: 生成对抗网络
+            Game trees: 博弈树
             Engineering and evaluation: 工程与实验设计
             "34 · Features in time": "34 · 特征与时间"
             "35 · Inference services": "35 · 推理服务"
@@ -293,33 +342,54 @@ nav:
       - Mathematical tools:
           - "04 · Vector projection": FOUNDATIONS/index.md
           - "05 · Bayes' rule": BASICS/05.md
+          - Samples and standard error: MACHINE_LEARNING/sampling.md
           - "06 · Derivatives": BASICS/06.md
           - Matrix product: BASICS/matrices.md
       - Regression and classification:
           - "07 · Regression losses": EXPERIMENTS/two-lines.md
+          - Residual diagnostics: MACHINE_LEARNING/residuals.md
           - "08 · Gradient descent": MACHINE_LEARNING/descent.md
           - "09 · Classification losses": BASICS/09.md
+          - Odds and separation: MACHINE_LEARNING/logodds.md
+          - Likelihood and prediction: PRINCIPLES/likelihood.md
           - Entropy and KL: BASICS/information.md
       - Evaluation and generalization:
           - "10 · Confusion matrix": MACHINE_LEARNING/index.md
           - "11 · ROC, PR and calibration": BASICS/11.md
+          - Base rates and decisions: PRINCIPLES/shift.md
           - "12 · Generalization": BASICS/12.md
+          - Collinearity and ridge regression: MACHINE_LEARNING/ridgepath.md
+          - Paired model comparison: PRINCIPLES/compare.md
+          - Multiple testing and false discoveries: MACHINE_LEARNING/multitest.md
+          - Paired and grouped bootstrap: MACHINE_LEARNING/pairedboot.md
           - Probability calibration: BASICS/calibration.md
           - Prediction intervals: TOPICS/conformal.md
           - Double descent: TOPICS/descent2.md
       - Neighbors, margins and trees:
           - "13 · KNN and SVM": BASICS/13.md
+          - Kernel methods and feature maps: MACHINE_LEARNING/kernellift.md
           - "14 · Trees": BASICS/14.md
           - "15 · Ensembles": BASICS/15.md
+          - Feature importance: PRINCIPLES/reliance.md
           - Second-order boosting: BASICS/boost.md
+          - Model selection workshop: BASICS/pipeline.md
+          - Nested cross-validation: MACHINE_LEARNING/nesting.md
       - Unsupervised learning:
           - "16 · K-means": BASICS/16.md
+          - Hierarchical clustering: MACHINE_LEARNING/linkage.md
           - "17 · Mixtures and EM": BASICS/17.md
           - "18 · PCA and SVD": BASICS/18.md
+          - Neighborhoods and manifolds: MACHINE_LEARNING/geodesic.md
           - Low-rank approximation: BASICS/svd.md
+          - Anomaly detection: TOPICS/anomaly.md
       - Data selection and causality:
           - Active learning: TOPICS/acquire.md
+          - Semi-supervised learning: MACHINE_LEARNING/pseudolabel.md
+          - Bayesian networks: PRINCIPLES/evidence.md
           - Causal inference: TOPICS/causal.md
+      - Putting ML together:
+          - Case study · A change of routes: MACHINE_LEARNING/dispatch.md
+          - Case study · Diagnosing model errors: MACHINE_LEARNING/modelclinic.md
   - Deep Learning:
       - Deep Learning overview: ROUTES/dl.md
       - Neural networks:
@@ -334,18 +404,25 @@ nav:
           - "24 · Training stability": BASICS/24.md
           - Automatic differentiation: BASICS/autodiff.md
           - Normalization axes: BASICS/norms.md
+          - Network diagnostics: BASICS/fitnet.md
       - Images and sequences:
           - "25 · Convolution": BASICS/25.md
           - "26 · CNNs and residual blocks": BASICS/26.md
           - "27 · Recurrent networks": BASICS/27.md
+          - Three kinds of attention: PRINCIPLES/routing.md
           - CTC alignment: BASICS/ctc.md
           - Selective state space models: TOPICS/ssm.md
       - Representation learning:
+          - Data augmentation: TOPICS/augmentation.md
+          - Transfer learning: PRINCIPLES/transfer.md
           - Self-supervised learning: TOPICS/selfsupervised.md
           - Vision Transformer: TOPICS/vision.md
+          - Object detection: TOPICS/detection.md
           - Image and text with CLIP: TOPICS/clip.md
           - Graph neural networks: TOPICS/graph.md
       - Generative models:
+          - Variational autoencoders: TOPICS/vae.md
+          - Generative adversarial networks: PRINCIPLES/adversary.md
           - Diffusion models: TOPICS/diffusion.md
           - Flow matching: TOPICS/flow.md
   - Large Models:
@@ -359,6 +436,7 @@ nav:
       - Scaling and adaptation:
           - Scaling laws: TOPICS/scaling.md
           - Mixture of experts: TOPICS/moe.md
+          - Mixed precision training: TOPICS/precision.md
           - Low-rank adaptation: TOPICS/lora.md
           - Preference learning with DPO: TOPICS/dpo.md
       - Inference efficiency:
@@ -379,8 +457,28 @@ nav:
           - "32 · Values and returns": BASICS/32.md
           - "33 · Exploration": BASICS/33.md
           - Policy gradients: BASICS/policy.md
+      - State estimation:
+          - Kalman filter: TOPICS/kalman.md
+          - PID control: TOPICS/pid.md
+      - Imitation learning:
+          - Behavior cloning and DAgger: TOPICS/imitation.md
   - Other:
       - Applications and indexes: ROUTES/other.md
+      - AI Infra · Training:
+          - Profiling and critical paths: INFRA/profile.md
+          - GPU compute and bandwidth: INFRA/roofline.md
+          - Input pipelines: INFRA/prefetch.md
+          - Gradient synchronization: INFRA/collective.md
+          - Training memory and sharding: INFRA/sharding.md
+          - Parallelism and pipeline bubbles: INFRA/pipelinepp.md
+          - Checkpoints and recovery: INFRA/recovery.md
+      - AI Infra · Serving:
+          - Paged KV memory: INFRA/paging.md
+          - Prefill and decode scheduling: INFRA/prefilling.md
+          - Service objectives and goodput: INFRA/goodput.md
+      - Reasoning and games:
+          - Constraint satisfaction: PRINCIPLES/constraints.md
+          - Game trees: PRINCIPLES/game.md
       - Engineering and evaluation:
           - "34 · Features in time": BASICS/34.md
           - "35 · Inference services": BASICS/35.md

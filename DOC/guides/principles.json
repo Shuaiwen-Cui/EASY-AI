@@ -1,0 +1,282 @@
+{
+  "constraints": {
+    "question": [
+      "不用训练也能排出日程吗？",
+      "Can rules alone produce a schedule?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "前 2 条",
+        "First 2 rules",
+        "还剩 2 个日程。",
+        "2 schedules survive."
+      ],
+      [
+        3,
+        0,
+        "添加相邻条件",
+        "Require adjacency",
+        "只剩 1 个日程。",
+        "1 schedule survives."
+      ]
+    ],
+    "insight": [
+      "每条硬约束都只会排除方案，已经排除的方案不会因新增条件重新可行。",
+      "Adding a hard constraint can only shrink the feasible set."
+    ]
+  },
+  "game": {
+    "question": [
+      "对手会选最差的一步，还是掷硬币？",
+      "Will the opponent minimize your score or flip a coin?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "右侧最低 1",
+        "Right minimum 1",
+        "保底选左，等概率选右。",
+        "Worst case favors left, a fair coin favors right."
+      ],
+      [
+        6,
+        0,
+        "右侧最低 6",
+        "Right minimum 6",
+        "两种规则都选右。",
+        "Both rules favor right."
+      ]
+    ],
+    "insight": [
+      "同一棵树，内部节点怎样合并分数取决于谁控制下一步。",
+      "How scores combine depends on who controls each move."
+    ]
+  },
+  "likelihood": {
+    "question": [
+      "连续四次正面，下次概率就是 1 吗？",
+      "After four heads, is the probability of another head 1?"
+    ],
+    "frames": [
+      [
+        4,
+        0,
+        "4 次正面",
+        "4 heads",
+        "似然峰到 1，后验峰在 5/6。",
+        "Likelihood peaks at 1 and posterior at 5/6."
+      ],
+      [
+        2,
+        0,
+        "2 次正面",
+        "2 heads",
+        "两个峰都在 1/2。",
+        "Both peak at 1/2."
+      ]
+    ],
+    "insight": [
+      "小样本下，最能解释已知观测的参数和预测下一次用的概率可能相差很远。",
+      "With little data, the best fit and the next outcome probability can differ sharply."
+    ]
+  },
+  "compare": {
+    "question": [
+      "多答对六题，证据有多强？",
+      "How strong is a gain of six correct answers?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "只有 A 对 0 题",
+        "A alone wins 0",
+        "6 次分歧都支持 B。",
+        "All 6 disagreements favor B."
+      ],
+      [
+        7,
+        0,
+        "只有 A 对 7 题",
+        "A alone wins 7",
+        "20 次分歧中 13 次支持 B。",
+        "Of 20 disagreements, 13 favor B."
+      ]
+    ],
+    "insight": [
+      "净增相同，分歧的数量却决定了随机波动的尺度。",
+      "At fixed net gain, the number of disagreements sets the scale of random fluctuations."
+    ]
+  },
+  "evidence": {
+    "question": [
+      "两个独立的原因，怎么忽然相关了？",
+      "How can independent causes become associated?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "喷水概率 0.1",
+        "Sprinkler 0.1",
+        "地湿后，下雨概率约 0.71。",
+        "Given wet ground, rain probability is about 0.71."
+      ],
+      [
+        5,
+        0,
+        "喷水概率 0.5",
+        "Sprinkler 0.5",
+        "地湿后，下雨概率约 0.33。",
+        "Given wet ground, rain probability is about 0.33."
+      ]
+    ],
+    "insight": [
+      "把另一个原因调得更常见，同一条证据对下雨的支持就变弱了。",
+      "A more common alternative cause weakens the evidence for rain."
+    ]
+  },
+  "shift": {
+    "question": [
+      "同一个模型，报警怎么突然不准了？",
+      "Why do the same alerts become less reliable?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "正例占 10%",
+        "10% positive",
+        "80 次真报警，90 次误报。",
+        "80 true alerts and 90 false alerts."
+      ],
+      [
+        1,
+        0,
+        "正例占 1%",
+        "1% positive",
+        "8 次真报警，99 次误报。",
+        "8 true alerts and 99 false alerts."
+      ]
+    ],
+    "insight": [
+      "真正例率和假正例率的分母分别是正例和负例。查准率的分母却混合了两类。",
+      "True and false positive rates condition on separate classes. Precision mixes the two."
+    ]
+  },
+  "reliance": {
+    "question": [
+      "重要性为零，就能删掉这一列吗？",
+      "Is a feature with zero importance safe to drop?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "移动 X₁",
+        "Move X₁",
+        "准确率降至 50%。",
+        "Accuracy falls to 50%."
+      ],
+      [
+        2,
+        0,
+        "移动 X₂",
+        "Move X₂",
+        "准确率仍是 100%。",
+        "Accuracy stays at 100%."
+      ]
+    ],
+    "insight": [
+      "两列传递相同信息，但一个已经拟合好的模型可能只读取一列。",
+      "Two columns carry the same information but a fitted model may read just one."
+    ]
+  },
+  "transfer": {
+    "question": [
+      "只换分类头，能学到新任务吗？",
+      "Can a new head recover a missing distinction?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "保留 x",
+        "Keep x",
+        "每个坐标都有两个相反标签，新任务只能对 2/4。",
+        "Opposite labels coincide. The new task scores 2/4."
+      ],
+      [
+        10,
+        0,
+        "保留 y",
+        "Keep y",
+        "新任务达到 4/4，旧任务降到 2/4。",
+        "The new task reaches 4/4 and the old falls to 2/4."
+      ]
+    ],
+    "insight": [
+      "冻结会保留已有信息，也会保留已有的信息损失。",
+      "Freezing preserves distinctions the representation makes and those it has lost."
+    ]
+  },
+  "routing": {
+    "question": [
+      "谁在查询，谁可以被看到？",
+      "Who asks the question and which keys are visible?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "双向可见",
+        "Bidirectional",
+        "第三项占 4/6。",
+        "The third weight is 4/6."
+      ],
+      [
+        2,
+        1,
+        "屏蔽未来",
+        "Hide future",
+        "第三项权重为 0，前两项各占 1/2。",
+        "The third weight is 0 and the first two are 1/2 each."
+      ]
+    ],
+    "insight": [
+      "屏蔽会改变所有可见位置共享的分母。",
+      "Masking changes the denominator shared by all visible positions."
+    ]
+  },
+  "adversary": {
+    "question": [
+      "骗过旧判别器，就学到了分布吗？",
+      "Can fooling a fixed critic miss half the data?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "只生成 A",
+        "Generate only A",
+        "B 的判真概率为 1。",
+        "B receives a realness score of 1."
+      ],
+      [
+        5,
+        0,
+        "均分概率",
+        "Split evenly",
+        "两种样本的判真概率都是 0.5。",
+        "Both receive a realness score of 0.5."
+      ]
+    ],
+    "insight": [
+      "缺失的类型没有假样本。理想判别器遇到这一类时只见过真样本。",
+      "A missing type has no fake examples. An ideal discriminator has seen only real ones there."
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "pipeline": {
+    "question": [
+      "第一折里，找最近的行程能少错多少？",
+      "How much does the nearest trip save in fold one?"
+    ],
+    "frames": [
+      [
+        0,
+        3,
+        "固定中位数",
+        "Median",
+        "MAE 6.67",
+        "MAE 6.67"
+      ],
+      [
+        0,
+        0,
+        "一个邻居",
+        "Nearest",
+        "MAE 3.00",
+        "MAE 3.00"
+      ]
+    ],
+    "insight": [
+      "折和评价指标不变，只换预测规则。",
+      "Keep the fold and metric fixed. Change only the predictor."
+    ]
+  },
+  "fitnet": {
+    "question": [
+      "同样训练 40 步，反色背景改变了什么？",
+      "After 40 steps, what did reversing backgrounds change?"
+    ],
+    "frames": [
+      [
+        40,
+        0,
+        "原训练集",
+        "Original",
+        "验证答对 0/4",
+        "Validation 0/4"
+      ],
+      [
+        40,
+        1,
+        "增加反色图",
+        "Add flips",
+        "验证答对 4/4",
+        "Validation 4/4"
+      ]
+    ],
+    "insight": [
+      "比较分界线的倾斜方向和验证损失，训练题两次都能答对。",
+      "Inspect the tilt and validation loss. Both runs get every original training case right."
+    ]
+  },
+  "density": {
+    "question": [
+      "一个边界点能把两个簇连起来吗？",
+      "Can a border point merge two clusters?"
+    ],
+    "frames": [
+      [
+        3,
+        0,
+        "MinPts = 4",
+        "MinPts = 4",
+        "2 个簇",
+        "2 clusters"
+      ],
+      [
+        3,
+        1,
+        "MinPts = 3",
+        "MinPts = 3",
+        "1 个簇",
+        "1 cluster"
+      ]
+    ],
+    "insight": [
+      "上方的点含自己共能数到 3 个。成为核心点后才能扩展连接。",
+      "The top point counts 3 including itself. Only a core can extend connectivity."
+    ]
+  },
+  "channels": {
+    "question": [
+      "只把第二个核翻转符号，左上角怎样变？",
+      "Negate only the second kernel. What happens at the upper left?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "C2 · K",
+        "C2 · K",
+        "3 − 2 + 1 = 2",
+        "3 − 2 + 1 = 2"
+      ],
+      [
+        0,
+        1,
+        "C2 · −K",
+        "C2 · −K",
+        "3 + 2 + 1 = 6",
+        "3 + 2 + 1 = 6"
+      ]
+    ],
+    "insight": [
+      "窗口对齐，先把两个通道的响应相加，再加一次偏置。",
+      "Align the windows, sum both channel responses and add one bias."
+    ]
+  }
+}

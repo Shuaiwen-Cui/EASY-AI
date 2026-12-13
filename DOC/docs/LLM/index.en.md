@@ -131,3 +131,5 @@ Hold the query, keys, mask and other values fixed. Subtract the outputs to cance
 **Deep dive**　[How can we get the same result one block at a time?](../TOPICS/attention.md)
 
 **Another question**　[Why can two tokens move together without changing their attention score?](../TOPICS/rope.md)
+
+**Change one assumption**　[Who reads what in bidirectional and cross-attention?](../PRINCIPLES/routing.md)

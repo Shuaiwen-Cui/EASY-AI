@@ -28,6 +28,8 @@ class Page(HTMLParser):
         self.ids = set()
         self.links = set()
         self.article = False
+        self.route_depth = 0
+        self.catalog = []
         self.lang = ""
         self.demos = []
         self.quizzes = []
@@ -90,6 +92,10 @@ class Page(HTMLParser):
                 self.links.add(url)
         if not self.article:
             return
+        if tag == "div" and (self.route_depth or "route-list" in classes):
+            self.route_depth += 1
+        if self.route_depth and tag == "a" and a.get("href"):
+            self.catalog.append(urlsplit(urljoin(BASE + self.name, a["href"])).path.lstrip("/"))
         if tag == "a" and a.get("href", "").startswith(("https://", "http://")):
             address = a["href"]
             self.check("`" not in unquote(address) and "<" not in address, f"malformed source {address}")
@@ -151,6 +157,8 @@ class Page(HTMLParser):
             self.references[-1] += text
 
     def handle_endtag(self, tag):
+        if tag == "div" and self.route_depth:
+            self.route_depth -= 1
         if tag == "samp":
             self.capturing_output = False
         if tag == "article":
@@ -311,6 +319,18 @@ if __name__ == "__main__":
             index = pages[lang + folder + "index.html"]
             index.check("python-pack" in index.ids and any(href.endswith(zip_path) for href in index.links),
                         "No Python companion download")
+        for stage, subject in enumerate(("ml", "dl")):
+            hub = pages[lang + "ROUTES/" + subject + "/index.html"]
+            routes = {d["route"] for d in diagrams if d["stage"] == stage}
+            hub.check(bool(routes) and sorted(hub.catalog) == sorted(lang+r for r in routes),
+                      "the subject catalog and interactive lesson inventory must match")
+            for route in sorted(routes):
+                lesson = pages[lang + route + "index.html"]
+                lesson.check(lesson.downloads and len(lesson.quizzes) >= 2,
+                             "ML/DL lesson needs a runnable example and two knowledge checks")
+        home.check("reading.js" not in home.scripts and not home.demos, "unexpected roadmap demo")
+        lesson = pages[lang + "MACHINE_LEARNING/descent/index.html"]
+        lesson.check("reading.js" in lesson.scripts and "reading" in lesson.ids, "missing reading plot")
         home.check("find" in home.ids and "finder.js" in home.scripts, "missing diagram finder")
         catalog = {d["key"] for d in diagrams}
         all_keys = {s[7:] for p in pages.values() if p.lang == home.lang for s in p.stops if s.startswith("figure-")}

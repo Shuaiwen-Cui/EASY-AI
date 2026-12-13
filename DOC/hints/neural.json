@@ -1,4 +1,19 @@
 {
+  "TOPICS/augmentation": [
+    ["把一个点绕圆心旋转，它离圆心的距离变不变？它在上半还是下半变不变？", "Rotate a point about the center. Does its distance from the center change? Does its half change?"],
+    ["跨到另一半的点占 θ/180°。代入 θ = 30°。", "Points crossing to the other half make up θ/180°. Substitute θ = 30°."],
+    ["200 张图能可靠地学多少个参数？哪种做法需要学的参数最少？", "How many parameters can 200 images reliably fit? Which approach learns the fewest?"]
+  ],
+  "TOPICS/vae": [
+    ["编码器对每个样本都输出 N(0, 1) 时，它和先验相差多少？解码器又能知道什么？", "If the encoder outputs N(0, 1) for every sample, how far is that from the prior, and what can the decoder learn?"],
+    ["采样本身不能求导。把随机性挪到哪里，z 才能对 μ 和 s 求导？", "Sampling cannot be differentiated. Where can the randomness move so that z is differentiable in μ and s?"],
+    ["去噪是谁的工作？VAE 的编码器和解码器分别在流程的哪一端？", "Whose job is denoising? Where in the pipeline do the VAE encoder and decoder sit?"]
+  ],
+  "TOPICS/precision": [
+    ["两种格式都只有 1 个符号位。比较指数位和尾数位各有多少。", "Both formats have one sign bit. Compare how many exponent and mantissa bits each has."],
+    ["FP16 最小的次正规数是 2⁻²⁴ ≈ 6.0×10⁻⁸。比它一半还小的数会怎样舍入？", "The smallest FP16 subnormal is 2⁻²⁴ ≈ 6.0×10⁻⁸. How does a number below half of that round?"],
+    ["1 附近相邻的 FP16 数相差 2⁻¹⁰ ≈ 0.00098。10⁻⁴ 比它的一半大还是小？", "Neighboring FP16 values near 1 differ by 2⁻¹⁰ ≈ 0.00098. Is 10⁻⁴ larger or smaller than half of that?"]
+  ],
   "BASICS/19": [
     ["把打开的开关数记为 s。在线性模式下，把 s 和 s−1 分别填入 u 和 v，再算分数。", "Let s count the switches that are on. In linear mode, set u to s and v to s−1 before scoring."],
     ["在长方形上标出旧边长。算宽度的增量时用原来的高，算高度的增量时用原来的宽。", "Mark the original rectangle. Use its original height to update the width and its original width to update the height."]
@@ -9,11 +24,13 @@
   ],
   "BASICS/23": [
     ["把纵向更新写成 y 减去 0.12 × 16y。提出公因子 y，再看剩余系数的绝对值。", "Write the vertical update as y minus 0.12 × 16y. Factor out y and inspect the magnitude of the multiplier."],
+    ["把 η = 0.05 代入 ησ²/(2−η)，再与 η = 0.5 时的 0.03 相比。", "Put η = 0.05 into ησ²/(2−η) and compare with 0.03 at η = 0.5."],
     ["先遮住第一步更新后的参数，追踪两边送进一阶平均 m 的数。到第二步还能留下多少？", "Cover the updated parameters. Trace what went into the first moment m on each side. How much survives into step two?"]
   ],
   "BASICS/24": [
     ["画出两行三列，把 A₁ 圈起来。分别沿行和列划出算均值的范围，标记被改成 30 的格子。", "Draw two rows and three columns. Circle A₁, outline its row and column separately, and mark the cell changed to 30."],
-    ["把丢弃和保留分两行写。保留时先把 4 除以保留概率，再把两行输出各自平方。", "Use separate rows for dropping and keeping the value. In the keep row divide 4 by the retention probability before squaring."]
+    ["把丢弃和保留分两行写。保留时先把 4 除以保留概率，再把两行输出各自平方。", "Use separate rows for dropping and keeping the value. In the keep row divide 4 by the retention probability before squaring."],
+    ["按范数裁剪只缩放、不转向。长度超过 c 时，缩放后的长度是多少？", "Clipping by norm only rescales. If the length exceeds c, what length is left after scaling?"]
   ],
   "BASICS/25": [
     ["每个窗口给 c 的梯度是误差乘最右格的像素值。只算 A 和 B 两项，再按原学习率更新。", "Each patch contributes its error times its rightmost pixel to the gradient for c. Use only A and B at the original learning rate."],
@@ -21,7 +38,8 @@
   ],
   "BASICS/26": [
     ["把 0 号格标在左上角。试让它分别占据窗口的四个角，划掉需要越过图边的画法。", "Mark cell 0 at the top left. Try placing each window corner there and discard placements crossing the image boundary."],
-    ["把紧挨峰值的点当作中心，先求左右邻居的平均。分开写出修正量和捷径带来的原值。", "Center the window beside the peak and average the neighbors. Write down the correction and the shortcut value separately."]
+    ["把紧挨峰值的点当作中心，先求左右邻居的平均。分开写出修正量和捷径带来的原值。", "Center the window beside the peak and average the neighbors. Write down the correction and the shortcut value separately."],
+    ["分两步数：depthwise 每个输入通道一个 3×3 核，pointwise 每对输入、输出通道一个权重。", "Count two steps: depthwise has one 3×3 kernel per input channel, pointwise one weight per input–output pair."]
   ],
   "BASICS/27": [
     ["把最初的记忆画成一整条。第一步圈出留下的部分，第二步只在圈内再按比例取一次。", "Draw the initial memory as one strip. Mark what survives the first gate and apply the next gate inside that mark."],
@@ -65,6 +83,11 @@
     ["在环上画出 A 到 B 和 F 的两根箭头。先算第一层 B、F 各收到多少，下一层再回到 A。", "Draw arrows from A to B and F. Calculate what B and F receive after one layer before returning to A."],
     ["把返回路线分成左右步数抵消和绕环返回两类。逐步检查哪一类需要知道环的长度。", "Group returns into balanced left and right moves and walks winding around the cycle. Which count needs the cycle length?"],
     ["从文中三行里找出都用 20 步编码的两行。先遮住 ± 后面的数字，再对齐参数量和均值。", "Of the three rows discussed here, mark both with the 20-step encoding. Cover numbers after ± before comparing means and parameter counts."]
+  ],
+  "TOPICS/detection": [
+    ["看 0.90 那一行：它与最高分框的 IoU 是多少？再和 0.3、0.5 比一比。", "Look at the 0.90 row. What is its IoU with the top box? Compare it with 0.3 and 0.5."],
+    ["先算重叠部分的宽和高，再用两个面积之和减去重叠面积得到并集。", "Find the width and height of the overlap, then subtract the overlap from the sum of the two areas to get the union."],
+    ["比较两种做法对 0.90 那个框做了什么：一个直接删除，一个只把分数乘以 1 − IoU。", "Compare what each method does to the 0.90 box: one deletes it, the other multiplies its score by 1 − IoU."]
   ],
   "TOPICS/vision": [
     ["给上排两个位置分别标上权重，先写它们对总读数的两项贡献。交换时只移动图块的数值。", "Label the weights at the two top positions. Write their contributions to the score, then swap just the patch values."],

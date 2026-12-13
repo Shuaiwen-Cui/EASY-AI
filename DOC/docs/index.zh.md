@@ -7,28 +7,12 @@ title: 路线图
 ---
 
 <div class="atlas-hero" markdown>
-<div class="atlas-lead" markdown>
 
-<span class="atlas-kicker">EASY-AI · 路线图</span>
+<span class="atlas-kicker">EASY-AI</span>
 
-# AI 怎样从数据中<br>学到规律？
+# 用可视化理解人工智能
 
-五个白点记录了五次阅读。假设每分钟读 2 页，读 5 分钟就能读完 10 页。可最后一次，实际读了 11 页。
-
-**拖动滑块**，试着让橙色的误差线变短。要让五次预测合起来尽量准，该选怎样的阅读速度？
-
-[猜猜第六次 :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
-[选择方向 :material-arrow-down:](#map){ .atlas-secondary }
-
-</div>
-<div class="atlas-plot" data-reading>
-<p>五个观测点为 (1, 2)、(2, 5)、(3, 5)、(4, 7)、(5, 11)。每分钟预测 2 页时，五次预测的平均平方误差最小，为 0.8。</p>
-</div>
-</div>
-
-<div class="atlas-key" markdown>
-
-**为什么模型停在每分钟 2 页？** 此时预测是 2、4、6、8、10 页，和实际页数分别相差 0、1、1、1、1 页。把这五个差距各自平方再取平均，得到的**均方误差是 0.8**。线再陡一点，最后一次会猜得更准，整体误差却会变大。[看看为什么 →](MACHINE_LEARNING/descent.md#reading)
+EASY-AI 是一本开源的中英双语 AI 教材。你可以暂停动画、调整参数，观察算法的每一步，再通过数学推导理解背后的原理，用 Python 代码验证自己的想法。
 
 </div>
 
@@ -44,21 +28,25 @@ title: 路线图
 
 [![](static/images/chapters/11.svg) **具身智能** <span>感知与决策</span>](ROUTES/embodied.md)
 
-[![](static/images/chapters/12.svg) **其他** <span>工程与应用</span>](ROUTES/other.md)
+[![](static/images/chapters/12.svg) **其他** <span>AI Infra 与应用</span>](ROUTES/other.md)
 
 </div>
+
+**先分清几个概念。** 人工智能研究怎样让系统推理、学习和行动。给定规则可以直接[搜索可行解](PRINCIPLES/constraints.md)。如果规则难以写清，可以通过机器学习从数据中估计规律。深度学习是机器学习的一支，用多层网络学习表示。大语言模型用深度网络处理语言，生成式 AI 还可以建模图像、声音等。具身系统常把学习、规划和反馈控制结合起来。
 
 <div class="atlas-jumps" markdown>
 
 [八种经典算法动画](BASICS/index.md#algorithm-tour)
-[十二个完整算例](#examples)
+[AI Infra](#infra)
+[十个原理问题](#principles)
+[十四个完整算例](#examples)
 [按问题串读](#paths)
 [从基础到论文](#bridges)
 [中英概念速查](BASICS/terms.md)
 
 </div>
 
-初次接触 AI，可以先[猜第六次读几页](BASICS/first-model.md)。想弄懂计算过程，可以[推导最佳预测](BASICS/first-model.md#derive)。已有基础，就[从一个问题走到论文](#bridges)。想按顺序学，可以从下面的第 01 讲读到第 36 讲。
+初次学习可以从[序章](BASICS/first-model.md)开始，按顺序读完 36 讲。已有基础，可以直接选择感兴趣的方向，或[从一个问题读到原始论文](#bridges)。
 
 <!-- easy-ai-finder -->
 
@@ -384,7 +372,77 @@ Transformer 与语言模型
 
 </div>
 
-## 十二个完整算例 { #examples }
+## AI Infra · 训练与推理系统 { #infra }
+
+从[一张训练时间线](INFRA/profile.md)开始。先找耗时，再算显存和通信，最后判断一次提速能不能让更多请求按时完成。图里的硬件和负载是教学假设，可以手算核对。
+
+### 单卡与数据管线
+
+<div class="atlas-worked" markdown>
+
+[<b>起点</b> **性能分析与关键路径** <span>算子快了四倍，训练为什么只快了一点？</span>](INFRA/profile.md)
+
+[<b>单卡</b> **GPU 算力与带宽** <span>如何判断 GPU 在等数据还是做计算？</span>](INFRA/roofline.md)
+
+[<b>供数</b> **数据管线与预取** <span>加快读取后，GPU 为什么还会空等？</span>](INFRA/prefetch.md)
+
+</div>
+
+### 多卡训练与恢复
+
+<div class="atlas-worked" markdown>
+
+[<b>通信</b> **梯度同步与集合通信** <span>四张卡各算一部分，怎样得到同一个梯度？</span>](INFRA/collective.md)
+
+[<b>显存</b> **训练显存与状态分片** <span>十亿参数训练到底要多少显存？</span>](INFRA/sharding.md)
+
+[<b>扩展</b> **并行策略与流水线空泡** <span>四张卡排成流水线，为什么会有空泡？</span>](INFRA/pipelinepp.md)
+
+[<b>恢复</b> **检查点与故障恢复** <span>存得越勤，训练完成得越早吗？</span>](INFRA/recovery.md)
+
+</div>
+
+### 推理与服务质量
+
+<div class="atlas-worked" markdown>
+
+[<b>容量</b> **KV 缓存与分页** <span>显存还有空位，为什么接不了新请求？</span>](INFRA/paging.md)
+
+[<b>调度</b> **预填充与解码调度** <span>长提示词进来，正在生成的回答为什么卡住？</span>](INFRA/prefilling.md)
+
+[<b>上线</b> **服务目标与有效吞吐** <span>吞吐更高，按时完成的请求反而更少？</span>](INFRA/goodput.md)
+
+</div>
+
+## 十个原理问题 { #principles }
+
+先猜改变一个条件会发生什么，再看动画、手算和反例。最后试着向别人解释，哪些假设一旦去掉，结论就会改变。
+
+<div class="atlas-worked" markdown>
+
+[<b>推理</b> **约束满足** <span>不用训练也能排出日程吗？</span>](PRINCIPLES/constraints.md)
+
+[<b>估计</b> **似然与预测** <span>连续四次正面，下次概率就是 1 吗？</span>](PRINCIPLES/likelihood.md)
+
+[<b>决策</b> **基率与决策** <span>同一个模型，报警怎么突然不准了？</span>](PRINCIPLES/shift.md)
+
+[<b>验证</b> **模型的配对比较** <span>多答对六题，证据有多强？</span>](PRINCIPLES/compare.md)
+
+[<b>解释</b> **特征重要性** <span>重要性为零，就能删掉这一列吗？</span>](PRINCIPLES/reliance.md)
+
+[<b>推断</b> **贝叶斯网络** <span>两个独立的原因，怎么忽然相关了？</span>](PRINCIPLES/evidence.md)
+
+[<b>序列</b> **三种注意力** <span>谁在查询，谁可以被看到？</span>](PRINCIPLES/routing.md)
+
+[<b>表示</b> **迁移学习** <span>只换分类头，能学到新任务吗？</span>](PRINCIPLES/transfer.md)
+
+[<b>生成</b> **生成对抗网络** <span>骗过旧判别器，就学到了分布吗？</span>](PRINCIPLES/adversary.md)
+
+[<b>规划</b> **博弈树** <span>对手会选最差的一步，还是掷硬币？</span>](PRINCIPLES/game.md)
+
+</div>
+
+## 十四个完整算例 { #examples }
 
 <!-- easy-ai-pack -->
 
@@ -398,13 +456,17 @@ Transformer 与语言模型
 
 [<b>学过 09、15</b> **二阶提升树** <span>三粒发芽、三粒没发芽，树为什么只挑出最后一粒？</span>](BASICS/boost.md)
 
+[<b>学过 03、07、13</b> **从表格到独立测试** <span>里程缺了一格，怎样公平比较四种预测方法？</span>](BASICS/pipeline.md)
+
 [<b>学过 04、18</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](BASICS/svd.md)
 
 [<b>学过 19–21</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](BASICS/xor.md)
 
 [<b>学过 06、21–22</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](BASICS/autodiff.md)
 
-[<b>学过 02、24</b> **归一化的范围** <span>只改下一帧，第一帧的输出也会变吗？</span>](BASICS/norms.md)
+[<b>学过 02、24</b> **归一化的范围** <span>展开立方体，看下一帧怎样影响第一帧的输出。</span>](BASICS/norms.md)
+
+[<b>学过 19–24</b> **网络学到了什么** <span>训练全对，为什么换个背景就全错？</span>](BASICS/fitnet.md)
 
 [<b>学过 09、27</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](BASICS/ctc.md)
 
@@ -479,6 +541,16 @@ Transformer 与语言模型
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/vae.svg)
+
+[**自编码器加了一点噪声，为什么就能生成新样本？**](TOPICS/vae.md#intuition)
+
+[压缩与还原](BASICS/18.md) → [推导最优解](TOPICS/vae.md#derive) → [今天的生成模型](TOPICS/vae.md#research)
+
+</div>
+
 </div>
 
 ### 特征与表示 { #bridge-represent }
@@ -522,6 +594,16 @@ Transformer 与语言模型
 [**传几轮消息，能知道自己在多大的圈里？**](TOPICS/graph.md#intuition)
 
 [矩阵相乘](BASICS/matrices.md) → [逐层传信](TOPICS/graph.md#derive) → [随机游走编码](TOPICS/graph.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/detection.svg)
+
+[**两个框都圈住了同一只猫，该留哪一个？**](TOPICS/detection.md#intuition)
+
+[卷积找边缘](BASICS/26.md) → [算 IoU 与 AP](TOPICS/detection.md#derive) → [不用 NMS 行吗？](TOPICS/detection.md#research)
 
 </div>
 
@@ -617,6 +699,16 @@ Transformer 与语言模型
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/precision.svg)
+
+[**同一个梯度，存成 FP16 为什么会变成 0？**](TOPICS/precision.md#intuition)
+
+[信号和梯度](BASICS/24.md) → [推导范围与缩放](TOPICS/precision.md#derive) → [完整训练方案](TOPICS/precision.md#research)
+
+</div>
+
 </div>
 
 ### 建模与应用 { #bridge-use }
@@ -660,6 +752,46 @@ Transformer 与语言模型
 [**同样答「还剩 48 页」，哪一次有据可查？**](TOPICS/agents.md#intuition)
 
 [文本生成](BASICS/30.md) → [推算重试代价](TOPICS/agents.md#derive) → [核对执行记录](TOPICS/agents.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/kalman.svg)
+
+[**车轮会打滑，传感器又不准，小车怎样知道自己在哪？**](TOPICS/kalman.md#intuition)
+
+[闭环控制](ROUTES/embodied.md) → [推导增益](TOPICS/kalman.md#derive) → [推广到机器人](TOPICS/kalman.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/pid.svg)
+
+[**小车开向终点，为什么会冲过头再晃回来？**](TOPICS/pid.md#intuition)
+
+[闭环控制](ROUTES/embodied.md) → [推导误差与阻尼](TOPICS/pid.md#derive) → [在机器人里的位置](TOPICS/pid.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/imitation.svg)
+
+[**照着专家开车，为什么一个坑就让模型冲出车道？**](TOPICS/imitation.md#intuition)
+
+[策略梯度](BASICS/policy.md) → [算误差上界](TOPICS/imitation.md#derive) → [今天的机器人怎样学](TOPICS/imitation.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/anomaly.svg)
+
+[**温度和电流都在正常范围里，为什么还算异常？**](TOPICS/anomaly.md#intuition)
+
+[PCA 与方差](BASICS/18.md) → [推导距离与阈值](TOPICS/anomaly.md#derive) → [高维与时间序列](TOPICS/anomaly.md#research)
 
 </div>
 
@@ -752,6 +884,16 @@ Transformer 与语言模型
 [**训练预算不变，模型越大越好吗？**](TOPICS/scaling.md#intuition)
 
 [微型解码器](BASICS/decoder.md) → [分配训练算力](TOPICS/scaling.md#derive) → [比较推理成本](TOPICS/scaling.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/augmentation.svg)
+
+[**多造一些旋转后的样本，为什么有时帮忙、有时帮倒忙？**](TOPICS/augmentation.md#intuition)
+
+[正则化与过拟合](BASICS/12.md) → [算错标比例](TOPICS/augmentation.md#derive) → [迁移与自监督](TOPICS/augmentation.md#research)
 
 </div>
 

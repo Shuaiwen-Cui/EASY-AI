@@ -266,3 +266,5 @@ assert not isclose(mean, after[0])
 ```
 
 **接着想一想**　[草稿猜错了，还能按大模型的概率生成吗？](speculative.md)
+
+**AI Infra**　[把不同长度的缓存分给多个请求，会浪费多少位置？](../INFRA/paging.md)

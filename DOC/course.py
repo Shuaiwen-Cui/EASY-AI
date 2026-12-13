@@ -14,6 +14,14 @@ STOPS = (
     ("research", "读论文做验证", "Investigate"),
 )
 
+# These in-course labs use the ML section as their directory. Reuse their
+# bilingual figure titles and prompts without duplicating cards on the home page.
+ML_LABS = frozenset({
+    "sampling", "residuals", "logodds", "ridgepath", "pairedboot",
+    "nesting", "linkage", "geodesic", "dispatch",
+    "kernellift", "multitest", "pseudolabel", "modelclinic",
+})
+
 guides = {}
 scene_guides = {}
 finder = {}
@@ -107,6 +115,11 @@ def build_finder(config, subjects):
         rows = re.findall(r'^\[<b>(.*?)</b> \*\*(.*?)\*\* <span>(.*?)</span>\]\(([^)]+)\)', home, re.M)
         for number, title, question, url in rows:
             yield url, number if number.isdigit() else "", title.replace(r"\*", "*"), question
+        locale = 0 if language == "zh" else 1
+        for source in subjects:
+            key = Path(source).stem
+            if source.startswith("MACHINE_LEARNING/") and key in ML_LABS:
+                yield source, "", listings[key][locale], data[key]["question"][locale]
         for title, question, url in re.findall(r'<span class="study-label">([^<]+)</span>\s*### \[(.*?)\]\(([^)]+)\)', topics):
             yield "TOPICS/" + url, "", title.split(maxsplit=1)[-1], question
 
@@ -234,6 +247,7 @@ def page_assets(html, extra):
     """Return the ordered CSS and JS dependencies of an already rendered article."""
     styles, scripts = [], []
     demos = re.findall(r'data-ai-demo="([a-z0-9]+)"', html)
+    roadmap = 'class="atlas-hero"' in html
     reading = "data-reading" in html
     components = {
         key: dependency for key, dependency in extra["course_components"].items()
@@ -245,8 +259,11 @@ def page_assets(html, extra):
         scripts.append("mathjax")
         if extra.get("math_bundle"):
             scripts.append(extra["math_bundle"])
-    if reading:
-        styles.append("atlas")
+    if 'class="ml-road"' in html:
+        styles.append("ml")
+    if roadmap:
+        styles.extend(["atlas", "finder"])
+        scripts.append("finder")
     if 'class="lex-launch"' in html or 'class="lex-directory"' in html:
         styles.append("terms")
         scripts.append("terms")
@@ -270,10 +287,23 @@ def page_assets(html, extra):
                 bundle = "algorithms" if demo.endswith("b") else lesson_bundle(int(match[1]))
                 if bundle not in scripts:
                     scripts.append(bundle)
+        if set(demos) & {"pipeline", "fitnet", "channels", "density"}:
+            scripts.append("workshop")
+        if set(demos) & {"constraints", "game", "likelihood", "shift", "compare",
+                         "reliance", "evidence", "routing", "transfer", "adversary"}:
+            styles.append("principles")
+            scripts.append("principles")
+        if set(demos) & {"profile", "roofline", "prefetch", "collective", "sharding",
+                         "pipelinepp", "recovery", "paging", "prefilling", "goodput"}:
+            styles.extend(["principles", "infra"])
+            scripts.append("infra")
+        if ML_LABS.intersection(demos):
+            styles.extend(["principles", "ml"])
+            scripts.append("ml")
         scripts.append("labs")
     if reading:
-        scripts.extend(["reading", "finder"])
-        styles.append("finder")
+        styles.append("reading")
+        scripts.append("reading")
     practice = re.search(r'<div data-practice="(\d+)">', html)
     if practice:
         chapter = int(practice[1])
@@ -478,9 +508,13 @@ def on_page_content(html, *, page, config, **kwargs):
                f'<span>{stops}</span></nav>\n')
         return html.replace('<h1 ', nav + '<h1 ', 1)
 
+    steps = STOPS
+    if ("PRINCIPLES/" in page.url or "INFRA/" in page.url
+            or page.url.rstrip("/").split("/")[-1] in ML_LABS):
+        steps = (*STOPS[:2], ("research", "换条件再想", "Change one assumption"))
     links = "".join(
         f'<a href="#{key}"><span>{i:02}</span>{cn if zh else en}</a>'
-        for i, (key, cn, en) in enumerate(STOPS, 1)
+        for i, (key, cn, en) in enumerate(steps, 1)
     )
     marker = '<h2 id="intuition"'
     rail = (f'<nav aria-label="{label}"><div class="study-path">{links}</div>'

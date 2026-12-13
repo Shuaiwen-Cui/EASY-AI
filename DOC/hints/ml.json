@@ -1,0 +1,132 @@
+{
+  "MACHINE_LEARNING/sampling": [
+    [
+      "把一胜三负的差值加起来。",
+      "Add the gains for one win and three losses."
+    ],
+    [
+      "留意打平这一种结果。",
+      "Check when a tie is possible."
+    ]
+  ],
+  "MACHINE_LEARNING/pairedboot": [
+    [
+      "问问新增行有没有带来新司机。",
+      "How many new drivers arrived?"
+    ],
+    [
+      "先说清最终要平均的是人还是行程。",
+      "Are you averaging drivers or trips?"
+    ]
+  ],
+  "MACHINE_LEARNING/residuals": [
+    [
+      "保留误差符号，把相同输入放在一起。",
+      "Keep the signs and group equal inputs."
+    ],
+    [
+      "每个输入只能给出同一个预测。",
+      "One input has one fitted value."
+    ]
+  ],
+  "MACHINE_LEARNING/logodds": [
+    [
+      "先求正负的比，再把比换回概率。",
+      "Convert probability to odds, then convert back."
+    ],
+    [
+      "想想加权重能否让一条错分记录的损失也下降。",
+      "Think about the loss of a misclassified example."
+    ]
+  ],
+  "MACHINE_LEARNING/ridgepath": [
+    [
+      "把两个可见输入相减。",
+      "Subtract the two observed inputs."
+    ],
+    [
+      "两列完全重合时，还能恢复 z 吗？",
+      "Can identical columns recover z?"
+    ]
+  ],
+  "MACHINE_LEARNING/nesting": [
+    [
+      "把第三行完全盖住。",
+      "Cover the last row entirely."
+    ],
+    [
+      "留意某个内部验证样本是否影响过填补值。",
+      "Ask whether an inner validation row influenced imputation."
+    ]
+  ],
+  "MACHINE_LEARNING/linkage": [
+    [
+      "分别量 A 到 C、B 到 C。",
+      "Measure both A to C and B to C."
+    ],
+    [
+      "想象许多人站成一条长队。",
+      "Imagine a long line of people."
+    ]
+  ],
+  "MACHINE_LEARNING/geodesic": [
+    [
+      "直线距离等于半径也连边。",
+      "An edge exactly at the radius is allowed."
+    ],
+    [
+      "假设删掉底边正中的 E。",
+      "Imagine removing E from the middle of the bottom edge."
+    ]
+  ],
+  "MACHINE_LEARNING/dispatch": [
+    [
+      "先只看新模型的长途列。",
+      "Inspect the new model on long trips alone."
+    ],
+    [
+      "保留同一司机、同一趟行程上的对应关系。",
+      "Keep the relationships within a driver and trip."
+    ]
+  ],
+  "MACHINE_LEARNING/kernellift": [
+    [
+      "先代入四个角的坐标。",
+      "Evaluate the proposed feature at each corner."
+    ],
+    [
+      "区分分数的尺度与符号。",
+      "Separate the magnitude of a score from its sign."
+    ]
+  ],
+  "MACHINE_LEARNING/multitest": [
+    [
+      "先算十次都没误报的概率。",
+      "Find the probability of no false alarms first."
+    ],
+    [
+      "从最后一名往前找满足条件的最大名次。",
+      "Search backward for the largest qualifying rank."
+    ]
+  ],
+  "MACHINE_LEARNING/pseudolabel": [
+    [
+      "第 2 轮结束时，位置 3 的左、右邻居分别知道什么？",
+      "At the end of round 2, what do the neighbors of position 3 know?"
+    ],
+    [
+      "先想想移动真实边界会不会改变算法的输入。",
+      "Would moving the true boundary change the available inputs?"
+    ]
+  ],
+  "MACHINE_LEARNING/modelclinic": [
+    [
+      "看两端能否同时判为 1。",
+      "Can both ends receive 1 while the middle stays 0?"
+    ],
+    [
+      "绝对值把哪些信息抹去了？",
+      "Which distinction has absolute value removed?"
+    ]
+  ]
+}

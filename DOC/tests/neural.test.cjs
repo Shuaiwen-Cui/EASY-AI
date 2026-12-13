@@ -308,3 +308,149 @@ test("retention is multiplicative, and changing f only changes the LSTM cell", (
     close(r, 0.010746757279922909);
   }
 });
+
+test("a constant rate stalls near ησ²/(2−η)/2 while decayed schedules settle lower", () => {
+  const sigma = 0.3, eta = 0.5;
+  const flat = model.scheduleRun("constant");
+  const theory = (eta * sigma * sigma) / (2 - eta) / 2;
+  close(flat.expected[100], theory, 1e-9);
+  // The single noisy run should hover around the same plateau once the start is forgotten.
+  const tail = flat.loss.slice(30);
+  const mean = tail.reduce((a, b) => a + b, 0) / tail.length;
+  assert.ok(mean > theory / 2 && mean < theory * 2, `${mean} vs ${theory}`);
+  // Uniform noise on [−σ√3, σ√3] has variance σ², so the recursion matches a Monte Carlo average.
+  let seed = 7, acc = 0;
+  for (let r = 0; r < 4000; r++) {
+    let w = 4;
+    for (let t = 0; t < 100; t++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      w -= model.scheduleRate("cosine", t) * (w + sigma * Math.sqrt(3) * (2 * (seed / 2 ** 32) - 1));
+    }
+    acc += (w * w) / 2;
+  }
+  const cos = model.scheduleRun("cosine").expected[100];
+  assert.ok(Math.abs(acc / 4000 - cos) < 0.15 * cos, `${acc / 4000} vs ${cos}`);
+  for (const kind of ["step", "cosine"]) {
+    const run = model.scheduleRun(kind);
+    assert.ok(run.tail < flat.tail / 4, kind);
+    assert.equal(run.eta.length, 100);
+    assert.ok(run.eta.every((e) => e >= 0 && e <= 0.5));
+  }
+  assert.equal(model.scheduleRate("cosine", 0), 0.05);
+  assert.equal(model.scheduleRate("cosine", 9), 0.5);
+  assert.ok(model.scheduleRate("cosine", 99) < 0.001);
+  for (const lab of [english, chinese])
+    for (const [, kind] of lab.b23c.options.choices)
+      for (const t of [0, 10, 50, 99, 100]) assert.doesNotMatch(lab.b23c.draw(t, kind, 320), /NaN|undefined|Infinity/);
+});
+
+test("clipping by norm keeps direction, clipping by value bends it, both cap the spike", () => {
+  const spike = model.clipGradients[3];
+  const n = model.clip(spike, 3, "norm"), v = model.clip(spike, 3, "value");
+  close(Math.hypot(...n), 3);
+  close(n[1] / n[0], spike[1] / spike[0]);
+  assert.deepEqual(v, [2, 3]);
+  assert.deepEqual(model.clip([0.6, 0.8], 3, "norm"), [0.6, 0.8]);
+  for (const lab of [english, chinese])
+    for (const [, m] of lab.b24c.options.choices)
+      for (const c of [0.5, 3, 9]) assert.doesNotMatch(lab.b24c.draw(c, m, 300), /NaN|undefined|Infinity|height="-/);
+});
+
+test("separable convolution counts k²C_in + C_in·C_out weights and draws one cell per kernel", () => {
+  for (const k of [3, 5])
+    for (const c of [1, 4, 16]) {
+      const view = english.b26c.draw(c, k, 420);
+      const values = [...view.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
+      assert.deepEqual(values.slice(0, 2).map(Number), [k * k * 4 * c, k * k * 4 + 4 * c]);
+      close(Number(values[2]), 1 / c + 1 / (k * k), 6e-4);
+      assert.equal((view.match(/<rect /g) || []).length, 4 * c + 4);
+      assert.doesNotMatch(chinese.b26c.draw(c, k, 260), /NaN|undefined/);
+    }
+});
+
+test("IoU, greedy NMS and COCO-style AP agree with hand calculations", () => {
+  close(model.iou([0, 0, 2, 2], [1, 0, 3, 2]), 1 / 3);
+  close(model.iou([15, 11, 47, 45], [27, 13, 59, 47]), 640 / 1536);
+  const { close: near, apart } = model.detectionScenes;
+  assert.deepEqual(model.nms(near.boxes, 0.3).kept, [0]);
+  assert.deepEqual(model.nms(near.boxes, 0.5).kept, [0, 3]);
+  assert.equal(model.nms(near.boxes, 0.7).kept.length, 5);
+  assert.deepEqual(model.nms(apart.boxes, 0.3).kept, [0, 3]);
+  // Every kept box at t = 0.5 matches a different cat; at t = 0.7 three are extras.
+  const hits = (t) => model.matchBoxes(near.boxes, model.nms(near.boxes, t).kept, near.truth).filter((m) => m.object >= 0).length;
+  assert.deepEqual([hits(0.3), hits(0.5), hits(0.7)], [1, 2, 2]);
+  close(model.averagePrecision(0.5).ap, 1);
+  close(model.averagePrecision(0.75).ap, 2 / 3);
+  close(model.cocoAP(), (1 + 5 * (2 / 3) + 3 * (1 / 3)) / 10);
+  for (const lab of [english, chinese]) {
+    for (const [, scene] of lab.b26d.options.choices)
+      for (const t of [0.1, 0.45, 0.9]) assert.doesNotMatch(lab.b26d.draw(t, scene, 300) + lab.b26d.draw(t, scene, 680), /NaN|undefined|width="-/);
+    for (const t of [0.3, 0.5, 0.95]) assert.doesNotMatch(lab.b26e.draw(t, null, 300) + lab.b26e.draw(t, null, 680), /NaN|undefined|width="-/);
+  }
+});
+
+test("float formats match IEEE limits, round half to even and agree with Math.fround", () => {
+  const fp16 = model.floatLimits("fp16");
+  assert.equal(fp16.max, 65504);
+  assert.equal(fp16.minNormal, 2 ** -14);
+  assert.equal(fp16.minSub, 2 ** -24);
+  assert.equal(model.roundFloat(65519, "fp16").value, 65504);
+  assert.equal(model.roundFloat(65520, "fp16").kind, "overflow");
+  assert.equal(model.roundFloat(2 ** -25, "fp16").kind, "underflow");
+  assert.equal(model.roundFloat(1.5 * 2 ** -25, "fp16").value, 2 ** -24);
+  assert.equal(model.roundFloat(Math.PI, "bf16").value, 3.140625);
+  assert.equal(model.floatBits(1, "fp16").join(""), "0011110000000000");
+  assert.equal(model.floatBits(65504, "fp16").join(""), "0111101111111111");
+  assert.equal(model.floatBits(1, "bf16").join(""), "0011111110000000");
+  for (let k = -40; k <= 38; k += 0.37) {
+    const x = 1.2345 * 10 ** k;
+    assert.equal(model.roundFloat(x, "fp32").value, Math.fround(x), String(x));
+  }
+  // A weight of 1 cannot absorb an update of 1e-4 in FP16: the spacing near 1 is 2^-10.
+  assert.equal(model.roundFloat(1 + 1e-4, "fp16").value, 1);
+  assert.notEqual(model.roundFloat(1 + 1e-4, "fp32").value, 1);
+});
+
+test("loss scaling moves FP16 gradients out of underflow until the largest ones overflow", () => {
+  const at = (k, f = "fp16") => model.scaledGradients(f, k);
+  assert.ok(at(0).under > 0.1 && at(0).subnormal > 0.8);
+  assert.ok(at(16).under < 1e-6 && at(16).over < 1e-6 && at(16).normal > 0.99);
+  assert.ok(at(30).over > 0.05);
+  for (const k of [0, 16, 30]) assert.equal(at(k, "bf16").normal, 1);
+  for (const k of [0, 8, 16, 24, 30]) {
+    const f = at(k);
+    assert.ok(Math.abs(f.under + f.subnormal + f.normal + f.over - 1) < 1e-12);
+  }
+});
+
+test("the linear VAE closed form minimizes the β-ELBO and collapses at β = v", () => {
+  for (const beta of [0.01, 0.3, 1, 3, 4.9, 5, 8]) {
+    const m = model.linearVAE(beta);
+    const best = model.vaeLoss(m.a, m.b, m.s2, beta);
+    // No nearby setting does better.
+    for (const [da, db, ds] of [[0.01, 0, 0], [-0.01, 0, 0], [0, 0.01, 0], [0, -0.01, 0], [0, 0, 0.01], [0, 0, -0.005], [0.01, 0.01, 0]])
+      assert.ok(model.vaeLoss(m.a + da, m.b + db, Math.max(1e-6, m.s2 + ds), beta) >= best - 1e-12, beta + "");
+    // Reconstruction error βσ² and KL ½ln(v/β) before collapse.
+    if (beta < 5) {
+      assert.ok(Math.abs(m.recon - beta) < 1e-12);
+      assert.ok(Math.abs(m.kl - 0.5 * Math.log(5 / beta)) < 1e-12);
+      // The average code distribution keeps the prior's variance.
+      assert.ok(Math.abs(m.a * m.a * m.v + m.s2 - 1) < 1e-12);
+    } else assert.ok(m.collapsed && m.kl === 0 && m.recon === 5);
+  }
+});
+
+test("rotation augmentation helps a rotation-invariant label and destroys one that is not", () => {
+  const acc = (t, k) => model.augAccuracy(t, k);
+  assert.equal(acc("radius", 0), 0.56);
+  assert.equal(acc("radius", 11), 0.9475);
+  assert.equal(acc("half", 0), 0.8625);
+  assert.ok(acc("half", 11) < 0.55 && acc("half", 6) < 0.5);
+  // Augmented copies keep the original label.
+  const pts = model.augmented("half", 6);
+  assert.equal(pts.length, 18 * 7);
+  assert.ok(pts.some((o) => o.label === 1 && o.p[1] < 0));
+  // Over twelve 30° copies, exactly half of the angular range lands on the wrong side.
+  const flipped = Array.from({ length: 12 }, (_, j) => Math.min(j, 12 - j) / 6);
+  assert.equal(flipped.reduce((a, b) => a + b, 0) / 12, 0.5);
+});

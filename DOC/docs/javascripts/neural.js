@@ -242,7 +242,266 @@ const NeuralMath = (() => {
       dh3: readSlope * dc3,
     };
   }
+  // Learning-rate schedules on L(w) = w²/2 with a fixed, repeatable noise sequence in every gradient.
+  function scheduleRate(kind, t, peak = 0.5, total = 100, warm = 10) {
+    if (kind === "constant") return peak;
+    if (kind === "step") return peak * (t < 50 ? 1 : t < 75 ? 0.1 : 0.01);
+    if (t < warm) return (peak * (t + 1)) / warm;
+    return (peak * (1 + Math.cos((Math.PI * (t - warm)) / (total - warm)))) / 2;
+  }
+  function scheduleRun(kind, total = 100, sigma = 0.3) {
+    let seed = 20261213,
+      w = 4;
+    const eta = [],
+      weights = [w],
+      noise = [];
+    for (let t = 0; t < total; t++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const xi = sigma * Math.sqrt(3) * (2 * (seed / 2 ** 32) - 1);
+      const rate = scheduleRate(kind, t);
+      w -= rate * (w + xi);
+      eta.push(rate);
+      noise.push(xi);
+      weights.push(w);
+    }
+    const loss = weights.map((v) => (v * v) / 2);
+    // Expected loss over all noise draws: E[w²] obeys (1−η)²E[w²] + η²σ² exactly.
+    const expected = [8];
+    for (const rate of eta) expected.push((1 - rate) ** 2 * expected.at(-1) + (rate * sigma) ** 2 / 2);
+    const tail = expected.slice(-10).reduce((a, b) => a + b, 0) / 10;
+    return { eta, noise, weights, loss, expected, tail };
+  }
+  // Eight gradients; the fourth is a spike. Both clipping rules act on each step independently.
+  const clipGradients = [[0.6, 0.8], [0.8, 0], [0, 1.2], [2, 8], [0.9, 0], [0.66, 0.88], [0, 0.7], [0.6, 0.8]];
+  function clip(g, c, method) {
+    if (method === "value") return g.map((v) => Math.max(-c, Math.min(c, v)));
+    if (method === "norm") {
+      const n = Math.hypot(...g);
+      return n > c ? g.map((v) => (v * c) / n) : g.slice();
+    }
+    return g.slice();
+  }
+  // Boxes are [x1, y1, x2, y2] on a 100 × 60 image; predictions carry a score as a fifth value.
+  function iou(a, b) {
+    const w = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])),
+      h = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const inter = w * h,
+      area = (r) => (r[2] - r[0]) * (r[3] - r[1]);
+    return inter / (area(a) + area(b) - inter);
+  }
+  const detectionScenes = {
+    apart: {
+      truth: [[8, 10, 40, 46], [60, 14, 92, 50]],
+      boxes: [[9, 11, 41, 45, 0.95], [14, 15, 46, 51, 0.8], [2, 4, 36, 40, 0.4], [59, 15, 91, 49, 0.9], [63, 9, 95, 45, 0.55]],
+    },
+    close: {
+      truth: [[14, 10, 46, 46], [28, 12, 60, 48]],
+      boxes: [[15, 11, 47, 45, 0.95], [20, 15, 52, 51, 0.8], [8, 4, 42, 40, 0.4], [27, 13, 59, 47, 0.9], [29, 7, 61, 43, 0.55]],
+    },
+  };
+  // Greedy NMS: walk down the scores and drop a box whose IoU with any kept box exceeds t.
+  function nms(boxes, t) {
+    const order = boxes.map((_, i) => i).sort((i, j) => boxes[j][4] - boxes[i][4]);
+    const kept = [],
+      rows = [];
+    for (const i of order) {
+      const overlaps = kept.map((j) => iou(boxes[i], boxes[j]));
+      const worst = overlaps.length ? Math.max(...overlaps) : 0;
+      const keep = worst <= t;
+      rows.push({ i, worst, keep, against: overlaps.length ? kept[overlaps.indexOf(worst)] : null });
+      if (keep) kept.push(i);
+    }
+    return { kept, rows };
+  }
+  // Match kept boxes to objects in score order; IoU ≥ 0.5 with an unmatched object is a hit.
+  function matchBoxes(boxes, kept, truth, need = 0.5) {
+    const used = new Set();
+    return kept.map((i) => {
+      let best = -1,
+        score = need;
+      truth.forEach((g, j) => {
+        const v = iou(boxes[i], g);
+        if (!used.has(j) && v >= score) [best, score] = [j, v];
+      });
+      if (best >= 0) used.add(best);
+      return { i, object: best, iou: best >= 0 ? score : null };
+    });
+  }
+  // Six predictions on three cats, already sorted by score: [score, IoU with its best cat, cat].
+  const apPredictions = [[0.96, 0.91, 0], [0.9, 0.78, 1], [0.81, 0.52, 2], [0.7, 0.6, 0], [0.62, 0.35, 2], [0.45, 0, -1]];
+  function averagePrecision(tau, preds = apPredictions, objects = 3) {
+    const used = new Set();
+    let hits = 0;
+    const rows = preds.map(([score, overlap, cat], n) => {
+      const hit = cat >= 0 && overlap >= tau && !used.has(cat);
+      if (hit) {
+        used.add(cat);
+        hits++;
+      }
+      return { score, overlap, cat, hit, precision: hits / (n + 1), recall: hits / objects };
+    });
+    // All-point interpolation: precision at recall r is the best precision at any recall ≥ r.
+    let ap = 0,
+      last = 0;
+    rows.forEach((r, n) => {
+      if (!r.hit) return;
+      const best = Math.max(...rows.slice(n).map((q) => q.precision));
+      ap += (r.recall - last) * best;
+      last = r.recall;
+    });
+    return { rows, ap, recall: hits / objects };
+  }
+  const cocoTaus = Array.from({ length: 10 }, (_, i) => +(0.5 + 0.05 * i).toFixed(2));
+  const cocoAP = () => cocoTaus.reduce((a, t) => a + averagePrecision(t).ap, 0) / cocoTaus.length;
+  // Binary floating point with e exponent bits and m stored mantissa bits, rounded to nearest even.
+  const floatFormats = { fp32: [8, 23], bf16: [8, 7], fp16: [5, 10] };
+  function floatLimits(name) {
+    const [e, m] = floatFormats[name],
+      bias = 2 ** (e - 1) - 1;
+    return {
+      e,
+      m,
+      bias,
+      max: (2 - 2 ** -m) * 2 ** bias,
+      minNormal: 2 ** (1 - bias),
+      minSub: 2 ** (1 - bias - m),
+      // Anything at or above this rounds to infinity.
+      overflowAt: (2 - 2 ** -(m + 1)) * 2 ** bias,
+    };
+  }
+  function roundFloat(x, name) {
+    const L = floatLimits(name),
+      a = Math.abs(x),
+      sign = x < 0 ? 1 : 0;
+    if (a === 0) return { value: 0, kind: "zero", sign, exponent: 0, mantissa: 0 };
+    let E = Math.floor(Math.log2(a));
+    if (2 ** E > a) E--;
+    if (2 ** (E + 1) <= a) E++;
+    E = Math.max(E, 1 - L.bias);
+    const ulp = 2 ** (E - L.m),
+      q = a / ulp;
+    let f = Math.floor(q);
+    if (q - f > 0.5 || (q - f === 0.5 && f % 2)) f++;
+    const v = f * ulp;
+    if (v > L.max) return { value: sign ? -Infinity : Infinity, kind: "overflow", sign, exponent: 2 ** L.e - 1, mantissa: 0 };
+    if (v === 0) return { value: 0, kind: "underflow", sign, exponent: 0, mantissa: 0 };
+    if (v < L.minNormal) return { value: sign ? -v : v, kind: "subnormal", sign, exponent: 0, mantissa: v / L.minSub };
+    let k = Math.floor(Math.log2(v));
+    if (2 ** k > v) k--;
+    if (2 ** (k + 1) <= v) k++;
+    return { value: sign ? -v : v, kind: "normal", sign, exponent: k + L.bias, mantissa: (v / 2 ** k - 1) * 2 ** L.m };
+  }
+  function floatBits(x, name) {
+    const L = floatLimits(name),
+      r = roundFloat(x, name);
+    const field = (n, width) => Array.from({ length: width }, (_, i) => Math.floor(n / 2 ** (width - 1 - i)) % 2);
+    return [r.sign, ...field(r.exponent, L.e), ...field(Math.round(r.mantissa), L.m)];
+  }
+  // Gradient magnitudes are log-normal: log10|g| ~ N(−6, 1.2²). Loss scaling multiplies all of them by S.
+  function erf(x) {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x);
+    return x < 0 ? -y : y;
+  }
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const gradientSpread = { mean: -6, sd: 1.2 };
+  function scaledGradients(name, log2S) {
+    const L = floatLimits(name),
+      mu = gradientSpread.mean + log2S * Math.log10(2),
+      cdf = (v) => Phi((Math.log10(v) - mu) / gradientSpread.sd);
+    const under = cdf(L.minSub / 2),
+      subnormal = cdf(L.minNormal) - under,
+      over = 1 - cdf(L.overflowAt);
+    return { mu, under, subnormal, over, normal: 1 - under - subnormal - over };
+  }
+  // Linear Gaussian VAE: z = a·x + s·ε, x̂ = b·z, decoder noise σ². Data are four points with variance v.
+  const vaeData = [-3, -1, 1, 3];
+  function linearVAE(beta, sigma2 = 1) {
+    const v = vaeData.reduce((t, x) => t + x * x, 0) / vaeData.length;
+    if (beta * sigma2 >= v) return { v, a: 0, b: 0, s2: 1, recon: v, kl: 0, collapsed: true };
+    const b = Math.sqrt(v - beta * sigma2);
+    return { v, a: b / v, b, s2: (beta * sigma2) / v, recon: beta * sigma2, kl: 0.5 * Math.log(v / (beta * sigma2)), collapsed: false };
+  }
+  // The β-weighted negative ELBO, averaged over the data, for checking the closed form.
+  function vaeLoss(a, b, s2, beta, sigma2 = 1) {
+    const v = vaeData.reduce((t, x) => t + x * x, 0) / vaeData.length;
+    return ((1 - a * b) ** 2 * v + b * b * s2) / (2 * sigma2) + (beta / 2) * (a * a * v + s2 - 1 - Math.log(s2));
+  }
+  // Rotation augmentation for 1-nearest-neighbor on a disk. Training points sit in one 90° sector.
+  const augTasks = { radius: (p) => (Math.hypot(p[0], p[1]) < 1.1 ? 1 : 0), half: (p) => (p[1] > 0 ? 1 : 0) };
+  const augData = (() => {
+    let s = 11,
+      t = 99;
+    const r = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const r2 = () => ((t = (Math.imul(t, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const train = Array.from({ length: 18 }, () => {
+      const a = ((-40 + 90 * r()) * Math.PI) / 180,
+        rad = 0.25 + 1.65 * Math.sqrt(r());
+      return [rad * Math.cos(a), rad * Math.sin(a)];
+    });
+    const test = [];
+    while (test.length < 400) {
+      const x = 4 * r2() - 2,
+        y = 4 * r2() - 2;
+      if (x * x + y * y <= 4) test.push([x, y]);
+    }
+    return { train, test };
+  })();
+  // Copy j rotates every training point by 30°·j and keeps its original label.
+  function augmented(task, copies) {
+    const out = [];
+    for (let j = 0; j <= copies; j++) {
+      const c = Math.cos((j * Math.PI) / 6),
+        s = Math.sin((j * Math.PI) / 6);
+      for (const p of augData.train) out.push({ p: [c * p[0] - s * p[1], s * p[0] + c * p[1]], label: augTasks[task](p), copy: j });
+    }
+    return out;
+  }
+  function nearestLabel(points, q) {
+    let best = Infinity,
+      label = 0;
+    for (const { p, label: l } of points) {
+      const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+      if (d < best) {
+        best = d;
+        label = l;
+      }
+    }
+    return label;
+  }
+  const augCache = {};
+  function augAccuracy(task, copies) {
+    const key = task + copies;
+    if (key in augCache) return augCache[key];
+    const pts = augmented(task, copies);
+    return (augCache[key] = augData.test.filter((q) => nearestLabel(pts, q) === augTasks[task](q)).length / augData.test.length);
+  }
   return {
+    augTasks,
+    augData,
+    augmented,
+    nearestLabel,
+    augAccuracy,
+    vaeData,
+    linearVAE,
+    vaeLoss,
+    floatLimits,
+    roundFloat,
+    floatBits,
+    scaledGradients,
+    gradientSpread,
+    Phi,
+    apPredictions,
+    averagePrecision,
+    cocoAP,
+    iou,
+    nms,
+    matchBoxes,
+    detectionScenes,
+    clip,
+    clipGradients,
+    scheduleRate,
+    scheduleRun,
     xor,
     training,
     rateAt,
@@ -437,6 +696,563 @@ function neuralLabs({ tr, fmt }) {
       svg(w, 276, tr("同一狭长谷底上的三条优化路径", "Three paths along the same elongated valley"), g) +
       note(tr("当前位置的损失 L", "Current loss L")) +
       readings(losses)
+    );
+  }
+  // NMS on one image. Left: kept and removed boxes. Right: each box's largest overlap with a kept one.
+  function detection(t, scene, w) {
+    const { truth, boxes } = NeuralMath.detectionScenes[scene];
+    const { kept, rows } = NeuralMath.nms(boxes, t);
+    const matches = NeuralMath.matchBoxes(boxes, kept, truth);
+    const found = matches.filter((m) => m.object >= 0).length,
+      extra = matches.length - found;
+    const wide = w >= 520,
+      side = wide ? w * 0.5 : w - 16,
+      k = Math.min(3.1, (side - 20) / 100),
+      ox = 10,
+      oy = 22;
+    const R = ([x1, y1, x2, y2]) => [ox + k * x1, oy + k * y1, k * (x2 - x1), k * (y2 - y1)];
+    let g = text(ox, 14, tr("图中的框 · 虚线为真实位置", "Boxes · dashed outlines are the true cats"), ink, "start");
+    g += `<rect x="${ox}" y="${oy}" width="${100 * k}" height="${60 * k}" rx="6" fill="${ink}" fill-opacity=".04" stroke="${grid}"/>`;
+    truth.forEach((b, j) => {
+      const [x, y, bw, bh] = R(b);
+      g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${teal}" fill-opacity=".1" stroke="${teal}" stroke-width="2" stroke-dasharray="6 4"/>`;
+      g += text(j ? x + bw - 4 : x + 4, y + bh - 5, tr("猫 ", "Cat ") + "AB"[j], teal, j ? "end" : "start");
+    });
+    const order = rows.map((r) => r.i);
+    order
+      .slice()
+      .reverse()
+      .forEach((i) => {
+        const b = boxes[i],
+          on = kept.includes(i);
+        const [x, y, bw, bh] = R(b);
+        g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="none" stroke="${on ? violet : ink}" stroke-opacity="${on ? 1 : 0.28}" stroke-width="${on ? 2.6 : 1.3}" stroke-dasharray="${on ? "" : "3 3"}"/>`;
+        if (on) g += rect(x, y - 13, 30, 13, violet, 0.92).replace('rx="3"', 'rx="2"') + `<text x="${x + 15}" y="${y - 3}" text-anchor="middle" style="fill:${bg};font-size:10px;font-weight:700">${fmt(b[4], 2)}</text>`;
+      });
+    // The list sits beside the image when there is room, otherwise below it.
+    const lx = wide ? ox + 100 * k + 26 : ox,
+      ly = wide ? oy : oy + 60 * k + 34,
+      lw = (wide ? w - lx - 10 : w - 20) - 96,
+      bar = (v) => lw * Math.min(v, 1);
+    g += text(lx, ly - 8, tr("按分数从高到低 · 与已保留框的最大 IoU", "By score · largest IoU with a kept box"), ink, "start");
+    rows.forEach((r, n) => {
+      const y = ly + 8 + n * 30,
+        c = r.keep ? violet : ink;
+      g += text(lx, y + 13, fmt(boxes[r.i][4], 2), c, "start");
+      g += rect(lx + 38, y + 2, lw, 14, ink, 0.05);
+      if (r.against !== null) g += rect(lx + 38, y + 2, bar(r.worst), 14, r.keep ? teal : orange, 0.75);
+      g += text(lx + 44 + lw, y + 13, r.against === null ? tr("最高分", "top") : fmt(r.worst, 2), ink, "start");
+      g += text(lx + 82 + lw, y + 13, r.keep ? tr("保留", "keep") : tr("删除", "drop"), r.keep ? violet : orange, "start");
+    });
+    const tx = lx + 38 + bar(t);
+    g += line(tx, ly, tx, ly + 8 + rows.length * 30, orange, 1.6, "4 3") + text(tx, ly + 22 + rows.length * 30, "t = " + fmt(t, 2), orange);
+    const height = wide ? Math.max(oy + 60 * k + 12, ly + 30 + rows.length * 30) : ly + 30 + rows.length * 30;
+    const words =
+      found < 2
+        ? tr("阈值太低：另一只猫的框和最高分的框重叠较多，被当成重复框删掉了。", "Too strict: the box on the other cat overlaps the top box enough to be deleted as a duplicate.")
+        : extra
+          ? tr("阈值太高：同一只猫身上留下了不止一个框，多出的框都算误报。", "Too loose: more than one box survives on the same cat, and every extra one counts as a false positive.")
+          : tr("每只猫恰好留下一个框。", "Exactly one box remains on each cat.");
+    return (
+      note(words) +
+      svg(w, height, tr("非极大值抑制", "Non-maximum suppression"), g) +
+      readings([
+        [tr("保留的框", "Boxes kept"), kept.length, violet],
+        [tr("找到的猫", "Cats found"), found + " / 2", teal],
+        [tr("重复或误报", "Duplicates"), extra, orange],
+      ])
+    );
+  }
+  // Left: each prediction's IoU against the match threshold. Right: the precision–recall staircase.
+  function detectionAP(tau, _, w) {
+    const { rows, ap, recall } = NeuralMath.averagePrecision(tau);
+    const wide = w >= 520,
+      half = wide ? (w - 30) / 2 : w - 20;
+    const lx = 10,
+      lw = half - 120,
+      bar = (v) => lw * v;
+    let g = text(lx, 14, tr("按分数排序的 6 个预测框", "Six predictions by score"), ink, "start");
+    rows.forEach((r, n) => {
+      const y = 26 + n * 30,
+        c = r.hit ? teal : orange;
+      g += text(lx, y + 13, fmt(r.score, 2), ink, "start");
+      g += rect(lx + 36, y + 2, lw, 14, ink, 0.05) + rect(lx + 36, y + 2, Math.max(bar(r.overlap), 0.01), 14, c, 0.75);
+      g += text(lx + 42 + lw, y + 13, fmt(r.overlap, 2), ink, "start");
+      const why = r.hit
+        ? "TP"
+        : r.cat < 0
+          ? tr("背景", "bkgd")
+          : r.overlap < tau
+            ? tr("偏了", "loose")
+            : tr("重复", "dup");
+      g += text(lx + 76 + lw, y + 13, why, c, "start");
+    });
+    const tx = lx + 36 + bar(tau);
+    g += line(tx, 22, tx, 26 + rows.length * 30, orange, 1.6, "4 3") + text(tx, 40 + rows.length * 30, "τ = " + fmt(tau, 2), orange);
+    // Precision–recall staircase.
+    const px = wide ? half + 34 : 40,
+      py = wide ? 22 : 26 + rows.length * 30 + 58,
+      pw = (wide ? w - px - 14 : w - 60),
+      ph = 150;
+    const X = (r) => px + pw * r,
+      Y = (p) => py + ph * (1 - p);
+    let h = text(px, py - 8, tr("精确率–召回率", "Precision–recall"), ink, "start");
+    for (const v of [0, 0.5, 1]) h += line(px, Y(v), px + pw, Y(v)) + text(px - 5, Y(v) + 4, v, ink, "end") + text(X(v), py + ph + 16, v);
+    let area = "",
+      lastR = 0;
+    rows.forEach((r, n) => {
+      if (!r.hit) return;
+      const best = Math.max(...rows.slice(n).map((q) => q.precision));
+      area += rect(X(lastR), Y(best), X(r.recall) - X(lastR), Y(0) - Y(best), violet, 0.22).replace('rx="3"', 'rx="0"');
+      lastR = r.recall;
+    });
+    h += area;
+    const pts = rows.map((r) => [X(r.recall), Y(r.precision)]);
+    h += `<polyline points="${[[X(0), Y(1)], ...pts].map((p) => p.join(",")).join(" ")}" fill="none" stroke="${violet}" stroke-width="2"/>`;
+    rows.forEach((r, n) => (h += dot(pts[n][0], pts[n][1], r.hit ? teal : orange, 4.5)));
+    const height = wide ? Math.max(48 + rows.length * 30, py + ph + 24) : py + ph + 24;
+    return (
+      note(
+        tr(
+          "IoU 达到 τ 且这只猫还没被别的框认领，才算命中。紫色面积就是 AP。",
+          "A box is a hit only if its IoU reaches τ and its cat is not already claimed. The violet area is AP.",
+        ),
+      ) +
+      svg(w, height, tr("不同 IoU 阈值下的平均精确率", "Average precision at an IoU threshold"), g + h) +
+      readings([
+        ["AP@" + fmt(tau, 2), fmt(ap, 3), violet],
+        [tr("召回率", "Recall"), fmt(recall, 3), teal],
+        ["AP@[.50:.95]", fmt(NeuralMath.cocoAP(), 3)],
+      ])
+    );
+  }
+  // Each cell is one k×k kernel. Standard: C_in × C_out cells. Separable: one column + single weights.
+  function separable(cout, k, w) {
+    const cin = 4,
+      cell = Math.min(28, (w - 100) / 17.6),
+      x0 = 74;
+    const grids = [];
+    const kernel = (x, y, c, opacity) => {
+      const size = cell - 3;
+      for (let i = 1; i < k; i++) {
+        const d = (size * i) / k;
+        grids.push(`M${x + d},${y}v${size}M${x},${y + d}h${size}`);
+      }
+      return rect(x, y, size, size, c, opacity, c).replace('rx="3"', 'rx="1"').replace('stroke-width="2"', 'stroke-width="1"');
+    };
+    let g = text(10, 18, tr("标准卷积 · 每格一个 k×k×1 核", "Standard · one k×k×1 kernel per cell"), ink, "start");
+    const top = 30;
+    for (let r = 0; r < cin; r++) for (let c = 0; c < cout; c++) g += kernel(x0 + c * cell, top + r * cell, violet, 0.28);
+    g += text(x0 - 8, top + 2 * cell + 4, "C<tspan dy='3' font-size='9'>in</tspan><tspan dy='-3'> = 4</tspan>", ink, "end");
+    g += text(x0 + (cout * cell) / 2, top + cin * cell + 14, "C<tspan dy='3' font-size='9'>out</tspan><tspan dy='-3'> = " + cout + "</tspan>");
+    const mid = top + cin * cell + 42;
+    g += text(10, mid - 6, tr("深度可分离 · 先逐通道 k×k，再 1×1 混合", "Separable · per-channel k×k, then 1×1 mixing"), ink, "start");
+    const y1 = mid + 6;
+    for (let r = 0; r < cin; r++) g += kernel(x0 - cell - 10, y1 + r * cell, teal, 0.32);
+    g += text(x0 - 6, y1 + 2 * cell + 4, "→", ink, "middle");
+    for (let r = 0; r < cin; r++)
+      for (let c = 0; c < cout; c++) g += dot(x0 + 4 + c * cell + (cell - 3) / 2, y1 + r * cell + (cell - 3) / 2, orange, Math.max(1.6, cell / 6));
+    g += `<path d="${grids.join("")}" stroke="currentColor" stroke-opacity=".35" stroke-width=".6" fill="none"/>`;
+    const standard = k * k * cin * cout,
+      split = k * k * cin + cin * cout;
+    const height = y1 + cin * cell + 10;
+    return (
+      note(
+        tr(
+          "紫格每个都有 k² 个参数。可分离版本只有青色一列 k×k 核，橙点每个只有 1 个参数。",
+          "Every violet cell holds k² weights. The separable version keeps one teal column of k×k kernels, and each orange dot is a single weight.",
+        ),
+      ) +
+      svg(w, height, tr("标准卷积与深度可分离卷积的参数", "Weights in standard and separable convolution"), g) +
+      readings([
+        [tr("标准卷积", "Standard"), standard, violet],
+        [tr("深度可分离", "Separable"), split, orange],
+        [tr("比例", "Ratio"), fmt(split / standard, 3)],
+      ])
+    );
+  }
+  // Left: the spike and its clipped version. Right: the length of all eight steps.
+  function clipping(c, method, w) {
+    const G = NeuralMath.clipGradients,
+      spike = G[3],
+      cut = NeuralMath.clip(spike, c, method);
+    const s = 21,
+      ox = 26,
+      oy = 212,
+      P = ([x, y]) => [ox + s * x, oy - s * y];
+    let g = line(ox, oy, ox + s * 4.2, oy, ink) + line(ox, oy, ox, oy - s * 9, ink);
+    g += text(ox + s * 4.2, oy + 14, "g₁", ink, "end") + text(ox - 4, oy - s * 9 + 4, "g₂", ink, "end");
+    if (method !== "none") {
+      const r = s * c;
+      g +=
+        method === "norm"
+          ? `<path d="M${ox + r},${oy} A${r},${r} 0 0 0 ${ox},${oy - r}" fill="${violet}" fill-opacity=".12" stroke="${violet}" stroke-width="1.6"/>`
+          : rect(ox, oy - r, r, r, violet, 0.12, violet);
+    }
+    const arrow = (v, c2, thick, dash = "") => {
+      const [x, y] = P(v);
+      return line(ox, oy, x, y, c2, thick, dash) + dot(x, y, c2, 4.5);
+    };
+    g += arrow(spike, ink, 1.4, "4 3") + text(P(spike)[0] + 8, P(spike)[1] + 4, "(2, 8)", ink, "start");
+    if (method !== "none") g += arrow(cut, orange, 3);
+    const x0 = Math.max(ox + s * 4.2 + 26, w * 0.45),
+      bw = (w - 12 - x0) / 8,
+      H = (v) => 20 * v;
+    g += line(x0, oy, w - 8, oy, ink);
+    G.forEach((v, i) => {
+      const raw = Math.hypot(...v),
+        kept = Math.hypot(...NeuralMath.clip(v, c, method));
+      const x = x0 + i * bw + bw * 0.18;
+      g += rect(x, oy - H(raw), bw * 0.64, H(raw), ink, 0.06, grid);
+      g += rect(x, oy - H(kept), bw * 0.64, H(kept), i === 3 ? orange : violet, 0.85);
+      g += text(x + bw * 0.32, oy + 14, i + 1);
+    });
+    if (method !== "none") g += line(x0, oy - H(c), w - 8, oy - H(c), orange, 1.2, "4 3") + text(w - 8, oy - H(c) - 5, "c", orange, "end");
+    g += text((x0 + w) / 2, 14, tr("每一步的步长", "Length of each step"));
+    const angle = (v) => (Math.atan2(v[1], v[0]) * 180) / Math.PI;
+    const turn = Math.abs(angle(cut) - angle(spike));
+    const total = G.map((v) => NeuralMath.clip(v, c, method)).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+    const words = {
+      none: tr(
+        "不裁剪时，第 4 步一下走出 8.25，比其他 7 步加起来还远。",
+        "Without clipping, step 4 alone travels 8.25, farther than the other seven combined.",
+      ),
+      norm: tr(
+        "按范数裁剪：整支箭头等比例缩到圆内，方向不变。",
+        "Clip by norm: the whole arrow shrinks into the circle, keeping its direction.",
+      ),
+      value: tr(
+        "按坐标裁剪：每个分量各自截到 [−c, c]，箭头会被掰弯。",
+        "Clip by value: each component is cut to [−c, c] separately, which bends the arrow.",
+      ),
+    }[method];
+    return (
+      note(words) +
+      svg(w, 232, tr("梯度裁剪", "Gradient clipping"), g) +
+      readings([
+        [tr("尖峰裁剪后长度", "Spike after clipping"), fmt(Math.hypot(...cut), 2), orange],
+        [tr("方向偏转", "Direction change"), fmt(turn, 1) + "°", orange],
+        [tr("8 步总位移", "Net move in 8 steps"), fmt(Math.hypot(...total), 2), violet],
+      ])
+    );
+  }
+  const sup = (k) => String(k).replace(/-/g, "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  function sci(x) {
+    if (!isFinite(x)) return "∞";
+    if (x === 0) return "0";
+    let k = Math.floor(Math.log10(Math.abs(x)));
+    let mant = x / 10 ** k;
+    if (Math.abs(+mant.toFixed(3)) >= 10) {
+      k++;
+      mant /= 10;
+    }
+    return k === 0 ? mant.toFixed(3) : mant.toFixed(3) + "×10" + sup(k);
+  }
+  // The disk on the left, accuracy against the number of rotated copies on the right.
+  function augment(k, task, w) {
+    const pts = NeuralMath.augmented(task, k),
+      acc = NeuralMath.augAccuracy(task, k);
+    const D = Math.min(200, w * 0.46),
+      cx = 14 + D / 2,
+      cy = 112,
+      S = D / 4;
+    const P = (p) => [cx + S * p[0], cy - S * p[1]];
+    let g = "";
+    const n = 28,
+      cell = 4 / n;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const q = [-2 + (i + 0.5) * cell, -2 + (j + 0.5) * cell];
+        if (q[0] ** 2 + q[1] ** 2 > 4.1) continue;
+        const [x, y] = P([q[0] - cell / 2, q[1] + cell / 2]);
+        g += `<rect x="${x}" y="${y}" width="${S * cell + 0.3}" height="${S * cell + 0.3}" fill="${NeuralMath.nearestLabel(pts, q) ? teal : violet}" fill-opacity="0.2"/>`;
+      }
+    g += `<circle cx="${cx}" cy="${cy}" r="${2 * S}" fill="none" stroke="${ink}" stroke-width="1.2"/>`;
+    g +=
+      task === "radius"
+        ? `<circle cx="${cx}" cy="${cy}" r="${1.1 * S}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 4"/>`
+        : line(cx - 2 * S, cy, cx + 2 * S, cy, ink, 1.6, "5 4");
+    for (const o of pts) {
+      const [x, y] = P(o.p),
+        c = o.label ? teal : violet;
+      g += o.copy
+        ? `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="${c}" stroke-width="1.4"/>`
+        : dot(x, y, c, 4.2);
+    }
+    // Accuracy curves: the chosen task solid, the other faint.
+    const x0 = 2 * cx + 30,
+      x1 = w - 14,
+      X = (j) => x0 + ((x1 - x0) * j) / 11,
+      Y = (a) => 196 - 300 * (a - 0.4);
+    if (x1 - x0 > 80) {
+      for (const a of [0.5, 0.75, 1]) g += line(x0, Y(a), x1, Y(a), grid, 1) + text(x0 - 4, Y(a) + 4, fmt(100 * a, 0) + "%", ink, "end");
+      for (const j of [0, 3, 6, 9, 11]) g += text(X(j), 212, j, ink);
+      g += text(x1, 226, tr("旋转副本数", "Rotated copies"), ink, "end");
+      for (const t of ["radius", "half"]) {
+        const curve = Array.from({ length: 12 }, (_, j) => X(j) + "," + Y(NeuralMath.augAccuracy(t, j))).join(" ");
+        g += `<polyline points="${curve}" fill="none" stroke="${t === task ? teal : ink}" stroke-width="${t === task ? 2.6 : 1.2}" stroke-dasharray="${t === task ? "" : "4 3"}" opacity="${t === task ? 1 : 0.5}"/>`;
+      }
+      g += dot(X(k), Y(acc), orange, 5.5);
+    }
+    const words =
+      task === "radius"
+        ? k === 0
+          ? tr(
+              "训练样本只在右侧约 90° 的扇形里。离扇形远的地方，最近的样本常常半径差得很远，判断几乎靠猜。",
+              "Training points sit only in a sector about 90° wide on the right. Far from it, the nearest sample often has a very different radius, so predictions are nearly guesses.",
+            )
+          : tr(
+              "每个副本把样本转 30°。标签只取决于半径，旋转不改标签，副本把空着的方向补上了，分界越来越接近虚线圆。",
+              "Each copy rotates the samples by 30°. The label depends only on radius, so rotation keeps it, and the copies fill the empty directions until the boundary approaches the dashed circle.",
+            )
+        : k === 0
+          ? tr(
+              "这个任务按上下分类。扇形里的样本跨过了分界线，在扇形附近判断得不错。",
+              "This task splits top from bottom. The samples in the sector straddle the dividing line, so predictions near the sector are good.",
+            )
+          : tr(
+              "旋转会把上半的样本转到下半，标签却没跟着变。增强在制造错误标签，准确率一路跌向一半。",
+              "Rotation carries top samples into the bottom half without changing their labels. The augmentation manufactures wrong labels and accuracy falls toward one half.",
+            );
+    return (
+      note(words) +
+      svg(w, 232, tr("旋转增强", "Rotation augmentation"), g) +
+      readings([
+        [tr("测试准确率", "Test accuracy"), fmt(100 * acc, 0) + "%", orange],
+        [tr("训练样本", "Training samples"), 18 * (k + 1)],
+      ])
+    );
+  }
+  // Latent codes on top, data and reconstructions below.
+  function vae(x, _, w) {
+    const beta = 10 ** x,
+      m = NeuralMath.linearVAE(beta),
+      s = Math.sqrt(m.s2);
+    const Z = (z) => 40 + ((w - 80) * (z + 3.5)) / 7,
+      H = (d) => Math.max(14, 112 - 110 * d);
+    const pdf = (z, mu, v) => Math.exp(-((z - mu) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v);
+    const zs = Array.from({ length: 351 }, (_, i) => -3.5 + i / 50);
+    const agg = (z) => NeuralMath.vaeData.reduce((t, d) => t + pdf(z, m.a * d, m.s2), 0) / NeuralMath.vaeData.length;
+    let g = line(Z(-3.5), 112, Z(3.5), 112, ink, 1.2);
+    g += `<polygon points="${Z(-3.5)},112 ${zs.map((z) => Z(z) + "," + H(agg(z))).join(" ")} ${Z(3.5)},112" fill="${teal}" fill-opacity="0.35" stroke="${teal}" stroke-width="2"/>`;
+    g += `<polyline points="${zs.map((z) => Z(z) + "," + H(pdf(z, 0, 1))).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    for (const d of NeuralMath.vaeData) g += line(Z(m.a * d), 112, Z(m.a * d), 118, violet, 2);
+    for (const z of [-3, -2, -1, 0, 1, 2, 3]) g += text(Z(z), 130, z, ink);
+    g += text(Z(-3.5), 12, tr("潜空间 z：青色是所有编码合起来，虚线是先验 N(0, 1)", "Latent z: teal is all codes together, dashed is the prior N(0, 1)"), ink, "start");
+    // Data axis: where each point is reconstructed.
+    const Xd = (v) => 40 + ((w - 80) * (v + 4)) / 8,
+      y0 = 176;
+    let h = line(Xd(-4), y0, Xd(4), y0, ink, 1.2);
+    for (const v of [-4, -2, 0, 2, 4]) h += text(Xd(v), y0 + 30, v, ink);
+    h += text(Xd(-4), 150, tr("数据 x：紫点是样本，青点是重构的平均位置", "Data x: violet are samples, teal are mean reconstructions"), ink, "start");
+    for (const d of NeuralMath.vaeData) {
+      const r = m.b * m.a * d;
+      h += line(Xd(d), y0 - 8, Xd(r), y0 + 8, grid, 1.4) + dot(Xd(d), y0 - 8, violet, 5) + dot(Xd(r), y0 + 8, teal, 5);
+    }
+    const words = m.collapsed
+      ? tr(
+          "β ≥ 5：KL 的代价超过了重构的收益，编码器干脆忽略输入，所有样本都编码成 N(0, 1)，全部重构成 0。这叫后验坍缩。",
+          "β ≥ 5: the KL cost outweighs the reconstruction gain, so the encoder ignores its input, codes every sample as N(0, 1) and reconstructs everything as 0. This is posterior collapse.",
+        )
+      : beta < 0.15
+        ? tr(
+            "β 很小：每个样本的编码几乎是一个点，彼此之间留着空隙。从先验里随机取一个 z，常落在空隙里。",
+            "With a small β, each sample’s code is almost a point and gaps separate them. A random z from the prior often lands in a gap.",
+          )
+        : tr(
+            "编码彼此重叠，合起来接近先验 N(0, 1)。从先验采样也能落在有数据的地方，代价是重构向 0 收缩、变得模糊。",
+            "The codes overlap and together resemble the prior N(0, 1). Samples from the prior land where data lives, at the cost of reconstructions shrinking toward 0 and blurring.",
+          );
+    return (
+      note(words) +
+      svg(w, 214, tr("线性 VAE", "A linear VAE"), g + h) +
+      readings([
+        [tr("重构误差", "Reconstruction error"), fmt(m.recon, 2), teal],
+        ["KL", fmt(m.kl, 2), violet],
+        [tr("编码标准差 s", "Code spread s"), fmt(s, 2)],
+      ])
+    );
+  }
+  const formatNames = { fp32: "FP32", bf16: "BF16", fp16: "FP16" };
+  // Three number formats on one log axis, then the bits the chosen format stores.
+  function formats(v, name, w) {
+    const x = 10 ** v,
+      r = NeuralMath.roundFloat(x, name),
+      L = NeuralMath.floatLimits(name);
+    const X = (d) => 62 + ((w - 80) * (d + 10)) / 16;
+    let g = "";
+    ["fp32", "bf16", "fp16"].forEach((f, i) => {
+      const y = 24 + 34 * i,
+        F = NeuralMath.floatLimits(f),
+        chosen = f === name,
+        c = chosen ? violet : ink;
+      const lo = Math.max(-10, Math.log10(F.minSub)),
+        mid = Math.max(-10, Math.log10(F.minNormal)),
+        hi = Math.min(6, Math.log10(F.max));
+      g += line(X(-10), y + 9, X(6), y + 9, grid, 1);
+      if (mid > lo) g += rect(X(lo), y + 2, X(mid) - X(lo), 14, c, chosen ? 0.22 : 0.1);
+      g += rect(X(mid), y + 2, X(hi) - X(mid), 14, c, chosen ? 0.55 : 0.25, chosen ? c : "none");
+      if (hi >= 6) g += text(X(6) + 2, y + 13, "→", c, "start");
+      g += `<text x="54" y="${y + 13}" text-anchor="end" style="fill:${c};font-weight:${chosen ? 700 : 400}">${formatNames[f]}</text>`;
+    });
+    for (const d of [-9, -6, -3, 0, 3, 6]) g += text(X(d), 134, "10" + sup(d), ink);
+    g += line(X(v), 16, X(v), 122, orange, 2.2);
+    // Bit layout: sign, exponent field, mantissa field.
+    const bits = NeuralMath.floatBits(x, name),
+      n = bits.length,
+      bw = Math.min(22, (w - 40) / n),
+      x0 = (w - n * bw) / 2,
+      y0 = 150;
+    bits.forEach((bit, i) => {
+      const c = i === 0 ? ink : i <= L.e ? violet : teal;
+      g += rect(x0 + i * bw + 0.5, y0, bw - 1, 20, c, bit ? 0.8 : 0.12);
+      if (bw >= 12) g += text(x0 + (i + 0.5) * bw, y0 + 14, bit, bit ? bg : ink);
+    });
+    g += text(x0 + bw / 2, y0 + 36, tr("符号", "sign"), ink);
+    g += text(x0 + bw * (1 + L.e / 2), y0 + 36, tr("指数 " + L.e + " 位", L.e + " exponent bits"), violet);
+    g += text(x0 + bw * (1 + L.e + L.m / 2), y0 + 36, tr("尾数 " + L.m + " 位", L.m + " mantissa bits"), teal);
+    const err = r.kind === "overflow" ? "∞" : sci(Math.abs(r.value - x) / x);
+    const status = {
+      normal: tr("正常", "Normal"),
+      subnormal: tr("次正规", "Subnormal"),
+      underflow: tr("下溢为 0", "Underflow to 0"),
+      overflow: tr("上溢为 ∞", "Overflow to ∞"),
+    }[r.kind];
+    const words = {
+      normal: tr(
+        `落在 ${formatNames[name]} 的正常范围内，只丢了尾数放不下的低位。相对误差不超过 2${sup(-(L.m + 1))}。`,
+        `Inside the normal range of ${formatNames[name]}. Only the low bits that do not fit in the mantissa are lost, so the relative error is at most 2${sup(-(L.m + 1))}.`,
+      ),
+      subnormal: tr(
+        "进入次正规区：指数已经最小，只能用尾数的高位补 0 来表示，有效位变少，相对误差变大。",
+        "In the subnormal range the exponent is already at its minimum, so leading mantissa bits become zeros. Fewer significant bits remain and the relative error grows.",
+      ),
+      underflow: tr(
+        "比最小次正规数的一半还小，直接舍入为 0。梯度落在这里会整个消失。",
+        "Smaller than half the smallest subnormal number, so it rounds to 0. A gradient here vanishes completely.",
+      ),
+      overflow: tr(
+        "超过最大有限值，变成 ∞。之后的计算会一路传出 ∞ 或无意义的结果。",
+        "Above the largest finite value, so it becomes ∞. Later arithmetic spreads ∞ or meaningless results.",
+      ),
+    }[r.kind];
+    return (
+      note(words) +
+      svg(w, 196, tr("三种浮点格式的范围", "Ranges of three floating-point formats"), g) +
+      readings([
+        [tr("要存的数", "Value"), sci(x), orange],
+        [tr("实际存成", "Stored as"), sci(r.value)],
+        [tr("相对误差", "Relative error"), err],
+        [tr("状态", "Status"), status],
+      ])
+    );
+  }
+  // Loss scaling shifts the whole gradient histogram right on a log axis.
+  function lossScaling(k, name, w) {
+    const L = NeuralMath.floatLimits(name),
+      f = NeuralMath.scaledGradients(name, k),
+      sd = NeuralMath.gradientSpread.sd;
+    const X = (d) => 30 + ((w - 46) * (d + 12)) / 20,
+      base = 150,
+      Y = (p) => base - 300 * p;
+    const pdf = (d) => Math.exp(-(((d - f.mu) / sd) ** 2) / 2) / (sd * Math.sqrt(2 * Math.PI));
+    const under = Math.log10(L.minSub / 2),
+      normal = Math.log10(L.minNormal),
+      over = Math.log10(L.overflowAt);
+    let g = "";
+    if (under > -12) g += rect(X(-12), 18, X(under) - X(-12), base - 18, orange, 0.1) + text((X(-12) + X(under)) / 2, 32, tr("变成 0", "→ 0"), orange);
+    if (normal > -12) g += rect(X(Math.max(-12, under)), 18, X(normal) - X(Math.max(-12, under)), base - 18, ink, 0.05) + text((X(Math.max(-12, under)) + X(normal)) / 2, 32, tr("次正规", "subnormal"), ink);
+    if (over < 8) g += rect(X(over), 18, X(8) - X(over), base - 18, orange, 0.1) + text((X(over) + X(8)) / 2, 32, "∞", orange);
+    // Fill the density piece by piece so each region keeps its own color.
+    const cuts = [-12, under, normal, over, 8].map((d) => Math.max(-12, Math.min(8, d)));
+    const colors = [orange, ink, teal, orange],
+      alpha = [0.75, 0.3, 0.55, 0.75];
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = [cuts[i], cuts[i + 1]];
+      if (b - a < 1e-6) continue;
+      const xs = Array.from({ length: 41 }, (_, j) => a + ((b - a) * j) / 40);
+      g += `<polygon points="${X(a)},${base} ${xs.map((d) => X(d) + "," + Y(pdf(d))).join(" ")} ${X(b)},${base}" fill="${colors[i]}" fill-opacity="${alpha[i]}"/>`;
+    }
+    g += line(X(-12), base, X(8), base, ink, 1.2);
+    for (const d of [-12, -8, -4, 0, 4, 8]) g += text(X(d), base + 16, "10" + sup(d), ink);
+    g += text(w - 16, base + 32, tr("|梯度| × S", "|gradient| × S"), ink, "end");
+    const words =
+      name === "bf16"
+        ? tr(
+            "BF16 的指数位和 FP32 一样多，这段坐标轴整个都在正常范围内。S 取多少都不会下溢或上溢，代价是尾数只有 7 位。",
+            "BF16 has as many exponent bits as FP32, so this whole axis is in its normal range. No S causes underflow or overflow. The price is a 7-bit mantissa.",
+          )
+        : f.over > 1e-4
+          ? tr(
+              "S 太大：最大的一批梯度溢出成 ∞。只要有一个 ∞，这一步就得作废，动态缩放会把 S 减半。",
+              "S is too large: the biggest gradients overflow to ∞. A single ∞ ruins the step, so dynamic scaling skips it and halves S.",
+            )
+          : f.under > 1e-3
+            ? tr(
+                "S 还不够大：一部分梯度直接变成 0，还有很多挤在次正规区，精度很差。",
+                "S is not large enough yet: some gradients become exactly 0 and many more are squeezed into the subnormal range with poor precision.",
+              )
+            : tr(
+                "几乎所有梯度都落在正常范围。更新参数前再除以 S，数值就还原了。",
+                "Almost every gradient now sits in the normal range. Divide by S before the update and the values are restored.",
+              );
+    const pct = (p) => fmt(100 * Math.max(0, p), 1) + "%";
+    return (
+      note(words) +
+      svg(w, 186, tr("损失缩放", "Loss scaling"), g) +
+      readings([
+        ["S", "2" + sup(k)],
+        [tr("下溢为 0", "Underflow to 0"), pct(f.under), orange],
+        [tr("次正规", "Subnormal"), pct(f.subnormal)],
+        [tr("上溢为 ∞", "Overflow to ∞"), pct(f.over), orange],
+      ])
+    );
+  }
+  // One time axis: the schedule on top, the noisy loss below on a log scale.
+  function schedule(t, kind, w) {
+    const run = NeuralMath.scheduleRun(kind),
+      flat = NeuralMath.scheduleRun("constant");
+    const X = (k) => 46 + ((w - 62) * k) / 100,
+      E = (e) => 86 - 128 * e,
+      floor = 1e-5,
+      L = (l) => 118 + (1 - Math.log10(Math.max(l, floor))) * 24;
+    let g = text(X(0) + 6, 13, "η", ink, "start");
+    for (const e of [0, 0.25, 0.5]) g += line(X(0), E(e), X(100), E(e), e ? grid : ink) + text(40, E(e) + 4, e, ink, "end");
+    for (const p of [1, -1, -3, -5])
+      g += line(X(0), L(10 ** p), X(100), L(10 ** p), grid) + text(40, L(10 ** p) + 4, "10" + (p === 1 ? "" : "<tspan dy='-5' font-size='9'>" + p + "</tspan>"), ink, "end");
+    for (const k of [0, 25, 50, 75, 100]) g += text(X(k), 282, k);
+    g += text(w - 14, 270, "t", ink, "end") + text(X(100), 108, tr("期望损失 · 淡线为一次带噪运行", "Expected loss · faint line is one noisy run"), ink, "end");
+    const curve = (values, f, c, width = 2.2, dash = "") =>
+      `<polyline points="${values.map((v, k) => X(k) + "," + f(v)).join(" ")}" fill="none" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
+    g += `<g opacity=".28">${curve(run.loss, L, violet, 1)}</g>`;
+    if (kind !== "constant") g += curve(flat.eta, E, ink, 1.2, "4 3") + curve(flat.expected, L, ink, 1.4, "4 3");
+    g += curve(run.eta, E, violet, 2.6) + curve(run.expected, L, violet, 2.6);
+    const k = Math.min(t, 99);
+    g += line(X(t), 10, X(t), 262, orange, 1.2, "4 3") + dot(X(k), E(run.eta[k]), orange, 5) + dot(X(t), L(run.expected[t]), orange, 5);
+    const sci = (v) => (v < 1e-4 ? v.toExponential(1) : v < 0.01 ? fmt(v, 4) : fmt(v, 3));
+    const words = {
+      constant: tr(
+        "学习率一直是 0.5。期望损失很快下降，之后停在 0.015 的平台上，不再变低。",
+        "The rate stays at 0.5. Expected loss drops fast, then sits on a plateau at 0.015.",
+      ),
+      step: tr(
+        "第 50、75 步把学习率降为原来的十分之一。每降一次，噪声平台就跟着下沉一截。",
+        "At steps 50 and 75 the rate falls tenfold. Each cut lowers the noise plateau.",
+      ),
+      cosine: tr(
+        "前 10 步线性预热，之后沿余弦曲线平滑降到 0。步子越来越小，噪声也越来越推不动参数。",
+        "Ten warmup steps, then a smooth cosine decay to 0. Smaller steps let noise move the weight less and less.",
+      ),
+    }[kind];
+    return (
+      note(words) +
+      svg(w, 290, tr("学习率调度与损失", "Learning-rate schedule and loss"), g) +
+      readings([
+        [tr("第 t 步 η", "η at step t"), fmt(run.eta[k], 3), violet],
+        [tr("期望损失", "Expected loss"), sci(run.expected[t]), violet],
+        [tr("最后 10 步平均", "Mean of last 10"), sci(run.tail), violet],
+        [tr("恒定 0.5 对照", "Constant 0.5"), sci(flat.tail)],
+      ])
     );
   }
   // Use a logarithmic vertical axis so tiny nonzero gradients remain visible.
@@ -2031,6 +2847,24 @@ function neuralLabs({ tr, fmt }) {
       },
       draw: decay,
     },
+    b23c: {
+      options: {
+        ...seq(
+          100,
+          tr("调度", "Schedule"),
+          [
+            [tr("恒定", "Constant"), "constant"],
+            [tr("阶梯衰减", "Step decay"), "step"],
+            [tr("预热 + 余弦", "Warmup + cosine"), "cosine"],
+          ],
+          "t",
+          0,
+          0.09
+        ),
+        stops: [10, 50, 75, 100],
+      },
+      draw: schedule,
+    },
     b24: {
       options: seq(
         12,
@@ -2063,6 +2897,93 @@ function neuralLabs({ tr, fmt }) {
         ],
       },
       draw: norm,
+    },
+    b24c: {
+      options: {
+        min: 0.5,
+        max: 9,
+        step: 0.1,
+        display: (x) => fmt(x, 1),
+        initial: 9,
+        label: "c",
+        speed: 1.6,
+        stops: [1, 2, 3, 6, 9],
+        choice: tr("方式", "Rule"),
+        choices: [
+          [tr("按范数", "By norm"), "norm"],
+          [tr("按坐标", "By value"), "value"],
+          [tr("不裁剪", "None"), "none"],
+        ],
+      },
+      draw: clipping,
+    },
+    b25c: {
+      options: {
+        min: 0,
+        max: 11,
+        step: 1,
+        initial: 0,
+        speed: 2.5,
+        display: (x) => String(x),
+        label: tr("旋转副本数", "Rotated copies"),
+        stops: [0, 3, 6, 11],
+        choice: tr("任务", "Task"),
+        choices: [
+          [tr("按半径分类", "By radius"), "radius"],
+          [tr("按上下分类", "Top or bottom"), "half"],
+        ],
+      },
+      draw: augment,
+    },
+    b19c: {
+      options: {
+        min: -2,
+        max: 1,
+        step: 0.05,
+        initial: -2,
+        speed: 0.6,
+        display: (x) => fmt(10 ** x, x < -1 ? 2 : 1),
+        label: "β",
+        stops: [-2, -1, 0, 0.5, 0.7, 1],
+      },
+      draw: vae,
+    },
+    b24d: {
+      options: {
+        min: -9,
+        max: 6,
+        step: 0.05,
+        initial: 0.5,
+        speed: 3,
+        display: (x) => "10" + sup(+x.toFixed(2)),
+        label: tr("数值", "Value"),
+        stops: [-8.5, -6, -3, 0.5, 4.7, 5],
+        choice: tr("格式", "Format"),
+        choices: [
+          ["FP16", "fp16"],
+          ["BF16", "bf16"],
+          ["FP32", "fp32"],
+        ],
+      },
+      draw: formats,
+    },
+    b24e: {
+      options: {
+        min: 0,
+        max: 30,
+        step: 1,
+        initial: 0,
+        speed: 6,
+        display: (x) => "2" + sup(x),
+        label: tr("损失缩放 S", "Loss scale S"),
+        stops: [0, 8, 16, 24, 30],
+        choice: tr("格式", "Format"),
+        choices: [
+          ["FP16", "fp16"],
+          ["BF16", "bf16"],
+        ],
+      },
+      draw: lossScaling,
     },
     b25: {
       options: seq(
@@ -2111,6 +3032,54 @@ function neuralLabs({ tr, fmt }) {
     b26a: {
       options: { label: "α", min: 0, max: 1, step: 0.05, initial: 0, speed: 0.22, stops: [0, 0.25, 1] },
       draw: residual,
+    },
+    b26c: {
+      options: {
+        min: 1,
+        max: 16,
+        step: 1,
+        initial: 1,
+        seconds: 0.55,
+        label: tr("输出通道", "Out channels"),
+        choice: tr("核大小", "Kernel"),
+        choices: [
+          ["3×3", 3],
+          ["5×5", 5],
+        ],
+        stops: [1, 4, 8, 16],
+      },
+      draw: separable,
+    },
+    b26d: {
+      options: {
+        min: 0.1,
+        max: 0.9,
+        step: 0.05,
+        initial: 0.1,
+        speed: 0.12,
+        display: (x) => fmt(x, 2),
+        label: tr("IoU 阈值 t", "IoU threshold t"),
+        stops: [0.3, 0.45, 0.5, 0.7],
+        choice: tr("两只猫", "Two cats"),
+        choices: [
+          [tr("挨得很近", "Overlapping"), "close"],
+          [tr("相隔较远", "Apart"), "apart"],
+        ],
+      },
+      draw: detection,
+    },
+    b26e: {
+      options: {
+        min: 0.3,
+        max: 0.95,
+        step: 0.05,
+        initial: 0.3,
+        speed: 0.1,
+        display: (x) => fmt(x, 2),
+        label: tr("匹配阈值 τ", "Match threshold τ"),
+        stops: [0.5, 0.55, 0.75, 0.95],
+      },
+      draw: detectionAP,
     },
     b27: {
       options: seq(

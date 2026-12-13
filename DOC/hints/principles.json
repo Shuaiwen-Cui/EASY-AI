@@ -1,0 +1,102 @@
+{
+  "PRINCIPLES/constraints": [
+    [
+      "谁不能在最后？",
+      "Who cannot finish last?"
+    ],
+    [
+      "试着只提供两个时段。",
+      "Imagine just two slots."
+    ]
+  ],
+  "PRINCIPLES/game": [
+    [
+      "对手能避开 11 吗？",
+      "Can the opponent avoid 11?"
+    ],
+    [
+      "考虑另一张如果是 100 会怎样。",
+      "Imagine the unseen card is 100."
+    ]
+  ],
+  "PRINCIPLES/likelihood": [
+    [
+      "比较竖轴的定义和归一化方式。",
+      "Check what each vertical scale measures."
+    ],
+    [
+      "把后验想成有宽度的山。",
+      "Think of a hill with width."
+    ]
+  ],
+  "PRINCIPLES/compare": [
+    [
+      "把表的两格相加，再相减。",
+      "Add and then subtract the off-diagonal cells."
+    ],
+    [
+      "先说出计算时把哪件事当作已知。",
+      "State what was assumed in the calculation."
+    ]
+  ],
+  "PRINCIPLES/evidence": [
+    [
+      "先遮住灰色，再数上排。",
+      "Cover gray and count the top row."
+    ],
+    [
+      "对比筛选之前和之后的样本。",
+      "Compare the sample before and after selection."
+    ]
+  ],
+  "PRINCIPLES/shift": [
+    [
+      "先在表中找到报警的人，再数其中正例。",
+      "Start from everyone flagged, then count the positives."
+    ],
+    [
+      "分别计算两种动作的平均代价。",
+      "Compute each action’s expected cost."
+    ]
+  ],
+  "PRINCIPLES/reliance": [
+    [
+      "把预测规则里的输入逐一念出来。",
+      "Read off which inputs the prediction rule uses."
+    ],
+    [
+      "想象两列分别被对方替代。",
+      "Imagine each column replacing the other."
+    ]
+  ],
+  "PRINCIPLES/transfer": [
+    [
+      "固定第一坐标，列出两种可能的第二坐标。",
+      "Fix the first coordinate and list both possible second coordinates."
+    ],
+    [
+      "比较 0.2 和 0 的重合位置。",
+      "Compare coincidences at 0.2 and 0."
+    ]
+  ],
+  "PRINCIPLES/routing": [
+    [
+      "看概率分母中有没有第三项。",
+      "Check whether the denominator contains the third term."
+    ],
+    [
+      "对照分数与值分别由哪部分提供。",
+      "Distinguish matching scores from retrieved values."
+    ]
+  ],
+  "PRINCIPLES/adversary": [
+    [
+      "先按图案分组，再看每组内部的来源。",
+      "Group by pattern before counting sources."
+    ],
+    [
+      "问清判别器会不会跟着更新。",
+      "Ask whether the discriminator gets updated."
+    ]
+  ]
+}

@@ -1,4 +1,4 @@
-// Two forecasts on the same five cards as the home page. No future observations
+// Two forecasts on the same five cards as the introduction. No future observations
 // enter either fit. A separate distribution is specified for the risk experiment.
 (() => {
   const reading = typeof module === "object" ? require("./models.js").reading : EasyAI.reading;

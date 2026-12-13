@@ -1355,7 +1355,7 @@
       "若先用全体样本选好参数再做外层划分，封存折已经影响过选择。每轮都要重新选。",
       "Tuning on the entire dataset before splitting lets the reserved fold influence the choice. Repeat tuning inside each outer round."
     ],
-    "link": "BASICS/12.md#run-example-2"
+    "link": "MACHINE_LEARNING/nesting.md#figure-nesting"
   },
   {
     "id": "validation-overfitting",
@@ -1510,5 +1510,490 @@
       "One rule’s best possible score may be incompatible with the other’s worst. Identical predictions for a player succeed or fail together."
     ],
     "link": "BASICS/34.md#figure-b34a"
+  },
+  {
+    "id": "inductive-bias",
+    "zh": "归纳偏置",
+    "en": "Inductive bias",
+    "aliases": [
+      "归纳偏好"
+    ],
+    "definition": [
+      "数据没有完全决定答案时，学习方法偏好某些解的倾向。",
+      "A preference among solutions that the observations alone cannot settle."
+    ],
+    "example": [
+      "只允许直线通过两个等高点，就会把中间值也猜成同一高度。",
+      "Restricting a fit to a line through two equal heights predicts that same height between them."
+    ],
+    "pitfall": [
+      "统计偏差衡量平均预测与真值的差。归纳偏置描述学习规则的偏好。",
+      "Statistical bias measures a gap between the average prediction and truth. Inductive bias describes a learning preference."
+    ],
+    "link": "BASICS/12.md#induction"
+  },
+  {
+    "id": "empirical-risk",
+    "zh": "经验风险",
+    "en": "Empirical risk",
+    "aliases": [
+      "经验风险最小化",
+      "ERM"
+    ],
+    "definition": [
+      "指定损失在已观察样本上的平均值。",
+      "The average of a chosen loss over observed examples."
+    ],
+    "example": [
+      "两个训练点的误差都是零，经验均方风险就为零。",
+      "Zero errors on two training points give zero empirical squared risk."
+    ],
+    "pitfall": [
+      "训练集中没出现的输入也会影响总体风险。",
+      "Unseen inputs can still contribute to population risk."
+    ],
+    "link": "BASICS/12.md#induction"
+  },
+  {
+    "id": "base-rate",
+    "zh": "基率",
+    "en": "Base rate",
+    "aliases": [
+      "正例占比",
+      "prevalence"
+    ],
+    "definition": [
+      "还没有利用本次个体信息时，目标群体中事件发生的比例。",
+      "The event frequency in the target population before using case-specific evidence."
+    ],
+    "example": [
+      "每千例中 10 例为正，基率为 1%。",
+      "10 positive cases per thousand means a 1% base rate."
+    ],
+    "pitfall": [
+      "人为平衡后的训练集可能掩盖使用人群的基率。",
+      "Balanced training data can hide the deployment base rate."
+    ],
+    "link": "PRINCIPLES/shift.md#figure-shift"
+  },
+  {
+    "id": "paired-mcnemar",
+    "zh": "麦克尼马尔检验",
+    "en": "McNemar test",
+    "aliases": [
+      "McNemar",
+      "配对分类检验"
+    ],
+    "definition": [
+      "用配对二元结果中的两种分歧计数检验边际比例是否相等。",
+      "Test equality of marginal proportions using the two discordant counts of paired binary outcomes."
+    ],
+    "example": [
+      "一方独赢 6 次而另一方没有独赢，精确双侧概率为 0.03125。",
+      "With 6 wins in one direction and none in the other the exact two-sided p-value is 0.03125."
+    ],
+    "pitfall": [
+      "同一道题的多次改写可能让不同配对之间也存在依赖。",
+      "Paraphrases of the same question may make separate pairs dependent."
+    ],
+    "link": "PRINCIPLES/compare.md#figure-compare"
+  },
+  {
+    "id": "permutation-importance",
+    "zh": "置换重要性",
+    "en": "Permutation importance",
+    "aliases": [
+      "排列重要性",
+      "特征重要性"
+    ],
+    "definition": [
+      "固定模型，在留出数据中打乱特征，观察性能下降。",
+      "Measure how much a fixed model degrades when a held-out feature is shuffled."
+    ],
+    "example": [
+      "模型只读第一列，打乱第二列不会改变预测。",
+      "Shuffling the second column has no effect on a model using only the first."
+    ],
+    "pitfall": [
+      "强相关特征单独重排时可能产生不合理的组合。",
+      "Shuffling correlated features individually can create implausible combinations."
+    ],
+    "link": "PRINCIPLES/reliance.md#figure-reliance"
+  },
+  {
+    "id": "sampling-distribution",
+    "zh": "抽样分布",
+    "en": "Sampling distribution",
+    "aliases": [
+      "统计量的分布"
+    ],
+    "definition": [
+      "同一抽样规则反复执行时，统计量可能取值的概率分布。",
+      "The distribution of a statistic over repeated samples from a fixed procedure."
+    ],
+    "example": [
+      "每批抽四人，记录每批平均节省的分钟数。",
+      "Sample four people at a time and record the mean gain in each batch."
+    ],
+    "pitfall": [
+      "一批内的个体分布与多批平均数的分布不同。",
+      "The distribution of individuals within a batch differs from the distribution of batch means."
+    ],
+    "link": "MACHINE_LEARNING/sampling.md#figure-sampling"
+  },
+  {
+    "id": "standard-error",
+    "zh": "标准误",
+    "en": "Standard error",
+    "aliases": [
+      "标准误差",
+      "SE"
+    ],
+    "definition": [
+      "估计量在重复抽样中的标准差。",
+      "The standard deviation of an estimator across repeated samples."
+    ],
+    "example": [
+      "独立同分布、个体标准差为 2，四人均值的标准误为 1。",
+      "For independent identically distributed values with standard deviation 2, a mean of four has standard error 1."
+    ],
+    "pitfall": [
+      "把同一份记录复制四遍没有新增独立观测。",
+      "Four copies of the same record add no independent observations."
+    ],
+    "link": "MACHINE_LEARNING/sampling.md#figure-sampling"
+  },
+  {
+    "id": "paired-bootstrap",
+    "zh": "配对自助法",
+    "en": "Paired bootstrap",
+    "aliases": [
+      "Bootstrap",
+      "自助法",
+      "配对重采样"
+    ],
+    "definition": [
+      "从观测对象中有放回抽样，保持同一对象的各项结果绑定。",
+      "Resample observations with replacement while preserving matched outcomes."
+    ],
+    "example": [
+      "一个行程被抽中，两模型在该行程上的误差同时入样。",
+      "Selecting one trip retains both model errors on it."
+    ],
+    "pitfall": [
+      "把模型结果分开抽会破坏配对。",
+      "Drawing outcomes separately breaks their pairing."
+    ],
+    "link": "MACHINE_LEARNING/pairedboot.md#figure-pairedboot"
+  },
+  {
+    "id": "group-bootstrap",
+    "zh": "分组自助法",
+    "en": "Cluster bootstrap",
+    "aliases": [
+      "按组重采样",
+      "Grouped bootstrap"
+    ],
+    "definition": [
+      "按独立组而非组内各行重抽，保留组内依赖。",
+      "Draw independent groups together with their rows to retain within-group dependence."
+    ],
+    "example": [
+      "司机一旦被抽中，就保留他的全部行程。",
+      "A sampled driver brings every trip in that group."
+    ],
+    "pitfall": [
+      "独立组很少时，区间覆盖可能不可靠。",
+      "Coverage can be unreliable with few independent groups."
+    ],
+    "link": "MACHINE_LEARNING/pairedboot.md#figure-pairedboot"
+  },
+  {
+    "id": "regression-residual",
+    "zh": "回归残差",
+    "en": "Regression residual",
+    "aliases": [
+      "残差图",
+      "Residual plot"
+    ],
+    "definition": [
+      "真实观测减去拟合值。",
+      "An observation minus its fitted value."
+    ],
+    "example": [
+      "实际为 6，模型报 8，残差为 −2。",
+      "An observation of 6 and a prediction of 8 give a residual of −2."
+    ],
+    "pitfall": [
+      "总体残差和为零，仍可能在一段输入上系统高估。",
+      "A zero sum can coexist with systematic overprediction on some inputs."
+    ],
+    "link": "MACHINE_LEARNING/residuals.md#figure-residuals"
+  },
+  {
+    "id": "log-odds",
+    "zh": "对数几率",
+    "en": "Log odds",
+    "aliases": [
+      "Logit",
+      "对数赔率"
+    ],
+    "definition": [
+      "正类概率除以负类概率后取自然对数。",
+      "The natural logarithm of positive probability divided by negative probability, with the ratio taken first."
+    ],
+    "example": [
+      "正类概率为 0.8，几率为 4，对数几率为 ln 4。",
+      "A probability of 0.8 corresponds to odds 4 and log odds ln 4."
+    ],
+    "pitfall": [
+      "对数几率增加相同数值，概率增量不固定。",
+      "Equal increments in log odds need not give equal increments in probability."
+    ],
+    "link": "MACHINE_LEARNING/logodds.md#figure-logodds"
+  },
+  {
+    "id": "complete-separation",
+    "zh": "完全分离",
+    "en": "Complete separation",
+    "aliases": [
+      "完全可分",
+      "Perfect separation"
+    ],
+    "definition": [
+      "存在边界可以把两类训练样本严格分开。",
+      "A boundary strictly separates the two training classes."
+    ],
+    "example": [
+      "输入 −1 和 1 对应标签 0 和 1，以 0 为界可全对。",
+      "A boundary at 0 separates inputs −1 and 1 labeled 0 and 1."
+    ],
+    "pitfall": [
+      "无正则的逻辑回归可能没有有限最优解。",
+      "Unpenalized logistic regression may have no finite optimum."
+    ],
+    "link": "MACHINE_LEARNING/logodds.md#figure-logodds"
+  },
+  {
+    "id": "collinearity",
+    "zh": "共线性",
+    "en": "Collinearity",
+    "aliases": [
+      "多重共线性",
+      "Multicollinearity"
+    ],
+    "definition": [
+      "特征列之间存在精确或近似的线性依赖。",
+      "An exact or approximate linear dependency among input columns."
+    ],
+    "example": [
+      "第二列只在第一列上加了很小的扰动。",
+      "The second column differs from the first by a tiny perturbation."
+    ],
+    "pitfall": [
+      "训练预测很稳，单项系数却可能对扰动十分敏感。",
+      "Stable fitted predictions can coexist with sensitive individual coefficients."
+    ],
+    "link": "MACHINE_LEARNING/ridgepath.md#figure-ridgepath"
+  },
+  {
+    "id": "ridge-regression",
+    "zh": "岭回归",
+    "en": "Ridge regression",
+    "aliases": [
+      "Ridge",
+      "L2 惩罚"
+    ],
+    "definition": [
+      "在线性最小二乘中加入系数平方和惩罚。",
+      "Linear least squares with a squared coefficient penalty."
+    ],
+    "example": [
+      "当两列几乎相同时，惩罚抑制两个很大的反向系数。",
+      "The penalty discourages large opposing weights on nearly identical columns."
+    ],
+    "pitfall": [
+      "改变输入单位会改变同一强度惩罚的作用。",
+      "Changing feature units changes the effect of a fixed penalty."
+    ],
+    "link": "MACHINE_LEARNING/ridgepath.md#figure-ridgepath"
+  },
+  {
+    "id": "hierarchical-clustering",
+    "zh": "层次聚类",
+    "en": "Hierarchical clustering",
+    "aliases": [
+      "凝聚聚类",
+      "树状图",
+      "Dendrogram"
+    ],
+    "definition": [
+      "把嵌套的分组组织成树。凝聚方法从单点开始依次合并。",
+      "Organize nested groups in a tree. Agglomeration starts with singletons and merges them."
+    ],
+    "example": [
+      "坐标 0 与 2 先合并，之后比较这个簇与其他点的距离。",
+      "Points 0 and 2 merge first, then compete with other clusters for the next merge."
+    ],
+    "pitfall": [
+      "不同链接准则在同样的簇数下也会分出不同成员。",
+      "Linkage choice can change membership at a fixed cluster count."
+    ],
+    "link": "MACHINE_LEARNING/linkage.md#figure-linkage"
+  },
+  {
+    "id": "geodesic-distance",
+    "zh": "测地距离",
+    "en": "Geodesic distance",
+    "aliases": [
+      "流形距离",
+      "Isomap"
+    ],
+    "definition": [
+      "在给定结构上沿允许路径走的最短距离。",
+      "The shortest length along admissible paths on a structure."
+    ],
+    "example": [
+      "沿 U 形线要走 8，跨过开口只需 2。",
+      "Following a U takes 8 while crossing the gap takes 2."
+    ],
+    "pitfall": [
+      "邻域图若多出一条捷径，最短路会低估原结构上的距离。",
+      "A shortcut in the neighborhood graph can underestimate distance along the underlying structure."
+    ],
+    "link": "MACHINE_LEARNING/geodesic.md#figure-geodesic"
+  },
+  {
+    "id": "population-mix",
+    "zh": "目标总体",
+    "en": "Target population",
+    "aliases": [
+      "目标分布",
+      "Target distribution"
+    ],
+    "definition": [
+      "想把估计结论推广到的对象及其组成。",
+      "The group and mixture to which an estimate should apply."
+    ],
+    "example": [
+      "短途只占 10% 时，不能照搬长短途对半时的平均误差。",
+      "A balanced test error need not describe traffic with only 10% short trips."
+    ],
+    "pitfall": [
+      "重设组别权重还要假设组内规律可以迁移。",
+      "Reweighting groups requires the relevant within-group behavior to transfer."
+    ],
+    "link": "MACHINE_LEARNING/dispatch.md#figure-dispatch"
+  },
+  {
+    "id": "gram-matrix",
+    "zh": "格拉姆矩阵",
+    "en": "Gram matrix",
+    "aliases": [
+      "Gram 矩阵",
+      "核矩阵",
+      "Kernel matrix"
+    ],
+    "definition": [
+      "把同一组向量两两做内积，第 i 行第 j 列放第 i、j 个向量的内积。",
+      "Entry (i, j) stores the inner product of vectors i and j from the same collection."
+    ],
+    "example": [
+      "取向量 (1, 0) 和 (1, 1)，得到的两行是 (1, 1) 和 (1, 2)。",
+      "For vectors (1, 0) and (1, 1), the rows are (1, 1) and (1, 2)."
+    ],
+    "pitfall": [
+      "对称性还不够。实向量的 Gram 矩阵还必须半正定。",
+      "Symmetry alone is insufficient. A real Gram matrix must also be positive semidefinite."
+    ],
+    "link": "MACHINE_LEARNING/kernellift.md#figure-kernellift"
+  },
+  {
+    "id": "false-discovery-rate",
+    "zh": "错误发现率",
+    "en": "False discovery rate",
+    "aliases": [
+      "FDR",
+      "误发现率"
+    ],
+    "definition": [
+      "每轮检验把错误拒绝数除以总拒绝数，没有拒绝则记作零。对这个比例取期望。",
+      "The expected fraction of rejections that are false, counting a run with no rejections as zero."
+    ],
+    "example": [
+      "若等可能出现两种结果，一种拒绝 2 项、错 1 项，另一种没有拒绝，FDR 为 25%。",
+      "If two equally likely outcomes have one error in two rejections or no rejections at all, FDR is 25%."
+    ],
+    "pitfall": [
+      "控制在 5% 仍允许某次的误报比例超过 5%。",
+      "Controlling FDR at 5% allows a single run to exceed 5%."
+    ],
+    "link": "MACHINE_LEARNING/multitest.md#figure-multitest"
+  },
+  {
+    "id": "familywise-error",
+    "zh": "族错误率",
+    "en": "Family-wise error rate",
+    "aliases": [
+      "FWER",
+      "家族错误率"
+    ],
+    "definition": [
+      "一组检验中至少错拒一个真零假设的概率。",
+      "The probability of rejecting at least one true null in a family of tests."
+    ],
+    "example": [
+      "十次独立检验若各有 5% 的误报概率，至少一次误报的概率约为 40.1%。",
+      "Ten independent tests each with a 5% false positive probability give about a 40.1% chance of at least one false positive."
+    ],
+    "pitfall": [
+      "共享样本时要检查独立性，不能直接把各项不误报的概率相乘。",
+      "With shared data, justify independence before multiplying probabilities of no false alarms."
+    ],
+    "link": "MACHINE_LEARNING/multitest.md#figure-multitest"
+  },
+  {
+    "id": "pseudo-label",
+    "zh": "伪标签",
+    "en": "Pseudo-label",
+    "aliases": [
+      "伪标注",
+      "Pseudo-labeling"
+    ],
+    "definition": [
+      "算法为没有人工标注的样本生成临时答案，供后续学习使用。",
+      "A provisional target generated by an algorithm for an unlabeled example and used in subsequent learning."
+    ],
+    "example": [
+      "相邻点都预测为 1，按邻域一致规则给中间点填 1。",
+      "When both neighbors predict 1, a neighborhood agreement rule assigns 1 to the middle point."
+    ],
+    "pitfall": [
+      "邻居可能都继承了同一个错误，评估时要另留真实标签。",
+      "Neighbors can inherit the same mistake. Reserve genuine labels for evaluation."
+    ],
+    "link": "MACHINE_LEARNING/pseudolabel.md#figure-pseudolabel"
+  },
+  {
+    "id": "semi-supervised-learning",
+    "zh": "半监督学习",
+    "en": "Semi-supervised learning",
+    "aliases": [
+      "半监督",
+      "Semi-supervision"
+    ],
+    "definition": [
+      "训练时同时利用有标签和无标签样本，借助样本之间的结构推断未知类别或数值。",
+      "Learning from both labeled and unlabeled examples by exploiting assumptions about the structure of the data."
+    ],
+    "example": [
+      "只知道一串点中首尾的类别，让已知点逐轮给相邻点投票。",
+      "Given the labels at the ends of a chain, let known points vote for their neighbors in rounds."
+    ],
+    "pitfall": [
+      "相近的点可能跨越真实分类边界。用人工标签核查传播是否有帮助。",
+      "Nearby points can straddle a class boundary. Use genuine labels to check whether propagation helps."
+    ],
+    "link": "MACHINE_LEARNING/pseudolabel.md#figure-pseudolabel"
   }
 ]

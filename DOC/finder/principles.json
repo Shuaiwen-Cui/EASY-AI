@@ -1,0 +1,52 @@
+{
+  "constraints": [
+    "约束满足",
+    "Constraint satisfaction",
+    "rules CSP 回溯 推理 search"
+  ],
+  "game": [
+    "博弈树",
+    "Game trees",
+    "minimax 对抗搜索 alpha beta 剪枝 期望"
+  ],
+  "likelihood": [
+    "似然与预测",
+    "Likelihood and prediction",
+    "MLE MAP Beta 估计 极大似然 Bayesian"
+  ],
+  "compare": [
+    "模型的配对比较",
+    "Paired model comparison",
+    "统计检验 配对 McNemar uncertainty 显著性"
+  ],
+  "evidence": [
+    "贝叶斯网络",
+    "Bayesian networks",
+    "conditional independence 碰撞点 collider 贝叶斯图 selection"
+  ],
+  "shift": [
+    "基率与决策",
+    "Base rates and decisions",
+    "imbalance 不平衡 fairness PPV 公平 threshold"
+  ],
+  "reliance": [
+    "特征重要性",
+    "Feature importance",
+    "permutation importance 置换 特征选择 冗余"
+  ],
+  "transfer": [
+    "迁移学习",
+    "Transfer learning",
+    "微调 冻结 finetuning forgetting 表示"
+  ],
+  "routing": [
+    "三种注意力",
+    "Three kinds of attention",
+    "cross attention 自注意力 交叉 掩码 encoder decoder"
+  ],
+  "adversary": [
+    "生成对抗网络",
+    "Generative adversarial networks",
+    "GAN 判别器 mode collapse 模式崩溃"
+  ]
+}

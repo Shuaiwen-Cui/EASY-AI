@@ -1,0 +1,282 @@
+{
+  "profile": {
+    "question": [
+      "算子快了四倍，训练为什么只快了一点？",
+      "Why does a fourfold kernel speedup yield a modest gain?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "原始速度",
+        "Baseline",
+        "一次更新 100 ms。",
+        "One update takes 100 ms."
+      ],
+      [
+        4,
+        0,
+        "矩阵乘快 4 倍",
+        "Matmul 4× faster",
+        "一次更新仍需 70 ms。",
+        "An update still takes 70 ms."
+      ]
+    ],
+    "insight": [
+      "未改变的时间决定了整体提速的上限。",
+      "Unchanged work puts a ceiling on speedup."
+    ]
+  },
+  "roofline": {
+    "question": [
+      "如何判断 GPU 在等数据还是做计算？",
+      "Is the GPU limited by compute or memory traffic?"
+    ],
+    "frames": [
+      [
+        8,
+        0,
+        "批大小 8",
+        "Batch 8",
+        "搬运至少 4.8 ms。",
+        "Memory traffic takes at least 4.8 ms."
+      ],
+      [
+        64,
+        0,
+        "批大小 64",
+        "Batch 64",
+        "计算至少 12.8 ms。",
+        "Compute takes at least 12.8 ms."
+      ]
+    ],
+    "insight": [
+      "同一次读取的权重服务更多输入，瓶颈可能从带宽转向算力。",
+      "Reusing weights across inputs can shift the limit from bandwidth to compute."
+    ]
+  },
+  "prefetch": {
+    "question": [
+      "加快读取后，GPU 为什么还会空等？",
+      "Why can the GPU still wait after faster reads?"
+    ],
+    "frames": [
+      [
+        8,
+        0,
+        "准备 8 ms",
+        "Prepare in 8 ms",
+        "4 批共 37 ms，首批后仍空等 9 ms。",
+        "4 batches take 37 ms with 9 ms idle after startup."
+      ],
+      [
+        5,
+        0,
+        "准备 5 ms",
+        "Prepare in 5 ms",
+        "4 批共 25 ms，首批后不再空等。",
+        "4 batches take 25 ms with no idle time after startup."
+      ]
+    ],
+    "insight": [
+      "预取可以让准备与计算重叠。长期吞吐仍由较慢的一段限制。",
+      "Prefetch overlaps preparation with computation. The slower stage still limits sustained throughput."
+    ]
+  },
+  "collective": {
+    "question": [
+      "四张卡各算一部分，怎样得到同一个梯度？",
+      "How do four devices agree on one gradient?"
+    ],
+    "frames": [
+      [
+        3,
+        0,
+        "第 3 轮",
+        "Round 3",
+        "每张卡负责 1 个完整分块。",
+        "Each GPU owns 1 reduced block."
+      ],
+      [
+        6,
+        0,
+        "第 6 轮",
+        "Round 6",
+        "每张卡得到全部 4 个分块。",
+        "Each GPU has all 4 blocks."
+      ]
+    ],
+    "insight": [
+      "前一阶段逐段求和，后一阶段只复制已经算好的和。",
+      "The first phase sums blocks. The second only copies completed sums."
+    ]
+  },
+  "sharding": {
+    "question": [
+      "十亿参数训练到底要多少显存？",
+      "How much memory does training a billion parameters take?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "完整副本",
+        "Full replicas",
+        "每卡常驻 16 GB，估计峰值 20 GB。",
+        "16 GB resident per device, estimated peak 20 GB."
+      ],
+      [
+        3,
+        0,
+        "全部状态分片",
+        "Shard all states",
+        "常驻降至 4 GB，峰值仍有 8.5 GB。",
+        "4 GB resident, peak still 8.5 GB."
+      ]
+    ],
+    "insight": [
+      "对状态分片不会自动把激活和临时缓冲区等比例缩小。",
+      "State sharding does not proportionally shrink activations and temporary buffers."
+    ]
+  },
+  "pipelinepp": {
+    "question": [
+      "四张卡排成流水线，为什么会有空泡？",
+      "Where does time go in a four-stage pipeline?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "1 个微批",
+        "1 microbatch",
+        "只有 25.0% 的设备时间在计算。",
+        "Only 25.0% of device time is busy."
+      ],
+      [
+        4,
+        0,
+        "4 个微批",
+        "4 microbatches",
+        "利用率升至 57.1%。",
+        "Utilization rises to 57.1%."
+      ]
+    ],
+    "insight": [
+      "固定阶段数时，更多微批分摊填充和排空开销。",
+      "More microbatches amortize pipeline fill and drain across a fixed number of stages."
+    ]
+  },
+  "recovery": {
+    "question": [
+      "存得越勤，训练完成得越早吗？",
+      "Do frequent checkpoints finish training sooner?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "每 5 分钟保存",
+        "Every 5 minutes",
+        "预计损耗 21.25%。",
+        "Estimated overhead 21.25%."
+      ],
+      [
+        4,
+        0,
+        "每 20 分钟保存",
+        "Every 20 minutes",
+        "预计损耗 10.00%。",
+        "Estimated overhead 10.00%."
+      ]
+    ],
+    "insight": [
+      "写入成本随间隔变小而增大，故障时丢失的进度则随间隔变大而增加。",
+      "Short intervals cost more writes. Long intervals risk more replay."
+    ]
+  },
+  "paging": {
+    "question": [
+      "显存还有空位，为什么接不了新请求？",
+      "Why can free cache space fail to admit a request?"
+    ],
+    "frames": [
+      [
+        3,
+        0,
+        "每页 8 个位置",
+        "8 slots per page",
+        "已有 10 个空位，却没有空页。",
+        "10 slots are unused but there is no free page."
+      ],
+      [
+        2,
+        0,
+        "每页 4 个位置",
+        "4 slots per page",
+        "能腾出 1 页接纳 D。",
+        "1 whole page can admit D."
+      ]
+    ],
+    "insight": [
+      "预留给活跃请求的页内空间通常不能直接分给另一个请求。",
+      "Space inside an allocated page is usually unavailable to another request."
+    ]
+  },
+  "prefilling": {
+    "question": [
+      "长提示词进来，正在生成的回答为什么卡住？",
+      "Why can a long prompt stall a streaming response?"
+    ],
+    "frames": [
+      [
+        3,
+        0,
+        "整段 8 个词元",
+        "All 8 tokens",
+        "B 首词 9 ms，A 最长停顿 10 ms。",
+        "B starts at 9 ms, A waits up to 10 ms."
+      ],
+      [
+        1,
+        0,
+        "每块 2 个词元",
+        "2 tokens per chunk",
+        "B 首词 15 ms，A 最长停顿 4 ms。",
+        "B starts at 15 ms, A waits up to 4 ms."
+      ]
+    ],
+    "insight": [
+      "把长输入拆开，能更常轮到正在输出的请求。分块开销和让出的时间会推迟新请求的首词。",
+      "Splitting the prompt lets existing streams resume sooner. Chunk overhead and interleaving delay the new first token."
+    ]
+  },
+  "goodput": {
+    "question": [
+      "吞吐更高，按时完成的请求反而更少？",
+      "Can higher throughput mean fewer on-time responses?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "完成 100 个",
+        "100 completed",
+        "按时完成 99 个，P99 为 80 ms。",
+        "99 on time, P99 is 80 ms."
+      ],
+      [
+        2,
+        0,
+        "完成 120 个",
+        "120 completed",
+        "按时完成 84 个，P99 为 180 ms。",
+        "84 on time, P99 is 180 ms."
+      ]
+    ],
+    "insight": [
+      "压测时应把有效工作量、延迟分布和资源成本放在一起报告。",
+      "Report useful work, latency distribution and resource cost together."
+    ]
+  }
+}

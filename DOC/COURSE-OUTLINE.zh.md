@@ -2,7 +2,7 @@
 
 [打开路线图](docs/index.zh.md#map) · [从第 01 讲开始](docs/BASICS/01.zh.md) · [按问题串读](docs/index.zh.md#paths)
 
-一条直线猜了五次，只猜中一次，为什么仍是这些候选直线中最好的一条？路线图里有五次阅读的分钟数和页数。把直线调到每分钟 2 页，再稍微转动一下。某一次的预测更接近了，五次合计的平方误差却可能变大。
+一条直线猜了五次，只猜中一次，为什么仍是这些候选直线中最好的一条？序章里有五次阅读的分钟数和页数。把直线调到每分钟 2 页，再稍微转动一下。某一次的预测更接近了，五次合计的平方误差却可能变大。
 
 这样的疑问贯穿全书。全书按机器学习、深度学习、大模型、具身智能和其他应用组织，另有 **12 章、36 讲** 的连续阅读顺序。每讲可以先看动画，再暂停、改变一个条件、核对数字。想知道图是怎样算出来的，可以接着读推导和 Python 示例。从[序章](docs/BASICS/first-model.zh.md)开始，可以用同一组数据对比训练误差和新样本误差。想从具体问题走到论文，可以[按问题选读](docs/TOPICS/index.zh.md)。
 
@@ -33,7 +33,7 @@
 | 讲次 | 动手试一试 | 从图上读出什么 |
 | --- | --- | --- |
 | [07　误差与回归](docs/EXPERIMENTS/two-lines.zh.md) | 保持两条候选直线不动，只把第 5 个点从 11 移到 5 | 同一个误差，取绝对值和取平方后，为什么会让两条线的排名不同？ |
-| [08　梯度下降](docs/MACHINE_LEARNING/descent.zh.md) | 从相同起点试五种学习率，再回到[路线图的五次阅读](docs/MACHINE_LEARNING/descent.zh.md#reading) | 哪些步长让权重来回摆动却仍然收敛？为什么每分钟 2 页的直线最好？ |
+| [08　梯度下降](docs/MACHINE_LEARNING/descent.zh.md) | 从相同起点试五种学习率，再回到[序章的五次阅读](docs/MACHINE_LEARNING/descent.zh.md#reading) | 哪些步长让权重来回摆动却仍然收敛？为什么每分钟 2 页的直线最好？ |
 | [09　分类与交叉熵](docs/BASICS/09.zh.md) | 给三类动物的分数一起加 1000，再沿梯度走一步 | 兔子的分数下降，概率怎么会升？同一张照片有不同标注时，步长越大越好吗？ |
 
 ### 第 2 单元 · 选模型，验模型
@@ -122,6 +122,43 @@
 
 ## 二、按问题串读
 
+### 机器学习怎样检验理解？
+
+- **从单次结果到一份评测。** [抽样分布](docs/MACHINE_LEARNING/sampling.zh.md)先假定总体已知，再用[分组自助法](docs/MACHINE_LEARNING/pairedboot.zh.md)看只有一份数据时能估计什么。最后在[嵌套交叉验证](docs/MACHINE_LEARNING/nesting.zh.md)里区分评估选拔程序和评估已选模型。
+- **从分数到诊断。** [残差图](docs/MACHINE_LEARNING/residuals.zh.md)检查预测的系统偏差，[对数几率](docs/MACHINE_LEARNING/logodds.zh.md)解释分类全对后权重还会增长，[岭回归](docs/MACHINE_LEARNING/ridgepath.zh.md)观察相关输入引起的系数不稳定。
+- **从几何到选择。** [层次聚类](docs/MACHINE_LEARNING/linkage.zh.md)和[邻域图](docs/MACHINE_LEARNING/geodesic.zh.md)比较边的定义怎样改变分组和距离。
+- **合上书作判断。** [新路线是否更换模型](docs/MACHINE_LEARNING/dispatch.zh.md)要求写出目标总体、计算、结论、限制与下一次测试设计。
+
+### 机器学习进阶 · 能区分方法的假设和数据的影响吗？
+
+| 问题与入口 | 可以独立核算的结果 |
+| --- | --- |
+| [核方法](docs/MACHINE_LEARNING/kernellift.zh.md)怎样改变可分性？ | 两类中点重合，原平面不存在严格分隔直线。把乘积放到第三维，验证显式内积与核展开得到同一个分数。 |
+| [多重检验](docs/MACHINE_LEARNING/multitest.zh.md)怎样限制误报？ | 水平为 5% 时，逐项检验、Bonferroni 与 BH 分别选 5、1、3 项。解释为什么第二项高于自己的界线仍被 BH 选中。 |
+| [半监督学习](docs/MACHINE_LEARNING/pseudolabel.zh.md)怎样传播错误？ | 只标两端时有两处错标、一处待定。给中点补一个人工标签，第二轮就能填对其余八处。改变隐藏边界，结论也会改变。 |
+| [跨算法诊断](docs/MACHINE_LEARNING/modelclinic.zh.md)怎样定位错误？ | 中心为 0，翻转原点标签，最近邻在验证集错两处。恢复标签后把中心移到 1，只看绝对值的规则至少错两条训练记录。 |
+
+### AI Infra · 能解释训练和推理的瓶颈吗？
+
+把同一个模型从单卡训练一路追到在线服务。每一组先定工作量和计时范围，再用动画改变条件，最后解释假设不成立时要测什么。
+
+| 对照课程 | 原理与图解 | 能独立回答的问题 |
+|---|---|---|
+| 22 训练循环、23 优化器 | [性能分析](docs/INFRA/profile.zh.md)、[GPU 算力与带宽](docs/INFRA/roofline.zh.md)、[数据预取](docs/INFRA/prefetch.zh.md) | GPU 空等与带宽受限怎样区分？单算子加速能省多少整步时间？ |
+| 21 反向传播、混合精度 | [集合通信](docs/INFRA/collective.zh.md)、[状态分片](docs/INFRA/sharding.zh.md)、[并行策略](docs/INFRA/pipelinepp.zh.md) | 先估算一张卡装不装得下，再说明 DP、TP、PP 各自切什么、传什么。 |
+| 22 训练循环、23 优化器 | [检查点与故障恢复](docs/INFRA/recovery.zh.md) | 如何发现断点续训改变了样本顺序或优化器更新？ |
+| 29 注意力、35 服务、36 线上评估 | [KV 分页](docs/INFRA/paging.zh.md)、[预填充调度](docs/INFRA/prefilling.zh.md)、[有效吞吐](docs/INFRA/goodput.zh.md) | 同一请求的首词与后续延迟有何区别？服务多做了工作，为何达标请求数反而下降？ |
+
+### 十个原理问题怎样插入主线？
+
+| 读到哪里 | 继续推理 | 合上页面后试着回答 |
+|---|---|---|
+| 01 定义任务、31 路径搜索 | [约束满足](docs/PRINCIPLES/constraints.zh.md)与[博弈树](docs/PRINCIPLES/game.zh.md) | 可行、最优、最坏情况下有保证，各自需要哪些条件？ |
+| 05 贝叶斯、09 交叉熵 | [似然与预测](docs/PRINCIPLES/likelihood.zh.md)与[贝叶斯网络](docs/PRINCIPLES/evidence.zh.md) | 固定的是数据、参数，还是取样条件？ |
+| 10–12 指标与泛化 | [基率与决策](docs/PRINCIPLES/shift.zh.md)与[配对比较](docs/PRINCIPLES/compare.zh.md) | 如果模型不变，只换数据来源或题目配对，结论还能保持吗？ |
+| 15 集成、19–26 表示学习 | [特征重要性](docs/PRINCIPLES/reliance.zh.md)与[迁移学习](docs/PRINCIPLES/transfer.zh.md) | 一条信息是已经消失，还是当前模型没有读取？ |
+| 27–29 序列、生成模型 | [三种注意力](docs/PRINCIPLES/routing.zh.md)与[生成对抗网络](docs/PRINCIPLES/adversary.zh.md) | 让谁读取哪些信息？训练时由谁提供反馈？ |
+
 ### 相册越来越大，为什么找猫越来越难？
 
 1. [第 05 讲](docs/BASICS/05.zh.md)从 10 000 张照片里数。先按真实内容分堆，再按筛选结果重新分堆。两次计算百分比用的分母不同。
@@ -132,7 +169,7 @@
 
 [第 03 讲的滑窗动画](docs/BASICS/03.zh.md#windows)把每天的页数排成一列。取连续 8 天作为一组，第二组只向右移动 1 天，两个窗口就有 7 天完全相同。先检查样本之间共享了什么，再决定如何划分。
 
-[第 07 讲](docs/EXPERIMENTS/two-lines.zh.md)让你选一种衡量误差的方法。[第 08 讲](docs/MACHINE_LEARNING/descent.zh.md#reading)则回到路线图的五次阅读，问的是**知道阅读时长以后**怎样估计页数。若明天能读多久也不知道，直接拿明天的实际时长当输入，就提前看到了答案的一部分。可以回到[第 34 讲](docs/BASICS/34.zh.md)，对照闯关成绩的时间线检查这种情况。
+[第 07 讲](docs/EXPERIMENTS/two-lines.zh.md)让你选一种衡量误差的方法。[第 08 讲](docs/MACHINE_LEARNING/descent.zh.md#reading)则回到序章的五次阅读，问的是**知道阅读时长以后**怎样估计页数。若明天能读多久也不知道，直接拿明天的实际时长当输入，就提前看到了答案的一部分。可以回到[第 34 讲](docs/BASICS/34.zh.md)，对照闯关成绩的时间线检查这种情况。
 
 ### 为什么只看输出，猜不到网络能否继续学习？
 
@@ -142,7 +179,9 @@
 
 [第 04 讲](docs/FOUNDATIONS/index.zh.md)先把点积画成投影。[第 28 讲](docs/BASICS/28.zh.md)把文字变成可以计算的向量。[第 29 讲](docs/LLM/index.zh.md)比较哪些词可以互相看见，最后在[第 30 讲](docs/BASICS/30.zh.md)把分数变成一次抽签。
 
-### 十二个完整算例
+### 十四个完整算例
+
+两个综合案例把多个章节串起来。机器学习用[行程预测](docs/BASICS/pipeline.zh.md)串联填补、编码、交叉验证和独立测试。深度学习用[背景反转](docs/BASICS/fitnet.zh.md)串联梯度、增强和泛化诊断。
 
 - [矩阵相乘](docs/BASICS/matrices.zh.md)　学过 02、04 后可读。改一格游戏得分，哪些结果会跟着变？
 

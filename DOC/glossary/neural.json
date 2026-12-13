@@ -1445,5 +1445,90 @@
       "The third window contributes 0 but still shares the update. At learning rate 1/4, changing the whole kernel raises its prediction from 0 to 0.75."
     ],
     "link": "BASICS/25.md#figure-b25a"
+  },
+  {
+    "id": "transfer-learning",
+    "zh": "迁移学习",
+    "en": "Transfer learning",
+    "aliases": [
+      "模型迁移"
+    ],
+    "definition": [
+      "复用从一个任务或数据域获得的知识来帮助另一个任务。",
+      "Reuse knowledge from a source task or domain to help a target task."
+    ],
+    "example": [
+      "先保留旧编码器，只训练新的分类头。",
+      "Start by keeping an encoder and fitting a new classification head."
+    ],
+    "pitfall": [
+      "旧表示若已抹掉关键区分，换头也找不回来。",
+      "A new head cannot restore distinctions already erased by the encoder."
+    ],
+    "link": "PRINCIPLES/transfer.md#figure-transfer"
+  },
+  {
+    "id": "cross-attention",
+    "zh": "交叉注意力",
+    "en": "Cross-attention",
+    "aliases": [
+      "Cross attention"
+    ],
+    "definition": [
+      "查询与键值来自不同的表示序列。",
+      "Queries come from a different sequence of representations than keys and values."
+    ],
+    "example": [
+      "译文位置提出查询，从原文编码中取值。",
+      "A target position queries encoded source positions."
+    ],
+    "pitfall": [
+      "跨序列读信息与要不要屏蔽某些位置是两个选择。",
+      "The source of memory and the choice of mask are separate decisions."
+    ],
+    "link": "PRINCIPLES/routing.md#figure-routing"
+  },
+  {
+    "id": "gan",
+    "zh": "生成对抗网络",
+    "en": "Generative adversarial network",
+    "aliases": [
+      "GAN",
+      "对抗生成网络"
+    ],
+    "definition": [
+      "用生成器产生样本，用判别器区分来源，双方交替改进。",
+      "A generator produces samples and a discriminator distinguishes their origin as both improve."
+    ],
+    "example": [
+      "若生成器只产出 A，判别器可用 B 在生成样本中的缺失来判断来源。",
+      "If the generator only produces A, the discriminator can use the absence of generated B."
+    ],
+    "pitfall": [
+      "判别器没有学会也可能表现得像随机猜测。",
+      "A poorly trained discriminator can also perform at chance."
+    ],
+    "link": "PRINCIPLES/adversary.md#figure-adversary"
+  },
+  {
+    "id": "mode-collapse",
+    "zh": "模式崩溃",
+    "en": "Mode collapse",
+    "aliases": [
+      "模式坍塌"
+    ],
+    "definition": [
+      "生成模型把大量概率挤到少数模式，漏掉其他常见类型。",
+      "A generator concentrates on few modes and misses other common outcomes."
+    ],
+    "example": [
+      "真实数据 A 和 B 各半，生成器只画 B。",
+      "The data split evenly between A and B while the generator draws only B."
+    ],
+    "pitfall": [
+      "单个样本很逼真，整体仍可能缺少多样性。",
+      "Realistic samples can coexist with low diversity."
+    ],
+    "link": "PRINCIPLES/adversary.md#figure-adversary"
   }
 ]

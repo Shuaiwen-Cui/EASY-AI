@@ -1,0 +1,67 @@
+{
+  "sampling": [
+    "抽样分布与标准误",
+    "Samples and standard error",
+    "sampling distribution 标准差 标准误 抽样误差 随机变量 独立性"
+  ],
+  "pairedboot": [
+    "配对与分组自助法",
+    "Paired and grouped bootstrap",
+    "Bootstrap 配对 按组抽样 置信区间 percentile cluster bootstrap"
+  ],
+  "residuals": [
+    "残差诊断",
+    "Residual diagnostics",
+    "回归 残差图 非线性 纯误差 失拟 residuals lack of fit"
+  ],
+  "logodds": [
+    "对数几率与完全分离",
+    "Odds and separation",
+    "logit odds ratio logistic regression 逻辑回归 对数赔率 正则化 完全分离"
+  ],
+  "ridgepath": [
+    "共线性与岭回归",
+    "Collinearity and ridge regression",
+    "岭回归 多元回归 病态 正规方程 多重共线性 regularization L2 multicollinearity"
+  ],
+  "nesting": [
+    "嵌套交叉验证",
+    "Nested cross-validation",
+    "nested CV 模型选择 泛化 超参数 交叉验证 选择偏差 评估"
+  ],
+  "linkage": [
+    "层次聚类与链接准则",
+    "Hierarchical clustering",
+    "单链接 全链接 树状图 聚类 层次聚类 single complete linkage dendrogram"
+  ],
+  "geodesic": [
+    "邻域图与流形距离",
+    "Neighborhoods and manifolds",
+    "Isomap geodesic neighborhood graph 近邻图 非线性降维 流形 测地距离"
+  ],
+  "dispatch": [
+    "综合案例 · 路线占比变化",
+    "Case study · A change of routes",
+    "分布变化 目标总体 风险 模型选择 评估 加权 标准化 分组 案例 学习检验 reweighting"
+  ],
+  "kernellift": [
+    "核方法与特征映射",
+    "Kernel methods and feature maps",
+    "SVM 核技巧 特征空间 Gram 半正定 kernel trick XOR radial basis RBF"
+  ],
+  "multitest": [
+    "多重检验与错误发现率",
+    "Multiple testing and false discoveries",
+    "多重比较 FDR BH Benjamini Hochberg FWER 多重检验 Bonferroni 显著性"
+  ],
+  "pseudolabel": [
+    "半监督学习与伪标签",
+    "Semi-supervised learning",
+    "半监督 自训练 标签传播 确认偏差 unlabeled pseudo labels semi-supervised confirmation bias"
+  ],
+  "modelclinic": [
+    "综合案例 · 跨算法诊断",
+    "Case study · Diagnosing model errors",
+    "模型诊断 过拟合 归纳偏置 近邻 决策树 特征工程 model choice outlier generalization"
+  ]
+}

@@ -1,11 +1,28 @@
 {
+  "TOPICS/pid": [
+    ["车停下时，P 项的推力 Kp·e 要和什么相等？", "When the cart is at rest, what must the P push Kp·e equal?"],
+    ["把 ζ = (c + Kd)/(2√Kp) 设为 1，代入 c = 0.6、Kp = 4。", "Set ζ = (c + Kd)/(2√Kp) to 1 with c = 0.6 and Kp = 4."],
+    ["积分只看误差。误差一直为正时，积分会怎样变化？", "The integral sees only the error. How does it change while the error stays positive?"],
+    ["稳定要求 |1 − bk| < 1。范围里最大的 b 决定了 k 最大能取多少。", "Stability needs |1 − bk| < 1. The largest b in the range caps how large k can be."]
+  ],
+  "TOPICS/imitation": [
+    ["看青色区域：多出来的十倍数据落在车道的哪一段？坑把车推到了哪里？", "Look at the teal region. Where in the lane does the extra data fall, and where does the pothole push the car?"],
+    ["第一次犯错之后，剩下的步数在最坏情况下全错。用 εT²/2 估算。", "After the first mistake, every remaining step goes wrong in the worst case. Estimate with εT²/2."],
+    ["比较两种做法下，新数据是在哪些状态上收集的。", "Compare which states the new data is collected on under each approach."]
+  ],
+  "TOPICS/kalman": [
+    ["增益是新读数所占的权重。读数越不可信，它该占多少？", "The gain is the weight on a new reading. The less reliable a reading, the more or less weight should it get?"],
+    ["两边方差都是 1，所以 K = 0.5。方差用 1/P = 1/P⁻ + 1/r 计算。", "Both variances are 1, so K = 0.5. Get the variance from 1/P = 1/P⁻ + 1/r."],
+    ["q 变小时，先看 P⁻ = P + q 会怎样，再代入 K = P⁻/(P⁻ + r)。", "When q shrinks, see what happens to P⁻ = P + q, then substitute into K = P⁻/(P⁻ + r)."]
+  ],
   "BASICS/28": [
     ["盯住第一个“小猫”，写出换号前后的查表行号，再追踪旧第 3 行的向量搬去了哪里。", "Follow the first kitten token. Write down its old and new IDs, then trace where the vector from row 3 went."],
     ["把三个字分放在三张纸片上，按训练时的先后顺序试合并。每用一条规则就重看相邻纸片。", "Put the characters on separate cards. Apply the learned rules in order, checking which cards are neighbors after each merge."]
   ],
   "BASICS/30": [
     ["把球、鱼、光的分数 2、1、0 各除以 2，再对照两次排名。先把抽签线遮住。", "Hide the draw marker. Divide the scores 2, 1 and 0 by 2 and compare the two rankings."],
-    ["把接“球”的概率记作 p，先列出整句打平时的乘法等式，再想想怎样才能独赢。", "Let p be the chance of “balls” after “tap”. Write the product that would tie 0.210 before considering an outright win."]
+    ["把接“球”的概率记作 p，先列出整句打平时的乘法等式，再想想怎样才能独赢。", "Let p be the chance of “balls” after “tap”. Write the product that would tie 0.210 before considering an outright win."],
+    ["沿开放语境的柱子从左往右累加概率，看第几个词让总和第一次达到 0.9。", "Add the open context’s probabilities from the left and find the first word where the total reaches 0.9."]
   ],
   "BASICS/31": [
     ["在迷宫上描出一条路线，把每一步的代价写在边上，再单独给队列里的格子写下 g + h。", "Trace a route and label each move with its cost. Separately write g + h for each queued cell."],
@@ -21,7 +38,8 @@
   ],
   "BASICS/34": [
     ["把第 7 分钟结束的关卡放回同一天的时间轴，标出延迟 2 分钟的公布点和第 8 分钟的预测点。", "On one timeline mark the round ending at minute 7, the score appearing two minutes later and the prediction at minute 8."],
-    ["先记下已公布的比分差。逐行对照问号旁的两份预测，圈出结果能改变分差的那些人。", "Record the lead on revealed results. Compare predictions beside each question mark and circle anyone who could change that lead."]
+    ["先记下已公布的比分差。逐行对照问号旁的两份预测，圈出结果能改变分差的那些人。", "Record the lead on revealed results. Compare predictions beside each question mark and circle anyone who could change that lead."],
+    ["PSI 只看输入分布。哪种变化让输入分布保持不变？", "PSI looks only at the input distribution. Which change leaves that distribution unchanged?"]
   ],
   "BASICS/35": [
     ["先标出第 5 条到达、第 8 条到齐和第一批算完的时刻。想想后两个时刻哪个限制开工。", "Mark request 5’s arrival, request 8’s arrival and the first batch’s finish. Which of the last two limits the next start?"],
@@ -29,7 +47,8 @@
   ],
   "BASICS/36": [
     ["给每人各画两格，分别装 50 道易题和 50 道难题。把每格题数乘以对应的答对率。", "Give each contestant 50 easy and 50 hard questions. Multiply each count by that contestant’s success rate for its difficulty."],
-    ["先想抽签抽的是人还是单道题。再画两列，分别找出 A 领先和 B 领先时差距最大的排法。", "Does the draw assign entire pupils or individual answers to groups? Sketch the most extreme split in each direction."]
+    ["先想抽签抽的是人还是单道题。再画两列，分别找出 A 领先和 B 领先时差距最大的排法。", "Does the draw assign entire pupils or individual answers to groups? Sketch the most extreme split in each direction."],
+    ["n 和 δ 是什么关系？看样本量公式的分母。", "How does n depend on δ? Look at the denominator of the sample-size formula."]
   ],
   "LLM/index": [
     ["先假设四个分数都相等，写出四个权重。擦掉最后一个后，把前三个加起来看看。", "Start with four equal scores and write their softmax weights. Cross out the last weight and sum the remaining three."],
@@ -41,7 +60,8 @@
   ],
   "BASICS/policy": [
     ["先写出选 A 时的 X，判断 X − 0.5 和 2 − 2.5 的符号。p 代表选谁的概率？", "Write X for choosing A. Check the signs of X − 0.5 and 2 − 2.5. Which choice does p refer to?"],
-    ["把两局奖励写成 a、b，展开第一局减去组均值的式子，再和留一法的 a − b 对照。", "Call the rewards a and b. Expand the expression for a minus the group mean and compare it with a − b under leave-one-out."]
+    ["把两局奖励写成 a、b，展开第一局减去组均值的式子，再和留一法的 a − b 对照。", "Call the rewards a and b. Expand the expression for a minus the group mean and compare it with a − b under leave-one-out."],
+    ["r = 1.3 时，min 里的两项分别是 1.3·A 和 1.2·A。哪一项更小？它随 r 变吗？", "At r = 1.3 the two terms are 1.3·A and 1.2·A. Which is smaller, and does it change with r?"]
   ],
   "TOPICS/agents": [
     ["先看工具回执里有没有数值，再把回执里的数加回已读页数，核对 A 版的总页数。", "Check whether the tool returned a number. Add any returned value to the pages read and check against edition A’s total."],
@@ -71,7 +91,9 @@
   "TOPICS/quantization": [
     ["先画一条数轴，标出允许范围的两个端点和数字 6，再按截断、取整、还原的顺序走一遍。", "Draw a number line. Mark both endpoints of the allowed range and the number 6. Follow clipping, rounding and reconstruction in order."],
     ["逐路写出量化后权重减去原权重的差，保留正负号。先把第一路的差乘新输入 2。", "Subtract the original weight from each quantized weight, keeping the signs. Start by multiplying the first difference by the new input 2."],
-    ["把步长比和困惑度分两列。先把 1.038 折回原单位，再对 1.213 用它自己的放大倍数。", "Separate step ratios from perplexity. Convert 1.038 to original units first, then convert 1.213 using its own scale factor."]
+    ["把步长比和困惑度分两列。先把 1.038 折回原单位，再对 1.213 用它自己的放大倍数。", "Separate step ratios from perplexity. Convert 1.038 to original units first, then convert 1.213 using its own scale factor."],
+    ["误差按被删权重的 w² 之和计算。先算总和 16 + 4 + 1 + 1。", "The error is the sum of w² over removed weights. Start with the total 16 + 4 + 1 + 1."],
+    ["先算两种位数各有多少格：2⁸ 和 2⁴。步长与格数成反比。", "First count the levels for each bit width: 2⁸ and 2⁴. The step is inversely proportional to the levels."]
   ],
   "TOPICS/rope": [
     ["先把 Q、K 的起始角度分别写成 0° 和 90°，再按每格 45° 各自转动，最后比较夹角。", "Write down starting angles of 0° for Q and 90° for K. Rotate each by 45° per position, then compare directions."],

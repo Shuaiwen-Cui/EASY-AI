@@ -7,7 +7,7 @@ function close(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 }
 
-test("the home plot and lesson 08 agree for every slider value", () => {
+test("the reading plot and lesson 08 agree for every slider value", () => {
   const { loss, gradient, step, pages, predict } = model.reading;
   assert.deepEqual(pages.map((y, i) => predict(2, i) - y), [0, -1, 1, 1, -1]);
   for (let i = 0; i <= 300; i++) {

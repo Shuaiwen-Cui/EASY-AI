@@ -7,28 +7,12 @@ title: Roadmap
 ---
 
 <div class="atlas-hero" markdown>
-<div class="atlas-lead" markdown>
 
-<span class="atlas-kicker">EASY-AI · Roadmap</span>
+<span class="atlas-kicker">EASY-AI</span>
 
-# How does AI<br>learn from data?
+# A visual guide to artificial intelligence
 
-Each white dot is a reading session. At two pages per minute, the model predicts ten pages in five minutes. The reader actually finished eleven.
-
-**Drag the slider** to shrink the orange gaps. Which reading speed gives the best predictions across all five sessions?
-
-[Predict session six :material-arrow-right:](BASICS/first-model.md){ .atlas-primary }
-[Choose a path :material-arrow-down:](#map){ .atlas-secondary }
-
-</div>
-<div class="atlas-plot" data-reading>
-<p>The observations are (1, 2), (2, 5), (3, 5), (4, 7) and (5, 11). At two pages per minute the mean squared error reaches its minimum of 0.8.</p>
-</div>
-</div>
-
-<div class="atlas-key" markdown>
-
-**Why stop at two pages per minute?** The predictions are 2, 4, 6, 8 and 10 pages. The five gaps are 0, 1, 1, 1 and 1. Square them and take the average to get **0.8**. A steeper line closes the last gap but increases the overall error. [See the calculation →](MACHINE_LEARNING/descent.md#reading)
+EASY-AI is an open-source textbook in English and Chinese. Pause an animation and adjust the parameters to see how an algorithm works. Follow the math to understand why, then test your ideas in Python.
 
 </div>
 
@@ -44,21 +28,25 @@ Each white dot is a reading session. At two pages per minute, the model predicts
 
 [![](static/images/chapters/11.svg) **Embodied AI** <span>Planning & control</span>](ROUTES/embodied.md)
 
-[![](static/images/chapters/12.svg) **Other** <span>Systems & applications</span>](ROUTES/other.md)
+[![](static/images/chapters/12.svg) **Other** <span>AI Infra & applications</span>](ROUTES/other.md)
 
 </div>
+
+**Where does each field fit?** AI studies how systems reason, learn and act. Explicit rules allow a [search for feasible solutions](PRINCIPLES/constraints.md). Machine learning estimates patterns from data. Deep learning is a branch of machine learning that learns representations through multiple layers. Large language models use deep networks for language. Generative AI also covers images, audio and more. Embodied systems often combine learning, planning and feedback control.
 
 <div class="atlas-jumps" markdown>
 
 [Eight algorithms in motion](BASICS/index.md#algorithm-tour)
-[Twelve worked examples](#examples)
+[AI Infra](#infra)
+[Ten questions about AI](#principles)
+[Fourteen worked examples](#examples)
 [Follow a question](#paths)
 [From basics to papers](#bridges)
 [Concept glossary](BASICS/terms.md)
 
 </div>
 
-New to AI? [Predict session six](BASICS/first-model.md). Curious about the math? [Derive the best prediction](BASICS/first-model.md#derive). Ready to dig deeper? [Follow a question to a paper](#bridges). For a sequential route, follow lessons 01–36 below.
+Start with the [introduction](BASICS/first-model.md) and follow the 36 lessons in order, or choose a subject and [trace a question to the original research](#bridges).
 
 <!-- easy-ai-finder -->
 
@@ -384,7 +372,77 @@ Engineering and experimentation
 
 </div>
 
-## Twelve worked examples { #examples }
+## AI Infra · Training and serving { #infra }
+
+Start with [one training trace](INFRA/profile.md). Locate time, account for memory and communication, then ask if a speedup serves more requests on time. All hardware and workload figures are illustrative.
+
+### One device and its inputs
+
+<div class="atlas-worked" markdown>
+
+[<b>Start</b> **Profiling and critical paths** <span>Why does a fourfold kernel speedup yield a modest gain?</span>](INFRA/profile.md)
+
+[<b>GPU</b> **GPU compute and bandwidth** <span>Is the GPU limited by compute or memory traffic?</span>](INFRA/roofline.md)
+
+[<b>Input</b> **Input pipelines** <span>Why can the GPU still wait after faster reads?</span>](INFRA/prefetch.md)
+
+</div>
+
+### Distributed training and recovery
+
+<div class="atlas-worked" markdown>
+
+[<b>Sync</b> **Gradient synchronization** <span>How do four devices agree on one gradient?</span>](INFRA/collective.md)
+
+[<b>Memory</b> **Training memory and sharding** <span>How much memory does training a billion parameters take?</span>](INFRA/sharding.md)
+
+[<b>Scale</b> **Parallelism and pipeline bubbles** <span>Where does time go in a four-stage pipeline?</span>](INFRA/pipelinepp.md)
+
+[<b>Recover</b> **Checkpoints and recovery** <span>Do frequent checkpoints finish training sooner?</span>](INFRA/recovery.md)
+
+</div>
+
+### Inference and service quality
+
+<div class="atlas-worked" markdown>
+
+[<b>Cache</b> **Paged KV memory** <span>Why can free cache space fail to admit a request?</span>](INFRA/paging.md)
+
+[<b>Schedule</b> **Prefill and decode scheduling** <span>Why can a long prompt stall a streaming response?</span>](INFRA/prefilling.md)
+
+[<b>Serve</b> **Service objectives and goodput** <span>Can higher throughput mean fewer on-time responses?</span>](INFRA/goodput.md)
+
+</div>
+
+## Ten questions about AI { #principles }
+
+Predict what changes when one condition moves. Check the animation and the arithmetic. Then explain which assumption the conclusion depends on.
+
+<div class="atlas-worked" markdown>
+
+[<b>Reason</b> **Constraint satisfaction** <span>Can rules alone produce a schedule?</span>](PRINCIPLES/constraints.md)
+
+[<b>Estimate</b> **Likelihood and prediction** <span>After four heads, is the probability of another head 1?</span>](PRINCIPLES/likelihood.md)
+
+[<b>Decide</b> **Base rates and decisions** <span>Why do the same alerts become less reliable?</span>](PRINCIPLES/shift.md)
+
+[<b>Test</b> **Paired model comparison** <span>How strong is a gain of six correct answers?</span>](PRINCIPLES/compare.md)
+
+[<b>Explain</b> **Feature importance** <span>Is a feature with zero importance safe to drop?</span>](PRINCIPLES/reliance.md)
+
+[<b>Infer</b> **Bayesian networks** <span>How can independent causes become associated?</span>](PRINCIPLES/evidence.md)
+
+[<b>Attend</b> **Three kinds of attention** <span>Who asks the question and which keys are visible?</span>](PRINCIPLES/routing.md)
+
+[<b>Reuse</b> **Transfer learning** <span>Can a new head recover a missing distinction?</span>](PRINCIPLES/transfer.md)
+
+[<b>Generate</b> **Generative adversarial networks** <span>Can fooling a fixed critic miss half the data?</span>](PRINCIPLES/adversary.md)
+
+[<b>Plan</b> **Game trees** <span>Will the opponent minimize your score or flip a coin?</span>](PRINCIPLES/game.md)
+
+</div>
+
+## Fourteen worked examples { #examples }
 
 <!-- easy-ai-pack -->
 
@@ -398,13 +456,17 @@ Engineering and experimentation
 
 [<b>After 09 and 15</b> **Second-order boosting** <span>Three seeds sprout and three do not. Why isolate only the last seed?</span>](BASICS/boost.md)
 
+[<b>After 03, 07 and 13</b> **Model selection** <span>How do you compare four predictors with missing data?</span>](BASICS/pipeline.md)
+
 [<b>After 04 and 18</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](BASICS/svd.md)
 
 [<b>After 19–21</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](BASICS/xor.md)
 
 [<b>After 06 and 21–22</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](BASICS/autodiff.md)
 
-[<b>After 02 and 24</b> **Normalization axes** <span>Can the next frame change the output for the first one?</span>](BASICS/norms.md)
+[<b>After 02 and 24</b> **Normalization axes** <span>Split a 3D tensor to see how the next frame can affect the first.</span>](BASICS/norms.md)
+
+[<b>After 19–24</b> **Network diagnostics** <span>Why does a background swap break every prediction?</span>](BASICS/fitnet.md)
 
 [<b>After 09 and 27</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](BASICS/ctc.md)
 
@@ -479,6 +541,16 @@ Pick a question to open its animation. Use the links below each question to revi
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/vae.svg)
+
+[**Why does adding a little noise to an autoencoder let it generate new samples?**](TOPICS/vae.md#intuition)
+
+[Compress and restore](BASICS/18.md) → [Derive the optimum](TOPICS/vae.md#derive) → [Generative models today](TOPICS/vae.md#research)
+
+</div>
+
 </div>
 
 ### Features and representations { #bridge-represent }
@@ -522,6 +594,16 @@ Pick a question to open its animation. Use the links below each question to revi
 [**Can messages reveal the size of a cycle?**](TOPICS/graph.md#intuition)
 
 [Matrix products](BASICS/matrices.md) → [Pass messages](TOPICS/graph.md#derive) → [Encode returns](TOPICS/graph.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/detection.svg)
+
+[**Two boxes cover the same cat. Which one should stay?**](TOPICS/detection.md#intuition)
+
+[Convolution finds edges](BASICS/26.md) → [Compute IoU and AP](TOPICS/detection.md#derive) → [Can we skip NMS?](TOPICS/detection.md#research)
 
 </div>
 
@@ -617,6 +699,16 @@ Pick a question to open its animation. Use the links below each question to revi
 
 </div>
 
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/precision.svg)
+
+[**Why does a gradient become 0 when stored as FP16?**](TOPICS/precision.md#intuition)
+
+[Signals and gradients](BASICS/24.md) → [Derive range and scaling](TOPICS/precision.md#derive) → [The full recipe](TOPICS/precision.md#research)
+
+</div>
+
 </div>
 
 ### Modeling and applications { #bridge-use }
@@ -660,6 +752,46 @@ Pick a question to open its animation. Use the links below each question to revi
 [**Both say “48 pages left.” Which answer has evidence?**](TOPICS/agents.md#intuition)
 
 [Text generation](BASICS/30.md) → [Work out retry costs](TOPICS/agents.md#derive) → [Audit the trace](TOPICS/agents.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/kalman.svg)
+
+[**The wheels slip and the sensor is noisy. How does the cart know where it is?**](TOPICS/kalman.md#intuition)
+
+[Closed-loop control](ROUTES/embodied.md) → [Derive the gain](TOPICS/kalman.md#derive) → [Scale up to robots](TOPICS/kalman.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/pid.svg)
+
+[**Why does a cart overshoot its goal and swing back?**](TOPICS/pid.md#intuition)
+
+[Closed-loop control](ROUTES/embodied.md) → [Derive error and damping](TOPICS/pid.md#derive) → [Where it sits in a robot](TOPICS/pid.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/imitation.svg)
+
+[**The model copied an expert driver. Why does one pothole send it off the road?**](TOPICS/imitation.md#intuition)
+
+[Policy gradients](BASICS/policy.md) → [Bound the error](TOPICS/imitation.md#derive) → [How robots learn today](TOPICS/imitation.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/anomaly.svg)
+
+[**Temperature and current are both in range. Why is this still an anomaly?**](TOPICS/anomaly.md#intuition)
+
+[PCA and variance](BASICS/18.md) → [Derive distance and threshold](TOPICS/anomaly.md#derive) → [High dimensions and time series](TOPICS/anomaly.md#research)
 
 </div>
 
@@ -752,6 +884,16 @@ Pick a question to open its animation. Use the links below each question to revi
 [**Does a bigger model win on a fixed training budget?**](TOPICS/scaling.md#intuition)
 
 [Tiny decoder](BASICS/decoder.md) → [Allocate training compute](TOPICS/scaling.md#derive) → [Count inference costs](TOPICS/scaling.md#research)
+
+</div>
+
+<div class="atlas-bridge" markdown>
+
+![](static/images/topics/augmentation.svg)
+
+[**Why do extra rotated samples sometimes help and sometimes hurt?**](TOPICS/augmentation.md#intuition)
+
+[Regularization and overfitting](BASICS/12.md) → [Count wrong labels](TOPICS/augmentation.md#derive) → [Transfer and self-supervision](TOPICS/augmentation.md#research)
 
 </div>
 

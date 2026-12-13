@@ -105,10 +105,9 @@
   });
   function attach() {
     const nav = article.querySelector(".lesson-path > span:last-child, .study-shortcuts");
-    const home = article.querySelector("[data-reading]");
-    if (!nav && !home) return;
+    if (!nav) return;
     reflect();
-    (nav || home).append(control, message);
+    nav.append(control, message);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach, {once:true});
   else attach();

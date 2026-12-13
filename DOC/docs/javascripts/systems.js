@@ -364,6 +364,659 @@ function systemsLabs({ tr, fmt }) {
     );
   }
 
+  // Sim-to-real on x ← x + b·u with u = −k·x. Each step keeps a share 1 − b·k of the error; the cost is Σ x² from x₀ = 1.
+  const simCost = (b, k) => {
+    const a = 1 - b * k;
+    return Math.abs(a) < 1 ? 1 / (1 - a * a) : Infinity;
+  };
+  const simGains = (() => {
+    // Nominal: deadbeat for the simulator's b = 1. Randomized: best average cost over b in [0.5, 2.5].
+    let best = [0, Infinity];
+    for (let k = 0.05; k < 1.5; k += 0.001) {
+      let total = 0;
+      for (let i = 0; i <= 200; i++) total += simCost(0.5 + (2 * i) / 200, k);
+      if (total < best[1]) best = [Math.round(k * 1000) / 1000, total];
+    }
+    return { nominal: 1, random: best[0] };
+  })();
+  function simReal(b, policy, w) {
+    const k = simGains[policy],
+      a = 1 - b * k,
+      cost = simCost(b, k);
+    let g = "";
+    // Top: the error over 12 steps on the real system.
+    const tx = (t) => 40 + ((w - 60) * t) / 12,
+      ty = (v) => 62 - 26 * Math.max(-1.6, Math.min(1.6, v));
+    g += line(tx(0), ty(0), tx(12), ty(0), ink, false, 1) + text(tx(0) - 6, ty(1) + 4, "1", ink, "end") + text(tx(0) - 6, ty(-1) + 4, "−1", ink, "end");
+    const pts = Array.from({ length: 13 }, (_, t) => [tx(t), ty(a ** t)]);
+    g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${purple}" stroke-width="2.4"/>`;
+    for (const [x, y] of pts) g += dot(x, y, 3, purple);
+    g += text(tx(12), 112, tr("真实系统上的误差，共 12 步", "Error on the real system, 12 steps"), ink, "end");
+    // Bottom: cost against the real b for both gains.
+    const X = (v) => 40 + ((w - 60) * (v - 0.25)) / 2.75,
+      Y = (v) => 222 - 18 * Math.min(5, v);
+    g += rect(X(0.5), 128, X(2.5) - X(0.5), 94, amber, 0.12, 0) + text(X(0.5) + 6, 144, tr("训练时随机抽 b 的范围", "range of b sampled in training"), amber, "start");
+    g += line(X(1), 128, X(1), 222, ink, true, 1) + text(X(1), 124, tr("仿真器 b = 1", "simulator b = 1"), ink);
+    for (const v of [1, 3, 5]) g += line(X(0.25), Y(v), X(3), Y(v), grid) + text(X(0.25) - 6, Y(v) + 4, v === 5 ? "≥5" : v, ink, "end");
+    for (const v of [0.5, 1, 1.5, 2, 2.5, 3]) g += text(X(v), 238, v, ink);
+    g += text(X(3), 252, tr("真实系统的 b", "Real-world b"), ink, "end");
+    for (const name of ["nominal", "random"]) {
+      const bs = Array.from({ length: 276 }, (_, i) => 0.25 + i / 100);
+      g += `<polyline points="${bs.map((v) => X(v) + "," + Y(simCost(v, simGains[name]))).join(" ")}" fill="none" stroke="${name === "random" ? teal : ink}" stroke-width="${name === policy ? 2.8 : 1.3}" stroke-dasharray="${name === "random" ? "" : "5 4"}" opacity="${name === policy ? 1 : 0.55}"/>`;
+    }
+    g += dot(X(b), Y(cost), 6, amber);
+    const words =
+      cost === Infinity
+        ? tr(
+            "增益是按仿真器的 b = 1 调的。真实系统反应更强，每一步都把误差推过头，晃动不再衰减，b 再大就越晃越大。",
+            "The gain was tuned for the simulator’s b = 1. The real system reacts more strongly, so every step overshoots, the swings stop dying out, and with a larger b they grow.",
+          )
+        : policy === "random"
+          ? tr(
+              "训练时 b 在 0.5 到 2.5 之间随机抽，选出的增益更保守。在仿真器上不是最快的，但在整个范围内都稳定。",
+              "With b drawn at random from 0.5 to 2.5 during training, the chosen gain is more conservative. It is not the fastest on the simulator, but it stays stable across the whole range.",
+            )
+          : tr(
+              "只在 b = 1 的仿真器里调出的增益，一步就把误差清零。真实的 b 一旦偏离，效果就变差。",
+              "A gain tuned only on the b = 1 simulator clears the error in one step. Once the real b departs from 1, it does worse.",
+            );
+    return plot(w, 258, tr("仿真里调好的增益，到真实系统还稳吗？", "Does a gain tuned in simulation stay stable on the real system?"), g, words, [
+      [tr("增益 k", "Gain k"), fmt(k, 2)],
+      [tr("每步保留的误差 1 − bk", "Error kept per step 1 − bk"), fmt(a, 2)],
+      [tr("累计代价", "Total cost"), cost === Infinity ? tr("不收敛", "Never settles") : fmt(cost, 2)],
+    ]);
+  }
+  // Drift monitoring on one feature. Training: classes N(−1, 1) and N(1, 1), equally likely; the model predicts 1 when x > 0.
+  const driftBins = Array.from({ length: 11 }, (_, i) => -4 + 0.8 * i);
+  function driftCase(d, mode) {
+    const pi = mode === "prior" ? 0.5 + 0.2 * d : 0.5,
+      shift = mode === "covariate" ? d : 0;
+    const density = (x, train) => {
+      const p = train ? 0.5 : pi,
+        s = train ? 0 : shift;
+      const n = (m) => Math.exp(-((x - m) ** 2) / 2) / Math.sqrt(2 * Math.PI);
+      return (1 - p) * n(-1 + s) + p * n(1 + s);
+    };
+    const cdf = (x, train) => {
+      const p = train ? 0.5 : pi,
+        s = train ? 0 : shift;
+      return (1 - p) * Phi(x + 1 - s) + p * Phi(x - 1 - s);
+    };
+    // Population stability index over 0.8-wide bins with open ends.
+    let psi = 0;
+    for (let i = 0; i <= driftBins.length; i++) {
+      const a = i ? driftBins[i - 1] : -Infinity,
+        b = i < driftBins.length ? driftBins[i] : Infinity;
+      const P = (b === Infinity ? 1 : cdf(b, true)) - (a === -Infinity ? 0 : cdf(a, true)),
+        Q = (b === Infinity ? 1 : cdf(b, false)) - (a === -Infinity ? 0 : cdf(a, false));
+      psi += (Q - P) * Math.log(Q / P);
+    }
+    let accuracy;
+    if (mode === "concept") {
+      // Inputs unchanged; the true odds of class 1 now cross at x = d.
+      accuracy = 0;
+      for (let x = -8; x < 8; x += 0.002) {
+        const post = 1 / (1 + Math.exp(-2 * (x - d)));
+        accuracy += density(x, true) * (x > 0 ? post : 1 - post) * 0.002;
+      }
+    } else accuracy = (1 - pi) * Phi(1 - shift) + pi * Phi(1 + shift);
+    const truth = mode === "prior" ? Math.log((1 - pi) / pi) / 2 : d;
+    return { psi, accuracy, truth, density };
+  }
+  function drift(d, mode, w) {
+    const c = driftCase(d, mode);
+    const X = (v) => 30 + ((w - 50) * (v + 4)) / 8,
+      Y = (v) => 170 - 300 * v;
+    const xs = Array.from({ length: 161 }, (_, i) => -4 + i / 20);
+    let g = line(X(-4), Y(0), X(4), Y(0), ink, false, 1.2);
+    for (const v of [-4, -2, 0, 2, 4]) g += text(X(v), 186, v, ink);
+    g += `<polygon points="${X(-4)},${Y(0)} ${xs.map((v) => X(v) + "," + Y(c.density(v, false))).join(" ")} ${X(4)},${Y(0)}" fill="${teal}" fill-opacity="0.25" stroke="${teal}" stroke-width="2.4"/>`;
+    g += `<polyline points="${xs.map((v) => X(v) + "," + Y(c.density(v, true))).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    g += line(X(0), 38, X(0), Y(0), purple, false, 2) + text(X(0), 28, tr("模型阈值", "model threshold"), purple);
+    if (Math.abs(c.truth) > 0.02) g += line(X(c.truth), 50, X(c.truth), Y(0), amber, true, 2) + text(X(c.truth) + (c.truth > 0 ? 4 : -4), 46, tr("现在的最佳分界", "best boundary now"), amber, c.truth > 0 ? "start" : "end");
+    g += text(X(4), 200, tr("输入特征 x · 虚线：训练时 · 青色：上线后", "Feature x · dashed: training · teal: live"), ink, "end");
+    const alarm = c.psi >= 0.2;
+    const words =
+      d < 0.05
+        ? tr("上线数据和训练数据一样，PSI 为 0，准确率 84.1%。", "Live data match the training data. PSI is 0 and accuracy is 84.1%.")
+        : mode === "covariate"
+          ? tr("输入整体平移，PSI 能报警，模型的固定阈值也确实落后了，准确率下降。", "The inputs shift as a whole. PSI raises an alarm, and the fixed threshold really is out of date, so accuracy falls.")
+          : mode === "concept"
+            ? tr("输入分布一点没变，PSI 始终为 0，准确率却在下降。只监控输入发现不了，必须等到真实标签。", "The input distribution has not changed at all, so PSI stays at 0 while accuracy falls. Watching inputs alone cannot catch this; it takes true labels.")
+            : tr("正类变多，PSI 会报警，但阈值两侧的错误率不变，准确率仍是 84.1%。报警不一定意味着模型变差。", "Positives become more common and PSI raises an alarm, yet the error rate on each side of the threshold is unchanged and accuracy stays at 84.1%. An alarm does not always mean a worse model.");
+    return plot(w, 206, tr("上线后数据变了，监控能发现吗？", "After launch, does monitoring catch the change?"), g, words, [
+      ["PSI", fmt(c.psi, 2)],
+      [tr("模型准确率", "Model accuracy"), pct(c.accuracy)],
+      [tr("监控", "Monitor"), alarm ? tr("报警", "Alarm") : tr("正常", "Quiet")],
+    ]);
+  }
+  // A loss with a sharp deep valley and a wide shallow one. Gaussian weight noise σ blurs each valley in closed form.
+  const valleys = [
+    [-1, 0.15, 1],
+    [1.2, 0.6, 0.75],
+  ];
+  const noisyLoss = (w, sigma) =>
+    1 - valleys.reduce((a, [c, s, d]) => a + (d * s * Math.exp(-((w - c) ** 2) / (2 * (s * s + sigma * sigma)))) / Math.sqrt(s * s + sigma * sigma), 0);
+  function noiseTrain(sigma, aware) {
+    const target = aware ? sigma : 0;
+    let best = -2;
+    for (let w = -2; w <= 2.5; w += 0.001) if (noisyLoss(w, target) < noisyLoss(best, target)) best = w;
+    return { w: best, clean: noisyLoss(best, 0), noisy: noisyLoss(best, sigma) };
+  }
+  function weightNoise(sigma, aware, w) {
+    const X = (v) => 40 + ((w - 60) * (v + 2)) / 4.5,
+      Y = (v) => 180 - 150 * v;
+    const ws = Array.from({ length: 451 }, (_, i) => -2 + i / 100);
+    const run = noiseTrain(sigma, aware);
+    let g = "";
+    for (const v of [0, 0.5, 1]) g += line(X(-2), Y(v), X(2.5), Y(v), grid) + text(X(-2) - 6, Y(v) + 4, v, ink, "end");
+    // The band shows where noise scatters the deployed weight (±σ).
+    if (sigma) g += rect(X(run.w - sigma), 22, X(run.w + sigma) - X(run.w - sigma), 160, amber, 0.14, 0);
+    g += `<polyline points="${ws.map((v) => X(v) + "," + Y(noisyLoss(v, 0))).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.7"/>`;
+    if (sigma) g += `<polyline points="${ws.map((v) => X(v) + "," + Y(noisyLoss(v, sigma))).join(" ")}" fill="none" stroke="${teal}" stroke-width="3"/>`;
+    g += dot(X(run.w), Y(run.clean), 4, ink) + dot(X(run.w), Y(run.noisy), 6, amber);
+    g += text(X(-1), 198, tr("尖谷", "sharp"), ink) + text(X(1.2), 198, tr("宽谷", "wide"), ink);
+    g += text(X(2.5), 214, tr("权重 w", "Weight w"), ink, "end");
+    const words = !sigma
+      ? tr("没有噪声时，两种训练都选最深的尖谷，损失为 0。", "Without noise both kinds of training pick the deepest, sharp valley, with loss 0.")
+      : run.w < 0
+        ? tr(
+            "训练停在尖谷。部署时权重被噪声推开 ±σ，就会滑上陡峭的谷壁。青线是这时的平均损失，比虚线高出一截。",
+            "Training stopped in the sharp valley. Noise pushes the deployed weight ±σ away, up the steep walls. The teal line is the resulting average loss, well above the dashed line.",
+          )
+        : tr(
+            "训练时就按带噪声的平均损失（青线）找最低点，选中了宽谷。无噪声时它不是最优，但部署后的平均损失更低。",
+            "Training already minimizes the noisy average loss (teal) and picks the wide valley. It is not optimal without noise, but its average loss after deployment is lower.",
+          );
+    return plot(w, 222, tr("权重带噪声时，选哪个谷底？", "With noisy weights, which valley?"), g, words, [
+      [tr("训练得到的 w", "Trained w"), fmt(run.w, 2)],
+      [tr("无噪声损失", "Clean loss"), fmt(Math.max(0, run.clean), 2)],
+      [tr("带噪声的平均损失", "Average loss with noise"), fmt(Math.max(0, run.noisy), 2)],
+    ]);
+  }
+  // PPO's clipped surrogate for one sample: min(r·A, clip(r, 1 − ε, 1 + ε)·A).
+  function ppoTerm(r, A, eps = 0.2) {
+    const clipped = Math.min(Math.max(r, 1 - eps), 1 + eps);
+    const value = Math.min(r * A, clipped * A);
+    // The gradient in r is A where the unclipped term is the smaller one, otherwise 0.
+    const slope = r * A <= clipped * A ? A : 0;
+    return { value, slope };
+  }
+  function ppo(r, A, w) {
+    const X = (v) => 40 + ((w - 60) * (v - 0.4)) / 1.4,
+      Y = (v) => 110 - 55 * v;
+    const rs = Array.from({ length: 141 }, (_, i) => 0.4 + i / 100);
+    let g = "";
+    // Where the clipped term wins, this sample stops pushing.
+    const flat = A > 0 ? [1.2, 1.8] : [0.4, 0.8];
+    g += rect(X(flat[0]), 18, X(flat[1]) - X(flat[0]), 184, amber, 0.12, 0) + text((X(flat[0]) + X(flat[1])) / 2, 199, tr("梯度为 0", "zero gradient"), amber);
+    for (const v of [-1.5, -1, 0, 1, 1.5]) g += line(X(0.4), Y(v), X(1.8), Y(v), v ? grid : ink, false, v ? 1 : 1.2) + text(X(0.4) - 6, Y(v) + 4, v, ink, "end");
+    for (const v of [0.4, 0.8, 1, 1.2, 1.6]) g += text(X(v), 218, v, ink);
+    g += text(X(1.8), 232, tr("新旧策略的概率比 r", "Probability ratio r"), ink, "end");
+    g += line(X(0.8), 18, X(0.8), 202, purple, true, 1.2) + line(X(1.2), 18, X(1.2), 202, purple, true, 1.2);
+    g += `<polyline points="${rs.map((v) => X(v) + "," + Y(v * A)).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.6"/>`;
+    g += `<polyline points="${rs.map((v) => X(v) + "," + Y(ppoTerm(v, A).value)).join(" ")}" fill="none" stroke="${teal}" stroke-width="3"/>`;
+    const now = ppoTerm(r, A);
+    g += dot(X(r), Y(now.value), 6, amber);
+    const words =
+      A > 0
+        ? now.slope
+          ? tr(
+              "这个动作比平均好（A > 0），目标随 r 上升，更新会继续提高它的概率。",
+              "This action beat the average (A > 0). The objective rises with r, so the update keeps raising its probability.",
+            )
+          : tr(
+              "r 已超过 1 + ε = 1.2，曲线变平。再提高这个动作的概率也拿不到更多目标值，这个样本不再推动更新。",
+              "r has passed 1 + ε = 1.2 and the curve is flat. Raising this action’s probability further earns nothing, so this sample stops pushing.",
+            )
+        : now.slope
+          ? tr(
+              "这个动作比平均差（A < 0），目标随 r 下降，更新会继续降低它的概率。",
+              "This action was worse than average (A < 0). The objective falls as r grows, so the update keeps lowering its probability.",
+            )
+          : tr(
+              "r 已低于 1 − ε = 0.8，曲线变平。这个动作的概率已经降得够多，样本不再继续压低它。",
+              "r is below 1 − ε = 0.8 and the curve is flat. The action’s probability has dropped enough, so this sample stops pushing it down.",
+            );
+    return plot(w, 238, tr("PPO 的裁剪目标（ε = 0.2）", "PPO clipped objective (ε = 0.2)"), g, words, [
+      [tr("目标值", "Objective"), fmt(now.value, 2)],
+      [tr("对 r 的梯度", "Gradient in r"), fmt(now.slope, 0)],
+      [tr("状态", "Status"), now.slope ? tr("继续推动", "Still pushing") : tr("已裁剪", "Clipped")],
+    ]);
+  }
+  // Pruning 32 weights of y = Σ wᵢxᵢ with independent unit-variance inputs: the output error is the pruned share of Σw².
+  const pruneWeights = Array.from({ length: 32 }, (_, i) => (i % 3 === 1 ? -1 : 1) * Math.exp(-i / 10));
+  const pruneSlots = (() => {
+    // Display order and random-pruning order both come from fixed shuffles.
+    let st = 21;
+    const rand = () => ((st = (Math.imul(st, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const shuffle = (a) => {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    return { show: shuffle([...Array(32).keys()]), random: shuffle([...Array(32).keys()]) };
+  })();
+  function pruned(k, how) {
+    const order = how === "magnitude" ? [...Array(32).keys()].reverse() : pruneSlots.random;
+    return new Set(order.slice(0, k));
+  }
+  function pruneError(k, how) {
+    const cut = pruned(k, how),
+      total = pruneWeights.reduce((a, w) => a + w * w, 0);
+    return [...cut].reduce((a, i) => a + pruneWeights[i] ** 2, 0) / total;
+  }
+  function pruning(k, how, w) {
+    const cut = pruned(k, how),
+      err = pruneError(k, how);
+    const bw = (w - 60) / 32,
+      mid = 70,
+      B = 52;
+    let g = line(30, mid, w - 30, mid, ink, false, 1);
+    pruneSlots.show.forEach((i, j) => {
+      const v = pruneWeights[i],
+        x = 30 + j * bw + 1,
+        h = B * Math.abs(v),
+        y = v > 0 ? mid - h : mid;
+      g += cut.has(i)
+        ? `<rect x="${x}" y="${y}" width="${bw - 2}" height="${Math.max(h, 1)}" fill="none" stroke="${ink}" stroke-opacity="0.35" stroke-dasharray="2 2"/>`
+        : rect(x, y, bw - 2, Math.max(h, 1), purple, 0.85, 1);
+    });
+    if (how === "magnitude" && k) {
+      const t = B * Math.exp(-(31 - k + 0.5) / 10);
+      g += line(30, mid - t, w - 30, mid - t, amber, true, 1.4) + line(30, mid + t, w - 30, mid + t, amber, true, 1.4);
+    }
+    // Error against the share of weights removed, for both rules.
+    const X = (n) => 50 + ((w - 80) * n) / 32,
+      Y = (e) => 220 - 90 * e;
+    for (const e of [0, 0.5, 1]) g += line(X(0), Y(e), X(32), Y(e), grid) + text(X(0) - 6, Y(e) + 4, fmt(100 * e, 0) + "%", ink, "end");
+    for (const n of [0, 8, 16, 24, 32]) g += text(X(n), 236, fmt((100 * n) / 32, 0) + "%", ink);
+    g += text(X(32), 250, tr("剪掉的权重比例", "Share of weights removed"), ink, "end");
+    for (const r of ["magnitude", "random"]) {
+      const pts = Array.from({ length: 33 }, (_, n) => X(n) + "," + Y(pruneError(n, r))).join(" ");
+      g += `<polyline points="${pts}" fill="none" stroke="${r === "magnitude" ? teal : ink}" stroke-width="${r === how ? 2.6 : 1.3}" stroke-dasharray="${r === "magnitude" ? "" : "5 4"}" opacity="${r === how ? 1 : 0.55}"/>`;
+    }
+    g += dot(X(k), Y(err), 5, amber);
+    const words =
+      how === "magnitude"
+        ? tr(
+            "按绝对值从小到大剪。小权重对输出的贡献是 w²，剪掉一半也只丢了约 4% 的输出能量。剪到 75% 以后，开始碰到大权重，误差才迅速上升。",
+            "Prune from the smallest magnitude up. A small weight contributes only w² to the output, so removing half loses about 4% of the output energy. Beyond 75% the large weights start to go and the error climbs fast.",
+          )
+        : tr(
+            "随机剪：每剪掉一个，大权重和小权重被选中的机会一样，误差大致随剪掉的比例线性增长。",
+            "Random pruning: large and small weights are equally likely to go, so the error grows roughly in proportion to the share removed.",
+          );
+    return plot(w, 256, tr("剪掉一部分权重", "Pruning weights"), g, words, [
+      [tr("剩余权重", "Weights left"), 32 - k + " / 32"],
+      [tr("输出误差", "Output error"), pct(err)],
+    ]);
+  }
+  // Two-arm A/B test on a 10% conversion rate: the observed difference is roughly normal with this standard error.
+  function erf(x) {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x));
+    const y = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x);
+    return x < 0 ? -y : y;
+  }
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  function abTest(n, lift, base = 0.1) {
+    const se = Math.sqrt((2 * base * (1 - base)) / n),
+      z = 1.96;
+    return { se, half: z * se, power: Phi(lift / se - z) + Phi(-lift / se - z) };
+  }
+  function power(x, lift, w) {
+    const n = Math.round(10 ** x),
+      t = abTest(n, lift);
+    const X = (d) => 30 + ((w - 46) * (d + 4)) / 9,
+      base = 168,
+      H = 130;
+    const curve = (mu, from, to) =>
+      Array.from({ length: 121 }, (_, i) => from + ((to - from) * i) / 120).map((d) => [X(d), base - H * Math.exp(-(((d - mu) / (100 * t.se)) ** 2) / 2)]);
+    const area = (mu, from, to, c, o) => {
+      if (to - from < 1e-6) return "";
+      return `<polygon points="${X(from)},${base} ${curve(mu, from, to).map((p) => p.join(",")).join(" ")} ${X(to)},${base}" fill="${c}" fill-opacity="${o}"/>`;
+    };
+    const cut = 100 * t.half,
+      lo = -4,
+      hi = 5,
+      L = 100 * lift;
+    let g = "";
+    // Tails of the no-effect curve beyond the cut are false alarms; the effect curve beyond it is power.
+    g += area(0, lo, Math.max(lo, -cut), amber, 0.55) + area(0, Math.min(hi, cut), hi, amber, 0.55);
+    if (L) g += area(L, Math.min(hi, cut), hi, teal, 0.35);
+    g += `<polyline points="${curve(0, lo, hi).map((p) => p.join(",")).join(" ")}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    if (L) g += `<polyline points="${curve(L, lo, hi).map((p) => p.join(",")).join(" ")}" fill="none" stroke="${teal}" stroke-width="2.6"/>`;
+    for (const c of [-cut, cut]) if (c > lo && c < hi) g += line(X(c), 26, X(c), base, purple, true, 1.6);
+    g += line(X(lo), base, X(hi), base, ink, false, 1.2);
+    for (const d of [-4, -2, 0, 2, 4]) g += text(X(d), base + 16, (d > 0 ? "+" : "") + d, ink);
+    g += text(w - 16, base + 32, tr("B 减 A 的转化率差（百分点）", "B minus A conversion (points)"), ink, "end");
+    if (cut < hi) g += text(X(Math.min(cut, hi - 0.2)) + 4, 22, tr("显著线 ±1.96·SE", "Significance ±1.96·SE"), purple, "start");
+    const words = !L
+      ? tr(
+          "两版其实一样好。虚线是只靠运气能看到的差距，橙色尾巴里的结果会被误判为显著，占 5%，与样本量无关。",
+          "The two versions are equally good. The dashed curve shows differences from luck alone, and results in the orange tails are wrongly called significant. They make up 5% at any sample size.",
+        )
+      : t.power < 0.795
+        ? tr(
+            "青线是 B 真的更好时能看到的差距。它大部分还在显著线以内，这次实验多半会得出“看不出差别”。",
+            "The teal curve shows the differences you would see if B really is better. Most of it lies inside the significance line, so this experiment will most likely report no difference.",
+          )
+        : tr(
+            "样本够多，两条曲线分开了。B 真的更好时，青色部分越过显著线的概率超过 80%。",
+            "With enough samples the two curves separate. If B really is better, the teal area beyond the line exceeds 80%.",
+          );
+    return plot(w, 210, tr("A/B 测试能看出多大的差别？", "How small a difference can an A/B test detect?"), g, words, [
+      [tr("每组用户", "Users per group"), n.toLocaleString("en-US")],
+      [tr("95% 区间半宽", "95% interval ±"), fmt(100 * t.half, 2) + tr(" 个百分点", " pt")],
+      L ? [tr("检出概率", "Power"), pct(t.power)] : [tr("误报率", "False positives"), "5.0%"],
+    ]);
+  }
+  // A cart of mass 1 with friction c drives to position 1 against a constant headwind d.
+  const pidGains = { P: [0, 0], PI: [0.8, 0], PID: [0.8, 2.4] };
+  function pidRun(Kp, mode, c = 0.6, d = -0.6) {
+    const [Ki, Kd] = pidGains[mode],
+      dt = 0.005;
+    let x = 0,
+      v = 0,
+      I = 0;
+    const xs = [0];
+    for (let k = 1; k <= 3000; k++) {
+      const e = 1 - x;
+      I += e * dt;
+      const u = Kp * e + Ki * I - Kd * v;
+      v += (u + d - c * v) * dt;
+      x += v * dt;
+      if (k % 20 === 0) xs.push(x);
+    }
+    let settle = 0;
+    for (let i = xs.length - 1; i >= 0; i--)
+      if (Math.abs(xs[i] - 1) > 0.05) {
+        settle = i + 1 < xs.length ? (i + 1) * 0.1 : null;
+        break;
+      }
+    return { xs, over: Math.max(0, Math.max(...xs) - 1), err: 1 - xs[xs.length - 1], settle };
+  }
+  function pid(Kp, mode, w) {
+    const run = pidRun(Kp, mode);
+    const X = (t) => 40 + ((w - 56) * t) / 15,
+      Y = (v) => 190 - 100 * v;
+    let g = rect(X(0), Y(1.05), X(15) - X(0), Y(0.95) - Y(1.05), teal, 0.14, 0);
+    for (const v of [0, 0.5, 1, 1.5]) g += line(X(0), Y(v), X(15), Y(v), v === 1 ? ink : grid, v === 1, 1) + text(34, Y(v) + 4, v, ink, "end");
+    for (const t of [0, 5, 10, 15]) g += text(X(t), 206, t + "s");
+    g += text(X(15), 12, tr("目标 1 · 绿带是 ±5%", "Target 1 · band is ±5%"), ink, "end");
+    g += `<polyline points="${run.xs.map((v, i) => X(i * 0.1) + "," + Y(Math.max(-0.1, Math.min(1.85, v)))).join(" ")}" fill="none" stroke="${purple}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const peakAt = run.xs.indexOf(Math.max(...run.xs));
+    if (run.over > 0.01) g += dot(X(peakAt * 0.1), Y(Math.min(1.85, run.xs[peakAt])), 4.5, amber);
+    const words = {
+      P: tr(
+        `只有 P：逆风 0.6 要靠误差来抵消，车停在差 0.6/Kp = ${fmt(0.6 / Kp, 2)} 的地方。Kp 越大，误差越小，但来回晃得越厉害。`,
+        `P only: the 0.6 headwind can only be balanced by an error, so the cart stops 0.6/Kp = ${fmt(0.6 / Kp, 2)} short. A larger Kp shrinks the error but makes it swing harder.`,
+      ),
+      PI: tr(
+        "加上 I：只要还有误差，积分就继续累加推力，直到抵消逆风，最终误差归零。但晃动没有减轻。",
+        "Adding I: while any error remains, the integral keeps adding thrust until it cancels the headwind and the final error reaches zero. The swinging remains.",
+      ),
+      PID: tr(
+        "再加上 D：按速度反向施力，像给车加了阻尼。冲过头之前就开始减速，很快停在目标上。",
+        "Adding D: a force opposing velocity acts like extra damping. The cart slows before overshooting and settles on the target quickly.",
+      ),
+    }[mode];
+    return plot(w, 214, tr("小车位置随时间变化", "Cart position over time"), g, words, [
+      [tr("超调", "Overshoot"), fmt(100 * run.over, 0) + "%"],
+      [tr("15 秒时的误差", "Error at 15 s"), fmt(Math.abs(run.err), 2)],
+      [tr("进入 ±5%", "Within ±5%"), run.settle === null ? "—" : fmt(run.settle, 1) + " s"],
+    ]);
+  }
+  // A robot plans one unit per step but its wheels slip. Positions are drawn relative to the plan.
+  // Slip and sensor noise come from one fixed Gaussian sequence, so only their scale changes.
+  function gaussians(n, seed) {
+    const out = [];
+    let s = seed >>> 0;
+    const next = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    for (let i = 0; i < n; i++) out.push(Math.sqrt(-2 * Math.log(next())) * Math.cos(2 * Math.PI * next()));
+    return out;
+  }
+  const slips = gaussians(20, 31),
+    noise = gaussians(20, 77);
+  function kalmanRun(r, q = 0.25) {
+    const rows = [{ t: 0, truth: 0, z: null, est: 0, P: 0, K: 0, odoVar: 0 }];
+    let truth = 0,
+      est = 0,
+      P = 0;
+    for (let t = 1; t <= 20; t++) {
+      truth += Math.sqrt(q) * slips[t - 1];
+      const z = truth + Math.sqrt(r) * noise[t - 1];
+      const prior = P + q,
+        K = prior / (prior + r);
+      est += K * (z - est);
+      P = (1 - K) * prior;
+      rows.push({ t, truth, z, est, P, K, prior, odoVar: t * q });
+    }
+    return rows;
+  }
+  function kalman(t, r, w) {
+    const rows = kalmanRun(r),
+      now = rows[t];
+    const X = (k) => 40 + ((w - 56) * k) / 20,
+      Y = (v) => 118 - 20 * v;
+    let g = "";
+    for (const v of [-4, -2, 0, 2, 4]) g += line(40, Y(v), w - 16, Y(v), v ? grid : ink, false, v ? 1 : 1.2) + text(34, Y(v) + 4, v, ink, "end");
+    for (const k of [0, 5, 10, 15, 20]) g += text(X(k), 222, k);
+    g += text(w - 16, 236, tr("步数 t", "Step t"), ink, "end") + text(40, 12, tr("偏离计划的距离", "Offset from the plan"), ink, "start");
+    const band = (key, c, opacity) => {
+      const up = rows.slice(0, t + 1).map((o) => [X(o.t), Y(key(o).mid + 2 * Math.sqrt(key(o).v))]);
+      const down = rows.slice(0, t + 1).map((o) => [X(o.t), Y(key(o).mid - 2 * Math.sqrt(key(o).v))]).reverse();
+      return `<polygon points="${[...up, ...down].map((p) => p.join(",")).join(" ")}" fill="${c}" fill-opacity="${opacity}"/>`;
+    };
+    // Planning alone: the estimate stays at 0 while its uncertainty grows like √t.
+    g += band((o) => ({ mid: 0, v: o.odoVar }), ink, 0.07);
+    g += band((o) => ({ mid: o.est, v: o.P }), teal, 0.22);
+    const pathOf = (key, c, width, dash = "") =>
+      `<polyline points="${rows.slice(0, t + 1).map((o) => X(o.t) + "," + Y(key(o))).join(" ")}" fill="none" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
+    g += line(X(0), Y(0), X(t), Y(0), purple, true, 1.8);
+    g += pathOf((o) => o.truth, ink, 2);
+    for (const o of rows.slice(1, t + 1)) g += dot(X(o.t), Y(Math.max(-5.4, Math.min(5.4, o.z))), 3.2, amber);
+    g += pathOf((o) => o.est, teal, 2.6);
+    if (t) g += dot(X(t), Y(now.est), 5, teal) + dot(X(t), Y(now.truth), 4, ink);
+    const err = (v) => (v === null ? "—" : fmt(Math.abs(v - now.truth), 2));
+    return plot(
+      w,
+      242,
+      tr("卡尔曼滤波跟踪打滑的小车", "Kalman filter tracking a slipping cart"),
+      g,
+      tr(
+        "黑线是真实位置，橙点是传感器读数，青线和青色带是卡尔曼估计及其 ±2σ。灰色带是只按计划走时的不确定性，紫色虚线是计划本身。",
+        "Black is the true position, orange dots are sensor readings, and teal is the Kalman estimate with its ±2σ band. The grey band is the uncertainty of trusting the plan alone, shown by the dashed violet line.",
+      ),
+      [
+        [tr("卡尔曼增益 K", "Kalman gain K"), t ? fmt(now.K, 2) : "—"],
+        [tr("估计误差", "Estimate error"), fmt(Math.abs(now.est - now.truth), 2)],
+        [tr("只信传感器", "Sensor only"), err(now.z)],
+        [tr("只信计划", "Plan only"), fmt(Math.abs(now.truth), 2)],
+      ]
+    );
+  }
+  // One update: prior N(0, 1) from the prediction, sensor N(z, r), posterior in between and narrower.
+  function fusion(sigma, z, w) {
+    const r = sigma * sigma,
+      K = 1 / (1 + r),
+      mean = K * z,
+      variance = r / (1 + r);
+    const X = (v) => 30 + ((w - 46) * (v + 3)) / 9,
+      peak = 1 / Math.sqrt(2 * Math.PI * Math.min(variance, 1, r)),
+      Y = (d) => 176 - (150 * d) / Math.max(peak, 0.42);
+    const pdf = (m, v) => (x) => Math.exp(-((x - m) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v);
+    const curve = (f, c, width, dash = "") =>
+      `<polyline points="${Array.from({ length: 181 }, (_, i) => -3 + i / 20).map((x) => X(x) + "," + Y(f(x))).join(" ")}" fill="none" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+    let g = line(30, 176, w - 16, 176, ink, false, 1.2);
+    for (const v of [-2, 0, 2, 4, 6]) g += text(X(v), 192, v);
+    g += curve(pdf(0, 1), purple, 2.2, "6 4") + curve(pdf(z, r), amber, 2.2, "6 4") + curve(pdf(mean, variance), teal, 3);
+    g += line(X(mean), 176, X(mean), Y(pdf(mean, variance)(mean)), teal, true, 1.2);
+    g += text(X(0), 210, tr("预测 0", "Predict 0"), purple) + text(X(z), 210, tr("读数 ", "Reading ") + z, amber) + text(X(mean), Y(pdf(mean, variance)(mean)) - 6, fmt(mean, 2), teal, "middle", true);
+    return plot(
+      w,
+      218,
+      tr("两条正态分布相乘", "Multiplying two normal distributions"),
+      g,
+      tr(
+        "紫色虚线是预测，橙色虚线是传感器，青色实线是两者相乘后的结果。它落在两者之间，并且比两者都窄。",
+        "Dashed violet is the prediction, dashed orange the sensor, and solid teal their product. It lies between them and is narrower than both.",
+      ),
+      [
+        ["K", fmt(K, 2)],
+        [tr("融合后均值", "Fused mean"), fmt(mean, 2)],
+        [tr("融合后标准差", "Fused σ"), fmt(Math.sqrt(variance), 2)],
+      ]
+    );
+  }
+
+  // Behavior cloning on a lane. The learner copies the expert only where demonstrations exist;
+  // elsewhere it repeats a drifting action it was never corrected on. A pothole at step 5 pushes it sideways.
+  const imitationModes = { bc: [0.3, 0.04], more: [0.3, 0.004], dagger: [1.25, 0.04] };
+  function imitationRun(mode) {
+    const [band, bias] = imitationModes[mode];
+    let y = 0,
+      crash = null,
+      outside = 0;
+    const ys = [0];
+    for (let t = 0; t < 30; t++) {
+      if (crash !== null) {
+        ys.push(ys.at(-1));
+        continue;
+      }
+      const seen = Math.abs(y) <= band;
+      if (!seen) outside++;
+      y += (seen ? -0.5 * y + bias : 0.12 * Math.sign(y)) + (t === 5 ? 0.45 : 0);
+      ys.push(y);
+      if (Math.abs(y) > 1.2) crash = t + 1;
+    }
+    return { ys, crash, outside, band };
+  }
+  function imitation(t, mode, w) {
+    const run = imitationRun(mode);
+    const X = (k) => 34 + ((w - 50) * k) / 30,
+      Y = (v) => 104 - 62 * v;
+    let g = rect(X(0), Y(1.2), X(30) - X(0), Y(-1.2) - Y(1.2), ink, 0.06, 0);
+    g += rect(X(0), Y(run.band), X(30) - X(0), Y(-run.band) - Y(run.band), teal, 0.18, 0);
+    g += line(X(0), Y(1.2), X(30), Y(1.2), ink, false, 2) + line(X(0), Y(-1.2), X(30), Y(-1.2), ink, false, 2);
+    g += line(X(0), Y(0), X(30), Y(0), ink, true, 1);
+    g += text(X(30), Y(run.band) - 4, tr("训练数据覆盖的位置", "Positions covered by demonstrations"), teal, "end");
+    g += text(X(0), Y(1.2) - 6, tr("车道边缘", "Lane edge"), ink, "start");
+    for (const k of [0, 10, 20, 30]) g += text(X(k), 200, k);
+    g += text(w - 16, 214, tr("步数", "Step"), ink, "end");
+    // The pothole.
+    g += `<path d="M${X(5)} ${Y(-0.12)}l-6 10h12z" fill="${amber}"/>` + text(X(5), Y(-0.12) + 24, tr("坑", "pothole"), amber);
+    const shown = run.ys.slice(0, t + 1);
+    g += `<polyline points="${shown.map((v, k) => X(k) + "," + Y(v)).join(" ")}" fill="none" stroke="${purple}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const here = shown.at(-1),
+      crashed = run.crash !== null && t >= run.crash;
+    g += crashed
+      ? text(X(run.crash), Y(here) - 8, "✕", amber, "middle", true)
+      : rect(X(t) - 9, Y(here) - 6, 18, 12, purple, 1, 4);
+    const seenSoFar = shown.slice(0, -1).filter((v) => Math.abs(v) > run.band).length;
+    const words = {
+      bc: tr(
+        "坑把车推出了训练数据覆盖的区域。模型没见过这种位置，不知道该往回打方向，偏差越滚越大。",
+        "The pothole pushes the car outside the demonstrated region. The model has never seen these positions, so it does not steer back and the drift grows.",
+      ),
+      more: tr(
+        "专家数据多了十倍，车道中央开得更准。但新数据仍然都在中央附近，被坑推出去以后照样冲出车道。",
+        "Ten times more expert data makes driving near the center more precise. But all of it still sits near the center, so after the pothole the car still leaves the lane.",
+      ),
+      dagger: tr(
+        "DAgger 让模型自己开，再请专家标注它实际到过的位置。偏到边上的状态也有了答案，车被坑推开后能开回中央。",
+        "DAgger lets the model drive, then asks the expert to label the positions it actually reached. Off-center states now have answers, so the car returns to the center after the pothole.",
+      ),
+    }[mode];
+    return plot(
+      w,
+      220,
+      tr("行为克隆与 DAgger", "Behavior cloning and DAgger"),
+      g,
+      words,
+      [
+        [tr("偏离中心", "Offset"), fmt(here, 2)],
+        [tr("离开见过区域的步数", "Steps outside the data"), seenSoFar],
+        [tr("状态", "Status"), crashed ? tr("冲出车道", "Off the road") : tr("在车道内", "On the road")],
+      ]
+    );
+  }
+
+  // Nucleus sampling: keep the shortest prefix whose cumulative probability reaches p.
+  const nucleusContexts = [
+    {
+      words: tr(["球", "老鼠", "蝴蝶", "尾巴", "影子", "光点", "毛线", "雨"], ["ball", "mouse", "moth", "tail", "shade", "glint", "yarn", "rain"]),
+      p: [0.62, 0.22, 0.06, 0.04, 0.03, 0.015, 0.01, 0.005],
+      title: tr("猫追____ · 下文很确定", "The cat chased the ____ · peaked"),
+    },
+    {
+      words: tr(["面", "饺子", "米饭", "火锅", "披萨", "寿司", "沙拉", "汤"], ["noodle", "dumpling", "rice", "hotpot", "pizza", "sushi", "salad", "soup"]),
+      p: [0.2, 0.17, 0.15, 0.13, 0.12, 0.1, 0.08, 0.05],
+      title: tr("今天想吃____ · 下文很开放", "Today I want ____ · flat"),
+    },
+  ];
+  function nucleusKeep(probs, top) {
+    let total = 0;
+    for (let i = 0; i < probs.length; i++) {
+      total += probs[i];
+      if (total >= top - 1e-9) return i + 1;
+    }
+    return probs.length;
+  }
+  function nucleus(top, temp, w) {
+    let g = "";
+    const kept = [],
+      covered = [];
+    nucleusContexts.forEach((raw, row) => {
+      // Temperature reshapes the probabilities before the cut: p_i ∝ p_i^(1/T).
+      const powered = raw.p.map((v) => v ** (1 / temp)),
+        z = powered.reduce((a, v) => a + v, 0),
+        ctx = { ...raw, p: powered.map((v) => v / z) };
+      const y0 = 22 + row * 128,
+        base = y0 + 84,
+        n = nucleusKeep(ctx.p, top),
+        cw = (w - 40) / 8,
+        x = (i) => 30 + i * cw;
+      const mass = ctx.p.slice(0, n).reduce((a, b) => a + b, 0);
+      kept.push(n);
+      covered.push(mass);
+      g += text(12, y0, ctx.title, ink, "start", true);
+      g += line(30, base, w - 10, base, ink, false, 1);
+      // Dashed level p on the cumulative scale; the stepped line is the running total.
+      const H = (v) => base - 70 * v;
+      g += line(30, H(top), w - 10, H(top), amber, true, 1.4) + text(w - 10, H(top) - 4, "p = " + fmt(top, 2), amber, "end");
+      let run = 0,
+        steps = `M30 ${base}`;
+      ctx.p.forEach((v, i) => {
+        const on = i < n;
+        g += rect(x(i) + cw * 0.18, base - 70 * v, cw * 0.64, 70 * v, on ? (row ? teal : purple) : grid, on ? 0.9 : 1, 2);
+        if (on) g += text(x(i) + cw / 2, base - 70 * v - 4, fmt(v / mass, 2), row ? teal : purple);
+        g += `<text x="${x(i) + cw / 2}" y="${base + 14}" text-anchor="middle" style="fill:currentColor;font-size:10px;opacity:${on ? 1 : 0.45}">${ctx.words[i]}</text>`;
+        run += v;
+        steps += `H${x(i + 1)}V${H(run)}`;
+      });
+      g += `<path d="${steps}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.3"/>`;
+      g += line(x(3), y0 + 6, x(3), base + 2, ink, true, 1.2) + text(x(3) + 3, y0 + 14, "k = 3", ink, "start");
+    });
+    return plot(
+      w,
+      270,
+      tr("top-p 采样在两种语境下保留的候选", "Candidates kept by top-p in two contexts"),
+      g,
+      tr(
+        "彩色柱是保留的候选，柱顶数字是重新归一化后的概率。阶梯线是累计概率，碰到橙色虚线就停。",
+        "Colored bars are kept; numbers on top are renormalized probabilities. The staircase is the running total, and the cut comes where it reaches the dashed orange line.",
+      ),
+      [
+        [tr("确定语境保留", "Kept · peaked"), kept[0]],
+        [tr("开放语境保留", "Kept · flat"), kept[1]],
+        [tr("开放语境覆盖概率", "Mass kept · flat"), pct(covered[1])],
+      ]
+    );
+  }
+
   // Equal step costs. Queue ties use insertion order, after h for A*.
   const maze = ["S..#...G", ".#.#.#..", ".#...#..", "...#....", ".#.#.#..", "........"];
   function search(informed) {
@@ -2056,6 +2709,90 @@ function systemsLabs({ tr, fmt }) {
       draw: sample,
     },
     b30a,
+    b31c: {
+      options: {
+        min: 1.5,
+        max: 16,
+        step: 0.5,
+        initial: 4,
+        speed: 3,
+        stops: [2, 4, 8, 16],
+        label: "Kp",
+        display: (x) => fmt(x, 1),
+        choice: tr("控制器", "Controller"),
+        choices: [
+          ["P", "P"],
+          ["PI", "PI"],
+          ["PID", "PID"],
+        ],
+      },
+      draw: pid,
+    },
+    b33c: {
+      options: {
+        ...steps(0, 20, 0.7),
+        label: tr("步数 t", "Step t"),
+        stops: [1, 5, 10, 20],
+        choice: tr("传感器噪声", "Sensor noise"),
+        choices: [
+          [tr("中等 σ = 1", "Medium σ = 1"), 1],
+          [tr("很吵 σ = 2", "Noisy σ = 2"), 4],
+          [tr("很准 σ = 0.5", "Precise σ = 0.5"), 0.25],
+        ],
+      },
+      draw: kalman,
+    },
+    b33d: {
+      options: {
+        min: 0.3,
+        max: 3,
+        initial: 3,
+        step: 0.1,
+        speed: 0.5,
+        stops: [0.5, 1, 2, 3],
+        label: tr("传感器 σ", "Sensor σ"),
+        display: (x) => fmt(x, 1),
+        choice: tr("读数", "Reading"),
+        choices: [
+          ["z = 2", 2],
+          ["z = 4", 4],
+        ],
+      },
+      draw: fusion,
+    },
+    b33e: {
+      options: {
+        ...steps(0, 30, 0.45),
+        label: tr("步数", "Step"),
+        stops: [5, 6, 12, 30],
+        choice: tr("训练方式", "Training"),
+        choices: [
+          [tr("行为克隆", "Behavior cloning"), "bc"],
+          [tr("专家数据 ×10", "10× expert data"), "more"],
+          ["DAgger", "dagger"],
+        ],
+      },
+      draw: imitation,
+    },
+    b30c: {
+      options: {
+        min: 0.3,
+        max: 1,
+        initial: 0.3,
+        step: 0.05,
+        speed: 0.12,
+        stops: [0.5, 0.8, 0.9, 0.95],
+        label: "p",
+        display: (x) => fmt(x, 2),
+        choice: tr("温度", "Temperature"),
+        choices: [
+          ["T = 1", 1],
+          ["T = 0.7", 0.7],
+          ["T = 1.5", 1.5],
+        ],
+      },
+      draw: nucleus,
+    },
     b31: {
       options: {
         ...steps(0, limit, 0.6),
@@ -2146,6 +2883,116 @@ function systemsLabs({ tr, fmt }) {
       draw: batching,
     },
     b35a,
+    b31d: {
+      options: {
+        min: 0.25,
+        max: 3,
+        step: 0.05,
+        initial: 1,
+        speed: 0.5,
+        stops: [0.5, 1, 1.5, 2.4, 3],
+        label: tr("真实系统的 b", "Real-world b"),
+        display: (x) => fmt(x, 2),
+        choice: tr("增益来自", "Gain tuned on"),
+        choices: [
+          [tr("固定仿真器", "Fixed simulator"), "nominal"],
+          [tr("随机化仿真器", "Randomized simulator"), "random"],
+        ],
+      },
+      draw: simReal,
+    },
+    b34c: {
+      options: {
+        min: 0,
+        max: 2,
+        step: 0.05,
+        initial: 0,
+        speed: 0.5,
+        stops: [0, 0.5, 1, 2],
+        label: tr("变化幅度", "Amount of change"),
+        display: (x) => fmt(x, 2),
+        choice: tr("变化类型", "Kind of change"),
+        choices: [
+          [tr("输入平移", "Input shift"), "covariate"],
+          [tr("规则改变", "Rule change"), "concept"],
+          [tr("比例改变", "Ratio change"), "prior"],
+        ],
+      },
+      draw: drift,
+    },
+    b30e: {
+      options: {
+        min: 0,
+        max: 0.5,
+        step: 0.01,
+        initial: 0,
+        speed: 0.12,
+        stops: [0, 0.1, 0.2, 0.3, 0.5],
+        label: tr("权重噪声 σ", "Weight noise σ"),
+        display: (x) => fmt(x, 2),
+        choice: tr("训练方式", "Training"),
+        choices: [
+          [tr("普通训练", "Standard"), 0],
+          [tr("带噪训练", "Noise-aware"), 1],
+        ],
+      },
+      draw: weightNoise,
+    },
+    b33f: {
+      options: {
+        min: 0.4,
+        max: 1.8,
+        step: 0.05,
+        initial: 1,
+        speed: 0.4,
+        stops: [0.6, 0.8, 1, 1.2, 1.5],
+        label: "r",
+        display: (x) => fmt(x, 2),
+        choice: tr("优势", "Advantage"),
+        choices: [
+          [tr("A = +1，比平均好", "A = +1, better than average"), 1],
+          [tr("A = −1，比平均差", "A = −1, worse than average"), -1],
+        ],
+      },
+      draw: ppo,
+    },
+    b30d: {
+      options: {
+        min: 0,
+        max: 28,
+        step: 1,
+        initial: 0,
+        speed: 6,
+        stops: [8, 16, 24, 28],
+        label: tr("剪掉的权重数", "Weights removed"),
+        display: (x) => x + " (" + fmt((100 * x) / 32, 0) + "%)",
+        choice: tr("剪哪些", "Which ones"),
+        choices: [
+          [tr("绝对值最小的", "Smallest magnitude"), "magnitude"],
+          [tr("随机", "Random"), "random"],
+        ],
+      },
+      draw: pruning,
+    },
+    b36c: {
+      options: {
+        min: 2,
+        max: 5,
+        step: 0.05,
+        initial: 3,
+        speed: 0.7,
+        stops: [2, 3, 3.55, 4.15, 5],
+        label: tr("每组用户", "Users per group"),
+        display: (x) => Math.round(10 ** x).toLocaleString("en-US"),
+        choice: tr("B 的真实提升", "True lift of B"),
+        choices: [
+          [tr("+1 个百分点", "+1 point"), 0.01],
+          [tr("+2 个百分点", "+2 points"), 0.02],
+          [tr("没有提升", "No lift"), 0],
+        ],
+      },
+      draw: power,
+    },
     b36: {
       options: {
         ...series(20, 80, 20, 10, [20, 50, 70, 72, 80]),

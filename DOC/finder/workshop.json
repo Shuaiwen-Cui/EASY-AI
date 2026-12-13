@@ -1,0 +1,22 @@
+{
+  "pipeline": [
+    "交叉验证与超参数选择",
+    "Cross-validation and model selection",
+    "交叉验证 网格搜索 超参数 缺失值 独热编码 管道 基线 KNN cross validation grid search hyperparameter pipeline baseline imputation one hot encoding"
+  ],
+  "fitnet": [
+    "训练曲线与背景捷径",
+    "Loss curves and shortcut learning",
+    "背景 捷径学习 过拟合 验证集 训练曲线 数据增强 shortcut learning generalization validation loss overfitting"
+  ],
+  "density": [
+    "密度聚类与噪声",
+    "Density clustering",
+    "DBSCAN 聚类 轮廓系数 噪声 核心点 边界点 density clustering silhouette minpts"
+  ],
+  "channels": [
+    "多通道卷积",
+    "Multi-channel convolution",
+    "卷积核 通道 感受野 语义分割 Dice CNN convolution segmentation filters channels"
+  ]
+}

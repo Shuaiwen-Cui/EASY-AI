@@ -1,0 +1,52 @@
+{
+  "PRINCIPLES/constraints:1": [
+    3,
+    "第三条附加规则只留下 A 在首位的那一行。",
+    "Only the schedule with A first survives the third extra rule."
+  ],
+  "PRINCIPLES/game:1": [
+    1,
+    "右边的 11 抬高了均值，却没有抬高下界。",
+    "The 11 raises the average but leaves the floor unchanged."
+  ],
+  "PRINCIPLES/likelihood:1": [
+    3,
+    "相同的先验遇到更多数据，三个估计之间的距离缩短了。",
+    "With the same prior and more observations the estimates draw closer."
+  ],
+  "PRINCIPLES/compare:1": [
+    2,
+    "净增仍是 6，双侧尾概率却已超过四分之一。",
+    "The gain remains 6 while the two-sided tail exceeds one quarter."
+  ],
+  "PRINCIPLES/evidence:1": [
+    2,
+    "给定地湿且喷水，下雨概率回到最初的 0.2。",
+    "Given wet ground and spraying, rain returns to its original probability of 0.2."
+  ],
+  "PRINCIPLES/shift:1": [
+    2,
+    "第二批中每 107 次报警只有 8 次为真。",
+    "Just 8 of 107 alerts are correct in the second group."
+  ],
+  "PRINCIPLES/reliance:1": [
+    2,
+    "同样是把这一列移位，模型只对第一列敏感。",
+    "With the same shift, the model reacts only to the first column."
+  ],
+  "PRINCIPLES/transfer:1": [
+    2,
+    "只有一个点压在阈值的错误一侧，另一个零点按约定判正。",
+    "One tie gets the wrong label and the other is correctly called positive."
+  ],
+  "PRINCIPLES/routing:1": [
+    2,
+    "高分位置被排除，两个剩余值重新平分权重。",
+    "After excluding the high score, both remaining values split the weight evenly."
+  ],
+  "PRINCIPLES/adversary:1": [
+    3,
+    "生成器全押 A 时，真实 A 占所有 A 的三分之一。",
+    "When the generator puts everything on A, real examples are one third of all A cases."
+  ]
+}

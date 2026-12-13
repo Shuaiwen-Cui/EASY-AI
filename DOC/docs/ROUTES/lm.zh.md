@@ -12,4 +12,8 @@
 
 </div>
 
+## AI Infra · 从生成一个词到服务很多人
+
+先读 [KV 缓存](../TOPICS/kvcache.md)，再算[一页能容纳多少词元](../INFRA/paging.md)。把[长提示词拆成小块](../INFRA/prefilling.md)，比较首词延迟和逐词停顿。最后用[有效吞吐](../INFRA/goodput.md)回答一次扩容是否值得。
+
 <!-- easy-ai-route -->

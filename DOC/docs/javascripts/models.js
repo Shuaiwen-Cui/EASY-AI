@@ -9,7 +9,7 @@ const EasyAI = (() => {
   ];
   const sum = (a) => a.reduce((s, x) => s + x, 0);
   const mean = (a) => sum(a) / a.length;
-  // The same five reading sessions appear on the home page and in lesson 08.
+  // The same five reading sessions appear in the introduction and in lesson 08.
   const reading = {
     pages: [2, 5, 5, 7, 11],
     predict: (w, i) => w * (i + 1),

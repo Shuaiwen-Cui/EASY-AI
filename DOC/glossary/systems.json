@@ -1444,5 +1444,419 @@
       "Same-topic similarity is 1 here. Even with three matching books already selected, the maximum stays 1 and the penalty applies only once."
     ],
     "link": "TOPICS/ranking.md#figure-ranking-mmr"
+  },
+  {
+    "id": "constraint-satisfaction",
+    "zh": "约束满足",
+    "en": "Constraint satisfaction",
+    "aliases": [
+      "CSP",
+      "约束满足问题"
+    ],
+    "definition": [
+      "给变量选择取值，使所有硬约束同时成立。",
+      "Assign variables so every hard constraint holds."
+    ],
+    "example": [
+      "安排三场报告，时段互异且 A 早于 B。",
+      "Assign three distinct slots with A before B."
+    ],
+    "pitfall": [
+      "可行方案可能有多个，要比较优劣还需目标。",
+      "Ranking several feasible solutions requires an objective."
+    ],
+    "link": "PRINCIPLES/constraints.md#figure-constraints"
+  },
+  {
+    "id": "backtracking",
+    "zh": "回溯",
+    "en": "Backtracking",
+    "aliases": [
+      "回溯搜索"
+    ],
+    "definition": [
+      "沿分支尝试，失败时恢复此前状态并改试其他候选。",
+      "Explore a branch and restore the previous state on failure before trying alternatives."
+    ],
+    "example": [
+      "猜定 A 的时段后若 B 无处可排，就撤回猜测。",
+      "Undo a proposed slot for A if it leaves B no legal slot."
+    ],
+    "pitfall": [
+      "撤销时还要恢复由这次猜测排除的其他候选。",
+      "Rollback must also restore candidates removed by the guess."
+    ],
+    "link": "PRINCIPLES/constraints.md#figure-constraints"
+  },
+  {
+    "id": "minimax",
+    "zh": "极大极小",
+    "en": "Minimax",
+    "aliases": [
+      "极小化极大",
+      "极大极小搜索"
+    ],
+    "definition": [
+      "在对手会压低己方收益的模型中，选保底值最高的行动。",
+      "Choose the best guaranteed payoff against a minimizing opponent."
+    ],
+    "example": [
+      "左盒保底 4，右盒保底 1，先选左盒。",
+      "A floor of 4 on the left beats a floor of 1 on the right."
+    ],
+    "pitfall": [
+      "若下一步由已知随机机制决定，应按相应概率求期望。",
+      "When a known chance mechanism moves next, weight outcomes by its probabilities."
+    ],
+    "link": "PRINCIPLES/game.md#figure-game"
+  },
+  {
+    "id": "critical-path",
+    "zh": "关键路径",
+    "en": "Critical path",
+    "aliases": [
+      "性能分析",
+      "Profiling"
+    ],
+    "definition": [
+      "决定完成时刻的最长依赖链。",
+      "The longest chain of dependencies setting completion time."
+    ],
+    "example": [
+      "两个并行任务分别在 40 和 55 ms 结束，同步点必须等到 55 ms。",
+      "When parallel tasks end at 40 and 55 ms a barrier waits until 55 ms."
+    ],
+    "pitfall": [
+      "缩短没有影响结束时刻的部分可能没有收益。",
+      "Speeding up work outside that chain may save no time."
+    ],
+    "link": "INFRA/profile.md#figure-profile"
+  },
+  {
+    "id": "arithmetic-intensity",
+    "zh": "算术强度",
+    "en": "Arithmetic intensity",
+    "aliases": [
+      "FLOP/B",
+      "计算强度"
+    ],
+    "definition": [
+      "运算次数除以经过指定存储层级的字节数。",
+      "Operations divided by bytes crossing a specified memory boundary."
+    ],
+    "example": [
+      "64 GFLOP 配合 4.8 GB 流量约为每字节 13.33 次运算。",
+      "64 GFLOP over 4.8 GB gives about 13.33 operations per byte."
+    ],
+    "pitfall": [
+      "要说明计算的是哪一层存储，重复读取也要计入。",
+      "Name the memory level and count repeated transfers."
+    ],
+    "link": "INFRA/roofline.md#figure-roofline"
+  },
+  {
+    "id": "roofline-model",
+    "zh": "屋顶模型",
+    "en": "Roofline model",
+    "aliases": [
+      "Roofline"
+    ],
+    "definition": [
+      "同时用峰值算力与带宽估计性能上限。",
+      "Bounds performance using both peak compute and memory bandwidth."
+    ],
+    "example": [
+      "峰值算力除以带宽，给出两段上界的交点强度。",
+      "Peak compute divided by bandwidth gives the crossover intensity."
+    ],
+    "pitfall": [
+      "达到理论上界还需足够并行性和高效实现。",
+      "Reaching the ceiling requires enough parallel work and an efficient implementation."
+    ],
+    "link": "INFRA/roofline.md#figure-roofline"
+  },
+  {
+    "id": "input-prefetch",
+    "zh": "数据预取",
+    "en": "Prefetching",
+    "aliases": [
+      "输入管线",
+      "Input pipeline"
+    ],
+    "definition": [
+      "在当前批次执行时提前准备后续数据。",
+      "Prepare upcoming data while the current batch runs."
+    ],
+    "example": [
+      "当前批计算需要 5 ms，下一批用 3 ms 准备完，可以把准备时间藏起来。",
+      "A 3 ms preparation can fit inside a 5 ms compute step."
+    ],
+    "pitfall": [
+      "若长期供给太慢，有限队列会被耗尽。",
+      "A finite queue drains when sustained supply falls short."
+    ],
+    "link": "INFRA/prefetch.md#figure-prefetch"
+  },
+  {
+    "id": "all-reduce",
+    "zh": "全归约",
+    "en": "AllReduce",
+    "aliases": [
+      "All-Reduce",
+      "集合通信"
+    ],
+    "definition": [
+      "按相同位置归约各设备的数据，让所有参与方都拿到完整结果。",
+      "Combine corresponding entries across ranks and deliver the full result to each."
+    ],
+    "example": [
+      "四张卡各有 1、2、3、4，求和后各得 10。",
+      "Ranks holding 1, 2, 3 and 4 all get 10 after a sum."
+    ],
+    "pitfall": [
+      "求和与求平均需要区分，样本数不等时还要加权。",
+      "Separate sums from averages and weight unequal local batches."
+    ],
+    "link": "INFRA/collective.md#figure-collective"
+  },
+  {
+    "id": "reduce-scatter",
+    "zh": "归约分散",
+    "en": "ReduceScatter",
+    "aliases": [
+      "Reduce-Scatter"
+    ],
+    "definition": [
+      "把各卡数据逐元素归约，每卡只取得结果的一个分片。",
+      "Reduce inputs elementwise and deliver one slice per rank."
+    ],
+    "example": [
+      "同一个完整梯度可按分块交给不同设备更新。",
+      "Different devices can update different slices of the global gradient."
+    ],
+    "pitfall": [
+      "一个设备此时通常没有完整结果。",
+      "A device normally lacks the full result at this point."
+    ],
+    "link": "INFRA/collective.md#figure-collective"
+  },
+  {
+    "id": "all-gather",
+    "zh": "全收集",
+    "en": "AllGather",
+    "aliases": [
+      "All-Gather"
+    ],
+    "definition": [
+      "收集每个参与方持有的片段，在各方组成完整数据。",
+      "Collect rank-local slices into a full result on every participant."
+    ],
+    "example": [
+      "四卡各有一个层参数分片，聚合后每卡可计算整层。",
+      "Four weight shards can be assembled so each rank computes the full layer."
+    ],
+    "pitfall": [
+      "全收集只组装，不执行求和。",
+      "Gathering assembles slices without summing them."
+    ],
+    "link": "INFRA/collective.md#figure-collective"
+  },
+  {
+    "id": "training-shard",
+    "zh": "状态分片",
+    "en": "State sharding",
+    "aliases": [
+      "ZeRO",
+      "FSDP"
+    ],
+    "definition": [
+      "把训练状态分配到多台设备，减少每台设备保留的重复副本。",
+      "Distribute training state to reduce per-device replication."
+    ],
+    "example": [
+      "四卡均分 12 GB 优化器状态，每卡保留 3 GB。",
+      "Four equal partitions of 12 GB leave 3 GB per device."
+    ],
+    "pitfall": [
+      "临时聚合缓冲区也会影响峰值显存。",
+      "Temporary gather buffers also affect peak memory."
+    ],
+    "link": "INFRA/sharding.md#figure-sharding"
+  },
+  {
+    "id": "activation-checkpoint",
+    "zh": "激活重计算",
+    "en": "Activation checkpointing",
+    "aliases": [
+      "梯度检查点",
+      "Rematerialization"
+    ],
+    "definition": [
+      "前向保留少数边界值，反向重算中间激活以节省内存。",
+      "Save boundary values and regenerate interior activations during backward to reduce memory."
+    ],
+    "example": [
+      "只存一个模块的输入，反向时重跑模块得到需要的激活。",
+      "Keep a module input and replay the module for needed activations."
+    ],
+    "pitfall": [
+      "恢复训练进度还需要另外保存持久化状态。",
+      "Recovering progress needs a separate durable snapshot."
+    ],
+    "link": "INFRA/sharding.md#figure-sharding"
+  },
+  {
+    "id": "data-parallel",
+    "zh": "数据并行",
+    "en": "Data parallelism",
+    "aliases": [
+      "DP",
+      "DDP"
+    ],
+    "definition": [
+      "多个模型副本分别处理样本分片，再合并更新信息。",
+      "Replicas process distinct samples and combine information for an update."
+    ],
+    "example": [
+      "两个副本各读 8 条不同样本，一共处理 16 条。",
+      "Two replicas reading 8 distinct samples each process 16 in total."
+    ],
+    "pitfall": [
+      "多卡合作算同一份输入时不能重复计算样本量。",
+      "Do not count the same input multiple times on cooperating devices."
+    ],
+    "link": "INFRA/pipelinepp.md#figure-pipelinepp"
+  },
+  {
+    "id": "tensor-parallel",
+    "zh": "张量并行",
+    "en": "Tensor parallelism",
+    "aliases": [
+      "TP"
+    ],
+    "definition": [
+      "把一个算子的张量维度切分给多台设备。",
+      "Split a tensor dimension within an operation over devices."
+    ],
+    "example": [
+      "矩阵乘沿内积维切开时，各卡结果是部分和。",
+      "Splitting the contracted dimension of a matrix multiply produces partial sums."
+    ],
+    "pitfall": [
+      "沿输出列切分与沿内积维切分所需的通信不同。",
+      "Output splits and contracted splits need different communication."
+    ],
+    "link": "INFRA/pipelinepp.md#figure-pipelinepp"
+  },
+  {
+    "id": "pipeline-parallel",
+    "zh": "流水线并行",
+    "en": "Pipeline parallelism",
+    "aliases": [
+      "PP",
+      "空泡",
+      "Pipeline bubble"
+    ],
+    "definition": [
+      "把连续层分给不同阶段，让各阶段同时处理不同微批。",
+      "Assign consecutive layers to stages working on different microbatches."
+    ],
+    "example": [
+      "四阶段前向流水线要到第 4 拍才有第一个结果。",
+      "The first result of a four-stage forward pass arrives on tick 4."
+    ],
+    "pitfall": [
+      "切得太细时，空泡减少也可能赶不上算子效率下降。",
+      "Tiny microbatches can lose more kernel efficiency than they save in bubbles."
+    ],
+    "link": "INFRA/pipelinepp.md#figure-pipelinepp"
+  },
+  {
+    "id": "training-checkpoint",
+    "zh": "训练检查点",
+    "en": "Training checkpoint",
+    "aliases": [
+      "断点续训",
+      "故障恢复"
+    ],
+    "definition": [
+      "将同一训练时刻所需的状态持久化，供后续恢复。",
+      "Persist a consistent snapshot for resuming training."
+    ],
+    "example": [
+      "恢复 Adam 更新要找回矩估计和步数。",
+      "Resume Adam with moment estimates and step count."
+    ],
+    "pitfall": [
+      "只恢复权重可能改变后续更新。",
+      "Restoring weights alone may change later updates."
+    ],
+    "link": "INFRA/recovery.md#figure-recovery"
+  },
+  {
+    "id": "ttft",
+    "zh": "首词延迟",
+    "en": "Time to first token",
+    "aliases": [
+      "TTFT",
+      "首个词元延迟"
+    ],
+    "definition": [
+      "从请求到达到第一个输出词元返回的时间。",
+      "Elapsed time from request arrival to first output token."
+    ],
+    "example": [
+      "排队 5 ms，再预填充并产生首词用 9 ms，合计 14 ms。",
+      "A 5 ms queue plus 9 ms to process the prompt and emit gives 14 ms."
+    ],
+    "pitfall": [
+      "首词很快也可能在后续输出时出现长停顿。",
+      "A prompt first token can precede a long stall."
+    ],
+    "link": "INFRA/prefilling.md#figure-prefilling"
+  },
+  {
+    "id": "itl",
+    "zh": "词元间延迟",
+    "en": "Inter-token latency",
+    "aliases": [
+      "ITL",
+      "逐词间隔"
+    ],
+    "definition": [
+      "同一回答两个连续输出词元之间的时间。",
+      "Time separating consecutive output tokens of one response."
+    ],
+    "example": [
+      "第 2 个词元在 12 ms 到达，第 3 个在 20 ms 到达，间隔为 8 ms。",
+      "Tokens 2 and 3 arriving at 12 and 20 ms have a gap of 8 ms."
+    ],
+    "pitfall": [
+      "平均间隔容易掩盖某一次长停顿。",
+      "A mean gap can hide an isolated stall."
+    ],
+    "link": "INFRA/prefilling.md#figure-prefilling"
+  },
+  {
+    "id": "goodput",
+    "zh": "有效吞吐",
+    "en": "Goodput",
+    "aliases": [
+      "达标吞吐",
+      "有效吞吐量"
+    ],
+    "definition": [
+      "单位时间内满足规定质量与时延要求的工作量。",
+      "Work per unit time meeting specified quality and latency criteria."
+    ],
+    "example": [
+      "10 秒内 84 次达标，有效吞吐为每秒 8.4 次。",
+      "84 qualifying completions in 10 seconds give 8.4 per second."
+    ],
+    "pitfall": [
+      "比较两个系统时，应固定达标标准与请求分布。",
+      "Hold the target and workload distribution fixed across systems."
+    ],
+    "link": "INFRA/goodput.md#figure-goodput"
   }
 ]

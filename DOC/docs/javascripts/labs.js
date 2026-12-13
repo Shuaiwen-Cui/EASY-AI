@@ -113,6 +113,13 @@
     neural: () => neuralLabs({ tr, fmt }),
     systems: () => systemsLabs({ tr, fmt }),
   };
+  for (const factory of [window.workshopLabs, window.principleLabs, window.infraLabs, window.mlLabs]) {
+    if (typeof factory !== "function") continue;
+    for (const [id, lab] of Object.entries(factory({tr,fmt}))) {
+      options[id] = lab.options;
+      scenes[id] = lab.draw;
+    }
+  }
   const installed = new Set();
   function register(key) {
     const number = Number(key.slice(1, 3));

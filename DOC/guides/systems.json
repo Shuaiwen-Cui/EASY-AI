@@ -39,6 +39,14 @@
     ],
     "insight": ["“拍”只占 0.25，排第 3 被剪掉。但它接“球”的概率有 0.90，整句反而胜出。", "At 0.25, “tap” ranks 3rd and gets pruned. Its 0.90 chance of continuing with “balls” makes the pair win."]
   },
+  "b30c": {
+    "question": ["同一个 p，开放语境要保留几个词？", "With the same p, how many words does the open context keep?"],
+    "frames": [
+      [0.5, 0, "p = 0.50", "p = 0.50", "保留 1 和 3 个", "Keeps 1 and 3"],
+      [0.9, 0, "p = 0.90", "p = 0.90", "保留 3 和 7 个", "Keeps 3 and 7"]
+    ],
+    "insight": ["确定语境的前三个词已累计 0.90，开放语境要到第 7 个才达到 0.95。候选数跟着分布形状变化。", "The first three peaked words already total 0.90, while the open context needs 7 words to reach 0.95. The candidate count follows the shape."]
+  },
   "b31": {
     "question": ["少查 23 格，走的路也变短了吗？", "Does checking 23 fewer cells shorten the route?"],
     "frames": [
@@ -87,6 +95,38 @@
     ],
     "insight": ["换签只改了实际动作。最高估值仍为 4，抽签规则也没变，所以另两行仍是 3.3 和 2.94。", "Only the action drawn changed. The maximum is still 4 and the draw probabilities are fixed, so the other updates stay at 3.3 and 2.94."]
   },
+  "b31c": {
+    "question": ["同样 Kp = 4，加上 D 项会改变什么？", "With the same Kp = 4, what does adding a D term change?"],
+    "frames": [
+      [4, 1, "PI · Kp = 4", "PI · Kp = 4", "超调 54%", "Overshoot 54%"],
+      [4, 2, "PID · Kp = 4", "PID · Kp = 4", "超调 4%", "Overshoot 4%"]
+    ],
+    "insight": ["D 项按速度反向施力，阻尼比从 0.15 升到 0.75。小车在冲过头之前就开始减速，1.7 秒就稳定在目标附近。", "The D term pushes against velocity, raising the damping ratio from 0.15 to 0.75. The cart slows before overshooting and settles near the target within 1.7 seconds."]
+  },
+  "b33c": {
+    "question": ["传感器很吵时，还值得看它吗？", "When the sensor is noisy, is it still worth reading?"],
+    "frames": [
+      [10, 0, "σ = 1 · 第 10 步", "σ = 1 · step 10", "K = 0.39 · 误差 0.39", "K = 0.39 · error 0.39"],
+      [10, 1, "σ = 2 · 第 10 步", "σ = 2 · step 10", "K = 0.22 · 误差 1.08", "K = 0.22 · error 1.08"]
+    ],
+    "insight": ["读数方差变成 4 倍，增益从 0.39 降到 0.22，估计更依赖预测。即便如此，误差 1.08 仍小于只信传感器的 2.51 和只信计划的 3.08。", "Reading variance becomes 4 times larger, so the gain falls from 0.39 to 0.22 and the estimate leans on the prediction. Even so, its error of 1.08 beats 2.51 for the sensor alone and 3.08 for the plan alone."]
+  },
+  "b33d": {
+    "question": ["传感器越准，融合结果越靠近谁？", "As the sensor gets more precise, which side does the fused result approach?"],
+    "frames": [
+      [3, 0, "σ = 3.0 · z = 2", "σ = 3.0 · z = 2", "均值 0.20", "Mean 0.20"],
+      [0.5, 0, "σ = 0.5 · z = 2", "σ = 0.5 · z = 2", "均值 1.60", "Mean 1.60"]
+    ],
+    "insight": ["K = 1/(1 + σ²)。σ 从 3 降到 0.5，K 从 0.10 升到 0.80，结果从预测 0 移向读数 2。", "K = 1/(1 + σ²). As σ falls from 3 to 0.5, K rises from 0.10 to 0.80 and the result moves from the prediction 0 toward the reading 2."]
+  },
+  "b33e": {
+    "question": ["同一个坑，哪种训练方式能把车开回中央？", "After the same pothole, which training brings the car back to the center?"],
+    "frames": [
+      [30, 1, "专家数据 ×10 · 第 30 步", "10× expert data · step 30", "冲出车道", "Off the road"],
+      [30, 2, "DAgger · 第 30 步", "DAgger · step 30", "回到中央 0.08", "Back at 0.08"]
+    ],
+    "insight": ["十倍专家数据仍只覆盖中央附近。DAgger 让专家标注模型实际到过的位置，被坑推到 0.53 以后也知道怎样往回打。", "Ten times more expert data still covers only the center. DAgger has the expert label positions the model actually reached, so it knows how to steer back after being pushed to 0.53."]
+  },
   "b34": {
     "question": ["第 7 分钟结束，第 8 分钟能用新分数吗？", "The round ends at minute 7. Can we use its score at minute 8?"],
     "frames": [
@@ -118,6 +158,54 @@
       [3, 2, "短的优先 · 3 ms", "Short first · 3 ms", "发 5 个，4 人收齐", "5 tokens · 4 done"]
     ],
     "insight": ["按序补位时，A 已收 3 个还差 3 个。短的先走，前 4 个词元就能结束 4 条请求。", "In order, A has 3 tokens and needs 3 more. With short jobs first, the first 4 tokens finish 4 requests."]
+  },
+  "b33f": {
+    "question": ["好动作的概率涨到多少倍，PPO 就不再推它？", "How far can a good action's probability rise before PPO stops pushing it?"],
+    "frames": [
+      [1.1, 0, "r = 1.10", "r = 1.10", "梯度 1", "Gradient 1"],
+      [1.3, 0, "r = 1.30", "r = 1.30", "梯度 0", "Gradient 0"]
+    ],
+    "insight": ["ε = 0.2 时，r 超过 1.2 后目标变平。一批数据反复使用时，新策略不会离旧策略太远。", "With ε = 0.2 the objective flattens once r passes 1.2. Reusing one batch many times cannot carry the new policy far from the old one."]
+  },
+  "b31d": {
+    "question": ["真实的 b = 2.4 时，两种增益各自怎样？", "With a real b = 2.4, how do the two gains fare?"],
+    "frames": [
+      [2.4, 0, "固定仿真器，k = 1.00", "Fixed simulator, k = 1.00", "不收敛", "Never settles"],
+      [2.4, 1, "随机化仿真器，k = 0.60", "Randomized simulator, k = 0.60", "累计代价 1.24", "Total cost 1.24"]
+    ],
+    "insight": ["随机化让训练兼顾 b 的整个范围，牺牲一点仿真器上的速度，换来真实系统上的稳定。", "Randomization makes training cover the whole range of b, giving up a little speed on the simulator for stability on the real system."]
+  },
+  "b34c": {
+    "question": ["变化幅度都是 1，为什么一种报警、一种不报警？", "At the same amount 1, why does one change raise an alarm and the other not?"],
+    "frames": [
+      [1, 0, "输入平移", "Input shift", "PSI 0.54，准确率 73.9%", "PSI 0.54, accuracy 73.9%"],
+      [1, 1, "规则改变", "Rule change", "PSI 0.00，准确率 75.5%", "PSI 0.00, accuracy 75.5%"]
+    ],
+    "insight": ["PSI 只看输入。答案变了而输入没变，只有真实标签能发现。", "PSI sees only the inputs. When answers change but inputs do not, only true labels reveal it."]
+  },
+  "b30e": {
+    "question": ["部署噪声 σ = 0.3 时，两种训练各停在哪个谷？", "With deployment noise σ = 0.3, which valley does each kind of training pick?"],
+    "frames": [
+      [0.3, 0, "普通训练", "Standard", "平均损失 0.55", "Average loss 0.55"],
+      [0.3, 1, "带噪训练", "Noise-aware", "平均损失 0.33", "Average loss 0.33"]
+    ],
+    "insight": ["带噪训练放弃了无噪声时的最优点，换来对扰动不敏感的宽谷。", "Noise-aware training gives up the noise-free optimum for a wide valley that tolerates perturbations."]
+  },
+  "b30d": {
+    "question": ["同样剪掉一半权重，挑哪一半差多少？", "Removing half the weights either way, how much does the choice matter?"],
+    "frames": [
+      [16, 1, "随机剪 16 个", "16 at random", "输出误差 38.8%", "Output error 38.8%"],
+      [16, 0, "剪最小的 16 个", "16 smallest", "输出误差 3.9%", "Output error 3.9%"]
+    ],
+    "insight": ["误差按 w² 累计。绝对值最小的一半权重，平方加起来还不到总量的 4%。", "Error accumulates as w². The smaller half of the weights holds less than 4% of the total squared size."]
+  },
+  "b36c": {
+    "question": ["同样 +1 个百分点，每组 1,000 人和 14,125 人差在哪？", "For the same +1 point, what changes between 1,000 and 14,125 users per group?"],
+    "frames": [
+      [3, 0, "1,000 人 / 组", "1,000 per group", "检出概率 11.6%", "Power 11.6%"],
+      [4.15, 0, "14,125 人 / 组", "14,125 per group", "检出概率 80.0%", "Power 80.0%"]
+    ],
+    "insight": ["标准误随 1/√n 缩小。区间半宽从 2.63 降到 0.70 个百分点，两条曲线才分开。", "The standard error shrinks like 1/√n. Only when the interval narrows from ±2.63 to ±0.70 points do the two curves separate."]
   },
   "b36": {
     "question": ["只改 B 的易题占比，领先者会换吗？", "Can changing only B’s share of easy questions flip the winner?"],

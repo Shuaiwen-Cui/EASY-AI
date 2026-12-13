@@ -165,3 +165,5 @@
 @media print {
   .md-typeset .py-compare:not([hidden]), .py-strip button {display:none}
 }
+
+.py-resume {scroll-margin-top:6rem}

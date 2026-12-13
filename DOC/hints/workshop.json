@@ -1,0 +1,22 @@
+{
+  "BASICS/pipeline": [
+    [
+      "找出留作验证的编号。",
+      "Find the held-out IDs."
+    ],
+    [
+      "哪些行从未影响过选择？",
+      "Which rows have never influenced selection?"
+    ]
+  ],
+  "BASICS/fitnet": [
+    [
+      "让箭头本身保持不变。",
+      "Keep the arrow fixed."
+    ],
+    [
+      "两次前向分数都等于 1，检查最后一个因子。",
+      "Both scores equal 1. Inspect the last factor."
+    ]
+  ]
+}

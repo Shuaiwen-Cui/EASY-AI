@@ -1,0 +1,52 @@
+{
+  "INFRA/profile:1": [
+    2,
+    "矩阵乘只剩 10 毫秒，但其余 60 毫秒仍在关键路径上。",
+    "Matmul takes 10 ms but the other 60 ms remain on the critical path."
+  ],
+  "INFRA/roofline:1": [
+    2,
+    "两个下界恰好相交。这里把计算和访存当作能完全重叠。",
+    "The lower bounds meet here, assuming perfect overlap."
+  ],
+  "INFRA/prefetch:1": [
+    2,
+    "四批一共算 20 ms，另外 5 ms 花在等第一批。",
+    "Computation takes 20 ms and the first batch takes 5 ms to arrive."
+  ],
+  "INFRA/collective:1": [
+    1,
+    "第 3 轮后，四个完整结果分散在不同设备。",
+    "After round 3 the four sums reside on different devices."
+  ],
+  "INFRA/sharding:1": [
+    3,
+    "梯度也分片后，权重仍有完整副本。",
+    "After gradient sharding a full set of weights still remains."
+  ],
+  "INFRA/pipelinepp:1": [
+    2,
+    "4 个微批经过 4 个阶段要 7 拍，其中 16 个设备时间格有用。",
+    "4 microbatches traverse 4 stages in 7 ticks with 16 busy device slots."
+  ],
+  "INFRA/recovery:1": [
+    2,
+    "在这个近似模型的最低点，两项损耗恰好相等。",
+    "The two costs balance at the minimum of this approximation."
+  ],
+  "INFRA/paging:1": [
+    3,
+    "空闲的 4 个位置恰好组成一整页。",
+    "The 4 free slots form exactly one page."
+  ],
+  "INFRA/prefilling:1": [
+    2,
+    "每块分给 B 3 毫秒，再给 A 1 毫秒。",
+    "B uses 3 ms per chunk and A gets the next 1 ms."
+  ],
+  "INFRA/goodput:1": [
+    3,
+    "每秒完成 12 次请求，按时的每秒只有 8.4 次。",
+    "12 completions per second yield only 8.4 on time."
+  ]
+}

@@ -10,7 +10,11 @@ In [Lesson 24](24.md#figure-b24a) each example had just one row. Now we have a t
 
 <div data-norms="axes">Select C1 of A1 and switch from batch U to V. Training BN by feature changes the output from about −1.3416 to 0. Per-frame LN and RMSNorm stay near −1 and 0.4472 respectively.</div>
 
-Press **Reset**. The purple outline selects C1 of A1. The orange dot marks C1 of A2. Keep **BN** selected and switch between **U · 3** and **V · −9**. First check whether the orange dot falls in the teal group. Repeat with **LN** and **RMSNorm**. Select any number or use the arrow keys to inspect another entry.
+**Read the cube.** Each block holds one number. Clips A and B run from top to bottom, features C1 and C2 from left to right. Join the frames and separate them again. Frame one is in front, frame two behind. Purple marks the target, teal marks its partners and an orange dot marks the only edit. Select a block or use the arrow keys to change the target.
+
+**Make a prediction.** Reset and watch A1 C1. With BN the colored blocks form a slice. Does it contain the orange dot? Select LN and check the shorter row. Switch between **U · 3** and **V · −9**. The five dots use the same scale. A longer line means a larger change in the target output.
+
+**Why do some dots stay put?** At this target, LN and RMSNorm both use just the first frame. Neither sees the edit, yet one gives a negative output and the other a positive one. Look at the subtraction below to see why.
 
 ### One calculation, three readings
 

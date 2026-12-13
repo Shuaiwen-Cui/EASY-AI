@@ -247,3 +247,7 @@ The first three lines correspond to the start, tie and end of the second chart. 
 The new upper bound is **+44 points**. The most favorable missing counts from top to bottom are 1, 20, 0 and 4. Row two cannot have more than 20 finishes, and row three cannot drop below zero. With the hint 36 finish, compared with 14 without it.
 
 [Revisit conditional probability](../BASICS/05.md) · [Compare two quiz mixes](../BASICS/36.md) · [Review probability calibration](../BASICS/11.md)
+
+**Change one assumption**　[How can conditioning on a shared effect create dependence?](../PRINCIPLES/evidence.md)
+
+**Follow-up**　[Can a change in route mix reverse model rankings?](../MACHINE_LEARNING/dispatch.md)

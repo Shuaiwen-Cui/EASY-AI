@@ -1,0 +1,32 @@
+{
+  "BASICS/pipeline:1": [
+    5,
+    "先用三折选出一个邻居，再核对封存的三次预测。",
+    "Choose one neighbor on the three folds before checking the held-out predictions."
+  ],
+  "BASICS/fitnet:1": [
+    4,
+    "第 40 步原训练集损失很低，背景反转后的损失却更高。对照第 8 行。",
+    "At step 40 compare the low training loss and high reversed-background loss with line 8."
+  ],
+  "TOPICS/anomaly:1": [
+    3,
+    "只改第二个读数的符号，对比第三行和第四行。",
+    "Flip just the second reading and compare lines three and four."
+  ],
+  "TOPICS/augmentation:1": [
+    7,
+    "转过半圈时，360 个方向都跨过了分界。",
+    "A half turn flips all 360 labels."
+  ],
+  "TOPICS/detection:1": [
+    2,
+    "这是十个阈值下的教学版 AP 均值。",
+    "This averages the teaching example’s AP over ten thresholds."
+  ],
+  "TOPICS/vae:1": [
+    3,
+    "坍缩后 KL 为零，重构误差停在数据方差。",
+    "After collapse the KL is zero and reconstruction error stays at the data variance."
+  ]
+}

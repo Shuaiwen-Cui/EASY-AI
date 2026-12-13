@@ -11,7 +11,7 @@
 
 ## 常用写法
 
-- 路线图内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。路线图拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
+- 路线图内容在 [index.zh.md](docs/index.zh.md) 和 [index.en.md](docs/index.en.md)。第 08 讲的直线拟合动画在 [reading.js](docs/javascripts/reading.js)，五个观测点与[第 08 讲推导](docs/MACHINE_LEARNING/descent.zh.md#reading)一致。共用插图放在 `docs/static/images/`。
 - 数学公式用 `$...$` 或 `$$...$$`，流程图用 `mermaid` 代码块。含公式的页面会加载站内 MathJax，不需要访问外部 CDN。Mermaid 流程图仍需另行加载渲染器。
 - [比较两条直线](docs/EXPERIMENTS/two-lines.zh.md)展示如何让同一组数据贯穿动画、手算与 Python。[激活函数](docs/DEEP_LEARNING/index.zh.md)展示如何从一个输入过渡到一批样本。
 - 查看动画只需要浏览器。独立执行第 02、20 讲的部分代码需要 NumPy，第 20、22、23、24 讲还会用到 PyTorch。其余 Python 示例只依赖标准库。文档构建不依赖机器学习库。
@@ -61,6 +61,8 @@
 独立组件使用形如 `<div data-forecast="risk"></div>` 的容器。把标识加入 [mkdocs.yml](mkdocs.yml) 的 `extra.course_components`，值写 `standalone`，若需共用数据则写 `models`。添加同名脚本、样式和数值测试。只有含有对应图的页面会加载这些文件。[问题索引](docs/TOPICS/index.zh.md)提供看图、推导、原论文三个入口。记得同步目录页的快速定位链接、路线图的“从基础读到论文”和相关基础讲末尾的追问。每幅图的容器只用一个主数据属性，站点检查会自动核对图号、双语顺序和资源加载，浏览器检查会遍历所有带图号的组件。修改 Python 构建钩子后需重启本地预览。
 
 ## 检查构建
+
+[机器学习与深度学习复盘](ML-DL-REVIEW.zh.md)记录了学习目标、核对方法和下一轮缺口。两份导读里的每篇课文应能从图表检索找到，配有至少两道自测和可复算的 Python。行程预测、背景反转、密度聚类和多通道卷积共用 [workshop.js](docs/javascripts/workshop.js) 的计算与绘图。
 
 从仓库根目录执行以下命令。
 

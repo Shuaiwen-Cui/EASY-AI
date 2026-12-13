@@ -1514,5 +1514,92 @@
       "The 0.1 describes extreme gaps under the hypothesis. That number alone cannot give the probability that the hypothesis holds."
     ],
     "link": "BASICS/36.md#figure-b36a"
+  },
+  {
+    "id": "mle",
+    "zh": "最大似然估计",
+    "en": "Maximum likelihood estimation",
+    "aliases": [
+      "MLE",
+      "极大似然估计"
+    ],
+    "definition": [
+      "固定观测，寻找让这些观测的似然最大的参数。",
+      "Choose parameters maximizing the likelihood of fixed observations."
+    ],
+    "example": [
+      "独立抛四次全是正面，允许边界时正面概率的估计为 1。",
+      "Four independent heads give an estimate of 1 when the boundary is allowed."
+    ],
+    "pitfall": [
+      "估计落在边界不等于下一次必然出现正面。",
+      "A boundary estimate does not guarantee the next outcome."
+    ],
+    "link": "PRINCIPLES/likelihood.md#figure-likelihood"
+  },
+  {
+    "id": "posterior-mode",
+    "zh": "最大后验估计",
+    "en": "Maximum a posteriori estimation",
+    "aliases": [
+      "MAP",
+      "后验众数"
+    ],
+    "definition": [
+      "选择后验质量或密度达到最大值的参数。",
+      "Choose a parameter maximizing posterior mass or density."
+    ],
+    "example": [
+      "Beta(2,2) 先验加四次正面，后验峰在 5/6。",
+      "With a Beta(2,2) prior and four heads the posterior peaks at 5/6."
+    ],
+    "pitfall": [
+      "预测下一次正面要对参数取后验平均，此例为 3/4。",
+      "The next head prediction averages over the posterior, giving 3/4 here."
+    ],
+    "link": "PRINCIPLES/likelihood.md#figure-likelihood"
+  },
+  {
+    "id": "bayesian-network",
+    "zh": "贝叶斯网络",
+    "en": "Bayesian network",
+    "aliases": [
+      "贝叶斯网",
+      "有向概率图"
+    ],
+    "definition": [
+      "用有向无环图表示联合概率分布，每个节点按父节点给出条件分布。",
+      "A directed acyclic graph factors a joint distribution into conditionals for each node given its parents."
+    ],
+    "example": [
+      "雨和喷头是地湿节点的两个父节点。",
+      "Rain and the sprinkler are the two parents of wet ground."
+    ],
+    "pitfall": [
+      "概率分解中的箭头要有额外假设才能解释成因果方向。",
+      "A causal reading of the arrows needs additional assumptions."
+    ],
+    "link": "PRINCIPLES/evidence.md#figure-evidence"
+  },
+  {
+    "id": "collider",
+    "zh": "碰撞点",
+    "en": "Collider",
+    "aliases": [
+      "共同结果"
+    ],
+    "definition": [
+      "在一条路径上，两条箭头相向指入的节点。",
+      "A node where two arrows on a path point inward."
+    ],
+    "example": [
+      "下雨和喷水都能导致地湿。",
+      "Rain and spraying both cause wet ground."
+    ],
+    "pitfall": [
+      "只选有该结果的样本，原本独立的两个原因可能出现关联。",
+      "Conditioning on the outcome can associate independent causes."
+    ],
+    "link": "PRINCIPLES/evidence.md#figure-evidence"
   }
 ]

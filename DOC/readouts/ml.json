@@ -1,0 +1,67 @@
+{
+  "MACHINE_LEARNING/sampling:1": [
+    3,
+    "标准误减半需要把独立样本数增加到原来的四倍。",
+    "Halving the standard error requires four times as many independent observations."
+  ],
+  "MACHINE_LEARNING/pairedboot:1": [
+    2,
+    "复制八遍之后，逐行抽样已把零排除，按司机重抽的区间完全没变。",
+    "With eight copies, row sampling excludes zero but the driver interval is unchanged."
+  ],
+  "MACHINE_LEARNING/residuals:1": [
+    2,
+    "同一条弯曲修正让甲的误差归零，却使乙的均方误差翻倍。",
+    "The same curve fits A perfectly but doubles the mean squared error on B."
+  ],
+  "MACHINE_LEARNING/logodds:1": [
+    3,
+    "回答没变，惩罚项已经超过交叉熵本身。",
+    "The decisions stayed fixed but the penalty now dominates the loss."
+  ],
+  "MACHINE_LEARNING/ridgepath:1": [
+    3,
+    "第二列几乎复制第一列，最小二乘靠大幅抵消重建目标。",
+    "With nearly identical inputs, opposing least-squares weights reconstruct the target."
+  ],
+  "MACHINE_LEARNING/nesting:1": [
+    4,
+    "先看完全部数据再选得到 3，按外层保留数据评价选择程序得到 5。",
+    "Choosing after inspecting everything yields 3. Holding out outer groups yields 5."
+  ],
+  "MACHINE_LEARNING/linkage:1": [
+    2,
+    "全链接最后一次合并要等到距离 9。",
+    "Complete linkage waits until distance 9 for the final merge."
+  ],
+  "MACHINE_LEARNING/geodesic:1": [
+    3,
+    "加入横跨两端的边后，最短路退化为直线距离。",
+    "A new edge between the tips makes the shortest path equal to straight-line distance."
+  ],
+  "MACHINE_LEARNING/dispatch:1": [
+    2,
+    "四分之一短途正好使两种模型打平。",
+    "One quarter short trips makes the two models tie."
+  ],
+  "MACHINE_LEARNING/kernellift:1": [
+    2,
+    "显式计算新坐标与直接求核得到相同的分数，未见点也成立。",
+    "Explicit features and direct kernel evaluations agree even on a new point."
+  ],
+  "MACHINE_LEARNING/multitest:1": [
+    2,
+    "第二项越过了自己的界线，但第三项合格，所以 BH 连同前两项一起选中。",
+    "Rank two misses its own threshold, but rank three qualifies so BH includes both earlier ranks."
+  ],
+  "MACHINE_LEARNING/pseudolabel:1": [
+    1,
+    "只标两端，错误已经传过真实分界，两个相反的邻居又让中点无法决定。",
+    "With only the endpoints, errors cross the true boundary and opposing neighbors leave the midpoint unresolved."
+  ],
+  "MACHINE_LEARNING/modelclinic:1": [
+    2,
+    "最近邻忠实复现了被改动的标签，双阈值规则保留了原来边界。",
+    "Nearest neighbors reproduce the corrupted label. Two cuts retain the old boundary."
+  ]
+}

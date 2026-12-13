@@ -266,3 +266,5 @@ assert not isclose(mean, after[0])
 ```
 
 **Another question**　[Can a wrong draft still give the target distribution?](speculative.md)
+
+**AI Infra**　[How much capacity is stranded across variable-length requests?](../INFRA/paging.md)

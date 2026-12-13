@@ -1712,6 +1712,772 @@ function classicalLabs({ tr, fmt }) {
       }
     };
   })();
-  return { b11, b11a, b12, b12a, b13, b13a, b14, b14a, b15, b15a, b16, b16a, b17, b17a, b18, b18a };
+  // Class imbalance: negatives ~ N(−1, 1), positives ~ N(1, 1), positive share π.
+  // A positive weight w moves the Bayes boundary exactly like a probability cutoff of 1/(1+w).
+  const erf = (x) => {
+    const t = 1 / (1 + 0.3275911 * Math.abs(x)),
+      y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return x < 0 ? -y : y;
+  };
+  const Phi = (x) => (1 + erf(x / Math.SQRT2)) / 2;
+  function imbalance(w, prior) {
+    const cut = Math.log((1 - prior) / (prior * w)) / 2;
+    const recall = 1 - Phi(cut - 1),
+      fpr = 1 - Phi(cut + 1);
+    const precision = (prior * recall) / (prior * recall + (1 - prior) * fpr);
+    return { cut, recall, fpr, precision, threshold: 1 / (1 + w) };
+  }
+  const b11c = {
+    options: {
+      ...slide(tr("正例权重 w", "Positive weight w"), 1, 40, 1, 1, 6, [1, 4, 9, 19, 40]),
+      display: String,
+      choice: tr("正例占比", "Positive share"),
+      choices: [
+        ["5%", 0.05],
+        ["20%", 0.2],
+      ],
+    },
+    draw(w, prior) {
+      const now = imbalance(w, prior);
+      const X = (x) => 150 + 40 * x,
+        Y = (y) => 150 - 300 * y;
+      const pdf = (x, m) => Math.exp(-((x - m) ** 2) / 2) / Math.sqrt(2 * Math.PI);
+      const xs = seq(121).map((i) => -3.6 + (i * 7.2) / 120);
+      const area = (from, to, f, c) => {
+        const pts = xs.filter((x) => x >= from && x <= to);
+        if (pts.length < 2) return "";
+        return (
+          '<polygon points="' +
+          [[pts[0], 0], ...pts.map((x) => [x, f(x)]), [pts.at(-1), 0]].map(([x, y]) => X(x) + "," + Y(y)).join(" ") +
+          '" fill="' + c + '" fill-opacity=".28"/>'
+        );
+      };
+      const neg = (x) => (1 - prior) * pdf(x, -1),
+        pos = (x) => prior * pdf(x, 1),
+        heavy = (x) => w * pos(x);
+      let g = line(X(-3.6), Y(0), X(3.6), Y(0), ink);
+      g += area(now.cut, 3.6, neg, purple) + area(-3.6, now.cut, pos, teal);
+      g += path(xs.map((x) => [X(x), Y(neg(x))]), purple, 2.2) + path(xs.map((x) => [X(x), Y(pos(x))]), teal, 2.2);
+      if (w > 1) g += path(xs.filter((x) => Y(heavy(x)) > 8).map((x) => [X(x), Y(heavy(x))]), teal, 1.6).replace("/>", ' stroke-dasharray="5 4"/>');
+      g += line(X(now.cut), 14, X(now.cut), 150, amber, 2) + label(X(now.cut), 166, tr("分界 ", "Cut ") + fmt(now.cut, 2));
+      g += label(X(-1), 178, tr("负例", "Negative")) + label(X(1.9), 178, tr("正例", "Positive"));
+      // Right: recall and precision for every weight on the slider.
+      const P = (v) => 36 + (Math.log(v) / Math.log(40)) * 236,
+        Q = (v) => 150 - 128 * v;
+      let h = "";
+      for (const v of [0, 0.5, 1]) h += line(32, Q(v), 274, Q(v)) + label(26, Q(v) + 4, v, "end");
+      for (const v of [1, 4, 9, 19, 40]) h += label(P(v), 167, v);
+      h += label(286, 167, "w");
+      const ws = seq(79).map((i) => 1 + i / 2);
+      [["recall", teal], ["precision", purple]].forEach(([key, c]) => {
+        h += path(ws.map((v) => [P(v), Q(imbalance(v, prior)[key])]), c, 2.4) + dot(P(w), Q(now[key]), c, 5.5);
+      });
+      h += line(P(w), 16, P(w), 150, ink, 1, true);
+      h += label(270, Q(imbalance(40, prior).recall) - 8, tr("召回率", "Recall"), "end");
+      h += label(270, Q(imbalance(40, prior).precision) + 16, tr("精确率", "Precision"), "end");
+      return pair(
+        panel(tr("按占比缩放的两类分布", "Class densities scaled by share"), g),
+        panel(tr("权重越大，找得越全，也越杂", "More weight: more found, less pure"), h),
+        tr(
+          "青色阴影是漏掉的正例，紫色阴影是误报的负例。正例权重 w 等价于把概率阈值从 0.5 移到 ",
+          "Teal shading marks missed positives, violet shading false alarms. Weight w equals moving the probability cutoff from 0.5 to ",
+        ) + fmt(now.threshold, 3) + tr("。", "."),
+        [tr("召回率", "Recall"), pct(now.recall)],
+        [tr("精确率", "Precision"), pct(now.precision)],
+        [tr("等价阈值", "Equivalent cutoff"), fmt(now.threshold, 3)],
+      );
+    },
+  };
+  // L1 versus L2 on an isotropic loss (w₁−2)² + (w₂−0.5)². Both have closed forms,
+  // so the contact point, the region and the coefficient paths come from one formula.
+  const b12c = {
+    options: {
+      ...slide("λ", 0, 4, 0, 0.01, 0.8, [0, 0.5, 1, 1.5, 2, 4]),
+      display: (x) => fmt(x, 2),
+      choice: tr("惩罚", "Penalty"),
+      choices: [
+        [tr("L1 · 绝对值", "L1 · absolute"), 1],
+        [tr("L2 · 平方", "L2 · squared"), 2],
+      ],
+    },
+    draw(lambda, kind) {
+      const a = [2, 0.5];
+      const solve = (l) =>
+        kind === 1 ? a.map((v) => Math.max(v - l / 2, 0)) : a.map((v) => v / (1 + l));
+      const w = solve(lambda),
+        zeros = w.filter((v) => v < 1e-9).length;
+      const S = 33,
+        X = (v) => 150 + S * v,
+        Y = (v) => 95 - S * v;
+      let g = line(X(-2.6), Y(0), X(2.6), Y(0)) + line(X(0), Y(-2.6), X(0), Y(2.6));
+      g += label(X(2.65), Y(0) + 4, "w₁", "start") + label(X(0) + 8, Y(2.45), "w₂", "start");
+      // Region holding every point whose penalty does not exceed the current one.
+      if (kind === 1) {
+        const t = w[0] + w[1];
+        g +=
+          '<polygon points="' +
+          [[t, 0], [0, t], [-t, 0], [0, -t]].map(([u, v]) => X(u) + "," + Y(v)).join(" ") +
+          '" fill="' + purple + '" fill-opacity=".16" stroke="' + purple + '" stroke-width="2"/>';
+      } else {
+        g +=
+          '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="' + S * Math.hypot(...w) +
+          '" fill="' + purple + '" fill-opacity=".16" stroke="' + purple + '" stroke-width="2"/>';
+      }
+      const r = S * Math.hypot(a[0] - w[0], a[1] - w[1]);
+      if (r > 0.5)
+        g +=
+          '<circle cx="' + X(a[0]) + '" cy="' + Y(a[1]) + '" r="' + r +
+          '" fill="none" stroke="' + amber + '" stroke-width="2" stroke-dasharray="5 4"/>';
+      g += dot(X(a[0]), Y(a[1]), teal, 5) + dot(X(w[0]), Y(w[1]), amber, 6);
+      g += label(X(a[0]), Y(a[1]) - 10, "(2, 0.5)");
+      // Paths of both coefficients over the whole slider range.
+      const P = (l) => 34 + 60 * l,
+        Q = (v) => 150 - 56 * v;
+      let h = "";
+      for (const v of [0, 1, 2]) h += line(30, Q(v), 274, Q(v)) + label(24, Q(v) + 4, v, "end");
+      for (const l of [0, 1, 2, 3, 4]) h += label(P(l), 167, l);
+      h += label(286, 167, "λ");
+      const ls = seq(81).map((i) => i / 20);
+      [purple, teal].forEach((c, i) => {
+        h += path(ls.map((l) => [P(l), Q(solve(l)[i])]), c, 2.5);
+        h += dot(P(lambda), Q(w[i]), c, 5.5);
+      });
+      h += line(P(lambda), 18, P(lambda), 150, ink, 1, true);
+      h += label(P(4) - 4, Q(solve(4)[0]) - 8, "w₁", "end") + label(P(0) + 8, Q(0.5) - 8, "w₂", "start");
+      const note =
+        kind === 1
+          ? zeros
+            ? tr(
+                "橙色圆先碰到菱形的尖角。尖角在坐标轴上，所以 w₂ 恰好为 0。",
+                "The orange circle touches a corner first. Corners sit on an axis, so w₂ is exactly 0.",
+              )
+            : tr(
+                "两个系数都减去 λ/2。w₂ 只有 0.5，λ 到 1 就会归零。",
+                "Both coefficients lose λ/2. At only 0.5, w₂ reaches zero when λ hits 1.",
+              )
+          : tr(
+              "圆没有尖角。两个系数按同一比例缩小，越来越小，却不会恰好为 0。",
+              "A circle has no corners. Both coefficients shrink by the same factor and never reach exactly 0.",
+            );
+      return pair(
+        panel(tr("青点：不加惩罚 · 橙点：最优解", "Teal: no penalty · orange: optimum"), g),
+        panel(tr("系数随 λ 收缩", "Coefficients as λ grows"), h),
+        note,
+        ["w₁", fmt(w[0], 2)],
+        ["w₂", fmt(w[1], 2)],
+        [tr("为 0 的系数", "Zero coefficients"), zeros],
+      );
+    },
+  };
+  // Soft-margin linear SVM solved exactly by SMO on a dozen points.
+  const svmA = [[1, 1], [1.5, 2.6], [2.2, 1.6], [0.6, 2.2], [2.6, 0.5]],
+    svmB = [[4.2, 3.4], [4.6, 2], [5.2, 3], [3.6, 4.6], [5.4, 4.4]];
+  function svmData(outlier) {
+    const P = [...svmA, ...svmB, ...(outlier ? [[2.4, 2.6]] : [])];
+    return { P, y: P.map((_, i) => (i < 5 ? -1 : 1)) };
+  }
+  function smo(P, y, C) {
+    const n = P.length,
+      K = (i, j) => P[i][0] * P[j][0] + P[i][1] * P[j][1];
+    const a = new Array(n).fill(0);
+    let b = 0;
+    const f = (i) => b + sum(seq(n).map((j) => a[j] * y[j] * K(j, i)));
+    for (let pass = 0; pass < 5000; pass++) {
+      let changed = 0;
+      for (let i = 0; i < n; i++) {
+        const Ei = f(i) - y[i];
+        if (!((y[i] * Ei < -1e-9 && a[i] < C) || (y[i] * Ei > 1e-9 && a[i] > 0))) continue;
+        // Try the partner with the largest error gap first, then the rest in index order.
+        const others = seq(n).filter((j) => j !== i);
+        others.sort((j, k) => Math.abs(Ei - f(k) + y[k]) - Math.abs(Ei - f(j) + y[j]) || j - k);
+        for (const j of others) {
+          const Ej = f(j) - y[j],
+            ai = a[i],
+            aj = a[j];
+          const L = y[i] === y[j] ? Math.max(0, ai + aj - C) : Math.max(0, aj - ai);
+          const H = y[i] === y[j] ? Math.min(C, ai + aj) : Math.min(C, C + aj - ai);
+          const eta = 2 * K(i, j) - K(i, i) - K(j, j);
+          if (L >= H - 1e-12 || eta >= 0) continue;
+          const nj = Math.min(H, Math.max(L, aj - (y[j] * (Ei - Ej)) / eta));
+          if (Math.abs(nj - aj) < 1e-10) continue;
+          const ni = ai + y[i] * y[j] * (aj - nj);
+          const b1 = b - Ei - y[i] * (ni - ai) * K(i, i) - y[j] * (nj - aj) * K(i, j);
+          const b2 = b - Ej - y[i] * (ni - ai) * K(i, j) - y[j] * (nj - aj) * K(j, j);
+          b = ni > 1e-9 && ni < C - 1e-9 ? b1 : nj > 1e-9 && nj < C - 1e-9 ? b2 : (b1 + b2) / 2;
+          a[i] = ni;
+          a[j] = nj;
+          changed++;
+          break;
+        }
+      }
+      if (!changed) break;
+    }
+    const w = [0, 1].map((d) => sum(seq(n).map((j) => a[j] * y[j] * P[j][d])));
+    const margins = P.map((p, i) => y[i] * (w[0] * p[0] + w[1] * p[1] + b));
+    return { a, w, b, margins, slack: margins.map((m) => Math.max(0, 1 - m)) };
+  }
+  const b13c = {
+    options: {
+      ...slide("log₁₀ C", -1, 2, -1, 0.05, 0.6, [-1, 0, 0.5, 1, 2]),
+      label: tr("惩罚 C", "Penalty C"),
+      display: (x) => fmt(10 ** x, x < 0 ? 2 : x < 1.5 ? 1 : 0),
+      choice: tr("数据", "Data"),
+      choices: [
+        [tr("有一个离群点", "One outlier"), 1],
+        [tr("没有离群点", "No outlier"), 0],
+      ],
+    },
+    draw(logC, outlier) {
+      const C = 10 ** logC,
+        { P, y } = svmData(outlier),
+        { a, w, b, margins, slack } = smo(P, y, C);
+      const S = 33,
+        X = (v) => 44 + S * v,
+        Y = (v) => 172 - S * v;
+      const score = ([u, v]) => w[0] * u + w[1] * v + b;
+      const frame = [
+        [0, 0],
+        [6.4, 0],
+        [6.4, 5],
+        [0, 5],
+      ];
+      // Keep the part of the frame where direction · (score − z) ≥ 0.
+      function clip(poly, z, direction) {
+        const out = [];
+        poly.forEach((p, i) => {
+          const q = poly[(i + 1) % poly.length],
+            d = direction * (score(p) - z),
+            e = direction * (score(q) - z);
+          if (d >= 0) out.push(p);
+          if ((d < 0 && e > 0) || (d > 0 && e < 0)) {
+            const u = d / (d - e);
+            out.push(p.map((v, k) => v + u * (q[k] - v)));
+          }
+        });
+        return out;
+      }
+      const poly = (pts, c, o) =>
+        pts.length > 2
+          ? '<polygon points="' + pts.map(([u, v]) => X(u) + "," + Y(v)).join(" ") + '" fill="' + c + '" fill-opacity="' + o + '"/>'
+          : "";
+      function contour(z, c, width, dash) {
+        const pts = clip(frame, z, 1).filter((p) => Math.abs(score(p) - z) < 1e-7);
+        return pts.length < 2 ? "" : line(X(pts[0][0]), Y(pts[0][1]), X(pts[1][0]), Y(pts[1][1]), c, width, dash);
+      }
+      let g = line(X(0), Y(0), X(6.4), Y(0)) + line(X(0), Y(0), X(0), Y(5));
+      g += poly(clip(clip(frame, -1, 1), 1, -1), ink, 0.08);
+      g += contour(-1, ink, 1.2, true) + contour(1, ink, 1.2, true) + contour(0, ink, 2.4, false);
+      const norm2 = w[0] ** 2 + w[1] ** 2;
+      P.forEach((p, i) => {
+        // Slack: the distance this point would need to move to reach its own margin line.
+        if (slack[i] > 1e-6) {
+          const t = (y[i] - score(p)) / norm2;
+          g += line(X(p[0]), Y(p[1]), X(p[0] + t * w[0]), Y(p[1] + t * w[1]), amber, 2.4);
+        }
+      });
+      P.forEach((p, i) => {
+        if (a[i] > 1e-6) g += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="10" fill="none" stroke="' + ink + '" stroke-width="1.3"/>';
+        g += y[i] < 0 ? dot(X(p[0]), Y(p[1]), purple, 5.5) : box(X(p[0]) - 5.5, Y(p[1]) - 5.5, 11, 11, teal);
+      });
+      // Every point on its hinge: loss max(0, 1 − y·f(x)) against the margin y·f(x).
+      const M = (m) => 36 + 62 * (m + 1.5),
+        L = (v) => 150 - 46 * v;
+      let h = line(M(-1.5), L(0), M(2.5), L(0)) + line(M(0), L(0), M(0), L(2.8));
+      for (const m of [-1, 0, 1, 2]) h += label(M(m), 167, m);
+      h += label(M(2.5), 181, "y·f(x)", "end") + label(M(0) + 6, L(2.75), tr("损失", "Loss"), "start");
+      h += path([[M(-1.5), L(2.5)], [M(1), L(0)], [M(2.5), L(0)]], purple, 2.6);
+      h += path([[M(-1.5), L(1)], [M(0), L(1)]], ink, 1.2) + path([[M(0), L(0)], [M(2.5), L(0)]], ink, 1.2);
+      h += label(M(-1.4), L(1) - 6, tr("0-1 损失", "0-1 loss"), "start") + label(M(-1.1), L(2.3), tr("合页", "hinge"), "start");
+      P.forEach((_, i) => {
+        const m = Math.max(-1.5, Math.min(2.5, margins[i])),
+          v = Math.max(0, 1 - m),
+          yy = L(v) - (v ? 0 : 7 + 6 * (i % 3));
+        h += y[i] < 0 ? dot(M(m), yy, purple, 4.5) : box(M(m) - 4.5, yy - 4.5, 9, 9, teal);
+      });
+      const errors = margins.filter((m) => m < 0).length,
+        total = sum(slack);
+      const note = outlier
+        ? errors
+          ? tr(
+              "C 小，越界很便宜。分界保持宽间隔，把离群的青点留在错的一侧，用橙线表示它付出的松弛。",
+              "With a small C, crossing is cheap. The boundary keeps a wide margin and leaves the outlying teal point on the wrong side, paying the slack shown in orange.",
+            )
+          : tr(
+              "C 大，每一份越界都很贵。分界被一个离群点拉斜，间隔明显变窄。",
+              "With a large C, every bit of crossing is expensive. One outlier tilts the boundary and the margin narrows sharply.",
+            )
+        : total > 1e-6
+          ? tr(
+              "数据本来可分，但 C 很小时，宽一点的间隔比把每个点推出间隔带更划算。",
+              "The data are separable, but with a small C a wider margin is worth more than pushing every point out of the band.",
+            )
+          : tr(
+              "C 够大以后，所有点都在间隔带外，解不再变化，这就是硬间隔 SVM。",
+              "Once C is large enough, every point is outside the band and the solution stops changing. This is the hard-margin SVM.",
+            );
+      return pair(
+        panel(tr("圈出的点是支持向量", "Circled points are support vectors"), g),
+        panel(tr("每个点的合页损失", "Hinge loss of each point"), h),
+        note,
+        [tr("间隔宽度", "Margin width"), fmt(2 / Math.sqrt(norm2), 2)],
+        [tr("支持向量", "Support vectors"), a.filter((v) => v > 1e-6).length],
+        ["Σξ", fmt(total, 2)],
+        [tr("训练错分", "Training errors"), errors],
+      );
+    },
+  };
+  // Early stopping: gradient descent on a degree-9 Legendre fit, snapshots at log-spaced steps.
+  const stopRuns = {};
+  function stopRun(n) {
+    if (stopRuns[n]) return stopRuns[n];
+    let state = 5;
+    const rand = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+    const truth = (x) => Math.sin(2.2 * x) + 0.3 * x,
+      P = 10,
+      eta = 0.5;
+    const feats = (x) => {
+      const f = [1, x];
+      for (let k = 2; k < P; k++) f.push(((2 * k - 1) * x * f[k - 1] - (k - 1) * f[k - 2]) / k);
+      return f;
+    };
+    const xs = seq(n).map((i) => -1 + (2 * (i + 0.5)) / n + (0.6 / n) * (rand() - 0.5));
+    const ys = xs.map((x) => truth(x) + 0.25 * gauss());
+    const vx = seq(30).map((i) => -1 + (2 * (i + 0.5)) / 30),
+      vy = vx.map((x) => truth(x) + 0.25 * gauss());
+    const F = xs.map(feats),
+      V = vx.map(feats);
+    const w = new Array(P).fill(0);
+    const predict = (f) => sum(f.map((v, j) => v * w[j]));
+    const mse = (rows, target) => mean(rows.map((f, i) => (predict(f) - target[i]) ** 2));
+    const snaps = [];
+    let t = 0;
+    for (let k = 0; k <= 100; k++) {
+      const goal = Math.round(10 ** (k / 20));
+      for (; t < goal; t++) {
+        const g = new Array(P).fill(0);
+        F.forEach((f, i) => {
+          const e = predict(f) - ys[i];
+          for (let j = 0; j < P; j++) g[j] += (e * f[j]) / n;
+        });
+        for (let j = 0; j < P; j++) w[j] -= eta * g[j];
+      }
+      snaps.push({ t, w: w.slice(), train: mse(F, ys), val: mse(V, vy) });
+    }
+    const best = snaps.reduce((b, s) => (s.val < b.val ? s : b));
+    return (stopRuns[n] = { snaps, best, xs, ys, vx, vy, truth, feats, eta });
+  }
+  const b12d = {
+    options: {
+      ...slide("log₁₀ t", 0, 5, 0, 0.05, 0.7, [0, 1, 1.5, 3, 4, 5]),
+      label: tr("训练步数 t", "Training step t"),
+      display: (x) => String(Math.round(10 ** x)),
+      choice: tr("训练点", "Training points"),
+      choices: [
+        [tr("10 个", "10"), 10],
+        [tr("20 个", "20"), 20],
+      ],
+    },
+    draw(x, n) {
+      const run = stopRun(n),
+        now = run.snaps[Math.round(20 * x)];
+      const fit = (u) => sum(run.feats(u).map((v, j) => v * now.w[j]));
+      const X = (u) => 150 + 125 * u,
+        Y = (v) => 92 - 34 * v,
+        clamp = (v) => Math.max(-2.4, Math.min(2.4, v));
+      const grid100 = seq(121).map((i) => -1 + i / 60);
+      let g = line(X(-1), Y(0), X(1), Y(0));
+      g += '<polyline points="' + grid100.map((u) => X(u) + "," + Y(run.truth(u))).join(" ") + '" fill="none" stroke="' + ink + '" stroke-width="1.3" stroke-dasharray="4 3"/>';
+      run.vx.forEach((u, i) => (g += '<circle cx="' + X(u) + '" cy="' + Y(clamp(run.vy[i])) + '" r="3" fill="none" stroke="' + teal + '" stroke-width="1.3"/>'));
+      // Break the curve where it leaves the frame instead of flattening it along the edge.
+      let piece = [];
+      for (const u of grid100) {
+        const v = fit(u);
+        if (Math.abs(v) <= 2.4) piece.push([X(u), Y(v)]);
+        else {
+          if (piece.length > 1) g += path(piece, amber, 2.6);
+          piece = [];
+        }
+      }
+      if (piece.length > 1) g += path(piece, amber, 2.6);
+      run.xs.forEach((u, i) => (g += dot(X(u), Y(run.ys[i]), purple, 4.5)));
+      // Errors on log axes. The best validation step is marked once for the whole run.
+      const T = (t) => 34 + 47 * Math.log10(t),
+        E = (e) => 150 - 38 * (Math.log10(Math.max(e, 0.002)) + 2.5);
+      let h = "";
+      for (const e of [0.01, 0.1, 1]) h += line(30, E(e), 286, E(e)) + label(26, E(e) + 4, e, "end");
+      for (const k of [0, 1, 2, 3, 4, 5]) h += label(T(10 ** k), 167, k ? "10" + "⁰¹²³⁴⁵"[k] : "1");
+      h += label(286, 181, "t", "end");
+      h += path(run.snaps.map((s) => [T(s.t), E(s.train)]), purple, 2.4);
+      h += path(run.snaps.map((s) => [T(s.t), E(Math.min(s.val, 30))]), teal, 2.4);
+      h += line(T(now.t), 14, T(now.t), 150, ink, 1, true);
+      h += dot(T(run.best.t), E(run.best.val), amber, 5.5) + label(T(run.best.t), E(run.best.val) + 17, tr("最低", "lowest"));
+      h += label(282, E(run.snaps[100].train) - 6, tr("训练", "train"), "end") + label(282, E(Math.min(run.snaps[100].val, 30)) - 6, tr("验证", "validation"), "end");
+      const ratio = now.t / run.best.t;
+      const note =
+        ratio < 1 / 3
+          ? tr(
+              "刚开始训练，曲线只学到大致的起伏，训练和验证误差都还偏高。",
+              "Early in training the curve has only learned the broad shape, so both errors are still high.",
+            )
+          : ratio <= 3
+            ? tr(
+                "验证误差在最低点附近。早停就在这里保存参数，不再往下训练。",
+                "Validation error is near its lowest point. Early stopping saves the parameters here and stops training.",
+              )
+            : n === 10
+              ? tr(
+                  "训练误差还在降，验证误差却在升。橙线开始穿过每个紫点，把噪声也记了下来。",
+                  "Training error keeps falling while validation error rises. The orange curve starts passing through every violet point and memorizes the noise.",
+                )
+              : tr(
+                  "20 个点约束了曲线的大部分起伏。继续训练也只是小幅过拟合，晚停的代价小得多。",
+                  "Twenty points pin down most of the curve. Further training overfits only slightly, so stopping late costs much less.",
+                );
+      return pair(
+        panel(tr("紫点训练，空心点验证，虚线是真实曲线", "Violet: train · hollow: validation · dashed: truth"), g),
+        panel(tr("误差随步数变化（对数坐标）", "Error versus steps (log scales)"), h),
+        note,
+        [tr("训练误差", "Training error"), fmt(now.train, 3)],
+        [tr("验证误差", "Validation error"), fmt(now.val, 3)],
+        [tr("验证最低点", "Lowest validation"), "t = " + run.best.t],
+      );
+    },
+  };
+  // Anomaly detection on two correlated sensor readings: per-axis limits versus Mahalanobis distance.
+  let sensorCache = null;
+  function sensors() {
+    if (sensorCache) return sensorCache;
+    let state = 7;
+    const rand = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+    const pts = seq(150).map(() => {
+      const a = gauss(),
+        b = gauss();
+      return [40 + 5 * a, 2 + 0.3 * (0.9 * a + Math.sqrt(1 - 0.81) * b)];
+    });
+    // A: hot with low current. B: both high, still on the usual line. C: cool with high current.
+    const odd = [
+      [47.5, 1.55],
+      [57, 2.99],
+      [34, 2.27],
+    ];
+    const mu = [0, 1].map((d) => mean(pts.map((p) => p[d])));
+    const cov = (i, j) => sum(pts.map((p) => (p[i] - mu[i]) * (p[j] - mu[j]))) / (pts.length - 1);
+    const l11 = Math.sqrt(cov(0, 0)),
+      l21 = cov(1, 0) / l11,
+      l22 = Math.sqrt(cov(1, 1) - l21 * l21);
+    const white = (p) => {
+      const a = (p[0] - mu[0]) / l11;
+      return [a, (p[1] - mu[1] - l21 * a) / l22];
+    };
+    const unwhite = ([a, b]) => [mu[0] + l11 * a, mu[1] + l21 * a + l22 * b];
+    const sd = [Math.sqrt(cov(0, 0)), Math.sqrt(cov(1, 1))];
+    return (sensorCache = { pts, odd, mu, sd, white, unwhite, rho: cov(0, 1) / sd[0] / sd[1] });
+  }
+  const b18c = {
+    options: {
+      ...slide("k", 1.5, 5, 3, 0.1, 0.8, [2, 3, 3.3, 4, 5]),
+      display: (x) => fmt(x, 1),
+      choice: tr("规则", "Rule"),
+      choices: [
+        [tr("马氏距离 ≤ k", "Mahalanobis ≤ k"), "mahal"],
+        [tr("每个坐标 ±kσ", "Each axis ±kσ"), "box"],
+      ],
+    },
+    draw(k, rule) {
+      const D = sensors();
+      const outside = (p) =>
+        rule === "mahal"
+          ? Math.hypot(...D.white(p)) > k
+          : Math.abs(p[0] - D.mu[0]) > k * D.sd[0] || Math.abs(p[1] - D.mu[1]) > k * D.sd[1];
+      const X = (t) => 32 + ((t - 24) * 256) / 36,
+        Y = (c) => 166 - 70 * (c - 0.9);
+      const P = (u) => 150 + 10.5 * u,
+        Q = (v) => 95 - 10.5 * v;
+      const shape = (pts, map) =>
+        '<polygon points="' + pts.map((p) => map(p).join(",")).join(" ") + '" fill="' + purple + '" fill-opacity=".13" stroke="' + purple + '" stroke-width="2"/>';
+      const raw = (p) => [X(p[0]), Y(p[1])],
+        flat = (u) => [P(u[0]), Q(u[1])];
+      let region, whiteRegion;
+      if (rule === "mahal") {
+        const circle = seq(73).map((i) => [k * Math.cos((i * Math.PI) / 36), k * Math.sin((i * Math.PI) / 36)]);
+        region = circle.map(D.unwhite);
+        whiteRegion = circle;
+      } else {
+        region = [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ].map(([a, b]) => [D.mu[0] + a * k * D.sd[0], D.mu[1] + b * k * D.sd[1]]);
+        whiteRegion = region.map(D.white);
+        // Clip the long parallelogram to the plotted square, one edge at a time.
+        for (const [axis, side] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
+          const inside = (p) => side * p[axis] <= 7;
+          const out = [];
+          whiteRegion.forEach((p, i) => {
+            const q = whiteRegion[(i + 1) % whiteRegion.length];
+            if (inside(p)) out.push(p);
+            if (inside(p) !== inside(q)) {
+              const u = (side * 7 - p[axis]) / (q[axis] - p[axis]);
+              out.push([p[0] + u * (q[0] - p[0]), p[1] + u * (q[1] - p[1])]);
+            }
+          });
+          whiteRegion = out;
+        }
+      }
+      let g = line(X(24), Y(0.9), X(60), Y(0.9)) + line(X(24), Y(0.9), X(24), Y(3.2));
+      for (const t of [30, 40, 50]) g += label(X(t), 180, t + "°C");
+      for (const c of [1.5, 2, 2.5, 3]) g += label(X(24) - 4, Y(c) + 4, c, "end");
+      g += shape(region, raw);
+      let h = line(P(-7), Q(0), P(7), Q(0)) + line(P(0), Q(-7), P(0), Q(7));
+      h += shape(whiteRegion, flat);
+      let alarms = 0;
+      D.pts.forEach((p) => {
+        const out = outside(p);
+        alarms += out;
+        const c = out ? amber : teal;
+        g += dot(...raw(p), c, out ? 4 : 2.6);
+        const u = D.white(p);
+        h += dot(...flat(u), c, out ? 4 : 2.6);
+      });
+      const caught = [],
+        missed = [];
+      D.odd.forEach((p, i) => {
+        const tag = "ABC"[i],
+          out = outside(p);
+        (out ? caught : missed).push(tag);
+        const u = D.white(p).map((v) => Math.max(-6.8, Math.min(6.8, v)));
+        for (const [[x, y], drawn] of [
+          [raw(p), "g"],
+          [flat(u), "h"],
+        ]) {
+          const mark =
+            '<rect x="' + (x - 5.5) + '" y="' + (y - 5.5) + '" width="11" height="11" rx="2" fill="' + (out ? amber : bg) +
+            '" stroke="' + ink + '" stroke-width="1.6"/>' + '<text x="' + (x + 9) + '" y="' + (y + 4) + '" text-anchor="start" font-weight="700">' + tag + "</text>";
+          if (drawn === "g") g += mark;
+          else h += mark;
+        }
+      });
+      const note =
+        rule === "box"
+          ? tr(
+              "A 和 C 的温度、电流各自都在 ±kσ 以内，盒子抓不住。它们违反的是两个读数之间的关系，这要看斜着的方向。",
+              "Each reading of A and C lies within ±kσ, so the box cannot catch them. They break the relation between the two readings, which only shows along the diagonal.",
+            )
+          : missed.includes("A") || missed.includes("C")
+            ? tr(
+                "k 太大，连违反相关关系的点也放过了。",
+                "k is so large that even points breaking the correlation pass.",
+              )
+            : missed.includes("B")
+              ? tr(
+                  "B 的温度和电流都高，但仍落在平常那条斜线上，马氏距离只有 3.2。k 比它大，就把它当作一次正常的大负载。",
+                  "B is hot with high current but still sits on the usual diagonal, so its Mahalanobis distance is only 3.2. With a larger k it counts as an ordinary heavy load.",
+                )
+              : tr(
+                  "椭圆顺着温度和电流的相关方向拉长。右图把数据白化后，椭圆变成圆，马氏距离就是到原点的普通距离。",
+                  "The ellipse stretches along the correlation between temperature and current. After whitening on the right, it becomes a circle and the Mahalanobis distance is the plain distance to the origin.",
+                );
+      return pair(
+        panel(tr("温度（横）与电流（纵）", "Temperature (across) and current (up)"), g),
+        panel(tr("白化后的同一批数据", "The same data after whitening"), h),
+        note,
+        [tr("抓到", "Caught"), caught.join(" ") || "—"],
+        [tr("漏掉", "Missed"), missed.join(" ") || "—"],
+        [tr("误报", "False alarms"), alarms + " / 150"],
+      );
+    },
+  };
+  // Three clusters in 10 dimensions: A tight at the origin, B five times wider at distance 8, C tight at distance 24.
+  const clusters = (() => {
+    let st = 11;
+    const rand = () => ((st = (Math.imul(st, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+    const pts = [],
+      grp = [];
+    [
+      [0, 0, 0.3],
+      [8, 0, 1.5],
+      [0, 24, 0.3],
+    ].forEach(([a, b, sd], g) => {
+      for (let i = 0; i < 20; i++) {
+        const p = Array.from({ length: 10 }, () => sd * gauss());
+        p[0] += a;
+        p[1] += b;
+        pts.push(p);
+        grp.push(g);
+      }
+    });
+    return { pts, grp };
+  })();
+  function project2(pts) {
+    // The top two principal directions by power iteration with deflation.
+    const n = pts.length,
+      d = pts[0].length,
+      mu = Array(d).fill(0);
+    pts.forEach((p) => p.forEach((v, j) => (mu[j] += v / n)));
+    const X = pts.map((p) => p.map((v, j) => v - mu[j]));
+    const C = Array.from({ length: d }, (_, a) => Array.from({ length: d }, (_, b) => X.reduce((s, p) => s + p[a] * p[b], 0) / n));
+    const vecs = [];
+    for (let k = 0; k < 2; k++) {
+      let v = Array.from({ length: d }, (_, j) => (j === k ? 1 : 0.1));
+      for (let it = 0; it < 200; it++) {
+        let w = C.map((row) => row.reduce((s, c, j) => s + c * v[j], 0));
+        for (const u of vecs) {
+          const dot = w.reduce((s, x, j) => s + x * u[j], 0);
+          w = w.map((x, j) => x - dot * u[j]);
+        }
+        const norm = Math.hypot(...w);
+        v = w.map((x) => x / norm);
+      }
+      vecs.push(v);
+    }
+    return X.map((p) => vecs.map((u) => p.reduce((s, x, j) => s + x * u[j], 0)));
+  }
+  const tsneCache = new Map();
+  function tsne(perp) {
+    if (tsneCache.has(perp)) return tsneCache.get(perp);
+    const pts = clusters.pts,
+      n = pts.length;
+    const D = pts.map((a) => pts.map((b) => a.reduce((s, x, j) => s + (x - b[j]) ** 2, 0)));
+    // Each row's bandwidth is found by bisection so that its neighbour distribution has the target perplexity.
+    const P = Array.from({ length: n }, () => Array(n).fill(0)),
+      H = Math.log(perp);
+    for (let i = 0; i < n; i++) {
+      let lo = 0,
+        hi = Infinity,
+        beta = 1;
+      for (let t = 0; t < 60; t++) {
+        let sum = 0,
+          sd = 0;
+        for (let j = 0; j < n; j++)
+          if (j !== i) {
+            const e = Math.exp(-D[i][j] * beta);
+            P[i][j] = e;
+            sum += e;
+            sd += D[i][j] * e;
+          }
+        const h = Math.log(sum) + (beta * sd) / sum;
+        if (Math.abs(h - H) < 1e-5) break;
+        if (h > H) {
+          lo = beta;
+          beta = hi === Infinity ? beta * 2 : (beta + hi) / 2;
+        } else {
+          hi = beta;
+          beta = (beta + lo) / 2;
+        }
+      }
+      let sum = 0;
+      for (let j = 0; j < n; j++) if (j !== i) sum += P[i][j];
+      for (let j = 0; j < n; j++) P[i][j] = j === i ? 0 : P[i][j] / sum;
+    }
+    const Pj = P.map((row, i) => row.map((v, j) => Math.max((v + P[j][i]) / (2 * n), 1e-12)));
+    let st = 5;
+    const rand = () => ((st = (Math.imul(st, 1664525) + 1013904223) >>> 0) + 0.5) / 2 ** 32;
+    const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+    const Y = Array.from({ length: n }, () => [0.01 * gauss(), 0.01 * gauss()]),
+      V = Y.map(() => [0, 0]),
+      G = Y.map(() => [1, 1]);
+    for (let it = 0; it < 500; it++) {
+      const ex = it < 100 ? 4 : 1,
+        mom = it < 100 ? 0.5 : 0.8;
+      const num = Y.map((a) => Y.map((b) => 1 / (1 + (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)));
+      let Z = 0;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) Z += num[i][j];
+      for (let i = 0; i < n; i++) {
+        let gx = 0,
+          gy = 0;
+        for (let j = 0; j < n; j++)
+          if (j !== i) {
+            const m = (ex * Pj[i][j] - num[i][j] / Z) * num[i][j];
+            gx += 4 * m * (Y[i][0] - Y[j][0]);
+            gy += 4 * m * (Y[i][1] - Y[j][1]);
+          }
+        [gx, gy].forEach((g, k) => {
+          G[i][k] = Math.max(0.01, Math.sign(g) === Math.sign(V[i][k]) ? G[i][k] * 0.8 : G[i][k] + 0.2);
+          V[i][k] = mom * V[i][k] - 50 * G[i][k] * g;
+        });
+      }
+      for (let i = 0; i < n; i++) {
+        Y[i][0] += V[i][0];
+        Y[i][1] += V[i][1];
+      }
+    }
+    tsneCache.set(perp, Y);
+    return Y;
+  }
+  function layoutStats(Y) {
+    const c = [0, 1, 2].map((g) => {
+      const s = Y.filter((_, i) => clusters.grp[i] === g);
+      const m = [0, 1].map((k) => s.reduce((a, p) => a + p[k], 0) / s.length);
+      return { m, w: Math.sqrt(s.reduce((a, p) => a + (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2, 0) / s.length) };
+    });
+    const d = (a, b) => Math.hypot(c[a].m[0] - c[b].m[0], c[a].m[1] - c[b].m[1]);
+    return { width: c[1].w / c[0].w, dist: d(0, 2) / d(0, 1), centers: c.map((x) => x.m) };
+  }
+  // Compare directed neighbor lists to the original 10-D data. Cache by
+  // layout identity so autoplay never resorts an unchanged frame.
+  const neighborhoodLists = new WeakMap();
+  function nearestThree(points) {
+    if (!neighborhoodLists.has(points)) {
+      const lists = points.map((p, i) =>
+        points.map((q, j) => ({
+          j, d: p.reduce((s, x, k) => s + (x - q[k]) ** 2, 0),
+        })).filter(item => item.j !== i)
+          .sort((a, b) => a.d - b.d || a.j - b.j)
+          .slice(0, 3).map(item => item.j)
+      );
+      neighborhoodLists.set(points, lists);
+    }
+    return neighborhoodLists.get(points);
+  }
+  function retainedNeighbors(points) {
+    const high = nearestThree(clusters.pts);
+    return sum(nearestThree(points).map((list, i) => list.filter(j => high[i].includes(j)).length));
+  }
+  let pcaLayout;
+  const b18d = {
+    options: {
+      ...slide(tr("困惑度", "Perplexity"), 2, 45, 5, 1, 6, [2, 5, 10, 30, 45]),
+      display: (x) => fmt(x, 0),
+    },
+    draw(perp) {
+      const colors = [purple, teal, amber];
+      const scatter = (Y) => {
+        const xs = Y.map((p) => p[0]),
+          ys = Y.map((p) => p[1]);
+        const cx = (Math.max(...xs) + Math.min(...xs)) / 2,
+          cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+        const k = Math.min(250 / (Math.max(...xs) - Math.min(...xs) || 1), 140 / (Math.max(...ys) - Math.min(...ys) || 1));
+        const at = (p) => [150 + k * (p[0] - cx), 90 - k * (p[1] - cy)];
+        const st = layoutStats(Y);
+        let g = '<rect x="8" y="8" width="284" height="164" rx="6" fill="' + bg + '" stroke="' + grid + '"/>';
+        Y.forEach((p, i) => (g += dot(...at(p), colors[clusters.grp[i]], 3.4)));
+        st.centers.forEach((m, j) => {
+          const [x, y] = at(m);
+          g += '<text x="' + (x + 12) + '" y="' + (y - 8) + '" font-weight="700" fill="' + colors[j] + '">' + "ABC"[j] + "</text>";
+        });
+        return { g, st, kept: retainedNeighbors(Y) };
+      };
+      if (!pcaLayout) pcaLayout = project2(clusters.pts);
+      const left = scatter(pcaLayout), right = scatter(tsne(Math.round(perp)));
+      const note = tr(
+        "逐点查原来的 3 个近邻，投影后还剩几个？每个点各查一次，共 180 个位置。试试增加困惑度，比较近邻保留数与团间距离比是否一起改善。",
+        "How many of each point’s 3 closest original neighbours survive? Check each point once for 180 slots. Does increasing perplexity improve both neighbour retention and the distance ratio?",
+      );
+      return pair(
+        panel(tr("PCA：线性投影", "PCA: linear projection"), left.g),
+        panel(tr("t-SNE：困惑度 ", "t-SNE: perplexity ") + Math.round(perp), right.g),
+        note,
+        [tr("B/A 宽度比", "Width ratio B/A"), fmt(left.st.width, 1) + " → " + fmt(right.st.width, 1)],
+        [tr("AC/AB 距离比", "Distance ratio AC/AB"), fmt(left.st.dist, 1) + " → " + fmt(right.st.dist, 1)],
+        [tr("PCA 保留近邻", "PCA neighbours kept"), left.kept + " / 180"],
+        [tr("t-SNE 保留近邻", "t-SNE neighbours kept"), right.kept + " / 180"],
+      );
+    },
+  };
+  return { b11, b11a, b11c, b12, b12a, b12c, b12d, b13, b13a, b13c, b14, b14a, b15, b15a, b16, b16a, b17, b17a, b18, b18a, b18c, b18d };
 }
 if (typeof module !== "undefined") module.exports = classicalLabs;

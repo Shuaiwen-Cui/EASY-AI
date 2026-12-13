@@ -15,6 +15,14 @@
     ],
     "insight": ["第一张猫照从第 1 名退到第 2 名，第二张从第 5 名升到第 3 名。配对多赢一次，第一块面积却缩水一半。", "The first cat drops from 1st to 2nd and the second rises from 5th to 3rd. The cats win one extra pair but lose half of the first rectangle."]
   },
+  "b11c": {
+    "question": ["正例只占 5%，加权能多找出多少？", "Positives are 5%. How many more does weighting find?"],
+    "frames": [
+      [1, 0, "不加权 · w = 1", "Unweighted · w = 1", "召回率 31.8% · 精确率 71.4%", "Recall 31.8% · precision 71.4%"],
+      [19, 0, "w = 19", "w = 19", "召回率 84.1% · 精确率 21.8%", "Recall 84.1% · precision 21.8%"]
+    ],
+    "insight": ["w = 19 相当于把阈值从 0.5 降到 0.05。漏掉的正例少了一大半，但误报多到精确率只剩 21.8%。", "w = 19 is the same as lowering the cutoff from 0.5 to 0.05. Far fewer positives are missed, but false alarms cut precision to 21.8%."]
+  },
   "b12": {
     "question": ["预测波动越小，总误差就越小吗？", "Does less variation always mean less total error?"],
     "frames": [
@@ -31,6 +39,22 @@
     ],
     "insight": ["照抄只给了一次猜测机会。不放回能试遍 16 种写法，但两位冠军在新题上都平均答对一半。", "Copying gives one chance. Drawing without replacement covers all 16 possibilities. Both winners still average half right on fresh questions."]
   },
+  "b12c": {
+    "question": ["同一个 λ，哪种惩罚会把较小的系数压成 0？", "At the same λ, which penalty pushes the smaller coefficient to 0?"],
+    "frames": [
+      [1.5, 0, "L1 · λ = 1.5", "L1 · λ = 1.5", "w₂ = 0", "w₂ = 0"],
+      [1.5, 1, "L2 · λ = 1.5", "L2 · λ = 1.5", "w₂ = 0.2", "w₂ = 0.2"]
+    ],
+    "insight": ["L1 让两个系数各减 0.75，0.5 不够减，直接归零。L2 让两个系数都除以 2.5，0.5 只缩到 0.2。", "L1 subtracts 0.75 from each coefficient, and 0.5 cannot afford it, so it becomes zero. L2 divides both by 2.5, so 0.5 only shrinks to 0.2."]
+  },
+  "b12d": {
+    "question": ["训练误差还在降，该继续训练吗？", "Training error is still falling. Should training continue?"],
+    "frames": [
+      [1.5, 0, "10 个点 · t = 32", "10 points · t = 32", "验证误差 0.080", "Validation 0.080"],
+      [4, 0, "10 个点 · t = 10000", "10 points · t = 10000", "验证误差 0.802", "Validation 0.802"]
+    ],
+    "insight": ["训练误差从 0.016 降到 0.003，验证误差却涨了 10 倍。多出来的训练只在记住噪声，早停会留下第 35 步左右的参数。", "Training error falls from 0.016 to 0.003 while validation error becomes 10 times larger. The extra training only memorizes noise, so early stopping keeps the parameters from around step 35."]
+  },
   "b13": {
     "question": ["离 4.5 最近的是 B，近邻投票就一定选 B 吗？", "B is closest to 4.5. Must the neighbors vote for B?"],
     "frames": [
@@ -46,6 +70,14 @@
       [0, 0, "t=0，竖直", "t=0, vertical", "单侧间隔 2.000", "Margin 2.000"]
     ],
     "insight": ["两个方向都重新居中。平行于红线时，下方紫点挤窄了间隔，转到竖直时两枚紫点一起贴边。", "Both cuts are recentered. The lower violet point limits the tilted cut, while both touch the margin for the vertical cut."]
+  },
+  "b13c": {
+    "question": ["为了不分错一个离群点，值得付出多少间隔？", "How much margin is it worth giving up to avoid misclassifying one outlier?"],
+    "frames": [
+      [-1, 0, "C = 0.1", "C = 0.1", "间隔 3.39 · 错分 1", "Margin 3.39 · 1 error"],
+      [2, 0, "C = 100", "C = 100", "间隔 0.74 · 错分 0", "Margin 0.74 · 0 errors"]
+    ],
+    "insight": ["C 是每单位越界的价格。价格低时，用一个错分换来 3.39 的宽间隔；价格高时，为了把离群点分对，间隔缩到 0.74。", "C is the price of each unit of violation. When it is cheap, one error buys a wide margin of 3.39. When it is expensive, classifying the outlier correctly shrinks the margin to 0.74."]
   },
   "b14": {
     "question": ["左边都只有紫棋，切分效果就一样吗？", "If the left side is all violet, are both splits equally good?"],
@@ -126,5 +158,21 @@
       [90, 0, "90° · 上限 1", "90° · radius 1", "保留 50%，最多猜对 100%", "Keep 50%, at best 100% correct"]
     ],
     "insight": ["保留方差看四个点，辨认颜色只看两条色带。两条带子从重叠到只接触一个点，正负号就足够判断颜色。", "Variance uses all four points. Color depends on the two bars. When they touch at only one point, the sign suffices almost surely."]
+  },
+  "b18c": {
+    "question": ["同样 k = 3，方盒和椭圆各抓到哪些异常？", "With the same k = 3, which anomalies do the box and the ellipse catch?"],
+    "frames": [
+      [3, 1, "每个坐标 ±3σ", "Each axis ±3σ", "抓到 B · 漏掉 A C", "Caught B · missed A C"],
+      [3, 0, "马氏距离 ≤ 3", "Mahalanobis ≤ 3", "抓到 A B C · 误报 1", "Caught A B C · 1 false alarm"]
+    ],
+    "insight": ["A 和 C 的每个读数都在 1.5σ 以内，只有考虑两者相关的椭圆能发现它们。代价是多了 1 个误报，占 150 个正常点的一小部分。", "Every reading of A and C is within 1.5σ, so only the ellipse, which accounts for the correlation, finds them. The cost is 1 false alarm among 150 normal points."]
+  },
+  "b18d": {
+    "question": ["困惑度为 5 和 30 时，t-SNE 把宽团 B 画成多宽？", "At perplexity 5 and 30, how wide does t-SNE draw the wide cluster B?"],
+    "frames": [
+      [5, 0, "困惑度 5", "Perplexity 5", "宽度比 5.2 → 0.9", "Width ratio 5.2 → 0.9"],
+      [30, 0, "困惑度 30", "Perplexity 30", "宽度比 5.2 → 2.1", "Width ratio 5.2 → 2.1"]
+    ],
+    "insight": ["t-SNE 偏重局部关系。对照原数据检查近邻名单，图上簇的宽度和间距也可能失真。", "t-SNE emphasizes local relations. Verify neighbor lists in the original space. Cluster widths and gaps may also be distorted."]
   }
 }

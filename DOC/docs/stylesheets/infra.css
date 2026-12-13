@@ -1,0 +1,43 @@
+.inf {gap:.52rem}
+.inf .slate {--pr:var(--md-default-fg-color--light)}
+.if-track {
+  position:relative;
+  border-radius:.28rem;
+  height:1.46rem;
+  background:repeating-linear-gradient(120deg,var(--a-grid) 0 2px,transparent 2px 6px);
+  overflow:hidden;
+}
+.if-track span {
+  position:absolute;
+  top:0;
+  height:100%;
+  color:var(--md-default-bg-color);
+  background:var(--pr);
+  box-shadow:inset -1px 0 var(--md-default-bg-color);
+  font-weight:700;
+  display:grid;
+  place-content:center;
+  font-size:.72rem;
+}
+.if-row,.if-key {display:flex;gap:.25rem .55rem;align-items:center;flex-wrap:wrap}
+.if-row {justify-content:space-between}
+.if-key {justify-content:center}
+.if-chip {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:.16rem .28rem;
+  font-size:.69rem;
+  background:color-mix(in srgb,var(--pr) 13%,transparent);
+  border-radius:.25rem;
+  border-bottom:2px solid var(--pr);
+}
+.if-matrix {display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:.18rem;align-items:center}
+.if-matrix .if-chip {min-height:1.8rem;font-size:.79rem}
+.if-pages {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.18rem}
+.if-page {display:grid;grid-auto-columns:1fr;grid-auto-flow:column;border:1px solid var(--md-default-fg-color--lighter);border-radius:.3rem;padding:.12rem;gap:.1rem}
+.if-page i,.if-page .if-chip {display:grid;place-items:center;min-width:0;height:1.6rem;padding:0;font-style:normal}
+.if-page i {background:var(--md-code-bg-color)}
+.if-page:has(>:nth-child(2)) {grid-column:span 2}
+.if-page:has(>:nth-child(4)) {grid-column:span 4}
+.if-page:has(>:nth-child(8)) {grid-column:span 8}

@@ -1,0 +1,366 @@
+{
+  "sampling": {
+    "question": [
+      "模型平均能省一分钟，为什么这批反而输了？",
+      "Why can a better model lose on a fresh sample?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "抽 4 位司机",
+        "Sample 4 drivers",
+        "打平或输的概率为 31.25%。",
+        "Tie or loss probability is 31.25%."
+      ],
+      [
+        4,
+        0,
+        "抽 16 位司机",
+        "Sample 16 drivers",
+        "打平或输的概率约 3.84%。",
+        "Tie or loss probability is about 3.84%."
+      ]
+    ],
+    "insight": [
+      "每个人的差异仍然很大。独立取样时，平均数的波动会随样本量增加而缩小。",
+      "Individual variation persists. The mean fluctuates less across larger independent samples."
+    ]
+  },
+  "pairedboot": {
+    "question": [
+      "把同一行复制八次，为什么区间会变窄？",
+      "Why can duplicating records shrink an interval?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "每人 1 行",
+        "1 row per driver",
+        "按行和按司机抽样完全相同。",
+        "Rows and drivers give identical results."
+      ],
+      [
+        8,
+        0,
+        "每人 8 行",
+        "8 rows per driver",
+        "逐行区间下界变成 0.25，按司机仍是 −1。",
+        "The row interval starts at 0.25, the driver interval at −1."
+      ]
+    ],
+    "insight": [
+      "同一条记录的副本一起出现时，只提供同一个独立来源的信息。",
+      "Copies of one observation still represent just one independent source."
+    ]
+  },
+  "residuals": {
+    "question": [
+      "两条直线的评分完全一样，该改哪一条？",
+      "Two identical scores. Which regression needs a curve?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "甲的直线",
+        "A with a line",
+        "中间一组的平均残差是 −2。",
+        "Mean residual in the middle is −2."
+      ],
+      [
+        0,
+        1,
+        "乙的直线",
+        "B with a line",
+        "中间一组的平均残差是 0。",
+        "Mean residual in the middle is 0."
+      ]
+    ],
+    "insight": [
+      "平均误差一样，误差出现的规律可能完全不同。",
+      "Equal average errors can hide very different patterns."
+    ]
+  },
+  "logodds": {
+    "question": [
+      "训练已经全对，逻辑回归为什么还在增大权重？",
+      "Why do weights grow after perfect classification?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "权重 1",
+        "Weight 1",
+        "答对 2 题，交叉熵约为 0.313。",
+        "2 correct, cross-entropy about 0.313."
+      ],
+      [
+        8,
+        0,
+        "权重 8",
+        "Weight 8",
+        "仍答对 2 题，交叉熵约为 0.00034。",
+        "Still 2 correct, cross-entropy about 0.00034."
+      ]
+    ],
+    "insight": [
+      "分类只看落在哪一侧，交叉熵还会奖励给正确类别更高的概率。",
+      "Classification checks the side of a boundary. Cross-entropy rewards higher probability for the correct class."
+    ]
+  },
+  "ridgepath": {
+    "question": [
+      "训练拟合一样好，为什么系数会突然变号？",
+      "Why can a coefficient flip sign with the same perfect fit?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "差异 0.50",
+        "Difference 0.50",
+        "第一项系数为 1.80。",
+        "The first coefficient is 1.80."
+      ],
+      [
+        4,
+        0,
+        "差异 0.02",
+        "Difference 0.02",
+        "第一项系数变成 −3.00。",
+        "The first coefficient becomes −3.00."
+      ]
+    ],
+    "insight": [
+      "两列越相似，靠两列相减来提取微小差异所需的系数就越大。",
+      "Similar columns need larger opposing weights to extract small differences."
+    ]
+  },
+  "nesting": {
+    "question": [
+      "选模型用过的分数，还能用来评价它吗？",
+      "Can the winning score also evaluate the selection process?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "留出第 1 组",
+        "Hold out group 1",
+        "内部选 B，外部误差为 4。",
+        "Inner choice B, outer error 4."
+      ],
+      [
+        3,
+        0,
+        "留出第 3 组",
+        "Hold out group 3",
+        "内部选 A，外部误差为 7。",
+        "Inner choice A, outer error 7."
+      ]
+    ],
+    "insight": [
+      "每个外层折都重新挑选。外层分数评价的是选择程序在陌生数据上的表现。",
+      "Repeat selection inside each outer fold to evaluate the procedure on unseen data."
+    ]
+  },
+  "linkage": {
+    "question": [
+      "最近的两群，究竟量哪两个点？",
+      "Which points determine the distance between clusters?"
+    ],
+    "frames": [
+      [
+        3,
+        0,
+        "高度 3",
+        "Height 3",
+        "单链接剩 2 簇，全链接剩 3 簇。",
+        "Single linkage has 2 clusters and complete linkage has 3."
+      ],
+      [
+        4,
+        0,
+        "高度 4",
+        "Height 4",
+        "单链接剩 1 簇，全链接剩 2 簇。",
+        "Single linkage has 1 cluster and complete linkage has 2."
+      ]
+    ],
+    "insight": [
+      "切割高度相同，簇间距离的定义不同，得到的分组也会改变。",
+      "The same cut produces different partitions under different definitions of cluster distance."
+    ]
+  },
+  "geodesic": {
+    "question": [
+      "看起来近的两点，沿着数据走有多远？",
+      "How far apart are nearby points along the data?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "半径 1",
+        "Radius 1",
+        "沿图绕行，距离为 8。",
+        "Following the graph costs 8."
+      ],
+      [
+        3,
+        0,
+        "半径 2",
+        "Radius 2",
+        "出现一条长度为 2 的捷径。",
+        "A shortcut of length 2 appears."
+      ]
+    ],
+    "insight": [
+      "增大邻域既能让断开的点连通，也可能把本来相隔很远的两段接在一起。",
+      "A larger neighborhood can reconnect components or create a shortcut between distant parts."
+    ]
+  },
+  "dispatch": {
+    "question": [
+      "平均误差更小，新路线就该换模型吗？",
+      "Does lower average error justify changing models on new routes?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "短途 50%",
+        "Short trips 50%",
+        "新模型的平均误差少 1 分钟。",
+        "The new model saves 1 minute on average."
+      ],
+      [
+        2,
+        0,
+        "短途 10%",
+        "Short trips 10%",
+        "新模型的平均误差多 0.6 分钟。",
+        "The new model loses 0.6 minute on average."
+      ]
+    ],
+    "insight": [
+      "是否值得替换既取决于模型在各类行程上的表现，也取决于未来接到的行程组成。",
+      "The choice depends on performance within trip types and the future traffic mix."
+    ]
+  },
+  "kernellift": {
+    "question": [
+      "平面上分不开的四个点，加一维能分开吗？",
+      "Can one more coordinate separate four points?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "系数 0",
+        "Scale 0",
+        "四个点都在同一平面。",
+        "All four points lie in the plane."
+      ],
+      [
+        4,
+        0,
+        "系数 1",
+        "Scale 1",
+        "两类沿新坐标分开 2 个单位。",
+        "The classes separate by 2 units along the new axis."
+      ]
+    ],
+    "insight": [
+      "交互项把两个输入的同号与异号变成了一个坐标的正负。",
+      "An interaction converts agreement between two signs into the sign of a single coordinate."
+    ]
+  },
+  "multitest": {
+    "question": [
+      "同时做十次检验，还能按一次的标准判断吗？",
+      "What changes when we run ten tests at once?"
+    ],
+    "frames": [
+      [
+        5,
+        0,
+        "水平 5%",
+        "Level 5%",
+        "逐个检验入选 5 项，Bonferroni 选 1 项，BH 选 3 项。",
+        "Separate tests select 5, Bonferroni 1 and BH 3."
+      ],
+      [
+        1,
+        0,
+        "水平 1%",
+        "Level 1%",
+        "逐个检验入选 1 项，两种校正都选 0 项。",
+        "Separate tests select 1, both corrections select 0."
+      ]
+    ],
+    "insight": [
+      "校正之前先说明，是希望降低任何误报出现的风险，还是控制入选结果中误报比例的期望。",
+      "Decide whether to control the chance of any false rejection or the expected false fraction among rejections."
+    ]
+  },
+  "pseudolabel": {
+    "question": [
+      "没有答案的样本会帮忙，还是把错传下去？",
+      "Can unlabeled data help a mistake spread?"
+    ],
+    "frames": [
+      [
+        5,
+        0,
+        "只标两端",
+        "Endpoints only",
+        "2 个伪标签错误，1 个点待定。",
+        "2 wrong pseudo-labels and 1 unresolved point."
+      ],
+      [
+        5,
+        1,
+        "再标位置 5",
+        "Also label position 5",
+        "这组数据上全部正确。",
+        "All labels are correct for this dataset."
+      ]
+    ],
+    "insight": [
+      "增加一个经过核对的标签可以截断错误传播。效果取决于真实边界与邻域是否一致。",
+      "One verified label can interrupt error propagation. Success depends on how the neighborhood reflects the true boundary."
+    ]
+  },
+  "modelclinic": {
+    "question": [
+      "同一批数据换了一个标签，哪种算法先变？",
+      "Which decision boundaries move when one label changes?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "标签干净",
+        "Clean labels",
+        "双阈值、绝对值和 1-NN 都没有验证错误。",
+        "Two cuts, absolute value and 1-NN make no validation errors."
+      ],
+      [
+        1,
+        0,
+        "翻转位置 0",
+        "Flip position 0",
+        "1-NN 训练全对，验证错 2 个。",
+        "1-NN fits every training point but misses 2 validation points."
+      ]
+    ],
+    "insight": [
+      "同样能拟合干净数据的规则，遇到标签错误后可能做出不同判断。",
+      "Rules that agree on clean data can react differently to a labeling error."
+    ]
+  }
+}

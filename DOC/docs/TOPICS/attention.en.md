@@ -215,3 +215,5 @@ The second line prints `0.0 0.3333333333333333`. All three scores are equal, so 
 The experiment starts with scores already computed and checks one row update. It implements no GPU matrix multiplication, backward pass or memory traffic counters. It cannot predict a hardware speedup.
 
 **For a fixed on-chip capacity, when could a larger tile slow the computation down?** Keep hardware, $N,d$, data type and mask fixed. Vary only the kernel's query and key tile sizes. First compare maximum absolute errors against a high-precision reference. After warming up, synchronize timing and record the median runtime across repetitions, bytes read and written to HBM, and how many thread blocks can reside on each processor at once. If traffic falls while runtime rises, investigate whether a larger working set limits parallelism. [FlashAttention-2 discusses this parallel work allocation](https://arxiv.org/pdf/2307.08691#page=8).
+
+**AI Infra**　[When does avoiding memory traffic beat reducing arithmetic?](../INFRA/roofline.md)

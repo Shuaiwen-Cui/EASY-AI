@@ -127,7 +127,7 @@
     if (diagram.dataset.aiDemo) {
       check(diagram.querySelector('[data-scene]')?.childElementCount > 0, name+' missing initial frame');
       check(diagram.querySelector('.play-toggle')?.dataset.playing === 'false', name+' ignores reduced motion');
-      check(diagram.id === "figure-"+name && !!document.querySelector('.lesson-path a[href="#'+diagram.id+'"]'),
+      check(diagram.id === "figure-"+name && !!document.querySelector(':is(.lesson-path,.study-shortcuts) a[href="#'+diagram.id+'"]'),
             name+" missing figure shortcut");
       check(diagram.querySelector(".frame-link")?.getAttribute("aria-label"), name+" missing share label");
       const range=diagram.querySelector('input[type=range]');
@@ -492,9 +492,22 @@
       const pick=(key,i)=>diagram.querySelector('[data-key="'+key+'"][data-value="'+i+'"]').click();
       const art=()=>diagram.querySelector('.nrm-art').textContent;
       if(diagram.dataset.norms==="axes"){
+        const blocks = Array.from(diagram.querySelectorAll(".nrm-grid [data-cell]"));
+        const fold = diagram.querySelector(".nrm-fold");
+        const selected = () => blocks.findIndex(el=>el.getAttribute("aria-pressed")==="true");
+        const included = () => blocks.flatMap((el,i)=>el.classList.contains("nrm-in")?[i]:[]).join();
+        check(blocks.length===8 && selected()===0 && included()==="0,2,4,6","BN slice");
+        fold.click();
+        check(diagram.querySelector(".nrm-closed") && selected()===0,"compact cube");
+        fold.click();
+        blocks[7].click();
+        check(!diagram.querySelector(".nrm-closed") && selected()===7 && included()==="1,3,5,7","far cube cell");
+        blocks[0].click();
         pick("batch",0);check(art().includes("−1.3416"),"norms batch U");
         pick("batch",1);check(!art().includes("−1.3416"),"norms batch V");
-        pick("mode",2);check(art().includes("0.4472"),"norms RMS axis");
+        check(blocks[2].textContent.trim()==="−9","edited cube value");
+        check(diagram.querySelector(".nrm-tracks button strong").textContent==="0","linked BN output");
+        pick("mode",2);check(art().includes("0.4472") && included()==="0,1","norms RMS axis");
       } else if (diagram.dataset.norms==="geometry") {
         pick("example",1);check(art().includes("0.822"),"norms translation");
         pick("example",0);
@@ -793,6 +806,9 @@
   for(const source of scripts){
     const out=source.nextElementSibling;
     const file=source.querySelector("a[download]");
+    const skip=source.querySelector('a[href^="#after-"]');
+    check(skip && document.getElementById(skip.hash.slice(1))===out.nextElementSibling,
+          "skip link misses the end of the example");
     const wrap=source.querySelector(".py-wrap");
     check(file?.href.endsWith("/"+file.download),"download mismatch");
     check(out?.classList.contains("py-output") && out.querySelectorAll(".py-row mark").length===1,

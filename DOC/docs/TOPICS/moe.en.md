@@ -266,3 +266,5 @@ for batch, expected in [(busy, 0.06), (even, 0)]:
 ```
 
 If you increase the perturbation from 0.00001 enough to change the winner, the two sides of the finite difference may use different experts. The measured change then crosses a routing boundary and no longer checks the local derivative for a fixed set of winners.
+
+**AI Infra**　[How do layer and matrix splits compare with expert routing?](../INFRA/pipelinepp.md)

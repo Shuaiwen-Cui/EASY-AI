@@ -1,0 +1,51 @@
+# 只换分类头，能学到新任务吗？
+
+一张照片有颜色和形状。旧任务只认颜色，新任务只认形状。如果网络最后只输出“红色”，后面再接十层能分清红圆和红方吗？
+
+## 把四个输入挤到一条线上 { #intuition }
+
+用 $x=\pm1$ 表示颜色，$y=\pm1$ 表示形状。表示层把两个数压成一个 $z$，分类头只读 $z$，非负就判为正。先设 $t=0$ 冻结旧表示，再增加 $t$，模拟允许表示向新任务偏移。
+
+<div data-ai-demo="transfer" data-autoplay="true"></div>
+
+四行共用一条横轴。纵向错开只为看清输入，竖直对齐就表示分类头收到完全相同的数。点内正负号是新任务的答案。
+
+<div class="ai-quiz" role="group" aria-label="自测 1">
+  <strong>在 t = 0 时，复杂分类头能超过 50% 吗？</strong>
+  <button type="button" data-why="同一个输入经过确定函数仍只有一个输出。">可以，增加非线性</button>
+  <button type="button" data-correct="true" data-why="每个表示值都对应等量的两类。">不能</button>
+  <output aria-live="polite"></output>
+</div>
+
+## 信息已经丢了，还是读法不合适？ { #derive }
+
+按图中行序，四个表示值是 $-1,1-2t,2t-1,1$。当 $t=0$ 时，按 $z$ 分组，每组都有一个正例、一个负例。任何只读取 $z$ 的确定分类器都最多答对两题。这给出了冻结表示的上界。
+
+当 $t=0.2$，按横坐标从小到大读，新标签是负、正、负、正。四点已经互异，查表可以全对，单阈值却无法分开交替的标签。图中的零阈值仍只对两题。**线性探针表现差，不能单凭这一点断定信息已丢失。**
+
+当 $t=0.5$，中间两点重合于零，同分判正，所以答对三题。超过 0.5 后新任务全对，原先靠符号解决的旧任务却退步了。这条手工选定的路径展示了遗忘的一种机制，真实微调的更新由梯度决定。
+
+<div class="ai-quiz" role="group" aria-label="自测 2">
+  <strong>哪个位置能靠更灵活的头把四个样本全部分开？</strong>
+  <button type="button" data-correct="true" data-why="四个数互不相同。">t = 0.2</button>
+  <button type="button" data-why="不同答案已经压成同一个数。">t = 0</button>
+  <output aria-live="polite"></output>
+</div>
+
+## 新任务只有少量标签，先改哪一层？ { #research }
+
+先冻结比较简单头和较灵活的头，再在相同划分上逐步解冻，监测新旧任务的验证误差。若训练全对而验证差，查表的成功并不能保证泛化。还要检查[数据增强](../TOPICS/augmentation.md)有没有抹掉目标所需的差异。
+
+## 最后用 Python 核对
+
+```python
+from itertools import product
+for t in (0, 0.5, 1):
+    old = new = 0
+    for x, y in product((-1, 1), repeat=2):
+        z = (1 - t) * x + t * y
+        pred = 1 if z >= 0 else -1
+        old += pred == x
+        new += pred == y
+    print(t, old, new)
+```

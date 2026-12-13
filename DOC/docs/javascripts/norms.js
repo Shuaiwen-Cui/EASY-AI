@@ -322,6 +322,63 @@
   }
   const render = (kind, s, t) => ({ axes, geometry: points, running: records })[kind](s, t);
 
+  // The two time slices share the same oblique projection. Move their
+  // origins apart to see the four entries hidden behind the front face.
+  function block(i) {
+    const n = i >> 2, frame = (i >> 1) % 2, c = i % 2;
+    const at = (x, y) => [100 * x / 316 + "%", 100 * y / 262 + "%"];
+    const [x,y] = at(32 + 125*frame + 56*c, 96 - 65*frame + 69*n + 12*c);
+    const [u,v] = at(84 + 25*frame + 48*c, 83 - 13*frame + 44*n + 10*c);
+    return `<button type="button" data-cell="${i}" style="--x:${x};--y:${y};--u:${u};--v:${v};--order:${8 - 4*frame - n*2 + c}">
+      <svg viewBox="0 0 75 69" aria-hidden="true">
+        <path class="nrm-lid" d="M1 14L26 1L74 11L49 24Z"/>
+        <path class="nrm-edge" d="M49 24L74 11V55L49 68Z"/>
+        <path class="nrm-face" d="M1 14L49 24V68L1 58Z"/>
+        <path class="nrm-glint" d="M2 14L49 24L73 11M49 24V67" fill="none"/>
+        <text x="25" y="47" text-anchor="middle"></text>
+        ${i === 2 ? '<circle cx="39" cy="30" r="5" fill="#ff8e35" stroke="#fff" stroke-width="2"/>' : ""}
+      </svg></button>`;
+  }
+  function tensor(t) {
+    const name = t("选择张量中的一个数", "Select an entry in the tensor");
+    return `<div class="nrm-model">
+        <div class="nrm-grid" role="group" aria-label="${name}">
+          <svg class="nrm-guide" viewBox="0 0 316 262" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55">
+              <path d="M33 110l125 -65M137 132l125 -65M33 223l125 -65M137 245l125 -65"/>
+            </g>
+            <g text-anchor="middle" fill="currentColor" font-size="16" font-weight="600">
+              <text x="14" y="141">A1</text><text x="14" y="210">B1</text>
+              <text x="300" y="76">A2</text><text x="300" y="145">B2</text>
+              <text x="57" y="250">C1</text><text x="113" y="261">C2</text>
+              <text x="195" y="22">C1</text><text x="251" y="34">C2</text>
+            </g>
+          </svg>
+          ${data[0].map((_, i) => block(i)).join("")}
+        </div>
+        <button type="button" class="nrm-fold"></button>
+      </div>`;
+  }
+  // Every output is one component of a normalized vector of length at
+  // most sqrt(group size) <= 2. Use the same axis for all five rules.
+  function comparison(s) {
+    return methods.map((name, mode) => {
+      const pair = [0, 1].map(batch => group(batch, mode, s.cell).result);
+      const position = x => (x+2)*25;
+      return { name, pair, left:position(Math.min(...pair)), width:Math.abs(pair[0]-pair[1])*25,
+        current:position(pair[s.batch]), value:format(pair[s.batch], 3) };
+    });
+  }
+  function tracks(t) {
+    return `<div class="nrm-tracks" role="group" aria-label="${t("按计算范围比较输出", "Compare outputs by rule")}">
+      <div class="nrm-scale"><strong></strong><span><i>−2</i><i>0</i><i>+2</i></span><b>${t("输出","Output")}</b></div>
+      ${methods.map((name, i) => `<button type="button" data-key="mode" data-value="${i}">
+        <span>${name}</span><span class="nrm-track"><i></i><b></b></span><strong></strong>
+        </button>`).join("")}
+      <div class="nrm-track-key">${t("线段连接 U 和 V，圆点是当前值。","Line between U and V · dot at current value")}</div>
+    </div>`;
+  }
+
   function layout(kind, t) {
     const names = {
       axes: t("谁和谁一起算？", "Which entries count?"),
@@ -333,19 +390,11 @@
     const art = '<div class="nrm-art"></div>';
     let body;
     if (kind === "axes") {
-      const matrix = `<div class="nrm-grid" role="group" aria-label="${t("选择一个输入", "Choose an entry")}">
-        <span></span><b>C1</b><b>C2</b>
-        ${ids
-          .map(
-            (name, i) => `<b>${name}</b>
-         <button type="button" data-cell="${i * 2}"></button><button type="button" data-cell="${i * 2 + 1}"></button>`
-          )
-          .join("")}</div>`;
-      body =
-        option("mode", t("统计方法", "Normalization rule"), methods) +
-        option("batch", t("改动第二帧", "Edit frame two"), ["U · 3", "V · −9"]) +
-        `<div class="nrm-help">${t("紫框是目标，青底参与统计。橙色标出改动处。", "Purple selects the target, teal counts toward its statistics, and orange marks the edit.")}</div>
-        <div class="nrm-axis">${matrix}${art}</div>`;
+      body = `<div class="nrm-input">${t("只改 A2 的 C1", "Edit A2 · C1 only")}
+        ${option("batch", t("改动第二帧", "Edit frame two"), ["U · 3", "V · −9"])}</div>
+        <div class="nrm-axis">${tensor(t)}${tracks(t)}</div>
+        <div class="nrm-help"><span>${t("目标","Target")}</span><span>${t("参与统计","Included")}</span><span>${t("改动位置","Edited entry")}</span></div>
+        ${art}`;
     } else if (kind === "geometry") {
       body =
         option(
@@ -396,6 +445,16 @@
     let s = initial(kind),
       playing = !pref.matches && !globalThis.EasyMotion?.paused;
     const shift = kind === "geometry" ? $(".nrm-shift input") : null;
+    let folded = false, firstView = true;
+    function fold(value) {
+      folded = value;
+      $(".nrm-model").classList.toggle("nrm-closed", folded);
+      $(".nrm-fold").textContent = folded ? t("展开两帧", "Separate frames") : t("合成立方体", "Join frames");
+    }
+    if (kind === "axes") {
+      fold(false);
+      $(".nrm-fold").onclick = () => { pause(); fold(!folded); };
+    }
     let ticks = 0,
       sweep = false;
     let visible = typeof IntersectionObserver === "undefined",
@@ -411,8 +470,19 @@
         el.setAttribute("aria-pressed", String(cell.active));
         el.setAttribute("aria-label", cell.label);
         el.classList.toggle("nrm-in", cell.member);
-        el.textContent = cell.value;
+        el.querySelector("text").textContent = cell.value;
       });
+      if (kind === "axes") {
+        $(".nrm-scale strong").textContent = tag(s.cell);
+        comparison(s).forEach(({ name, pair, left, width, current, value }, i) => {
+          const line = $(`[data-key="mode"][data-value="${i}"]`);
+          line.style.setProperty("--from", left + "%");
+          line.style.setProperty("--span", width + "%");
+          line.style.setProperty("--dot", current + "%");
+          line.querySelector("strong").textContent = value;
+          line.setAttribute("aria-label", name + " · " + tag(s.cell) + " · U " + format(pair[0]) + " · V " + format(pair[1]));
+        });
+      }
       if (shift) {
         shift.value = s.shift;
         $(".nrm-shift b").textContent = "t = " + format(s.shift);
@@ -451,16 +521,20 @@
     }
     function pause() {
       playing = false;
+      if (kind === "axes") $(".nrm-model").classList.toggle("nrm-reveal", false);
       sync();
     }
     function change(state) {
       pause();
+      if (kind === "axes") fold(false);
       s = state;
       ticks = 0;
       paint(true);
     }
     button.onclick = () => {
-      playing = !playing;
+      if (playing) return pause();
+      if (kind === "axes") fold(false);
+      playing = true;
       sync();
     };
     $('[data-action="reset"]').onclick = () => change(initial(kind));
@@ -497,6 +571,10 @@
         ? null
         : new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
+            if (visible && firstView && kind === "axes") {
+              firstView = false;
+              $(".nrm-model").classList.toggle("nrm-reveal", playing && !pref.matches);
+            }
             sync();
           });
     observer?.observe(root);
@@ -529,6 +607,7 @@
       eps,
       normalize,
       group,
+      comparison,
       geometry,
       history,
       initial,

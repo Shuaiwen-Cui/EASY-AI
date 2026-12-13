@@ -125,3 +125,22 @@ For $0\le c\le9$ the absolute errors sum to $9+c$. Each step right increases bot
 [Lesson 08 · How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
 **Deep dive**　[Keep the line fixed. How do fresh errors give us a prediction interval?](../TOPICS/conformal.md)
+
+## Is an error of about a minute good? { #r2 }
+
+[Return to the first plot](#figure-lines) and set the fifth point to 11. The line $2x$ makes five errors of magnitude 1 and one zero. Its sum of squared errors is 5, so root mean square error is $\mathrm{RMSE}=\sqrt{5/6}\approx0.913$ minutes. The square root restores minutes. Even this could be poor for almost constant times.
+
+The **coefficient of determination** $R^2$ compares with the mean of the observations being evaluated. Here the mean is $43/6$ and the total sum of squares is $377-43^2/6=413/6$.
+
+$$
+\begin{aligned}
+R^2&=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}\\
+&=1-\frac{5}{413/6}\approx0.927.
+\end{aligned}
+$$
+
+This reduces squared error by about 92.7% relative to that constant reference. On new data the model can do worse and score below zero. Constant targets give a zero denominator. A test mean may define a metric, but a deployable constant predictor must learn its value from training data.
+
+**Add another feature.** Stack rows $(1,x_1,x_2)$ of a constant, block count and crossing count into $X$. The constant supplies the intercept. Setting the derivative along each column to zero yields the normal equations $X^\top Xw=X^\top y$. If there are always two crossings per block, adding 2 to the first slope and subtracting 1 from the second leaves every prediction unchanged. This perfect collinearity makes the least-squares solution nonunique. Explore the missing direction with [SVD](../BASICS/svd.md) or constrain the weights with [ridge regression](../BASICS/12.md).
+
+**Follow-up**　[Why can the same bend help one regression and hurt another?](../MACHINE_LEARNING/residuals.md)

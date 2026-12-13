@@ -239,3 +239,5 @@ The first two lines check ABA. Each middle line gives the optimal parameter coun
 For a real selection, try several nearby sizes around the predicted minimum. Evaluate loss with the same data processing, then separately test free generation. Use realistic prompt and output lengths to measure how [caching](kvcache.md) and [batching and waiting](../BASICS/35.md) affect latency. Compute, elapsed time and user experience each need their own checks.
 
 [Review token generation](../BASICS/30.md) · [Explore speculative decoding](speculative.md)
+
+**AI Infra**　[Why might equal compute budgets take different wall times?](../INFRA/profile.md)

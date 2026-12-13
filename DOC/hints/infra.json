@@ -1,0 +1,102 @@
+{
+  "INFRA/profile": [
+    [
+      "让矩阵乘时间趋于零。",
+      "Let matmul duration approach zero."
+    ],
+    [
+      "分别写出两个结束时刻。",
+      "Write down both finish times."
+    ]
+  ],
+  "INFRA/roofline": [
+    [
+      "把 1 TB/s 换成 1 GB/ms。",
+      "Convert 1 TB/s to 1 GB/ms."
+    ],
+    [
+      "在图的水平段增大带宽。",
+      "Increase bandwidth on the flat part."
+    ]
+  ],
+  "INFRA/prefetch": [
+    [
+      "关注首次等待之后的三段空隙。",
+      "Focus on the gaps after startup."
+    ],
+    [
+      "比较单批最大值与平均值。",
+      "Compare the maximum and mean input times."
+    ]
+  ],
+  "INFRA/collective": [
+    [
+      "找青色块，检查每行是否已经齐全。",
+      "Find the teal blocks and inspect each row."
+    ],
+    [
+      "先把每卡均值还原成总和。",
+      "Turn local means back into sums."
+    ]
+  ],
+  "INFRA/sharding": [
+    [
+      "先只把 12 除以 4。",
+      "Divide only the 12 by 4."
+    ],
+    [
+      "检查峰值里有没有不分片的部分。",
+      "Inspect the unsharded terms."
+    ]
+  ],
+  "INFRA/pipelinepp": [
+    [
+      "第一批要穿过 4 个阶段。",
+      "The first batch crosses 4 stages."
+    ],
+    [
+      "数独立的数据副本。",
+      "Count independent data replicas."
+    ]
+  ],
+  "INFRA/recovery": [
+    [
+      "把故障位置想成均匀的一段长度。",
+      "Imagine a uniformly chosen failure position."
+    ],
+    [
+      "把写入时间带入根号。",
+      "Put the new write duration inside the square root."
+    ]
+  ],
+  "INFRA/paging": [
+    [
+      "先算每个请求要几页，再相加。",
+      "Round each request up separately."
+    ],
+    [
+      "分清查询头和 KV 头。",
+      "Distinguish query heads from KV heads."
+    ]
+  ],
+  "INFRA/prefilling": [
+    [
+      "B 的首词在最后一段紫色结束时出现。",
+      "B starts at the end of the final purple block."
+    ],
+    [
+      "先列出四种块大小对应的两项指标。",
+      "List both metrics for each of the four sizes."
+    ]
+  ],
+  "INFRA/goodput": [
+    [
+      "固定窗口时间和总费用，只数按时的结果。",
+      "Keep cost and duration fixed and count timely results."
+    ],
+    [
+      "想想两台机器收到的请求数是否相同。",
+      "Think about unequal traffic across servers."
+    ]
+  ]
+}

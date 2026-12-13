@@ -302,3 +302,37 @@ The first line should give **0.3775**. For each $p$, the four variances use zero
 **Try a counterfactual.** Raise the high reward on B from 6 to 10. Wins are just as frequent but the margin is larger. At $p=0.5$ the true gradient becomes $(5-2)\times0.25=0.75$. Copy only the code from `tickets` onward and change that 6-point ticket to 10. Predict the four target values before changing them in the assertion loop. They should be 0.375, 0.75, 0.75 and 0. Why does a fixed 2.5 still preserve the expectation even though it no longer matches the mean reward?
 
 For a longer episode, first identify which future rewards follow an action, then decide what return should weight it. Revisit [discounted returns in lesson 32](32.md) or [compare action values and choice probabilities in lesson 33](33.md).
+
+## PPO · How far should one update go? { #ppo }
+
+The policy gradient above updates once per batch and then discards the data. To take several steps on the same batch, the new policy $\pi_\theta$ must be evaluated on data collected by the old policy $\pi_{\text{old}}$, weighted by the probability ratio
+
+$$
+r=\frac{\pi_\theta(a\mid s)}{\pi_{\text{old}}(a\mid s)}.
+$$
+
+The farther the new policy moves from the old one, the further $r$ strays from 1 and the less reliable this estimate becomes. **PPO** adds a limit to each sample’s objective, where $A$ is the advantage, how much better the action was than average:
+
+$$
+\begin{aligned}
+\varepsilon&=0.2,\\
+c&=\operatorname{clip}(r,0.8,1.2),\\
+L&=\min(r A,c A).
+\end{aligned}
+$$
+
+In the figure, the dashed line is the unclipped $rA$, the teal line is PPO’s objective, and the gradient is 0 in the orange region. Drag $r$, then switch the sign of the advantage.
+
+<div data-ai-demo="b33f" data-autoplay="true"></div>
+
+With $A>0$, a good action’s probability can rise to at most 1.2 times the old policy’s. Beyond that the objective stops growing and this sample stops pushing. With $A<0$, a bad action’s probability can be pushed down to at most 0.8 times. Clipping applies only when $r$ has overshot in the direction of the advantage. If $A>0$ but $r=0.6$, the good action actually became less likely, so the minimum picks the unclipped term and the gradient still pushes it back up.
+
+When training large language models, **RLHF** usually has three steps: supervised fine-tuning on demonstrations, training a reward model on human preference pairs, and finally PPO to maximize reward minus $\beta\,\mathrm{KL}(\pi_\theta\Vert\pi_{\text{ref}})$, which keeps the model from drifting too far from its original language ability while chasing a high score. [DPO](../TOPICS/dpo.md) skips the reward model and PPO and trains directly on preference pairs. GRPO trains no value network and uses the average score of several answers to the same question as its baseline, exactly the in-group reference discussed in the previous section.
+
+<div class="ai-quiz" role="group" aria-label="PPO clipping">
+  <strong>With A > 0 and ε = 0.2, a sample already has r = 1.3. Does it keep raising the action’s probability?</strong>
+  <button type="button" data-why="Once r passes 1.2, the clipped term 1.2·A is smaller and the objective no longer changes with r.">Yes, because A is still positive</button>
+  <button type="button" data-correct="true" data-why="The minimum picks 1.2·A, whose gradient in r is 0. This step does not move the new policy farther from the old one.">No, its gradient in r is 0</button>
+  <button type="button" data-why="Clipping only zeroes the gradient. It never pushes a good action down.">It starts lowering the probability instead</button>
+  <output aria-live="polite"></output>
+</div>

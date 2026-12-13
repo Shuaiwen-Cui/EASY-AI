@@ -16,7 +16,7 @@ function readings(id, x, choice = 0) {
 test("lessons 11–18 render paired plots at each preset and option in both languages", () => {
   for (const tr of [(zh) => zh, (_, en) => en]) {
     const registry = labs({ tr, fmt });
-    assert.deepEqual(Object.keys(registry).sort(), ["b11", "b11a", "b12", "b12a", "b13", "b13a", "b14", "b14a", "b15", "b15a", "b16", "b16a", "b17", "b17a", "b18", "b18a"]);
+    assert.deepEqual(Object.keys(registry).sort(), ["b11", "b11a", "b11c", "b12", "b12a", "b12c", "b12d", "b13", "b13a", "b13c", "b14", "b14a", "b15", "b15a", "b16", "b16a", "b17", "b17a", "b18", "b18a", "b18c", "b18d"]);
     for (const { options: o, draw } of Object.values(registry)) {
       for (const [, choice] of o.choices || [["", null]]) {
         for (const x of [o.min, o.initial, o.max, ...(o.stops || [])]) {
@@ -27,6 +27,24 @@ test("lessons 11–18 render paired plots at each preset and option in both lang
       }
     }
   }
+});
+
+test("L1 soft-thresholds to exact zeros while L2 only rescales, matching a brute-force minimum", () => {
+  for (const lambda of [0, 0.5, 1, 1.5, 2, 4]) {
+    for (const [choice, penalty] of [[0, Math.abs], [1, (w) => w * w]]) {
+      const shown = readings("12c", lambda, choice).slice(0, 2).map(Number);
+      [2, 0.5].forEach((a, i) => {
+        let best = 0, low = Infinity;
+        for (let k = -400; k <= 400; k++) {
+          const w = k / 100, loss = (w - a) ** 2 + lambda * penalty(w);
+          if (loss < low - 1e-12) [low, best] = [loss, w];
+        }
+        assert.ok(Math.abs(best - shown[i]) <= 0.006, `${choice} ${lambda} ${i}`);
+      });
+    }
+  }
+  assert.deepEqual(readings("12c", 1.5, 0), ["1.25", "0.00", "1"]);
+  assert.deepEqual(readings("12c", 1.5, 1), ["0.80", "0.20", "0"]);
 });
 
 test("ROC and PR sensitivity to prevalence and agreement with lesson 10", () => {
@@ -300,4 +318,77 @@ test("fixed points, soft assignments and reconstruction invariants", () => {
     assert.equal(v + e, 5);
   }
   assert.deepEqual(readings(18, 45), ["4.00", "1.00", "80.0%"]);
+});
+
+test("a positive weight w moves the boundary to where the true posterior equals 1/(1+w)", () => {
+  for (const [choice, prior] of [[0, 0.05], [1, 0.2]]) {
+    for (const w of [1, 4, 19, 40]) {
+      const cut = Number(readings("11c", w, choice).length && Math.log((1 - prior) / (prior * w)) / 2);
+      const post = (prior * Math.exp(-((cut - 1) ** 2) / 2)) /
+        (prior * Math.exp(-((cut - 1) ** 2) / 2) + (1 - prior) * Math.exp(-((cut + 1) ** 2) / 2));
+      assert.ok(Math.abs(post - 1 / (1 + w)) < 1e-12);
+      assert.equal(readings("11c", w, choice)[2], (1 / (1 + w)).toFixed(3));
+    }
+  }
+  // Balanced weight for a 5% share puts the boundary at the midpoint: recall = Φ(1) = 84.1%.
+  assert.deepEqual(readings("11c", 19, 0).slice(0, 2), ["84.1%", "21.8%"]);
+  assert.deepEqual(readings("11c", 1, 0).slice(0, 2), ["31.8%", "71.4%"]);
+});
+
+test("the soft-margin SVM narrows its margin as C grows and keeps every point on the hinge", () => {
+  const svm = (logC, choice) => readings("13c", logC, choice).map(Number);
+  // With the outlier: cheap crossing keeps a wide margin, expensive crossing tilts the line.
+  const [wide, , slackWide, errorsWide] = svm(-1, 0);
+  const [narrow, sv, slackNarrow, errorsNarrow] = svm(2, 0);
+  assert.ok(wide > 3 && narrow < 0.8, wide + " / " + narrow);
+  assert.equal(errorsWide, 1);
+  assert.equal(errorsNarrow, 0);
+  assert.equal(slackNarrow, 0);
+  assert.equal(sv, 3);
+  assert.ok(slackWide > 2);
+  // Without the outlier, large C reaches the hard-margin solution and stops changing.
+  assert.deepEqual(svm(1, 1), svm(2, 1));
+  // The width never grows as C grows.
+  let last = Infinity;
+  for (let x = -1; x <= 2.001; x += 0.25) {
+    const [width] = svm(x, 0);
+    assert.ok(width <= last + 1e-6, x + ": " + width);
+    last = width;
+  }
+});
+
+test("early stopping finds an interior validation minimum that fades with more data", () => {
+  const at = (x, choice) => readings("12d", x, choice);
+  const train = (x, c) => Number(at(x, c)[0]),
+    val = (x, c) => Number(at(x, c)[1]);
+  for (const c of [0, 1]) {
+    let last = Infinity;
+    for (let x = 0; x <= 5.001; x += 0.05) {
+      assert.ok(train(x, c) <= last + 1e-12, "training error rose at " + x);
+      last = train(x, c);
+    }
+  }
+  assert.equal(at(0, 0)[2], "t = 35");
+  const best = val(1.5, 0);
+  assert.ok(val(0, 0) > 3 * best && val(5, 0) > 30 * best);
+  // With twenty points, training to the end costs less than doubling the best error.
+  const best20 = Math.min(...Array.from({ length: 101 }, (_, k) => val(k / 20, 1)));
+  assert.ok(val(5, 1) < 2 * best20);
+});
+
+test("Mahalanobis distance catches readings that break the correlation; per-axis limits miss them", () => {
+  const at = (k, choice) => readings("18c", k, choice);
+  assert.deepEqual(at(3, 0), ["A B C", "—", "1 / 150"]);
+  assert.deepEqual(at(3, 1), ["B", "A C", "0 / 150"]);
+  for (let k = 1.5; k <= 5.001; k += 0.1) assert.ok(!at(k, 1)[0].includes("A") && !at(k, 1)[0].includes("C"));
+  assert.deepEqual(at(4, 0).slice(0, 2), ["A C", "B"]);
+  // In two dimensions P(d > k) = exp(−k²/2): the observed count stays near 150·e^{−4.5} ≈ 1.7 at k = 3.
+  assert.ok(Math.abs(Number(at(3, 0)[2].split(" ")[0]) - 150 * Math.exp(-4.5)) < 2);
+});
+
+test("t-SNE equalizes cluster sizes that PCA keeps apart", () => {
+  // PCA keeps B about 5 times wider than A and C about 3 times farther than B.
+  assert.deepEqual(readings("18d", 5), ["5.2 → 0.9", "3.1 → 0.9", "56 / 180", "119 / 180"]);
+  // Higher perplexity recovers part of the global layout but still squeezes B.
+  assert.deepEqual(readings("18d", 30), ["5.2 → 2.1", "3.1 → 2.7", "56 / 180", "69 / 180"]);
 });

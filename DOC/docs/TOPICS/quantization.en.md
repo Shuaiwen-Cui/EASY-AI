@@ -241,3 +241,41 @@ Give the second plot another output by adding the weight row $(0.5,-1,2)$. Make 
 Separate calibration examples for selecting scales from a test set you will inspect at the end. Compare no scaling, selection by weight error and selection by output error. Keep bit width, groups and rounding rules fixed. Change the mix of the two input types in the test set. If output error falls, ask whether the final predictions improve too.
 
 Finally, distinguish **storage and runtime**. Starting with 128 weights at 16 bits each, suppose we store four bits per weight and one shared 16-bit step. Counting just those data, we go from 2,048 bits to 528 bits, about 26% of the original size. The animations simulate rounding with ordinary numbers. They do no actual bit packing. Measure speed on the intended device, including the costs of packing, decoding and computation.
+
+### Leave the bit width alone and set small weights to 0 { #pruning }
+
+Quantization coarsens every weight, while **pruning** removes some weights outright. Suppose a layer outputs $y=\sum_iw_ix_i$ with independent inputs of variance 1. After removing a set of weights, the expected output error is the $\sum w_i^2$ of the removed weights, so the smallest magnitudes are the cheapest to remove. The figure has 32 weights of varying size, and dashed outlines mark removed ones. Drag the number removed, then compare the two rules.
+
+<div data-ai-demo="b30d" data-autoplay="true"></div>
+
+Removing half by magnitude leaves an output error of only 3.9%. Removing half at random gives 38.8%. This conclusion, though, assumes all inputs share the same scale. As earlier on this page, looking at weights alone can mislead: when input scales differ, rank by $w_i^2\,\mathbb E[x_i^2]$, which is why many pruning methods for large models look at weights and activations together.
+
+Where the zeros fall matters too. Zeros scattered anywhere are **unstructured sparsity**. They save storage, but ordinary matrix multiplication still computes them, and only special sparse kernels run faster. Removing whole rows, channels or attention heads is **structured pruning**: the matrices simply shrink and run faster on any hardware. Some GPUs support 2:4 sparsity, keeping exactly 2 of every 4 weights, as a compromise. Pruning is usually followed by a short round of retraining so the remaining weights can make up for the removed ones.
+
+<div class="ai-quiz" role="group" aria-label="Pruning error">
+  <strong>Four weights are 4, 2, 1 and 1, with independent unit-variance inputs. Removing the two smallest leaves what share of the original output energy as error?</strong>
+  <button type="button" data-why="Two weights are removed, but the error is measured in w², not in counts.">50%</button>
+  <button type="button" data-correct="true" data-why="The removed w² sum to 1 + 1 = 2 out of 16 + 4 + 1 + 1 = 22, and 2/22 ≈ 9%.">About 9%</button>
+  <button type="button" data-why="2/8 sums absolute values. The error uses squares.">25%</button>
+  <output aria-live="polite"></output>
+</div>
+
+### When the weights themselves are noisy, which valley? { #noise }
+
+Rounding error from quantization behaves roughly like noise: with step $\Delta$, the error is uniform within $\pm\Delta/2$ and has variance $\Delta^2/12$. On some newer hardware the noise is more direct. **Analog in-memory computing** stores weights as device conductances and lets currents perform the multiply-adds inside the memory array, avoiding data movement between memory and compute units. The price is that every read of a conductance fluctuates randomly and drifts over time, so at deployment each weight effectively becomes $w+\varepsilon$.
+
+The loss in the figure has two valleys: a deep, sharp one on the left and a shallow, wide one on the right. The dashed line is the noise-free loss. The teal line is the average loss when weights carry noise $\varepsilon\sim\mathcal N(0,\sigma^2)$, and the orange band spans $\pm\sigma$. Drag the noise level, then switch the kind of training.
+
+<div data-ai-demo="b30e" data-autoplay="true"></div>
+
+Standard training sees only the dashed line and always stops in the sharp valley. At $\sigma=0.3$ its clean loss is 0, but its average loss after deployment is 0.55. **Noise-aware training** adds the same noise to the weights during the forward pass, which amounts to minimizing the teal line directly, so it picks the wide valley: clean loss 0.25, average loss only 0.33. Below about 0.14 the blurred sharp valley is still deeper and both kinds of training agree.
+
+A wide valley is insensitive to perturbations, so noise-aware training, quantization-aware training and flat-minimum methods such as SAM share a goal: they all minimize the loss after the weights are perturbed. Real deployments on analog hardware also recalibrate periodically and keep the most noise-sensitive layers, usually the first and last, in digital circuits.
+
+<div class="ai-quiz" role="group" aria-label="Quantization noise">
+  <strong>Over the same value range, moving from 8-bit to 4-bit quantization multiplies the standard deviation of the equivalent rounding noise by about how much?</strong>
+  <button type="button" data-why="Halving the bits does not merely double the step. The step is inversely proportional to the 2^b levels.">2 times</button>
+  <button type="button" data-correct="true" data-why="The levels drop from 256 to 16, so the step Δ grows 16 times. The standard deviation Δ/√12 grows 16 times too.">16 times</button>
+  <button type="button" data-why="256 is the ratio of variances. The standard deviation is its square root.">256 times</button>
+  <output aria-live="polite"></output>
+</div>
