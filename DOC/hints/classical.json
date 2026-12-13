@@ -15,12 +15,12 @@
   ],
   "BASICS/11": [
     [
-      "挑出原分数为 0.40 和 0.24 的两张照片。分别平方后，检查它们落在新门槛的哪一侧。",
-      "Take the photos originally scoring 0.40 and 0.24. Square both scores and check which side of each proposed cutoff they land on."
+      "挑出原分数为 0.40 和 0.24 的两个样本。分别平方后，检查它们落在新门槛的哪一侧。",
+      "Take the samples originally scoring 0.40 and 0.24. Square both scores and check which side of each proposed cutoff they land on."
     ],
     [
-      "先数已经入选的照片，再把同分的两张一起放进来。用新增召回率作宽、当前精确率作高。",
-      "Count photos already admitted, then add both tied photos. Use the increase in recall as width and current precision as height."
+      "先数已经判正的样本，再把同分的两张一起放进来。用新增召回率作宽、当前精确率作高。",
+      "Count samples already admitted, then add both tied samples. Use the increase in recall as width and current precision as height."
     ],
     [
       "让正例的分量 wπ 等于负例的分量 1 − π，解出 w。",
@@ -41,8 +41,8 @@
       "L1 subtracts λ/2 from a coefficient; L2 divides it by 1 + λ. Work out λ/2 first."
     ],
     [
-      "固定四题的正确答案，列出第一张答卷所有可能的猜法。复印时又抛了几次硬币？",
-      "Fix the four answers and list possible guesses on the first card. How many fresh coin flips does copying require?"
+      "固定四个标签。复制预测向量会增加独立采样次数吗？",
+      "Fix four labels. Does copying a prediction vector increase the number of independent draws?"
     ]
   ],
   "BASICS/13": [
@@ -65,13 +65,13 @@
       "Use the minority share 1/4 to calculate each child’s Gini. Subtract the weighted average from the parent’s Gini."
     ],
     [
-      "先按星号分组。在一个分支分别试问 A 和 B，检查每次切分前后的颜色比例。",
-      "Split by stars first. Try A and B separately in one branch and compare color proportions before and after each split."
+      "按 C 划分后，检查 A 或 B 能否继续降低每个子节点的不纯度。",
+      "After splitting on C, check whether A or B further reduces impurity within either child."
     ]
   ],
   "BASICS/15": [
     [
-      "假定第一棵对这条记录猜 5。把两棵树各自的预测写下来，先求平均再算误差。",
+      "假定第一棵对这条记录预测 5。把两棵树各自的预测写下来，先求平均再算误差。",
       "Suppose the first tree predicts 5. Write down both trees’ predictions and average them before measuring the error."
     ],
     [
@@ -91,8 +91,8 @@
   ],
   "BASICS/17": [
     [
-      "先删掉落在 0 的球，再加回来。分别记下加权均值的分子和分母各变了多少。",
-      "Remove the ball at 0 and put it back. Track the changes in the numerator and denominator of the weighted mean separately."
+      "比较保留和删除零值样本时，加权均值的分子与分母。",
+      "Compare the numerator and denominator of the weighted mean with and without the sample at zero."
     ],
     [
       "记下刚移完的两个中心。重算落点 1 的份额时，似然公式中的哪些量要跟着更新？",
@@ -125,8 +125,8 @@
   ],
   "BASICS/calibration": [
     [
-      "先把十张一起算正确率，再按猜猫、猜狗分开算。每次都和报出的 80% 比。",
-      "Compute accuracy across all ten photos, then separately for cat and dog guesses. Compare each rate with the reported 80%."
+      "先对所有样本计算准确率，再按预测类别分组，分别与 80% 比较。",
+      "Compare overall and class-specific accuracy against 80% confidence."
     ],
     [
       "沿 65% 画条线，把每组带正负号的答对数差写在线的两侧。先在各箱内相加。",
@@ -143,7 +143,7 @@
       "List the entries available on night 29. Distinguish the window length chosen during validation from the daily estimate of the mean change."
     ],
     [
-      "给每条日记补上到达日期。圈出第 30 天晚收到的最新一条，从它往回数三条。",
+      "给每条记录补上到达日期。圈出第 30 天晚收到的最新一条，从它往回数三条。",
       "Add arrival dates to the entries. Count back three entries, including the latest one available on night 30."
     ]
   ],
@@ -201,7 +201,7 @@
   ],
   "TOPICS/descent2": [
     [
-      "先把第 3 行的 A、B 代入 2A + B，与抄下的数对照。再单独检查五道试音题。",
+      "先把第 3 行的 A、B 代入 2A + B，与抄下的数对照。再单独检查五个测试点。",
       "Put A and B from row 3 into 2A + B and compare with the recorded reading. Check the five sound tests separately."
     ],
     [

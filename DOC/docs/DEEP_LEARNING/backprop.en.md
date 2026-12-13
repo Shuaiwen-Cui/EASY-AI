@@ -1,6 +1,6 @@
 # How does a weight get its gradient?
 
-In the [previous lesson](index.md) you chose the upstream gradient $g$. Now the loss function will supply it. One neuron takes $x=2$ with fixed bias −1 and target 1. **Does a large loss guarantee a weight update?** Follow the two passes, then switch to ReLU with weight zero.
+In [the activation experiment](index.md) you chose the upstream gradient $g$. Now the loss function will supply it. One neuron takes $x=2$ with fixed bias −1 and target 1. **Does a large loss guarantee a weight update?** Follow the two passes, then switch to ReLU with weight zero.
 
 <div data-ai-demo="chain" data-autoplay="true"></div>
 
@@ -201,3 +201,11 @@ We constructed B by hand. [PyTorch’s in-place checks](https://docs.pytorch.org
 <div data-practice="7">Compute the hidden response to the beats. Trace back through the local slopes.</div>
 
 [Review activation slopes](index.md)
+
+<div class="dl-next" markdown>
+
+Slopes multiply along one path. Where do the contributions meet when a weight is used twice?
+
+[Features and gradients](../ROUTES/dl.md#features) [Automatic differentiation :material-arrow-right:](../BASICS/autodiff.md)
+
+</div>

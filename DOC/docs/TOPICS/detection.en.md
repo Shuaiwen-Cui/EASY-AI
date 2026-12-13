@@ -1,8 +1,8 @@
 # Two boxes cover the same cat. Which one should stay?
 
-A classifier only answers whether there is a cat in the picture. A detector also has to draw where it is: each box gives a top-left corner, a bottom-right corner and a score. Around one cat a detector usually draws several similar boxes with different scores.
+[One object](../DEEP_LEARNING/readout.md) fits inside a box defined by four coordinates. With two cats, a single box around all foreground loses their individual identities. A detector produces a set of predictions, each with a class, location and confidence.
 
-First we learn to delete duplicate boxes, then see what is lost when the deletion is too aggressive. Next we use the same boxes to compute AP, the score reported in most detection papers. Finally we look at how newer detectors avoid this step altogether.
+One cat can produce several confident predictions. How do we suppress duplicates without losing a neighboring cat?
 
 ## Delete the duplicates first { #intuition }
 
@@ -25,6 +25,17 @@ When the cats are far apart, any threshold up to 0.5 works. When they overlap, t
 </div>
 
 ## How are IoU, NMS and AP computed? { #derive }
+
+**Where do the boxes come from?** Separate matching in training from suppressing duplicates at inference. Suppose one candidate is matched to a cat and another to background. Let $p$ be the probability of a cat and $b$ the normalized coordinates of the predicted box. Only a cat match has a target box $b^*$. In this binary example, $L_1$ applies to a cat match and $L_0$ to background.
+
+$$
+\begin{aligned}
+L_1 &= -\log p+\lambda\lVert b-b^*\rVert_1,\\
+L_0 &= -\log(1-p).
+\end{aligned}
+$$
+
+For a cat, take $y=1,p=0.8$, a sum of absolute coordinate errors of $0.1$ and $\lambda=2$. The loss is about $0.223+0.2=0.423$. A background candidate has no target coordinates and pays only the classification term for $y=0$. At inference, ground-truth boxes are unavailable. Suppression uses the candidates and their scores.
 
 For boxes $A,B$ with areas written $|\cdot|$,
 
@@ -104,3 +115,11 @@ print(round(mean(scores), 3))
 </div>
 
 [Review PR curves and AP](../BASICS/11.md#auc-ap) · [Review convolutional networks](../BASICS/26.md) · [Vision Transformer](vision.md)
+
+<div class="dl-next" markdown>
+
+Detection matches boxes to objects. How do we train a transcriber when sounds lack frame-level labels?
+
+[Prediction targets and outputs](../ROUTES/dl.md#outputs) [CTC alignment :material-arrow-right:](../BASICS/ctc.md)
+
+</div>

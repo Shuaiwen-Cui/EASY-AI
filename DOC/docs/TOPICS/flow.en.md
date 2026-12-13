@@ -275,3 +275,11 @@ Look for the cost of sampling in [Lipman et al., Flow Matching, Table 1 and Sect
 </div>
 
 [Derivatives and tangents](../BASICS/06.md) · [Decomposing errors](../BASICS/12.md) · [Reverse sampling in diffusion](diffusion.md)
+
+<div class="dl-next" markdown>
+
+Return to the opening question. What must survive to predict direction, label arrow pixels or generate a new image?
+
+[Generative models](../ROUTES/dl.md#generation) [Synthesis :material-arrow-right:](../ROUTES/dl.md#synthesis)
+
+</div>

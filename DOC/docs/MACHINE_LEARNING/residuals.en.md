@@ -1,8 +1,12 @@
-# Two identical scores. Which regression needs a curve?
+# Residual patterns and model specification
 
-Two six-point datasets use the same line $\hat y=4+2x$. Their MAE, MSE and coefficient of determination all match. You may bend just one of the lines. Which one?
+Two datasets fitted with $\hat y=4+2x$ share MAE, MSE and $R^2$. None of these summaries shows whether the residual changes systematically with the input.
 
-## Subtract the fitted value and inspect what remains { #intuition }
+## Conditional means and spread { #intuition }
+
+$$
+e_i=y_i-\hat y_i
+$$
 
 | Input | Line | A observations | B observations |
 |---:|---:|---:|---:|

@@ -1,4 +1,4 @@
-// Two forecasts on the same five cards as the introduction. No future observations
+// Two forecasts on the same five training points as the introduction. No future observations
 // enter either fit. A separate distribution is specified for the risk experiment.
 (() => {
   const reading = typeof module === "object" ? require("./models.js").reading : EasyAI.reading;
@@ -15,13 +15,21 @@
   const pages = reading.pages;
   const { fitted, train, line, bend } = forecasts(pages);
 
+  function fitState(w) {
+    const pred=pages.map((_,i)=>w*(i+1));
+    const err=pred.map((v,i)=>v-pages[i]);
+    const loss=err.reduce((sum,e)=>sum+e*e,0)/err.length;
+    const grad=err.reduce((sum,e,i)=>sum+2*(i+1)*e,0)/err.length;
+    return {pred,loss,grad};
+  }
+
   function losses(probability, guess) {
     const risk = a => (1 - probability) * (a - line) ** 2 + probability * (a - bend) ** 2;
     const optimum = (1 - probability) * line + probability * bend;
     return { risk: risk(guess), minimum: risk(optimum), optimum, straight: risk(line), broken: risk(bend) };
   }
   if (typeof module === "object") {
-    module.exports = { forecasts, losses };
+    module.exports = { forecasts, losses, fitState };
     return;
   }
 
@@ -67,8 +75,68 @@
     return pause;
   }
 
+  // One control links residuals in sample space to a tangent in parameter space.
+  function initSlope(root) {
+    root.innerHTML = `
+      <div class="fc-toolbar">${button("", "play")}
+        <label>${tr("斜率", "Slope")} w <input type="range" min="100" max="300" step="1" value="150"><b></b></label>
+        ${button(tr("最小值", "Minimum"), "minimum")}
+      </div>
+      <div class="fc-plot fc-dual"></div>
+      <div class="fc-readout"></div>`;
+    const range = root.querySelector("input");
+    const plot = root.querySelector(".fc-plot");
+    const report = root.querySelector(".fc-readout");
+    const values = Array.from({length:81}, (_,i)=>1+i/40);
+    const heights = values.map(w=>fitState(w).loss);
+    function draw() {
+      const w = Number(range.value)/100;
+      const {loss,grad,pred} = fitState(w);
+      root.querySelector("b").textContent=w.toFixed(2);
+      range.setAttribute("aria-valuetext",w.toFixed(2));
+      const X=x=>32+45*x, Y=y=>199-10*y;
+      const U=s=>34+123*(s-1), V=r=>199-13*r;
+      let a=text(14,17,tr("数据空间","Data space"),"start","fc-em")+text(279,17,"ŷ = wx","end");
+      let b=text(14,17,tr("参数空间","Parameter space"),"start","fc-em")+text(279,17,tr("均方误差","MSE"),"end");
+      for(const y of [0,5,10,15]) a+=path([[X(0),Y(y)],[X(5.3),Y(y)]],"fc-grid")+text(23,Y(y)+4,y,"end");
+      for(const r of [0,4,8,12]) b+=path([[U(1),V(r)],[U(3),V(r)]],"fc-grid")+text(25,V(r)+4,r,"end");
+      for(const x of [1,2,3,4,5]) a+=text(X(x),216,x);
+      for(const s of [1,1.5,2,2.5,3]) b+=text(U(s),216,s);
+      a+=text(273,216,"x")+path([[X(0),Y(0)],[X(5.3),Y(w*5.3)]],"fc-line");
+      pages.forEach((v,i)=>{
+        const x=X(i+1);
+        a+=path([[x,Y(v)],[x,Y(pred[i])]],"fc-error")+dot(x,Y(pred[i]),3.2,"fc-fit")+dot(x,Y(v),4.4,"fc-data");
+      });
+      b+=text(295,216,"w")+path(values.map((s,i)=>[U(s),V(heights[i])]),"fc-bend");
+      const left=Math.max(1,w-.28),right=Math.min(3,w+.28);
+      const tangent=s=>[U(s),V(loss+grad*(s-w))];
+      b+=path([[U(w),V(0)],[U(w),V(loss)],[U(1),V(loss)]],"fc-gap");
+      b+=path([tangent(left),tangent(right)],"fc-error")+dot(U(w),V(loss),5,"fc-point");
+      plot.innerHTML=svg(304,225,tr("拟合直线和五个残差","Fit and five residuals"),a)+
+        svg(304,225,tr("损失及当前位置的切线","Loss and its tangent"),b);
+      report.innerHTML=[["MSE",loss],[tr("梯度","Gradient"),grad],["ŷ(6)",6*w]]
+        .map(([name,v])=>`<span>${name} <b>${fmt(v)}</b></span>`).join("");
+    }
+    let step=1;
+    const pause=player(root,()=>{
+      const pos=Number(range.value);
+      if(pos>=300 || pos<=100)step=pos===300?-1:1;
+      range.value=pos+step;
+      draw();
+    },draw,65);
+    range.addEventListener("pointerdown",pause);
+    range.addEventListener("input",()=>{pause();draw();});
+    function set(pos){pause();range.value=pos;draw();}
+    root.querySelector('[data-action="minimum"]').onclick=()=>set(Math.round(line*100/(pages.length+1)));
+    globalThis.EasyScenes?.register(root,{
+      read:()=>[Number(range.value)],
+      valid:args=>args.length===1 && Number.isInteger(args[0]) && args[0]>=100 && args[0]<=300,
+      restore:([pos])=>set(pos)
+    });
+  }
+
   function initCases(root) {
-    const phases = [tr("五张卡片", "Five cards"), tr("比较拟合", "Fit the data"), tr("第六次", "Session six")];
+    const phases = [tr("训练样本", "Samples"), tr("比较拟合", "Fit the data"), tr("外推", "Extrapolate")];
     const answers = [null, line, bend];
     let phase = 1, answer = null;
     root.innerHTML = `
@@ -80,9 +148,9 @@
       <div class="fc-plot"></div>
       <div class="fc-cards"></div>
       <div class="fc-answer">
-        <strong>${tr("第六次实际读了", "Observed in session six")}</strong>
+        <strong>${tr("测试标签 y", "Observed y")}</strong>
         <div role="group" aria-label="${tr("选择一种可能的结果", "Choose a possible outcome")}">
-          ${answers.map(v => button(v === null ? tr("未知", "Unknown") : v + tr(" 页", " pages"), "answer-" + v)).join("")}
+          ${answers.map(v => button(v === null ? tr("未知", "Unknown") : v, "answer-" + v)).join("")}
         </div>
       </div>
       <p class="fc-caption"></p>`;
@@ -98,9 +166,9 @@
       for (let value = 0; value <= 18; value += 3) {
         g += path([[34, y(value)], [w - 8, y(value)]], "fc-grid") + text(25, y(value) + 4, value, "end");
       }
-      g += text(12, 16, tr("页数", "Pages"), "start") + text(x(6), 16, tr("未见", "Unseen"), "middle", "fc-em");
+      g += text(12, 16, tr("响应 y", "Response y"), "start") + text(x(6), 16, tr("未见", "Unseen"), "middle", "fc-em");
       for (let t = 1; t <= 6; t++) g += text(x(t), 244, t);
-      g += text(x(3.5), 265, tr("阅读时间（分钟）", "Time spent reading (minutes)"));
+      g += text(x(3.5), 265, tr("输入 x", "Input x"));
       if (phase >= 1) {
         g += path([[x(0),y(0)], [x(5), y(fitted[4])]], "fc-line");
         g += path(pages.map((v,i) => [x(i+1),y(v)]), "fc-bend");
@@ -133,16 +201,16 @@
       }
       const landed = final && answer !== null;
       const hint = phase === 0
-        ? tr("前五次各有一个观察值。第六次只有时长。", "Each of the first five sessions has an observed count. Only the duration is known for the sixth.")
+        ? tr("实心点为训练观测，x = 6 处的响应未参与拟合。", "Five observed targets determine the fit. The response at x = 6 is held out.")
         : phase === 1
-        ? tr("折线穿过全部实心点。四个橙色小括号各高 1 页，标出直线的误差。", "The broken line passes through every dot. Each orange bracket marks a one-page error in the straight line.")
+        ? tr("折线经过所有样本。橙色线段表示直线的四个非零残差，绝对值均为 1。", "The interpolator fits all points. The four nonzero residuals of the line have magnitude one.")
         : !landed
-        ? tr("虚线是两种预测。选一个可能的真实结果，看哪个猜测更近。", "Dashes extend both forecasts. Choose a possible outcome to compare them.")
+        ? tr("虚线表示外推。切换测试标签，比较两个模型的平方误差。", "Dashes extend both forecasts. Choose a possible outcome to compare them.")
         : (answer === line
-          ? tr("直线猜对了。折线在训练中全对，这次却多猜 3 页。", "The straight line wins. The perfect training fit overshoots by three pages.")
-          : tr("折线猜对了。五次训练记录没变，获胜的规则却变了。", "The broken line wins. The training cards stayed the same while the winner changed."));
+          ? tr("直线误差为零。插值模型训练误差为零，测试时高估 3。", "The line has zero test error. The interpolator overshoots by three.")
+          : tr("折线外推误差为零。模型未重新拟合，测试误差的排序翻转。", "The interpolator has zero test error. The model ranking reverses without refitting."));
       plot.innerHTML = svg(w, 280, hint, g);
-      const caption = landed ? tr("第六次平方误差", "Squared test error") : tr("训练均方误差", "Training MSE");
+      const caption = landed ? tr("测试平方误差", "Squared test error") : tr("训练均方误差", "Training MSE");
       const metric = (name, title, error, forecast) =>
         `<div class="fc-${name}"><b>${title}</b><span>${caption} <strong>${phase === 0 ? "—" : fmt(landed ? (forecast-answer)**2 : error)}</strong></span></div>`;
       root.querySelector(".fc-cards").innerHTML = metric("straight",tr("直线", "Straight"), train,line)
@@ -172,14 +240,14 @@
   function initRisk(root) {
     root.innerHTML = `
       <div class="fc-toolbar">${button("", "play")}<label>
-        ${tr("读到 15 页的概率", "Probability of 15 pages")}
+        ${tr("P(Y = 15)", "P(Y = 15)")}
         <input name="probability" min="0" max="100" step="1" value="50" type="range">
         <b class="fc-prob"></b>
       </label></div>
       <div class="fc-presets">${[0,25,50,75,100].map(p => button(p+"%", "p-"+p)).join("")}</div>
       <div class="fc-plot"></div>
       <div class="fc-slider">
-        <label>${tr("我的预测", "My guess")}
+        <label>${tr("预测值", "Prediction")}
           <input name="estimate" type="range" min="11" max="16" step="0.01" value="12">
           <b class="fc-estimate"></b>
         </label>
@@ -197,7 +265,7 @@
       root.querySelector(".fc-prob").textContent=probability.value + "%";
       root.querySelector(".fc-estimate").textContent=a.toFixed(2);
       probability.setAttribute("aria-valuetext", probability.value + "%");
-      guess.setAttribute("aria-valuetext", fmt(a)+tr(" 页，平均损失 ", " pages, average loss ")+fmt(s.risk));
+      guess.setAttribute("aria-valuetext", fmt(a)+tr("，平均损失 ", ", average loss ")+fmt(s.risk));
       for (const j of [0,25,50,75,100]) press(root,"p-"+j, Number(probability.value)===j);
       const width=Math.max(plot.clientWidth,295);
       const x=v=>37+(width-62)*(v-11)/5, y=v=>211-10.5*v;
@@ -206,7 +274,7 @@
       for (let j=0;j<=16;j+=4) {
         g+=text(28,y(j)+4,j,"end")+path([[37,y(j)],[width-19,y(j)]],"fc-grid");
       }
-      g+=text(width/2,253,tr("预测页数", "Predicted pages"));
+      g+=text(width/2,253,tr("预测值 a", "Prediction a"));
       g+=path(Array.from({length:101},(_,i)=>[x(11+i/20),y(losses(p,11+i/20).risk)]),"fc-line");
       g+=path([[x(s.optimum),211],[x(s.optimum),y(s.minimum)]],"fc-bend fc-extrapolate");
       g+=dot(x(s.optimum),y(s.minimum),6,"fc-end fc-bend");
@@ -214,14 +282,14 @@
       g+=dot(x(a),y(s.risk),8,"fc-result");
       // Stacking the labels on one line avoids near-overlaps at the optimum.
       const gap=Math.max(0,s.risk-s.minimum);
-      const caption=tr("预测 ", "Prediction ") + fmt(a) + tr(" 页，平均损失 ", " pages, mean loss ") + fmt(s.risk)
-        + tr("。最低点在 ", ". Minimum at ") + fmt(s.optimum) + tr(" 页。", " pages.");
+      const caption=tr("预测 ", "Prediction ") + fmt(a) + tr("，平均损失 ", ", mean loss ") + fmt(s.risk)
+        + tr("。最低点在 ", ". Minimum at ") + fmt(s.optimum) + tr("。", ".");
       plot.innerHTML=svg(width,266,caption,g);
       const metric=(cls,label,value)=>`<div class="fc-${cls}"><b>${label}</b> <strong>${fmt(value)}</strong></div>`;
-      root.querySelector(".fc-cards").innerHTML=metric("own",tr("我的平均损失", "My mean loss"),s.risk)
+      root.querySelector(".fc-cards").innerHTML=metric("own",tr("当前风险", "Current risk"),s.risk)
         +metric("broken",tr("最低平均损失", "Minimum mean loss"),s.minimum);
       summary.textContent=tr("青点在 ", "The teal point is at ") + fmt(s.optimum)
-        + tr(" 页。", " pages. ") + (gap<1e-9 ? tr("橙圈和青点重合，已达到最低损失。","The orange ring is on the minimum.")
+        + tr("。", ". ") + (gap<1e-9 ? tr("橙圈和青点重合，已达到最低损失。","The orange ring is on the minimum.")
           : tr("把橙圈移到青点，平均损失能再减少 ","Move the orange ring there to reduce mean loss by ")
             + fmt(gap) + tr("。","."));
     }
@@ -257,6 +325,7 @@
     });
   }
 
+  document.querySelectorAll('[data-forecast="slope"]').forEach(initSlope);
   document.querySelectorAll('[data-forecast="cases"]').forEach(initCases);
   document.querySelectorAll('[data-forecast="risk"]').forEach(initRisk);
 })();

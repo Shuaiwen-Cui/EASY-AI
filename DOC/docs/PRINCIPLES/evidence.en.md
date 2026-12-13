@@ -1,19 +1,23 @@
-# How can independent causes become associated?
+# Bayesian networks and collider bias
 
-Either rain or an automatic sprinkler wets the ground. The timer ignores the weather. Wet ground makes rain seem more likely. Then you learn that the sprinkler ran. Why does rain seem less likely again?
+Independent causes $R$ and $S$ both influence $W$. Conditioning on their common effect can induce an association between the causes.
 
-## Generate forward and update with evidence { #intuition }
+## From the joint to the conditional distribution { #intuition }
 
-Let R denote rain, S spraying and W wet ground. Draw $R\to W\leftarrow S$. The causes are independent. Either one guarantees wet ground, and the ground stays dry if neither occurs.
+$$
+R\longrightarrow W\longleftarrow S
+$$
+
+Here $W$ is the logical OR of two binary variables. Condition on $W=1$, then also on $S=1$. Compare the posterior probability of $R$.
 
 <div data-ai-demo="evidence" data-autoplay="true"></div>
 
-The top 20% represents rain. The right column is spraying. Gray means dry. Set the sprinkler probability to 0.5 and imagine 100 plots. Expect 10 with rain alone, 10 with both, 40 with spraying alone and 40 dry.
+Hold $P(R)=0.2$ and vary $s=P(S)$. The upper row has area 0.2 and the right column has area $s$. Gray marks $W=0$. The other three areas sum to $P(W)$. Set $s=0.5$ and read off the areas.
 
-<div class="ai-quiz" role="group" aria-label="Check 1">
-  <strong>Among wet plots, what is the chance of rain?</strong>
-  <button type="button" data-why="Include the plots with both causes.">1/6</button>
-  <button type="button" data-correct="true" data-why="20 of the 60 wet plots had rain.">1/3</button>
+<div class="ai-quiz" role="group" aria-label="At P(S) = 0.5, what is P(R = 1 | W = 1)?">
+  <strong>At P(S) = 0.5, what is P(R = 1 | W = 1)?</strong>
+  <button type="button" data-why="Include the region where R and S are both true.">1/6</button>
+  <button type="button" data-correct="true" data-why="The retained area is 0.6 and the part with R true has area 0.2.">1/3</button>
   <output aria-live="polite"></output>
 </div>
 
@@ -28,14 +32,14 @@ $$
 \end{aligned}
 $$
 
-Let $P(S)=s$. Wet ground comes from rain, or from spraying without rain. These disjoint possibilities give $P(W)=0.2+0.8s$. Rain guarantees wet ground, hence $P(R,W)=0.2$. Divide to obtain the displayed probability.
+The event $W=1$ splits into two disjoint regions, $R=1$ and $R=0,S=1$. Independence gives $P(W)=0.2+0.8s$. Since $R=1$ implies $W=1$, the numerator remains 0.2.
 
-Fix $s=0.5$. Wet ground raises rain probability to $1/3$. Given spraying too, rain falls to $10/50=0.2$. Given no spraying, rain becomes certain. Conditioning on the common effect makes the causes dependent. W is called a **collider**.
+At $s=0.5$, $P(R\mid W)=1/3$. Observing $S=1$ lowers the posterior to 0.2. Observing $S=0$ raises it to 1. Conditioning on their common effect makes the independent variables dependent. In $R\to W\leftarrow S$, $W$ is a **collider**.
 
-<div class="ai-quiz" role="group" aria-label="Check 2">
-  <strong>Rain and spraying are negatively associated on wet plots. Will switching the sprinkler off increase rain?</strong>
-  <button type="button" data-correct="true" data-why="Changing the timer leaves the weather mechanism alone.">No</button>
-  <button type="button" data-why="Selecting wet ground changed the mixture.">Yes</button>
+<div class="ai-quiz" role="group" aria-label="In this causal graph does intervening on S change the marginal probability of R?">
+  <strong>In this causal graph does intervening on S change the marginal probability of R?</strong>
+  <button type="button" data-correct="true" data-why="There is no directed path from S to R.">No</button>
+  <button type="button" data-why="The association induced by conditioning on W does not imply a causal effect.">Yes</button>
   <output aria-live="polite"></output>
 </div>
 

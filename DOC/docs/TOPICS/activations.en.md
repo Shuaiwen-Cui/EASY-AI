@@ -181,3 +181,11 @@ assert abs(fmean(max(0, x)**2 for x in xs) - .5) < 1e-12
 ```
 
 Change `b` to −1. The SwiGLU mean flips from about +0.2055 to −0.2055. The standard deviation and all three counts stay unchanged. Set it to 0 and all three counts become 256. Check your predictions in the charts.
+
+<div class="dl-next" markdown>
+
+The curve supplies a local slope. How does a loss reach an earlier weight through those slopes?
+
+[Features and gradients](../ROUTES/dl.md#features) [Backpropagation :material-arrow-right:](../DEEP_LEARNING/backprop.md)
+
+</div>

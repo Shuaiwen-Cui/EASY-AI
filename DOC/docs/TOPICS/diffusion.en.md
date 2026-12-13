@@ -263,4 +263,10 @@ Complete the comparison in Table 2 with the linear schedule at the same training
   <output aria-live="polite"></output>
 </div>
 
-**Another question**　[Why do straight training lines produce curved paths?](flow.md)
+<div class="dl-next" markdown>
+
+A model can also learn a velocity from noise to data. Why can straight training paths produce curved samples?
+
+[Generative models](../ROUTES/dl.md#generation) [Flow matching :material-arrow-right:](flow.md)
+
+</div>

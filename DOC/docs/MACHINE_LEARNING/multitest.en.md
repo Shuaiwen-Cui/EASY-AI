@@ -1,8 +1,12 @@
-# What changes when we run ten tests at once?
+# Multiple testing and false positives
 
-Suppose ten proposed features are all ineffective. Test each and announce an improvement if any p-value is at most 0.05. Under independent tests with continuous uniform null p-values, a single test has a 5% false alarm probability. What is the probability of at least one false alarm across ten?
+For $m$ independent true null hypotheses with false positive probability $\alpha$ per test, the chance of at least one false positive increases with the number of comparisons.
 
-## From one test to a family { #intuition }
+## From a single test to a family of tests { #intuition }
+
+$$
+P(V\ge1)=1-(1-\alpha)^m
+$$
 
 Use the complement. No false alarms has probability $0.95^{10}$, so at least one occurs about 40.1% of the time across repeated runs of the entire procedure. When tests reuse validation data, independence needs justification.
 

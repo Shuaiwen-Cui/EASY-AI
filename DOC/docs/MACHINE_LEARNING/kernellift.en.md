@@ -1,8 +1,12 @@
-# Can one more coordinate separate four points?
+# Feature maps and kernels
 
-Take the corners of a square. Give matching signs a positive label and opposite signs a negative one. No straight line strictly separates these labels. If you could record one more number, what would help?
+Linear separability depends on the representation. A product feature turns a nonlinear boundary in the input space into a plane in the new space.
 
-## Why every line in the plane fails { #intuition }
+## From two inputs to a separating plane { #intuition }
+
+$$
+\phi_t(x)=(x_1,x_2,t x_1x_2)
+$$
 
 The positive pair is $(1,1)$ and $(-1,-1)$. The negative pair is $(1,-1)$ and $(-1,1)$. Both midpoints are the origin. An affine score $w^\top x+b$ at a midpoint equals the average score at the endpoints. Strict separation would require the origin to have both positive and negative scores.
 

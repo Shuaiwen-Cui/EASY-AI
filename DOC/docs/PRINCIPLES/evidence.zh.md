@@ -1,19 +1,23 @@
-# 两个独立的原因，怎么忽然相关了？
+# 贝叶斯网络与碰撞点偏差
 
-雨和定时喷头都会把地面弄湿。喷头的定时器完全不看天气。看到地湿，你更相信下过雨。再看到喷头刚开过，为什么你又没那么相信下过雨了？
+两个相互独立的原因 $R,S$ 共同影响结果 $W$。只观察结果为真的子集，原本独立的原因可能变得相关。
 
-## 沿箭头生成，逆着证据更新 { #intuition }
+## 从联合分布到条件分布 { #intuition }
 
-用 R 表示下雨，S 表示喷水，W 表示地湿。画出 $R\to W\leftarrow S$。本例假定两个原因独立，只要有一个发生，地面必湿，两者都没发生就干。
+$$
+R\longrightarrow W\longleftarrow S
+$$
+
+图中 $W$ 是两个二值变量的逻辑或。先固定 $W=1$，再加入 $S=1$，比较 $R$ 的后验概率。
 
 <div data-ai-demo="evidence" data-autoplay="true"></div>
 
-上排占 20%，代表下雨。右列是喷水，灰色是地干。先把喷水概率停在 0.5，把整张图想成 100 块地。只下雨 10 块，两者都有 10 块，只喷水 40 块，地干 40 块。
+固定 $P(R)=0.2$，拖动 $s=P(S)$。上排面积恒为 0.2，右列面积为 $s$。灰色区域是 $W=0$，其余三块的面积之和为 $P(W)$。令 $s=0.5$，从图中直接读取四块面积。
 
-<div class="ai-quiz" role="group" aria-label="自测 1">
-  <strong>只从湿地中抽一块，下过雨的概率是多少？</strong>
-  <button type="button" data-why="还要包括既下雨又喷水的地。">1/6</button>
-  <button type="button" data-correct="true" data-why="60 块湿地中 20 块有雨。">1/3</button>
+<div class="ai-quiz" role="group" aria-label="当 P(S) = 0.5 时，P(R = 1 | W = 1) 等于多少？">
+  <strong>当 P(S) = 0.5 时，P(R = 1 | W = 1) 等于多少？</strong>
+  <button type="button" data-why="分子还应包括 R 与 S 同时为真的区域。">1/6</button>
+  <button type="button" data-correct="true" data-why="保留区域面积为 0.6，其中 R 为真的面积是 0.2。">1/3</button>
   <output aria-live="polite"></output>
 </div>
 
@@ -28,14 +32,14 @@ $$
 \end{aligned}
 $$
 
-设 $P(S)=s$。地湿来自下雨，或没下雨却喷水，两项互斥，故 $P(W)=0.2+0.8s$。雨必使地湿，故 $P(R,W)=0.2$。相除就得到图下方的比例。
+事件 $W=1$ 可分为两个互斥区域，$R=1$ 和 $R=0,S=1$。由独立性，$P(W)=0.2+0.8s$。又因 $R=1$ 蕴含 $W=1$，分子固定为 0.2。
 
-固定 $s=0.5$。只看地湿，下雨概率升到 $1/3$。再知喷头开过，下雨概率变成 $10/50=0.2$。如果得知喷头没开，就必然下过雨。同样观察地湿后，知道一个原因会改变对另一个原因的判断。W 是两条箭头相撞的**碰撞点**。
+当 $s=0.5$ 时，$P(R\mid W)=1/3$。再观测到 $S=1$，后验降到 0.2。若 $S=0$，后验则为 1。给定共同结果后，两个独立变量产生了条件依赖。在图 $R\to W\leftarrow S$ 中，$W$ 称为**碰撞点**。
 
-<div class="ai-quiz" role="group" aria-label="自测 2">
-  <strong>观察到雨和喷水在湿地中负相关，关掉喷头会增加降雨吗？</strong>
-  <button type="button" data-correct="true" data-why="改变喷头不会改动生成天气的机制。">不会</button>
-  <button type="button" data-why="只挑湿地已经改变了样本组成。">会</button>
+<div class="ai-quiz" role="group" aria-label="在该因果图中，干预 S 的取值会改变 R 的边际概率吗？">
+  <strong>在该因果图中，干预 S 的取值会改变 R 的边际概率吗？</strong>
+  <button type="button" data-correct="true" data-why="图中没有从 S 到 R 的有向路径。">不会</button>
+  <button type="button" data-why="给定 W 引入的条件关联不能推出干预效应。">会</button>
   <output aria-live="polite"></output>
 </div>
 

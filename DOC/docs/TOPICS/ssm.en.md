@@ -229,3 +229,11 @@ print(round(0.999**1000, 4))
 The first line gives both lamps’ trajectories and the second gives two coefficients at lag one. Change the second write fraction from 0 to 0.5. The two trajectories now match and both coefficients become 0.25. The final line separately checks retention across 1000 beats.
 
 [Review writing and reading in recurrent networks](../BASICS/27.md#write-read) · [Compare how attention reads earlier positions](../LLM/index.md)
+
+<div class="dl-next" markdown>
+
+Time gives us an order. If each node has several neighbors instead, how does information travel?
+
+[Space, time and neighborhoods](../ROUTES/dl.md#structure) [Graph neural networks :material-arrow-right:](graph.md)
+
+</div>

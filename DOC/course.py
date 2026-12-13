@@ -28,6 +28,7 @@ scene_guides = {}
 finder = {}
 hints = {}
 course_questions = {}
+course_resources = {}
 figure_titles = {}
 
 
@@ -71,6 +72,7 @@ def on_config(config):
     # The first page of each teaching tab is its landing page. Lookup,
     # breadcrumbs and the site navigation use the same ownership of lessons.
     course_questions.clear()
+    course_resources.clear()
     subjects = {}
     for index, section in enumerate(config["nav"][1:]):
         pages = next(iter(section.values()))
@@ -92,6 +94,26 @@ def on_config(config):
                     raise ValueError(f"Missing bilingual cue in {slug}")
             hints[slug] = rows
 
+
+
+def route_resources(catalog, subjects):
+    """Reuse the illustrated reading paths and practice links in their own subjects."""
+    bridges = {}
+    for card in re.findall(r'<div class="atlas-bridge" markdown>\n(.*?)\n</div>', catalog, re.S):
+        image, start, prior, derive, research = re.findall(r'\]\(([^)]+)\)', card)
+        source = start.removeprefix("../").removesuffix("#intuition")
+        if source not in subjects or source in bridges or [start, derive, research] != [
+            f"../{source}#{section}" for section, *_ in STOPS
+        ]:
+            raise ValueError(f"Check the illustrated reading path for {source}")
+        # The index and all five guides sit one level below the docs root.
+        bridges[source] = (image, card.strip().splitlines()[-1])
+    practice = {source: label for label, source in re.findall(
+        r'^\[(:material-pencil-outline: .+?)\]\(\.\./([^)]+)#practice\)$', catalog, re.M
+    )}
+    if not bridges or not practice or not practice.keys() <= subjects.keys():
+        raise ValueError("Check the reading paths and chapter exercises in the course index")
+    return bridges, practice
 
 
 def build_finder(config, subjects):
@@ -121,9 +143,10 @@ def build_finder(config, subjects):
 
     def lessons(language):
         catalog = (root / f"BASICS/index.{language}.md").read_text(encoding="utf-8")
+        course_resources[language] = route_resources(catalog, subjects)
         topics = (root / f"TOPICS/index.{language}.md").read_text(encoding="utf-8")
-        first = ("初识预测", "已知五次阅读记录，第六次能读多少页？") if language == "zh" else (
-            "First prediction", "Given five reading sessions, how many pages will you read next?"
+        first = ("初识预测", "残差、均方误差与样本外风险如何联系？") if language == "zh" else (
+            "First prediction", "How do residuals, MSE and test risk relate?"
         )
         yield "BASICS/first-model.md", "00", *first
         rows = re.findall(r'^\[(?:<b>.*?</b> )?\*\*(.*?)\*\* <span>(.*?)</span>\]\(\.\./([^)]+)\)', catalog, re.M)
@@ -139,6 +162,9 @@ def build_finder(config, subjects):
 
     book, visited = [], set()
     labels = list(lessons("zh")), list(lessons("en"))
+    for cn, en in zip(course_resources["zh"], course_resources["en"]):
+        if cn.keys() != en.keys():
+            raise ValueError("Different reading paths or exercises across languages")
     if len(labels[0]) != len(labels[1]):
         raise ValueError("Different lesson counts")
     kinds = "|".join(re.escape(k) for k in ("ai-demo", *config["extra"]["course_components"]))
@@ -302,7 +328,7 @@ def page_assets(html, extra):
                 bundle = "algorithms" if demo.endswith("b") else lesson_bundle(int(match[1]))
                 if bundle not in scripts:
                     scripts.append(bundle)
-        if set(demos) & {"pipeline", "fitnet", "channels", "density"}:
+        if set(demos) & {"pipeline", "fitnet", "channels", "density", "patchmix", "pixelhead"}:
             scripts.append("workshop")
         if set(demos) & {"constraints", "game", "likelihood", "shift", "compare",
                          "reliance", "evidence", "routing", "transfer", "adversary"}:
@@ -341,33 +367,35 @@ def lesson_source(lesson):
 
 def route_list(group, zh):
     """Use the sidebar as the sole source of lesson order and titles."""
+    bridges, practice = course_resources["zh" if zh else "en"]
     blocks = ['<div class="route-list" markdown>']
     for lesson in group.children:
         source = lesson_source(lesson)
-        prompt = course_questions.get(source, ("", ""))[0 if zh else 1]
-        description = f" <span>{escape(prompt)}</span>" if prompt else ""
+        prompt = course_questions[source][0 if zh else 1]
         title = escape(lesson.title).replace("*", "&#42;")
-        blocks.append(f"[**{title}**{description}](../{source})")
+        entry = f"[**{title}** <span>{escape(prompt)}</span>](../{source})" + "{ .route-entry }"
+        if source in bridges:
+            image, steps = bridges[source]
+            blocks.extend(['<div class="route-bridge" markdown>',
+                           f"![]({image})", entry, steps, "</div>"])
+        else:
+            blocks.append(entry)
+        if source in practice:
+            blocks.append(f"[{practice[source]}](../{source}#practice)" + "{ .route-practice }")
     blocks.append("</div>")
     return "\n\n".join(blocks)
 
 
-def route_catalog(page, zh):
-    return "\n\n".join(f"## {g.title}\n\n{route_list(g, zh)}"
-                        for g in page.parent.children[1:])
-
-
 def on_page_markdown(markdown, *, page, config, **kwargs):
     """Keep manually assigned section IDs intact across languages."""
-    marker = "<!-- easy-ai-route -->"
-    if marker in markdown:
-        markdown = markdown.replace(marker, route_catalog(page, config.theme["language"] == "zh"))
-    if lesson_source(page) == "ROUTES/ml.md":
+    source = lesson_source(page)
+    if source.startswith("ROUTES/"):
+        subject = Path(source).stem
         groups = page.parent.children[1:]
         starts = [lesson_source(g.children[0]) for g in groups]
-        pattern = r"<!-- ml-list (\S+) -->"
+        pattern = rf"<!-- {subject}-list (\S+) -->"
         if re.findall(pattern, markdown) != starts:
-            raise ValueError("Keep both ML reading paths in the same order as the sidebar")
+            raise ValueError(f"Keep the {subject} reading path in sidebar order")
         listings = {key: route_list(group, config.theme["language"] == "zh")
                     for key, group in zip(starts, groups)}
         markdown = re.sub(pattern, lambda m: listings[m[1]], markdown)
@@ -389,9 +417,7 @@ def paired_headings(html, page):
         count += 1
         if match[1] in page.shared_sections or match[1].startswith(("term-", "terms-")):
             return match[0]
-        # The systems overview now follows networks and representations.
-        position = {1: 2, 2: 3, 3: 1}.get(count, count) if lesson_source(page) == "ROUTES/dl.md" else count
-        alias = f"section-{position}"
+        alias = f"section-{count}"
         if page.present_anchor_ids is not None:
             page.present_anchor_ids.add(alias)
         return match[0] + f'<span class="section-alias" id="{alias}" aria-hidden="true"></span>'

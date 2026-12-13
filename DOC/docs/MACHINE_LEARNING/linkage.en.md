@@ -1,8 +1,8 @@
-# Which points determine the distance between clusters?
+# Hierarchical clustering and linkage
 
-Put four points along a line at A = 0, B = 2, C = 5 and D = 9. One person groups the first three together. Another splits them into pairs. Both claim to have merged the closest groups at each step.
+Pairwise distances are fixed at coordinates $0,2,5,9$, but the distance between clusters depends on the linkage. Single linkage takes the closest pair and complete linkage the farthest.
 
-## Read merge heights before counting groups { #intuition }
+## Merge heights in a dendrogram { #intuition }
 
 **Agglomerative clustering** starts with singleton clusters and repeatedly joins the closest pair. Dendrogram leaves are evenly spaced and labeled with original coordinates. Height records the distance at a merge. Include merges at or below the orange line. Connected teal branches form one cluster.
 

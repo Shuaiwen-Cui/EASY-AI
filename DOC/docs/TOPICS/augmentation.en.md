@@ -1,8 +1,8 @@
 # Why do extra rotated samples sometimes help and sometimes hurt?
 
-Rotate a photo of a cat slightly, flip it left to right or darken it a little, and it is still a cat. **Data augmentation** relies on such label-preserving transformations: it derives many altered copies from each training sample so the model sees more varied inputs.
+Flip a photo of a cat horizontally and it is still a cat. Flip the [arrow](../BASICS/fitnet.md) and its direction label must switch. **Data augmentation** changes examples and must account for how their targets change. Reuse an unchanged label only when the task permits it.
 
-The rule has a precondition: the transformation must truly preserve the label. First a small example shows how augmentation fills in unseen directions, then we compute how many wrong labels a bad augmentation introduces, and finally we relate augmentation to transfer learning and self-supervised learning.
+First keep every original label deliberately. Watch the same rotations supply missing examples for one task and incorrect answers for another.
 
 ## The same rotation, two outcomes { #intuition }
 
@@ -23,6 +23,8 @@ In “Top or bottom” the label depends on whether a point is in the upper or l
 </div>
 
 ## What does augmentation optimize? { #derive }
+
+**How should a label follow an input transform $g$?** Write its target transform as $T_g$. A valid training pair is $(g x,T_g y)$. For classification we often take $T_g y=y$. The rotation experiment tests when this holds.
 
 Let $G$ be a set of transformations, such as all rotations. Training with augmentation minimizes
 
@@ -67,6 +69,18 @@ for turn in range(0, 360, 30):
 print(sum(rates)/len(rates))
 ```
 
+### One horizontal flip, three targets { #targets }
+
+Return to the [L in the upper-left corner](../DEEP_LEARNING/readout.md?lab=pixelhead&x=0&mode=2#figure-pixelhead). The width is 4 and column indices start at 0. Reflection maps column $c$ to $3-c$.
+
+| Task | Before | After |
+| --- | --- | --- |
+| Is there foreground? | Yes | Yes |
+| Columns covered by the box | 0, 1 | 2, 3 |
+| Foreground cells | 0, 1, 4 | 2, 3, 7 |
+
+Apply the same spatial transform to the photo and its mask. During resizing, colors can be interpolated, but averaging class IDs has no semantic meaning. Nearest-neighbor resampling is a common choice for discrete labels.
+
 ## Augmentation, transfer learning and self-supervised learning { #research }
 
 **Common augmentations.** For images, random crops, flips, color jitter and occlusion (Cutout) are common. Mixup goes further, blending two images in some proportion and blending their labels in the same proportion. Audio and sensor signals often use shifts, scaling and added noise. Augmentation applies only during training, and validation and test use the original data. Sometimes several augmentations of one test image are predicted and averaged, which is called test-time augmentation.
@@ -85,4 +99,10 @@ print(sum(rates)/len(rates))
 
 [Self-supervised learning](selfsupervised.md) · [LoRA](lora.md) · [Generalization and regularization](../BASICS/12.md)
 
-**Change one assumption**　[Can an old invariance interfere with a new task?](../PRINCIPLES/transfer.md)
+<div class="dl-next" markdown>
+
+A flip tells us how a label must change. If we only see a cart at a few instants, can an equation constrain the path between them?
+
+[Learning signals and transfer](../ROUTES/dl.md#supervision) [Physics-informed learning :material-arrow-right:](physics.md)
+
+</div>

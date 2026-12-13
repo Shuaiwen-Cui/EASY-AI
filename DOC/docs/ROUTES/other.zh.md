@@ -4,22 +4,44 @@
 
 ![](../static/images/chapters/12.svg)
 
-**一个模型从训练到上线，要经过哪些系统？**
+**一个模型从训练到上线，时间花在了哪里？**
 
-沿着数据读取、设备计算、多卡通信和在线服务，看模型有多快、显存够不够、服务能否按时响应。这里也收录规则推理、应用和全书索引。
+沿着一批数据追踪计算、通信和等待，判断怎样让更多请求按时完成。还可以换个起点，研究仅靠规则能解决哪些问题。
 
-[从 AI Infra 开始 :material-arrow-right:](../INFRA/profile.md) [中英概念速查](../BASICS/terms.md)
+[从训练时间线开始 :material-arrow-right:](../INFRA/profile.md) [推理与博弈](#reasoning) [本栏动画](../BASICS/index.md?subject=other#find)
 
 </div>
 
-## AI Infra · 人工智能基础设施
+<span id="section-1"></span><span id="section-3"></span><span id="ai-infra"></span><span id="ai-infra_1"></span>
 
-- **先找瓶颈。** 从[训练时间线](../INFRA/profile.md)出发，对照[GPU 性能上界](../INFRA/roofline.md)和[数据预取](../INFRA/prefetch.md)。
-- **再扩展训练。** 追踪[一次梯度同步](../INFRA/collective.md)，算清[单卡显存](../INFRA/sharding.md)，选择[并行方式](../INFRA/pipelinepp.md)，验证[故障恢复](../INFRA/recovery.md)。
-- **最后判断服务质量。** 比较[KV 分页](../INFRA/paging.md)和[预填充调度](../INFRA/prefilling.md)，用[有效吞吐](../INFRA/goodput.md)衡量按时完成的工作。
+## 训练性能 { #training }
 
-## 从规则出发的人工智能
+先找出决定总用时的步骤，再看 GPU 是在做计算、搬运数据，还是等下一批样本。
 
-[约束满足](../PRINCIPLES/constraints.md)先问哪些方案可行。[路径搜索](../BASICS/31.md)给行动标上代价，比较怎样到达目标。[博弈树](../PRINCIPLES/game.md)再把对手的选择放进来。试着解释，为什么遇到对手和遇到随机事件，回推分数的方法不同。
+<!-- other-list INFRA/profile.md -->
 
-<!-- easy-ai-route -->
+## 分布式训练 { #distributed }
+
+多张卡分担工作，也要交换结果。算清哪些状态可以分开保存，哪些更新必须同步，故障后又从哪里继续。
+
+<!-- other-list INFRA/collective.md -->
+
+<span id="section-4"></span><span id="section-6"></span><span id="ai-infra_2"></span><span id="_4"></span>
+
+## 批处理与服务质量 { #service }
+
+合并请求可以减少重复工作，却可能让最早到达的用户等得更久。生成文本时，还需要考虑[缓存和调度](lm.md#serving)。
+
+<!-- other-list BASICS/35.md -->
+
+<span id="section-2"></span><span id="section-5"></span><span id="_2"></span><span id="_3"></span>
+
+## 推理与博弈 { #reasoning }
+
+给定规则，先排除不可能的方案。[路径搜索](../BASICS/31.md)比较可行方案的代价，博弈树还要考虑对手的选择。
+
+<!-- other-list PRINCIPLES/constraints.md -->
+
+<span id="section-7"></span><span id="section-8"></span><span id="_5"></span><span id="_6"></span>
+
+[课程目录](../BASICS/index.md) · [按问题选读](../TOPICS/index.md) · [中英概念速查](../BASICS/terms.md)

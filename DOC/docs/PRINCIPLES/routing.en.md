@@ -50,3 +50,11 @@ for name, values, n in [("self", [2, 4, 10], 3),
     out = sum(w * v for w, v in zip(weights, values)) / sum(weights)
     print(name, round(out, 4))
 ```
+
+<div class="dl-next" markdown>
+
+One head gives one weighted reading. How can two readings of four patches update the original position?
+
+[Attention and Transformers](../ROUTES/dl.md#attention) [Transformer blocks :material-arrow-right:](../DEEP_LEARNING/transformer.md)
+
+</div>

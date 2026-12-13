@@ -4,29 +4,78 @@
 
 ![](../static/images/chapters/7.svg)
 
-**Can a second layer separate points a line cannot?**
+**Which information should a network keep?**
 
-Start with the four points of XOR. Watch the hidden layer change their coordinates, trace an error back to the weights, then explore images, sequences and generation.
+Slide an arrow one pixel to the right. Its direction stays the same, but its mask must move. That distinction guides the choice of features, network structure and training objective.
 
-[Start with a perceptron :material-arrow-right:](../BASICS/19.md) [Compare eight activations](../TOPICS/activations.md)
+[Start with the perceptron :material-arrow-right:](../BASICS/19.md) [Review matrix multiplication](../BASICS/matrices.md) [Find diagrams](../BASICS/index.md?subject=dl#find)
 
 </div>
 
-## From one gradient to a network diagnosis
+<span id="section-2"></span><span id="from-one-gradient-to-a-network-diagnosis"></span><span id="section-4"></span><span id="neural-networks"></span>
 
-- **Build.** Trace a forward and backward pass in the [XOR network](../BASICS/xor.md). Check a gradient by perturbation. Revisit [matrix products](../BASICS/matrices.md) if shapes get confusing.
-- **Debug.** Run the [background reversal test](../BASICS/fitnet.md). Explain training loss, validation loss and the boundary, then name one change worth testing.
-- **Choose an architecture.** Count [multi-channel convolution](../BASICS/25.md#channels) parameters and explain [recurrent memory](../BASICS/27.md).
-- **Connect to attention.** Compare [attention masks](../LLM/index.md) with [vision Transformers](../TOPICS/vision.md). Determine which positions can exchange information before exploring generation, graph learning or multimodal models.
+## Features and gradients { #features }
 
-## What information survives training?
+A change of coordinates can make a straight boundary sufficient. How do hidden layers build those coordinates, and how does each weight get feedback?
 
-- **Sequences.** Start with [recurrent state](../BASICS/27.md), then compare [three kinds of attention](../PRINCIPLES/routing.md). Hide the future and recompute the denominator.
-- **New tasks.** Follow [augmentation](../TOPICS/augmentation.md) with [transfer learning](../PRINCIPLES/transfer.md). Which inputs become indistinguishable?
-- **Generation.** Compare a [VAE](../TOPICS/vae.md) and a [GAN](../PRINCIPLES/adversary.md). What signal does a generator get if it copies one pattern well and omits another?
+<!-- dl-list BASICS/19.md -->
 
-## AI Infra · From one GPU to a group
+<span id="section-1"></span><span id="ai-infra-from-one-gpu-to-a-group"></span><span id="section-5"></span><span id="training-and-debugging"></span>
 
-After backprop, compare [compute and bandwidth](../INFRA/roofline.md). Follow one update through [gradient synchronization](../INFRA/collective.md), [training memory](../INFRA/sharding.md) and [parallelism](../INFRA/pipelinepp.md). What should a [checkpoint](../INFRA/recovery.md) preserve?
+## Training and diagnosis { #training }
 
-<!-- easy-ai-route -->
+Use gradients to fit XOR, then change the background of an image. Does the network use arrow direction or background brightness?
+
+<!-- dl-list BASICS/22.md -->
+
+If several devices share a batch, [how should their gradients be combined](../INFRA/collective.md) to preserve the update?
+
+<span id="section-6"></span><span id="images-and-sequences"></span>
+
+## Space, time and neighborhoods { #structure }
+
+Pixels have spatial neighbors, time steps have a past, and graph nodes have edges. Trace how far a signal travels and which details disappear.
+
+<!-- dl-list BASICS/25.md -->
+
+## Attention and Transformers { #attention }
+
+What if the most relevant clue is far away? Let each position choose where to read, then see why image patches also need a sense of place.
+
+<!-- dl-list PRINCIPLES/routing.md -->
+
+## Prediction targets and outputs { #outputs }
+
+One image can require a class, a set of boxes or a label at every pixel. For speech, the output may be shorter than the input and its timing unknown.
+
+<!-- dl-list DEEP_LEARNING/readout.md -->
+
+<span id="section-3"></span><span id="what-information-survives-training"></span><span id="section-7"></span><span id="representation-learning"></span>
+
+## Learning signals and transfer { #supervision }
+
+When labels are scarce, a transformation, an equation of motion or a caption can guide learning. How can you test whether those features transfer?
+
+<!-- dl-list TOPICS/augmentation.md -->
+
+<span id="section-8"></span><span id="generative-models"></span>
+
+## Generative models { #generation }
+
+Move from describing an observation to sampling a new one. Compare what each model sees during training, what it predicts and how it generates.
+
+<!-- dl-list TOPICS/vae.md -->
+
+## Synthesis { #synthesis }
+
+A right-facing arrow stays entirely in frame. Predict which labels each transformation must change before reading the table. Assume brightness changes never obscure the arrow.
+
+| Change | Direction | Bounding box | Foreground mask |
+| --- | --- | --- | --- |
+| Shift one cell right | Still right | Move one cell right | Shift every foreground cell right |
+| Flip horizontally | Now left | Reflect the left and right edges | Reverse every row |
+| Change background brightness only | Unchanged | Unchanged | Unchanged |
+
+If changing the background reverses the predicted direction, check [training correlations](../BASICS/fitnet.md). If a mask stays put after translation, compare [features before and after pooling](../BASICS/26.md#figure-b26), then check [labels during augmentation](../TOPICS/augmentation.md#targets). Both the representation and the supervision can cause the same error.
+
+**Now ask the model to draw a right-facing arrow.** In the training images, half of the right-facing arrows are at the top and half at the bottom. A generator always draws a right-facing arrow at the top. Its direction accuracy is 100%, yet the entire lower group is missing. Position can be irrelevant to a classifier and still be part of the [distribution a generator must learn](../PRINCIPLES/adversary.md).

@@ -147,7 +147,7 @@
     const headline = t("本次更新", "Updated") + " · " + g.score + "%";
     const results = `<div class="cal-stats">${pair(headline, current)}${pair(t("实际减预报", "Actual − forecast"), difference)}</div>`;
     const html = `<div class="cal-split"><div>
-      <div class="cal-explain">${t("每行 10 张 · ✓ 猜对 · × 猜错", "Ten per row · ✓ correct · × wrong")}</div>
+      <div class="cal-explain">${t("每行 10 个样本 · ✓ 正确 · × 错误", "Ten per row · ✓ correct · × wrong")}</div>
       <div class="cal-rolls">${cards}</div>
       ${results}</div>${reliabilityPlot(frame, t)}</div>`;
     const summary = frame.groups
@@ -215,7 +215,7 @@
       .join(" · ");
     const note = oneMiss
       ? t(
-          "90% 这一组改为答对 9 张。对照组仍然全报 76%。",
+          "90% 这一组改为答对 9 个。对照组仍然全报 76%。",
           "Nine hits in the 90% group. The comparison still reports 76% for every photo.",
         )
       : misses === 0
@@ -264,7 +264,7 @@
   }
   function compareHeat(step, t) {
     const { album, baseline, current, training } = temperature(step);
-    const names = t(["校准集", "相册 A", "相册 B"], ["Calibration", "Album A", "Album B"]);
+    const names = t(["校准集", "测试集 A", "测试集 B"], ["Calibration", "Test A", "Test B"]);
     const status = album === 0 && step !== temps.length ? t("试算", "Trying") : t("已锁定", "Locked");
     const title = names[album] + " · " + status + " T = " + current.T;
     const rows = current.groups
@@ -308,12 +308,12 @@
     const t = (cn, en) => (zh ? cn : en);
     if (kind === "reliability")
       return {
-        title: t("揭晓照片标签", "Reveal photo labels"),
+        title: t("揭晓照片标签", "Reveal labels"),
         steps: batches.length,
         delay: 3600,
         groups: [
           {
-            label: t("已核对的照片数", "Photos checked"),
+            label: t("已核对的照片数", "Samples"),
             items: [10, 20, 30, 40, 50].map((n, i) => ({
               label: String(n),
               active: (s) => s === i,
@@ -356,7 +356,7 @@
       groups: [
         {
           label: t("检验时只用选定的温度", "Tests use the selected temperature"),
-          items: t(["试温度", "锁定", "相册 A", "相册 B"], ["Fit", "Lock", "Test A", "Test B"]).map(
+          items: t(["试温度", "锁定", "测试集 A", "测试集 B"], ["Fit", "Lock", "Test A", "Test B"]).map(
             (label, i) => ({
               label,
               active: (s) => (i === 0 ? s < temps.length : s === temps.length + i - 1),
@@ -393,7 +393,7 @@
       <button type="button" data-cal-reset>${t("复位", "Reset")}</button></div></div>
       <div class="cal-content">${controls}${slider}
       <div class="cal-visual" aria-hidden="true"></div>
-      ${kind === "bins" ? `<button type="button" data-cal-flip>${t("90% 组少答对一张", "One fewer hit at 90%")}</button>` : ""}
+      ${kind === "bins" ? `<button type="button" data-cal-flip>${t("90% 组少答对一个", "One fewer hit at 90%")}</button>` : ""}
       <div class="cal-walk"><button type="button" data-cal-prev aria-label="${t("上一步", "Previous step")}">←</button>
       <span data-cal-key></span><button type="button" data-cal-next aria-label="${t("下一步", "Next step")}">→</button></div>
       <div class="cal-explain" data-cal-note></div>

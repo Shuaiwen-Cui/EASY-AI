@@ -1,10 +1,14 @@
-# After four heads, is the probability of another head 1?
+# Likelihood, posterior and prediction
 
-A coin of unknown bias lands heads four times in a row. Two people report 1 and 0.75. Before checking their arithmetic, ask what each is estimating.
+Take four independent Bernoulli observations equal to one. Maximum likelihood, the posterior mode and posterior prediction apply three different operations.
 
-## Fix the observations and vary the unknown { #intuition }
+## Hold the observations fixed and vary the parameter { #intuition }
 
-Assume a fixed probability $p$ of heads and independent tosses given $p$. At $p=0.5$ this sequence has probability $1/16$. Now fix the sequence and vary $p$. The **likelihood** $L(p)=p^4$ compares how well different parameter values support this observation.
+$$
+L(p)=p^4
+$$
+
+The horizontal axis is the success probability $p$. Locate the maximum likelihood, then vary the beta prior and compare the posterior mode and mean.
 
 <div data-ai-demo="likelihood" data-autoplay="true"></div>
 

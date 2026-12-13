@@ -1,6 +1,6 @@
 {
   "BASICS/decoder:1": [3, "训练时能偷看答案，损失只有 0.0567。固定权重 4.0058，给同一批样本遮住答案，损失就升到 1.5578。", "With the answer visible, loss is 0.0567. Keep the weight at 4.0058 and hide the answer on the same examples. Loss jumps to 1.5578."],
-  "BASICS/first-model:1": [3, "两种结果各出现 50 次。押 12 或 15，平均损失都是 4.5。猜中点 13.5，每次只差 1.5，平方就是 2.25。", "Each outcome occurs 50 times. Guessing 12 or 15 costs 4.5 on average. The midpoint 13.5 always misses by 1.5, so its squared error is 2.25."],
+  "BASICS/first-model:1": [3, "两个目标各出现 50 次。预测 12 或 15 时风险均为 4.5，预测 13.5 时两种误差的绝对值都是 1.5，风险为 2.25。", "Each outcome occurs 50 times. Predicting 12 or 15 gives risk 4.5. At 13.5 each absolute error is 1.5 and risk is 2.25."],
   "BASICS/information:1": [1, "交叉熵减去熵，1.70752 − 1.5 = 0.20752 比特。最后一列交换了两个分布，额外代价变成 0.18872。", "Subtract entropy from cross-entropy to get 1.70752 − 1.5 = 0.20752 bits. Swapping the distributions changes the extra cost to 0.18872."],
   "BASICS/matrices:1": [4, "中间的 3.5 是原损失。用两侧的损失算斜率，(19 − 17) / 2 = 1，恰好是上一行权重梯度的第二行第二列。", "The middle value 3.5 is the original loss. The centered slope (19 − 17) / 2 = 1 matches row two, column two of dW."],
   "BASICS/norms:1": [2, "同伴的第一项从 3 换成 −9，整列均值变成 1，正好等于首个输入。归一化后它变成 0，单帧的两项读数不变。", "Changing a neighbor’s first value from 3 to −9 puts the column mean at 1. The first input now centers to zero. Both frame-only readings stay fixed."],

@@ -89,6 +89,19 @@
   const filters=make("div","ff-filters");
   filters.setAttribute("role","group");
   filters.setAttribute("aria-label",t("选择范围","Choose a section"));
+  const subjects=["ml","dl","lm","embodied","other"];
+  function rememberSubject() {
+    // Keep copied URLs and the language switch in the same subject.
+    const setScope=url=>{
+      if(stage<0)url.searchParams.delete("subject");
+      else url.searchParams.set("subject",subjects[stage]);
+      return url.href;
+    };
+    const next=setScope(new URL(location.href));
+    if(location.href!==next)history.replaceState(history.state,"",next);
+    for(const link of document.querySelectorAll(".md-select__link[hreflang]"))
+      link.href=setScope(new URL(link.href));
+  }
   const types=[t("机器学习","Machine Learning"),t("深度学习","Deep Learning"),
     t("大模型","Large Models"),t("具身智能","Embodied AI"),t("其他","Other")];
   const summary=make("span","ff-count");
@@ -98,6 +111,7 @@
     node.setAttribute("aria-pressed","false");
     node.onclick=()=>{
       stage=i-1;
+      rememberSubject();
       showAll=true;
       update();
     };
@@ -201,6 +215,7 @@
   reset.onclick=()=>{
     input.value="";
     stage=-1;
+    rememberSubject();
     showAll=false;
     update();
     input.focus();
@@ -220,5 +235,9 @@
       update(0,true);
     }
   });
-  if(input.value)update();
+  // Each course landing page opens the same finder with its own scope.
+  const subject=new URLSearchParams(location.search).get("subject");
+  stage=subjects.indexOf(subject);
+  if(stage>=0)rememberSubject();
+  if(input.value || stage>=0)update();
 })();

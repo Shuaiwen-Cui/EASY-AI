@@ -1,8 +1,12 @@
-# Why do the same alerts become less reliable?
+# Prior shift and decision thresholds
 
-A filter catches 80% of positives and flags 10% of negatives. Does an alert mean an 80% chance of a positive? First ask what fraction of the incoming cases are positive. That fraction is the **base rate**.
+Hold the true positive rate at 0.8 and false positive rate at 0.1 while prevalence $\pi$ changes. Precision moves even with the threshold fixed.
 
-## Two populations in one column { #intuition }
+## Composition of positive predictions { #intuition }
+
+$$
+P(Y{=}1\mid +)=\frac{8\pi}{1+7\pi}
+$$
 
 Hold the threshold and class-specific alert rates fixed. Read across each row of 1000 total cases to find the errors. Then read down just the alert column. The bars split that column into two shares.
 

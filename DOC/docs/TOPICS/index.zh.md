@@ -183,9 +183,9 @@ hide:
 
 <span class="study-label">预测区间 · 共形预测</span>
 
-### [猜 20 页，读了 28 页，算意外吗？](conformal.md) { #conformal }
+### [残差的秩如何确定预测区间与覆盖率？](conformal.md) { #conformal }
 
-把十张卡片轮流藏起来。改变覆盖目标，看同一个预测为什么有时算命中，有时算漏掉。
+将校准误差排序。调节目标覆盖率，观察秩、区间半径与实际覆盖率的关系。
 
 [看动画 →](conformal.md#intuition) [为什么算第八个？](conformal.md#derive) [换一群人还准吗？](conformal.md#research)
 
@@ -231,9 +231,9 @@ hide:
 
 <span class="study-label">因果推断 · 混杂</span>
 
-### [用了提示，怎么反而更少人拼完拼图？](causal.md) { #causal }
+### [分层与标准化何时能识别因果效应？](causal.md) { #causal }
 
-分别比较简单和困难两组。只改两组的比例，看看总体差距何时反转。
+固定各层的成功率，改变样本权重，分离组内差异和总体构成对估计值的影响。
 
 [看动画 →](causal.md#intuition) [统一难度构成](causal.md#derive) [检验因果假设](causal.md#research)
 
@@ -411,9 +411,9 @@ hide:
 
 <span class="study-label">异常检测 · 马氏距离</span>
 
-### [温度和电流都在正常范围里，为什么还算异常？](anomaly.md) { #anomaly }
+### [单个特征都在正常范围，联合分布为何异常？](anomaly.md) { #anomaly }
 
-比较给每个读数各设上下限和马氏距离。白化之后，斜着的椭圆变成圆，违反相关关系的点一眼可见。
+保持各维的边际尺度不变，比较独立阈值与协方差定义的等距线。
 
 [看动画 →](anomaly.md#intuition) [推导距离与阈值](anomaly.md#derive) [高维与时间序列](anomaly.md#research)
 
@@ -427,9 +427,9 @@ hide:
 
 <span class="study-label">推荐系统</span>
 
-### [最想读的那本书，为什么没上推荐榜？](ranking.md) { #ranking }
+### [召回、排序和重排分别限制哪些指标？](ranking.md) { #ranking }
 
-把候选从五本加到七本，逐轮追踪一本书。再调节重排权重，看看相关性与多样性如何变化。
+固定相关性标签，分别改变候选集规模、排列位置与重排权重，比较召回率和折损增益。
 
 [看动画 →](ranking.md#intuition) [折算排名得分](ranking.md#derive) [重排前五本](ranking.md#research)
 
@@ -527,9 +527,9 @@ hide:
 
 <span class="study-label">主动学习</span>
 
-### [只准测一次，应该挑最拿不准的那一档吗？](acquire.md) { #acquire }
+### [预测最不确定的点，标注价值一定最高吗？](acquire.md) { #acquire }
 
-一盏灯有七档亮度。把一次测试花在不同档位，比较获得的信息量和将来能少犯多少错。
+在同一个阈值模型上改变查询位置，比较信息增益与加权错误率的下降。
 
 [看动画 →](acquire.md#intuition) [算还会错几次](acquire.md#derive) [校正抽样偏差](acquire.md#research)
 
@@ -575,9 +575,9 @@ hide:
 
 <span class="study-label">双下降</span>
 
-### [训练误差归零后，再加参数会怎样？](descent2.md) { #descent2 }
+### [越过插值阈值，测试误差为什么可能再次下降？](descent2.md) { #descent2 }
 
-用五个旋钮拟合三条校音记录。先找到误差峰值，再换一组试音题，让曲线右半段改变方向。
+固定三个训练观测，依次加入特征。对照插值阈值两侧的训练误差、测试误差与权重范数。
 
 [看动画 →](descent2.md#intuition) [寻找最小范数解](descent2.md#derive) [改变试音范围](descent2.md#research)
 

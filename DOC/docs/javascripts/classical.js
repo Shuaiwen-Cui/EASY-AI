@@ -114,7 +114,7 @@ function classicalLabs({ tr, fmt }) {
     options: {
       ...slide(tr("阈值", "Cutoff"), 0, 100, 85, 1, 10, [20, 40, 75, 85, 95]),
       display: (t) => fmt(t / 100, 2),
-      choice: tr("无猫照片数", "Photos without cats"),
+      choice: tr("负样本数", "Negative count"),
       choices: [
         ["98", 1],
         ["980", 10],
@@ -166,10 +166,10 @@ function classicalLabs({ tr, fmt }) {
       return pair(
         chart(false),
         chart(true),
-        tr("找到猫 ", "Cats found ") +
+        tr("真正例 ", "True positives ") +
           now.tp +
           " / 2　·　" +
-          tr("认错猫 ", "False matches ") +
+          tr("假正例 ", "False positives ") +
           now.fp +
           " / " +
           98 * mult +
@@ -604,7 +604,7 @@ function classicalLabs({ tr, fmt }) {
       return pair(
         plot(bag, false),
         plot(boost, true),
-        tr("装袋抽到行号 ", "Bagging draws ") +
+        tr("装袋采到行号 ", "Bagging draws ") +
           bags[n - 1].map((i) => i + 1).join(" · ") +
           tr("，切在 ", ", cut at ") + bagCut +
           tr("。<br>残差树切在 ", ".<br>Residual tree cuts at ") + boostCut +
@@ -659,7 +659,7 @@ function classicalLabs({ tr, fmt }) {
   const b15a = {
     options: {
       ...step(tr("树数", "Trees"), 1, 4, 1, 3.7),
-      choice: tr("猜法", "Pattern"),
+      choice: tr("预测模式", "Pattern"),
       choices: [
         [tr("独立", "Independent"), 0],
         [tr("同错", "Shared"), 1],
@@ -765,7 +765,7 @@ function classicalLabs({ tr, fmt }) {
         fraction(focus.count * focus.loss, f.denominator);
       const note =
         tr(
-          "只数每张卡前 " + n + " 个数。K 是其中 " + f.high + " 的个数。× 表示卡片张数。",
+          "只统计每个向量的前 " + n + " 个数。K 是其中 " + f.high + " 的个数。× 表示相对频数。",
           (n === 1 ? "Use column 1." : "Use columns 1–" + n + ".") +
             " K counts the " +
             f.high +
@@ -778,7 +778,7 @@ function classicalLabs({ tr, fmt }) {
         "<br>" +
         term;
       return pair(
-        alt(tr("四棵树的猜法", "Four trees") + " · " + f.total + tr(" 张", " cards"), deck, cardsAlt),
+        alt(tr("四棵树的预测", "Four trees") + " · " + f.total + tr(" 张", " cards"), deck, cardsAlt),
         alt(
           tr("按 K 合并，真值为 4", "Grouped by K, target 4"),
           table,
@@ -837,7 +837,7 @@ function classicalLabs({ tr, fmt }) {
           h +=
             box(tx - 15, 142 - 3.2 * cost[i], 30, 3.2 * cost[i], c) + label(tx, 134 - 3.2 * cost[i], cost[i]);
       });
-      if (!k) h += label(150, 87, tr("先猜哪两点会分到一起", "Predict the two pairs first"));
+      if (!k) h += label(150, 87, tr("观察哪两点会分到一起", "Predict the two pairs first"));
       centers.forEach(([x, y], j) => {
         const [a, b] = initial[j];
         if (k >= 2) g += line(X(a), Y(b), X(x), Y(y), amber, 1.6, true) + dot(X(a), Y(b), bg, 2, amber);
@@ -1185,12 +1185,12 @@ function classicalLabs({ tr, fmt }) {
   const b12a = {
     experiment:validationPanel,
     options: {
-      ...step(tr("候选数","Cards"),1,16,1,1.52),
+      ...step(tr("候选数","Candidates"),1,16,1,1.52),
       stops:[1,4,8,16],
       choice:tr("抽法","Draw"),
       choices:[
         [tr("每次放回","With replacement"),0],
-        [tr("照抄第一张","Copy the first"),1],
+        [tr("复制首个向量","Copy the first"),1],
         [tr("不放回","Without replacement"),2],
       ],
     },
@@ -1198,7 +1198,7 @@ function classicalLabs({ tr, fmt }) {
       const {cards,hits,masses,expected}=validationPanel(m,mode);
       const rate=value=>Number(fmt(100*value,2))+"%";
       const best=hits.indexOf(Math.max(...hits));
-      let board=label(150,16,tr("答案 1010 · 下方是答对题数","Key 1010 · hits under each card"));
+      let board=label(150,16,tr("标签 1010 · 下方为匹配数","Target 1010 · matches per vector"));
       for(const j of seq(16)) {
         const x=6+(j%4)*73, y=25+45*Math.floor(j/4);
         board+=box(x,y,68,41,j===best?teal:j<m?purple:grid,j===best ? .2 : j<m ? .085 : .5);
@@ -1226,7 +1226,7 @@ function classicalLabs({ tr, fmt }) {
       return pair(
         panel(tr("一次示例","One possible draw"),board,208),
         panel(tr("所有抽法","Across all draws"),bars,208),
-        tr("橙线是刚加入的答卷。青框标出第一张达到最高分的答卷。","Orange marks the latest card. The teal outline marks the first card with the highest score."),
+        tr("橙线是刚加入的预测向量。青框标出首个达到最高分的预测向量。","Orange marks the latest vector. The teal outline marks the first card with the highest score."),
         [tr("本次最高","Run best"),hits[best]+" / 4"],
         [tr("满分概率","Perfect"),rate(masses[4])],
         [tr("平均最高分","Mean best"),rate(expected)],
@@ -1283,7 +1283,7 @@ function classicalLabs({ tr, fmt }) {
   const b14a = {
     options: {
       ...step(tr("深度", "Depth"), 0, 3, 1, 3),
-      choice: tr("每组 C 猜中", "C matches per group"),
+      choice: tr("C 与标签一致率", "C matches per group"),
       choices: [3, 2, 1, 4].map((m) => [m + " / 4", m]),
     },
     experiment: twoQuestionTrees,
@@ -1300,7 +1300,7 @@ function classicalLabs({ tr, fmt }) {
           groups.forEach((group, i) => {
             const x = span * (i + 0.5),
               tag = d === 0
-                ? tr("全部 16 枚", "All 16")
+                ? tr("全部 16 个", "All 16")
                 : (d < 3 ? order.slice(0, d) + "=" : "") + group.bits;
             // One node per path. Prefixes 00, 01, 10, 11 stay in that order.
             g +=
@@ -1355,12 +1355,12 @@ function classicalLabs({ tr, fmt }) {
       let note;
       if (depth === 0) {
         note = tr(
-          "只看橙线下这一排。8 紫 8 青，平票猜紫，红色短线标出猜错的 8 枚。",
+          "只看橙线下这一排。8 紫 8 青，同票判紫，红色标记 8 个误分类样本。",
           "Read the row under the orange line. With 8 of each color, ties go to violet. Red dashes mark 8 errors.",
         );
       } else if (m === 4) {
         note = tr(
-          "星贴和颜色完全一致，问 C 就能停。另一棵树要问完 A 和 B 才能全对。",
+          "C 完全预测标签。另一条路径需同时使用 A 和 B。",
           "The sticker matches every color. C alone suffices. The other tree needs both A and B.",
         );
       } else if (depth === 3) {
@@ -1380,7 +1380,7 @@ function classicalLabs({ tr, fmt }) {
         );
       } else if (m === 1) {
         note = tr(
-          "看 C=1 的一组。多数是紫棋，树会反着猜。有星猜紫，无星猜青。",
+          "C=1 时紫类占多数，C=0 时青类占多数。",
           "Most pieces with C=1 are violet. The tree learns to reverse the sticker. A star predicts violet, no star predicts teal.",
         );
       } else {
@@ -1527,7 +1527,7 @@ function classicalLabs({ tr, fmt }) {
         choice: tr("距离计算", "Distance"),
         choices: [
           [tr("直接用新数值", "Raw numbers"), 0],
-          [tr("换回分钟", "Restore minutes"), 1],
+          [tr("逆缩放", "Inverse scaling"), 1],
           [tr("按列标准化", "Standardize"), 2],
         ],
       },
@@ -1664,7 +1664,7 @@ function classicalLabs({ tr, fmt }) {
           }
           g+=label(x,45,id)+label(x,60,fmt(score/10,1));
         });
-        g+=label(150,87,tr("按无猫照逐列计分","One column per non-cat photo"));
+        g+=label(150,87,tr("逐列统计负样本","One column per negative"));
         rest.forEach(({id,selected},j)=>{
           const x=75+j*60;
           g+=label(x,109,id);
@@ -1699,11 +1699,11 @@ function classicalLabs({ tr, fmt }) {
         h+=label(150,199,tr("召回率","Recall"));
         const desc=now.added.length>0
           ?tr("新选入 ","Added ")+now.added.map(p=>p.id).join(" + ")+tr("。精确率 ",". Precision ")+now.hit+"/"+now.count+tr("，本步 AP 增加 ",", AP gains ")+fmt(now.piece,3)+tr("。",".")
-          :tr("0.7 这一档没有新照片。0.8 时两张同分照片已经一起入选。","No new photo at 0.7. Both tied photos entered together at 0.8.");
+          :tr("阈值 0.7 无新增样本。两个同分样本已在阈值 0.8 同时判正。","No new samples at 0.7. Both tied samples entered together at 0.8.");
         const subtotal=key=>k===6 ? key : key+tr(" 小计"," so far");
         return pair(
-          panel(tr("猫照赢了几对？","How many pairs do the cats win?"),g,217),
-          panel(tr("新找到猫照才加面积","Area grows with recall"),h,217),
+          panel(tr("正确排序的样本对","How many pairs do the cats win?"),g,217),
+          panel(tr("召回率增量决定面积","Area grows with recall"),h,217),
           desc,
           [tr("已入选","Selected"),now.count+" / 6"],
           [subtotal("AUC"),fmt(scored/8,4)],

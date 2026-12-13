@@ -1,10 +1,8 @@
-# From a table with gaps to an independent test
+# Preprocessing, validation and final testing
 
-Before departure we know a route type and sometimes the distance. How many minutes will the ride take? How much can a model improve on a single constant guess?
+Validate the **entire learning procedure**. Imputation, feature encoding and hyperparameter selection share an information boundary. Predict duration from route type and distance, tracking where every statistic was estimated.
 
-Combine [splitting](03.md), [absolute error](../EXPERIMENTS/two-lines.md) and [nearest neighbors](13.md). Assume independent trips from a stable environment. Repeated runs of the same service deserve a different split.
-
-## Why set aside three of twelve trips? { #intuition }
+## Development and test sets { #intuition }
 
 Seal the final three trips as a **test set** for the result of model selection. The other nine form the development set. A and B denote route types. A question mark marks a missing distance. Minutes are the target, so exclude them from the distance calculation.
 

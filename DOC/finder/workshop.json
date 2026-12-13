@@ -18,5 +18,15 @@
     "多通道卷积",
     "Multi-channel convolution",
     "卷积核 通道 感受野 语义分割 Dice CNN convolution segmentation filters channels"
+  ],
+  "patchmix": [
+    "多头注意力与残差更新",
+    "Multi-head attention and residual updates",
+    "Transformer 多头注意力 残差 前馈网络 位置偏置 编码器 transformer block FFN residual multi-head attention position bias patches"
+  ],
+  "pixelhead": [
+    "分类、定位与语义分割",
+    "Classification, localization and segmentation",
+    "计算机视觉 特征图 语义分割 图像分类 定位 目标检测 上采样 掩码 像素 准确率 跳跃连接 IoU FCN mask computer vision pixel accuracy semantic segmentation upsampling skip connection"
   ]
 }

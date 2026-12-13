@@ -10,7 +10,7 @@
   "boost-rows": {
     "question": ["两边各有 3 粒，曲率之和就一样吗？", "With 3 seeds on each side, must the two curvature sums match?"],
     "frames": [
-      [[3, 1], "都猜 0.5", "All predict 0.5", "左 0.75，右 0.75", "Left 0.75, right 0.75"],
+      [[3, 1], "初始概率 0.5", "All predict 0.5", "左 0.75，右 0.75", "Left 0.75, right 0.75"],
       [[3, 0], "已有预测", "Original predictions", "左 0.56，右 0.42", "Left 0.56, right 0.42"]
     ],
     "insight": ["每粒贡献 p(1−p)，在 0.5 最大。右边有两粒报 0.1 和 0.9，各只贡献 0.09。", "Each seed contributes p(1−p), largest at 0.5. On the right the predictions 0.1 and 0.9 contribute just 0.09 each."]
@@ -34,23 +34,23 @@
   "calibration-reliability": {
     "question": ["都报 80%，图上的点为什么往上走了？", "Every prediction says 80%. Why does the dot rise?"],
     "frames": [
-      [[0], "前 10 张", "First 10 photos", "答对 7/10 = 70%", "Correct 7/10 = 70%"],
-      [[1], "前 20 张", "First 20 photos", "答对 15/20 = 75%", "Correct 15/20 = 75%"]
+      [[0], "前 10 张", "First 10 samples", "答对 7/10 = 70%", "Correct 7/10 = 70%"],
+      [[1], "前 20 张", "First 20 samples", "答对 15/20 = 75%", "Correct 15/20 = 75%"]
     ],
-    "insight": ["又有 10 张同分照片加入，答对 8 张。横坐标仍是原来的把握，纵坐标改用两批合计的答对率。", "Another 10 photos at the same confidence bring 8 more hits. Confidence stays fixed horizontally. The vertical coordinate now pools both batches."]
+    "insight": ["又有 10 个同分样本加入，正确 8 个。横坐标仍是原来的把握，纵坐标改用两批合计的答对率。", "Another 10 samples at the same confidence bring 8 more hits. Confidence stays fixed horizontally. The vertical coordinate now pools both batches."]
   },
   "calibration-temperature": {
-    "question": ["同一温度能让两本相册的对数损失都下降吗？", "Does one temperature lower log loss on both albums?"],
+    "question": ["同一温度能让两个测试集的对数损失都下降吗？", "Does one temperature lower log loss on both test sets?"],
     "frames": [
-      [[10], "相册 A，T = 2", "Album A, T = 2", "0.5919→0.5604", "0.5919 → 0.5604"],
-      [[11], "相册 B，T = 2", "Album B, T = 2", "0.4127→0.4708", "0.4127 → 0.4708"]
+      [[10], "测试集 A，T = 2", "Test set A, T = 2", "0.5919→0.5604", "0.5919 → 0.5604"],
+      [[11], "测试集 B，T = 2", "Test set B, T = 2", "0.4127→0.4708", "0.4127 → 0.4708"]
     ],
     "insight": ["A 的两组原来都高估了把握。B 的两组原本就和答对率吻合，再调低把握反而偏低。", "Both groups in A were overconfident. In B both original confidence levels matched the hit rates, so lowering confidence goes too far."]
   },
   "causal-mix": {
     "question": ["提示组拼完的人更少，单看难题也一样吗？", "The hint group finishes less often. Does that hold for hard puzzles?"],
     "frames": [
-      [[0], "所有拼图", "All puzzles", "完成率差 −4 pp", "Completion gap −4 pp"],
+      [[0], "全体样本", "All tasks", "完成率差 −4 pp", "Completion gap −4 pp"],
       [[2], "只看难题", "Hard puzzles only", "完成率差 +20 pp", "Completion gap +20 pp"]
     ],
     "insight": ["差值按有提示减无提示算。两组各有 25 人，难题却分别占 20 人和 5 人，混在一起就反转了。", "Subtract the no-hint rate from the hint rate. Each group has 25 players, but 20 versus 5 face hard puzzles. Pooling reverses the comparison."]
@@ -75,9 +75,9 @@
     "question": ["自适应法只少盖住一天，代价也只差一点吗？", "Adaptive coverage loses just one day. Is the cost almost unchanged?"],
     "frames": [
       [[20, 1], "后 10 天原样重复", "Repeat for 10 more days", "盖住16/20，无上限0天", "16/20 hits, 0 unbounded"],
-      [[20, 0], "第11–20天每天多读8页", "Days 11–20, add 8 pages", "盖住15/20，无上限5天", "15/20 hits, 5 unbounded"]
+      [[20, 0], "第11–20天每天误差增加8", "Days 11–20, add 8 units", "盖住15/20，无上限5天", "15/20 hits, 5 unbounded"]
     ],
-    "insight": ["漏掉后，算法提高所取名次。变化后有 5 天任何页数都算命中，既盖住又有上限的只剩 10 天。", "After misses the rule raises the requested rank. After the shift, 5 days accept any page count, leaving just 10 hits with a finite upper limit."]
+    "insight": ["漏掉后，算法提高所取名次。变化后有 5 天任何观测值都算命中，既盖住又有上限的只剩 10 天。", "After misses the rule raises the requested rank. After the shift, 5 days accept any page count, leaving just 10 hits with a finite upper limit."]
   },
   "conformal-rank": {
     "question": ["只有 9 个校准误差，目标再提高一点会怎样？", "With only 9 calibration errors, what does a higher target cost?"],
@@ -90,10 +90,10 @@
   "descent2-curve": {
     "question": ["同样 3 个权重，插值峰能高出多少？", "With the same 3 weights, how much higher can the peak get?"],
     "frames": [
-      [[3, 0, 0], "C 转 0.5 格", "Turn C by 0.5", "试音误差 0.8", "Test MSE 0.8"],
-      [[3, 0, 1], "C 转 0.25 格", "Turn C by 0.25", "试音误差 3.2", "Test MSE 3.2"]
+      [[3, 0, 0], "C 转 0.5 格", "Turn C by 0.5", "测试误差 0.8", "Test MSE 0.8"],
+      [[3, 0, 1], "C 转 0.25 格", "Turn C by 0.25", "测试误差 3.2", "Test MSE 3.2"]
     ],
-    "insight": ["要解释同一个错数，C 的转动量减半，权重就从 2 翻到 4。单独试音时，平方误差变成四倍。", "To explain the same faulty reading with half the turn, C’s weight rises from 2 to 4. Its squared error on a solo test quadruples."]
+    "insight": ["要解释同一个错数，C 的转动量减半，权重就从 2 翻到 4。单独测试时，平方误差变成四倍。", "To explain the same faulty reading with half the turn, C’s weight rises from 2 to 4. Its squared error on a solo test quadruples."]
   },
   "descent2-probes": {
     "question": ["只多转一格，加入第 5 个权重还能降误差吗？", "One extra step on E. Does adding weight 5 still reduce error?"],
@@ -120,12 +120,12 @@
     "insight": ["起点斜率是 1，向左先下坡。两步都越过最低点，较远的那步甚至高过了原损失 3.5。", "The slope at zero is 1, so moving left helps at first. Both steps pass the minimum. The longer one even exceeds the original loss of 3.5."]
   },
   "matrices-product": {
-    "question": ["小青第二局多得 3 分，哪一项结果不动？", "Qing scores 3 more in the middle round. Which output stays put?"],
+    "question": ["第二维的变化怎样传递到输出？", "How does changing the second feature affect the output?"],
     "frames": [
-      [[1, -1, 1, 2], "第二局得 2 分", "Middle score 2", "ΔY = (0, 0)", "ΔY = (0, 0)"],
-      [[1, -1, 1, 5], "第二局得 5 分", "Middle score 5", "ΔY = (+3, 0)", "ΔY = (+3, 0)"]
+      [[1, -1, 1, 2], "第二维取 2", "Second feature at 2", "ΔY = (0, 0)", "ΔY = (0, 0)"],
+      [[1, -1, 1, 5], "第二维取 5", "Second feature at 5", "ΔY = (+3, 0)", "ΔY = (+3, 0)"]
     ],
-    "insight": ["总分和首尾差给中间一局的权重分别是 1 和 0。多出的 3 分乘过这两个权重，只进入总分。", "The total and the gain give the middle round weights of 1 and 0. Multiplying the extra 3 points by those weights changes only the total."]
+    "insight": ["第二维权重分别是 1 和 0，因此输入增量 3 只传递到第一列。", "The second feature has weights 1 and 0, so the increment 3 affects only the first column."]
   },
   "passk-pool": {
     "question": ["单次都答对三分之一，抽两张的命中率也相同吗？", "Both pools are one-third correct. Are two-card hit rates equal?"],
@@ -200,27 +200,27 @@
     "insight": ["新来的 E 得 80 分，挤掉 70 分的 F。候选找全了感兴趣的书，排序却把最爱留在榜外。", "Newcomer E scores 80, displacing F at 70. Retrieval now finds every relevant book, but ranking leaves the favorite off the list."]
   },
   "series-fit": {
-    "question": ["第 22 天，多看几对记录会猜得更准吗？", "For day 22, do more pairs make a better forecast?"],
+    "question": ["第 22 天，扩大拟合窗口能降低误差吗？", "For day 22, do more pairs make a better forecast?"],
     "frames": [
-      [[1, 3, 1], "最近 3 对", "Last 3 pairs", "预测5页，实际6页", "Forecast 5, actual 6 pages"],
-      [[1, 7, 1], "最近 7 对", "Last 7 pairs", "预测3.43页，实际6页", "Forecast 3.43, actual 6 pages"]
+      [[1, 3, 1], "最近 3 对", "Last 3 pairs", "预测5，实际6", "Forecast 5, actual 6 units"],
+      [[1, 7, 1], "最近 7 对", "Last 7 pairs", "预测3.43，实际6", "Forecast 3.43, actual 6 units"]
     ],
-    "insight": ["上周同一天都是 3 页。较早的四对合计少读 3 页，把增量均值从 2 拉到约 0.43。", "Both start from 3 pages a week earlier. The four older pairs sum to a drop of 3 pages, pulling the mean change from 2 to about 0.43."]
+    "insight": ["上周同一天都是 3。较早的四对合计增量为 −3，把增量均值从 2 拉到约 0.43。", "Both start from 3 units a week earlier. The four older pairs sum to a drop of 3 units, pulling the mean change from 2 to about 0.43."]
   },
   "series-horizon": {
-    "question": ["第 31 天同一题，晚同步一天会差几页？", "On day 31, how much does a one-day reporting lag change the forecast?"],
+    "question": ["第 31 天，同步延迟如何影响预测？", "On day 31, how much does a one-day reporting lag change the forecast?"],
     "frames": [
-      [[3, 0, 0], "即时同步", "On-time sync", "逐晚预测 7.67 页", "Nightly forecast 7.67 pages"],
-      [[3, 1, 0], "晚一天同步", "One-day lag", "逐晚预测 9.67 页", "Nightly forecast 9.67 pages"]
+      [[3, 0, 0], "即时同步", "On-time sync", "逐晚预测 7.67", "Nightly forecast 7.67 units"],
+      [[3, 1, 0], "晚一天同步", "One-day lag", "逐晚预测 9.67", "Nightly forecast 9.67 units"]
     ],
-    "insight": ["最新的 −4 还看不到，窗口里换成较早的 +2。三对的和增加 6，预测就多出 2 页。", "The latest −4 is unavailable, so an older +2 stays in the window. That adds 6 to the sum over three pairs and 2 pages to the forecast."]
+    "insight": ["最新的 −4 还看不到，窗口里换成较早的 +2。三对的和增加 6，预测就多出 2。", "The latest −4 is unavailable, so an older +2 stays in the window. That adds 6 to the sum over three pairs and 2 units to the forecast."]
   },
   "series-walk": {
-    "question": ["3 对窗口胜过照抄上周，换周后还赢多少？", "Does the 3-pair window keep its lead over copying last week?"],
+    "question": ["3 对增量校正能否降低测试误差？", "Does the 3-pair window keep its lead over copying last week?"],
     "frames": [
       [[7, 0], "验证期一周", "Validation week", "MAE 2.43 对 1.1", "MAE 2.43 vs 1.1"],
       [[7, 1], "测试期一周", "Test week", "MAE 3 对 1.86", "MAE 3 vs 1.86"]
     ],
-    "insight": ["先读照抄上周，再读校正后的误差。测试周开头阅读量回落，正增量让预测偏高，校正法整周仍领先。", "Read last week’s baseline first, then the corrected error. Early positive corrections overshoot as reading drops, but the corrected method still wins over the full week."]
+    "insight": ["依次比较季节基线和校正模型。测试周开头观测值回落，正增量让预测偏高，校正法整周仍领先。", "Read last week’s baseline first, then the corrected error. Early positive corrections overshoot as reading drops, but the corrected method still wins over the full week."]
   }
 }

@@ -1,8 +1,12 @@
-# 两条直线的评分完全一样，该改哪一条？
+# 残差结构与模型设定
 
-两份数据各有六个点，都用直线 $\hat y=4+2x$ 预测。两边的平均绝对误差、均方误差和决定系数完全一样。只允许给其中一条线加一个弯，怎么选？
+两组数据都以 $\hat y=4+2x$ 拟合，MAE、MSE 和 $R^2$ 都相同。这些汇总值无法说明残差是否随输入系统性变化。
 
-## 把预测减掉，看剩下什么 { #intuition }
+## 条件均值与条件波动 { #intuition }
+
+$$
+e_i=y_i-\hat y_i
+$$
 
 | 输入 | 直线预测 | 甲的两次观测 | 乙的两次观测 |
 |---:|---:|---:|---:|
@@ -38,7 +42,7 @@ $$
 
 <div class="ai-quiz" role="group" aria-label="自测 2">
   <strong>在乙的中间组，怎样预测能让两次观测的平方和最小？</strong>
-  <button type="button" data-why="猜中一个点的同时，另一个点会错 4。">6</button>
+  <button type="button" data-why="拟合一个点的同时，另一个点会错 4。">6</button>
   <button type="button" data-correct="true" data-why="10 和 6 的平均值是 8。">8</button>
   <output aria-live="polite"></output>
 </div>

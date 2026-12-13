@@ -76,12 +76,12 @@ test("for every finite slider setting CE = H + KL, in both units", () => {
 });
 
 test("skip empty support before arithmetic, keep real infinities in the other direction", () => {
-  const allBall = [1, 0, 0];
-  assert.equal(stats(allBall, allBall).kl, 0);
-  assert.equal(stats(allBall, allBall).cross, 0);
-  assert.equal(stats(allBall, truth).kl, 1);
-  assert.equal(stats(allBall, truth).entropy, 0);
-  assert.equal(stats(truth, allBall).kl, Infinity);
+  const allA = [1, 0, 0];
+  assert.equal(stats(allA, allA).kl, 0);
+  assert.equal(stats(allA, allA).cross, 0);
+  assert.equal(stats(allA, truth).kl, 1);
+  assert.equal(stats(allA, truth).entropy, 0);
+  assert.equal(stats(truth, allA).kl, Infinity);
   assert.equal(stats(truth, forecast(0)).cross, Infinity);
   assert.equal(stats([0, 1, 0], [1, 0, 0]).kl, Infinity);
   assert.equal(stats([0, 1, 0], [0, 1, 0], "nat").kl, 0);
@@ -92,7 +92,7 @@ test("skip empty support before arithmetic, keep real infinities in the other di
   assert.match(ledger(100, "nat", 265, zh), /∞/);
 });
 
-test("removing Light leaves an exactly solvable reverse minimum at 2/3", () => {
+test("removing event C leaves an exactly solvable reverse minimum at 2/3", () => {
   const cond = [2 / 3, 1 / 3, 0];
   let best = Infinity,
     index = -1;
@@ -111,11 +111,11 @@ test("removing Light leaves an exactly solvable reverse minimum at 2/3", () => {
   const html = direction(200, "bit", 265, en, true);
   assert.match(html, /0\.415 bit/);
   assert.match(html, /∞ bit/);
-  assert.match(html, /Light 0%/);
+  assert.match(html, /C 0%/);
   assert.match(direction(300, "bit", 265, zh, false), /1\.000 bit/);
 });
 
-test("distillation keeps hard-label loss fixed while exposing a preference for Fish", () => {
+test("distillation keeps hard-label loss fixed while exposing a preference for event B", () => {
   const s = distill(1, false);
   close(s.P[0], 4 / 7);
   close(s.Q[0], 4 / 7);

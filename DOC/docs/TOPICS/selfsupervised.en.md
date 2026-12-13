@@ -231,3 +231,11 @@ for name, columns in [
 ```
 
 **Try a change.** Replace the second column in the `copy` row with `[-v for v in p]`. Do both circles still get the same numbers? Covariance changes from $4/3$ to $-4/3$. The two branches still cost about 3.556 together, and there are still only two points.
+
+<div class="dl-next" markdown>
+
+When two views become similar, does the feature needed for a new task survive?
+
+[Learning signals and transfer](../ROUTES/dl.md#supervision) [Transfer learning :material-arrow-right:](../PRINCIPLES/transfer.md)
+
+</div>

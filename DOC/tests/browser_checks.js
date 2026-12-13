@@ -749,6 +749,18 @@
     check(!document.querySelector(".atlas-chapter, .figure-finder, #python-pack"), "detailed index on roadmap");
     check(all(".atlas-tools a").length<=3, "too many secondary links on roadmap");
   }
+  if (document.querySelector(".route-lead")) {
+    const slug = location.pathname.split("/").filter(Boolean).pop();
+    const finder = document.querySelector(".route-lead a[href*='?subject=']");
+    check(finder?.search==="?subject="+slug && finder.hash==="#find","subject diagram finder");
+    for (const card of all(".route-bridge")) {
+      const page=card.querySelector(".route-entry").pathname;
+      const steps=Array.from(card.querySelectorAll("p:last-child a"));
+      check(steps.length===3 && steps[1].pathname===page && steps[1].hash==="#derive" &&
+            steps[2].pathname===page && steps[2].hash==="#research","illustrated reading path");
+      check(card.querySelector("img")?.naturalWidth>0,"missing topic illustration");
+    }
+  }
   if (document.querySelector(".figure-finder")) {
     check(all(".atlas-caption").length===12,"missing chapters from course index");
     check(all(".ff-open").every(a=>a.pathname.startsWith(html.lang.startsWith("zh")?"/zh/":"/") &&
@@ -809,7 +821,7 @@
     await search("");
     const scopes=all(".ff-filters button");
     check(scopes.length===6,"all five subjects are searchable");
-    for (const [i,word,expected] of [[1,"13","b13"],[2,"19","b19"],[3,"28","b28"],[4,"31","b31"],[5,"34","b34"]]) {
+    for (const [i,word,expected] of [[1,"13","b13"],[1,"34","b34"],[1,"36","b36"],[2,"19","b19"],[3,"28","b28"],[4,"31","b31"],[5,"35","b35"]]) {
       scopes[i].click();
       await search(word);
       check(refs().includes("#figure-"+expected),"subject filter "+word);

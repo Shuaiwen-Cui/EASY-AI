@@ -323,3 +323,11 @@ check(4, grid + [pi/8])
 最后两行的配点最大绝对残差应从 0 变成 12.6。试着把 `train(0.2, b, weight)` 里的 0.2 换成 0。当方程也正确时，三种权重的最优点完全相同。再看第 12 步，它们到达同一位置了吗？
 
 [回看梯度怎样经过计算图](../BASICS/autodiff.md) · [比较未来预测怎样留出数据](../BASICS/series.md)
+
+<div class="dl-next" markdown>
+
+运动方程提供了额外的检验条件。没有已知方程时，能否利用同一张图的两个版本，让网络自己学出有用的特征？
+
+[学习信号与迁移](../ROUTES/dl.md#supervision) [自监督学习 :material-arrow-right:](selfsupervised.md)
+
+</div>

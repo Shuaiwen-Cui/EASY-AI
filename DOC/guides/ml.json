@@ -1,9 +1,6 @@
 {
   "sampling": {
-    "question": [
-      "模型平均能省一分钟，为什么这批反而输了？",
-      "Why can a better model lose on a fresh sample?"
-    ],
+    "question": ["样本量如何影响均值的抽样分布？", "How does sample size affect the sampling distribution?"],
     "frames": [
       [
         2,
@@ -28,10 +25,7 @@
     ]
   },
   "pairedboot": {
-    "question": [
-      "把同一行复制八次，为什么区间会变窄？",
-      "Why can duplicating records shrink an interval?"
-    ],
+    "question": ["重复观测应该按行还是按对象重抽？", "Which unit should be resampled with repeated observations?"],
     "frames": [
       [
         1,
@@ -56,10 +50,7 @@
     ]
   },
   "residuals": {
-    "question": [
-      "两条直线的评分完全一样，该改哪一条？",
-      "Two identical scores. Which regression needs a curve?"
-    ],
+    "question": ["总体误差相同，残差结构能揭示什么？", "What can residuals reveal at equal overall error?"],
     "frames": [
       [
         0,
@@ -84,10 +75,7 @@
     ]
   },
   "logodds": {
-    "question": [
-      "训练已经全对，逻辑回归为什么还在增大权重？",
-      "Why do weights grow after perfect classification?"
-    ],
+    "question": ["完全分离时，为什么有限权重无法取得最小损失？", "Why is there no finite optimum under complete separation?"],
     "frames": [
       [
         1,
@@ -112,10 +100,7 @@
     ]
   },
   "ridgepath": {
-    "question": [
-      "训练拟合一样好，为什么系数会突然变号？",
-      "Why can a coefficient flip sign with the same perfect fit?"
-    ],
+    "question": ["共线性为什么放大系数波动？", "How does collinearity amplify coefficient changes?"],
     "frames": [
       [
         0,
@@ -140,10 +125,7 @@
     ]
   },
   "nesting": {
-    "question": [
-      "选模型用过的分数，还能用来评价它吗？",
-      "Can the winning score also evaluate the selection process?"
-    ],
+    "question": ["怎样分离模型选择与性能估计？", "How can selection be separated from evaluation?"],
     "frames": [
       [
         1,
@@ -168,10 +150,7 @@
     ]
   },
   "linkage": {
-    "question": [
-      "最近的两群，究竟量哪两个点？",
-      "Which points determine the distance between clusters?"
-    ],
+    "question": ["簇间距离如何改变合并次序？", "How does linkage change merge order?"],
     "frames": [
       [
         3,
@@ -196,10 +175,7 @@
     ]
   },
   "geodesic": {
-    "question": [
-      "看起来近的两点，沿着数据走有多远？",
-      "How far apart are nearby points along the data?"
-    ],
+    "question": ["邻域半径如何改变最短路径？", "How does neighborhood size change shortest paths?"],
     "frames": [
       [
         1,
@@ -224,10 +200,7 @@
     ]
   },
   "dispatch": {
-    "question": [
-      "平均误差更小，新路线就该换模型吗？",
-      "Does lower average error justify changing models on new routes?"
-    ],
+    "question": ["部署人群构成改变时，模型排名会不会翻转？", "Can a shift in deployment mix reverse model choice?"],
     "frames": [
       [
         10,
@@ -252,10 +225,7 @@
     ]
   },
   "kernellift": {
-    "question": [
-      "平面上分不开的四个点，加一维能分开吗？",
-      "Can one more coordinate separate four points?"
-    ],
+    "question": ["增加交互特征如何改变线性可分性？", "How does an interaction term change separability?"],
     "frames": [
       [
         0,
@@ -280,10 +250,7 @@
     ]
   },
   "multitest": {
-    "question": [
-      "同时做十次检验，还能按一次的标准判断吗？",
-      "What changes when we run ten tests at once?"
-    ],
+    "question": ["同时检验多个假设，如何控制假阳性？", "How can false positives be controlled across many tests?"],
     "frames": [
       [
         5,
@@ -308,10 +275,7 @@
     ]
   },
   "pseudolabel": {
-    "question": [
-      "没有答案的样本会帮忙，还是把错传下去？",
-      "Can unlabeled data help a mistake spread?"
-    ],
+    "question": ["局部一致的伪标签怎样传播系统误差？", "How can locally consistent labels spread bias?"],
     "frames": [
       [
         5,
@@ -336,10 +300,7 @@
     ]
   },
   "modelclinic": {
-    "question": [
-      "同一批数据换了一个标签，哪种算法先变？",
-      "Which decision boundaries move when one label changes?"
-    ],
+    "question": ["只改一个变量，定位错误来自标签、特征还是模型。", "Isolate the effect of labels, features or the model."],
     "frames": [
       [
         0,
@@ -365,86 +326,86 @@
   },
   "diarysplit": {
     "question": [
-      "如果预测写在纸上，翻开答案后它还能变吗？",
-      "Should a written prediction change when you reveal the answer?"
+      "预测随测试标签改变意味着什么？",
+      "What if a prediction moves with the test target?"
     ],
     "frames": [
       [
         12,
         0,
-        "实测 12 页",
-        "Observed 12",
-        "训练均值 6，混算得到 7。",
-        "Training mean 6, pooled mean 7."
+        "测试标签 12",
+        "Test label 12",
+        "训练均值 6，混算 7",
+        "Train 6, pooled 7"
       ],
       [
         15,
         0,
-        "实测 15 页",
-        "Observed 15",
-        "训练均值 6，混算得到 7.5。",
-        "Training mean 6, pooled mean 7.5."
+        "测试标签 15",
+        "Test label 15",
+        "训练均值 6，混算 7.5",
+        "Train 6, pooled 7.5"
       ]
     ],
     "insight": [
-      "改变测试答案可以改变误差。若预测也跟着动，就要查训练过程看到了什么。",
-      "Changing a test answer can change the error. If the prediction moves too, check what was visible during training."
+      "测试标签只应影响评估。混算后的均值随之移动，暴露了信息泄漏。",
+      "The test label should only affect evaluation. The pooled mean moves with it, revealing leakage."
     ]
   },
   "diaryslope": {
     "question": [
-      "两次的误差相同，更新方向也相同吗？",
-      "Does equal error imply the same update direction?"
+      "相同损失对应相同梯度吗？",
+      "Does equal loss imply equal gradients?"
     ],
     "frames": [
       [
         2,
         0,
-        "每分钟 1.5 页",
-        "1.5 pages per minute",
-        "均方误差 3.55，斜率 −11。",
-        "Mean squared error 3.55, slope −11."
+        "w = 1.5",
+        "w = 1.5",
+        "MSE 3.55，梯度 −11",
+        "MSE 3.55, gradient −11"
       ],
       [
         6,
         0,
-        "每分钟 2.5 页",
-        "2.5 pages per minute",
-        "均方误差 3.55，斜率 +11。",
-        "Mean squared error 3.55, slope +11."
+        "w = 2.5",
+        "w = 2.5",
+        "MSE 3.55，梯度 +11",
+        "MSE 3.55, gradient +11"
       ]
     ],
     "insight": [
-      "误差告诉你离目标有多远，斜率告诉你在附近往哪边走能降低误差。",
-      "The error quantifies the cost. The slope tells you which small move lowers it."
+      "两个参数关于最小值对称，切线斜率相反。",
+      "The two parameters are symmetric around the minimum and have opposite gradients."
     ]
   },
   "diaryscore": {
     "question": [
-      "模型报出的概率不同，损失一定不同吗？",
-      "Can different reported probabilities give equal loss?"
+      "不同正类概率为何有相同的损失？",
+      "How can different probabilities have equal losses?"
     ],
     "frames": [
       [
         2,
         0,
-        "第 2 次",
-        "Session 2",
-        "达标概率 26.9%，实际未达标。",
-        "Pass probability 26.9%, observed failure."
+        "x = 2",
+        "x = 2",
+        "p = 26.9%，标签 0",
+        "p = 26.9%, label 0"
       ],
       [
         4,
         0,
-        "第 4 次",
-        "Session 4",
-        "达标概率 73.1%，实际达标。",
-        "Pass probability 73.1%, observed pass."
+        "x = 4",
+        "x = 4",
+        "p = 73.1%，标签 1",
+        "p = 73.1%, label 1"
       ]
     ],
     "insight": [
-      "两次都给真实类别分了 73.1% 的概率，所以损失一样。",
-      "Both allocate 73.1% to the observed class, giving equal loss."
+      "两个样本的真实类别都获得 73.1% 的概率，负对数损失相等。",
+      "The observed class receives probability 73.1% in each case, so the negative log losses agree."
     ]
   },
   "diarycut": {
@@ -486,7 +447,7 @@
         0,
         "第 2 条标成 0",
         "Record 2 labeled 0",
-        "支持达标的票数为 0。",
+        "判正的票数为 0。",
         "0 votes for a pass."
       ],
       [
@@ -494,7 +455,7 @@
         0,
         "第 2 条改为 1",
         "Record 2 changed to 1",
-        "支持达标的票数变成 2。",
+        "判正的票数变成 2。",
         "2 votes for a pass."
       ]
     ],
@@ -505,8 +466,8 @@
   },
   "diaryaxis": {
     "question": [
-      "只保留时长或只保留页数，重建代价一样吗？",
-      "Do time alone and pages alone give equal reconstruction error?"
+      "投影方向如何影响重建误差？",
+      "How does direction affect reconstruction?"
     ],
     "frames": [
       [
@@ -514,21 +475,21 @@
         0,
         "水平 0°",
         "Horizontal 0°",
-        "只保留时长，平方和 44。",
-        "Keep time alone, squared error 44."
+        "只保留 x，平方和 44",
+        "Keep x, SSE 44"
       ],
       [
         18,
         0,
         "竖直 90°",
         "Vertical 90°",
-        "只保留页数，平方和 10。",
-        "Keep pages alone, squared error 10."
+        "只保留 y，平方和 10",
+        "Keep y, SSE 10"
       ]
     ],
     "insight": [
-      "转到 65°，误差降到约 0.752。一个斜向坐标同时利用了两列的变化。",
-      "At 65° the error falls to about 0.752. One tilted coordinate captures variation in both columns."
+      "转到 65°，误差平方和降到约 0.752。斜向坐标同时保留了两列的部分变化。",
+      "At 65° the SSE falls to about 0.752. An oblique coordinate retains variation from both columns."
     ]
   }
 }

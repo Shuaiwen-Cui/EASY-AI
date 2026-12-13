@@ -8,12 +8,12 @@
     "insight": ["看下图。先问 1，这一次只排除了 k = 0。先问 4 则一口气排除了四个候选。", "Look at the lower panel. Testing 1 first rules out only k = 0 here. Testing 4 first eliminates four candidates."]
   },
   "acquire-audit": {
-    "question": ["错签始终占一半，真实错误率能翻倍吗？", "Half the tickets stay wrong. Can the true error rate double?"],
+    "question": ["观测错误率不变，真实风险能翻倍吗？", "Can true risk double at the same observed error rate?"],
     "frames": [
       [[9, 3, 0], "k = 5", "k = 5", "真实值 14.29%", "True rate 14.29%"],
       [[9, 3, 1], "k = 6", "k = 6", "真实值 28.57%", "True rate 28.57%"]
     ],
-    "insight": ["灯在第 6 档变了，签盒里却没有第 6 档。重复抽同一盒签再多次也看不到这处差异。", "Setting 6 changes, but the box has no ticket for it. Repeating the draw cannot reveal that difference."]
+    "insight": ["位置 6 的标签改变了，但采样概率为零。无论采样多少次，都无法从观测中区分这两个模型。", "The label at 6 changes but its sampling probability is zero. Repeated sampling cannot distinguish the two hypotheses."]
   },
   "acquire-risk": {
     "question": ["第 6 档多用九次，平分可能性还最划算吗？", "With nine extra uses of level 6, is an even split the best test?"],
@@ -95,37 +95,38 @@
     ],
     "insight": ["同序配对的速度恒为 2，沿直线走一次就能走对。独立配对的轨迹有弯曲，两步仍会留下误差。", "With matching ranks the velocity is a constant 2. Even one straight step is exact. The independent pairing bends the path, leaving error after two steps."]
   },
+  "forecast-slope": {"question": ["同样的损失，下降方向也相同吗？", "Does equal loss imply the same descent direction?"], "frames": [[[150], "斜率 1.5", "Slope 1.5", "MSE 3.55，梯度 −11", "MSE 3.55, gradient −11"], [[250], "斜率 2.5", "Slope 2.5", "MSE 3.55，梯度 +11", "MSE 3.55, gradient +11"]], "insight": ["两点关于最小值对称，切线斜率相反。负梯度分别指向右侧和左侧。", "The points lie on opposite sides of the minimum. The two tangents have opposite slopes."]},
   "forecast-cases": {
-    "question": ["前五次记录相同，哪条线能猜中第六次？", "Can the same five readings produce a different winner on the sixth?"],
+    "question": ["同一训练集能确定测试误差的排序吗？", "Does training fit determine test ranking?"],
     "frames": [
-      [[2, 1], "第六次 12 页", "12 pages", "直线误差² = 0", "Line error² = 0"],
-      [[2, 2], "第六次 15 页", "15 pages", "折线误差² = 0", "Bent line error² = 0"]
+      [[2, 1], "测试标签 12", "Test label 12", "直线误差² = 0", "Line error² = 0"],
+      [[2, 2], "测试标签 15", "Test label 15", "折线误差² = 0", "Piecewise error² = 0"]
     ],
-    "insight": ["两次都没重新训练。改变的只有揭晓的答案，训练时全对的折线能赢也能输。", "Neither rule was retrained. Only the revealed answer changed. The rule that fit every training point can win or lose."]
+    "insight": ["训练数据和模型参数都不变。测试标签决定了哪种外推更准确。", "The training data and parameters are fixed. The test target determines which extrapolation is closer."]
   },
   "forecast-risk": {
-    "question": ["两种结局各占一半，猜一个不会出现的数能少错吗？", "With two equally likely outcomes, can an impossible guess cost less?"],
+    "question": ["平方风险在哪里最小？", "Where is squared risk minimized?"],
     "frames": [
-      [[50, 1200], "猜 12 页", "Guess 12", "平均损失 4.5", "Mean loss 4.5"],
-      [[50, 1350], "猜 13.5 页", "Guess 13.5", "平均损失 2.25", "Mean loss 2.25"]
+      [[50, 1200], "预测 12", "Predict 12", "风险 4.5", "Risk 4.5"],
+      [[50, 1350], "预测 13.5", "Predict 13.5", "风险 2.25", "Risk 2.25"]
     ],
-    "insight": ["猜 12 有一半机会差 3 页。猜 13.5 每次只差 1.5 页。误差减半，平方代价就只剩四分之一。", "Guessing 12 misses by 3 half the time. Guessing 13.5 always misses by 1.5. Halving the miss quarters its squared cost."]
+    "insight": ["两个取值等概率时，均值 13.5 到两端的距离均为 1.5，风险为 2.25。", "For equally likely outcomes, the mean 13.5 is 1.5 from either endpoint. The risk is 2.25."]
   },
   "information-cost": {
-    "question": ["预测都偏爱球，账单会一样吗？", "Both favor Ball. Will the bills match?"],
+    "question": ["哪几列的面积增加了？", "Which areas increase?"],
     "frames": [
-      [[50, 0, 0], "球占 50%", "Ball 50%", "多付 0.000", "Extra 0.000"],
-      [[75, 0, 0], "球占 75%", "Ball 75%", "多付 0.208", "Extra 0.208"]
+      [[50, 0, 0], "Q(A) = 50%", "Q(A) = 50%", "KL = 0.000", "KL = 0.000"],
+      [[75, 0, 0], "Q(A) = 75%", "Q(A) = 75%", "KL = 0.208", "KL = 0.208"]
     ],
-    "insight": ["给球加码，抽中球时的代价降低了。鱼和光分到的概率却都减半，它们涨的代价加起来更多。", "Giving Ball more mass makes that outcome cheaper. Fish and Light each lose half their mass and their added costs more than offset the saving."]
+    "insight": ["A 的损失下降，B 和 C 的概率减半，两列增加的面积超过了 A 减少的面积。", "The loss on A falls. Probabilities of B and C halve, adding more area than A saves."]
   },
   "information-direction": {
-    "question": ["球的概率不动，只把光的份额全给鱼呢？", "Keep Ball fixed and give all of Light’s mass to Fish. Which direction breaks?"],
+    "question": ["预测分布漏掉一个事件时会怎样？", "What if the prediction omits an event?"],
     "frames": [
-      [[200, 0, 0], "鱼和光平分", "Fish and Light split", "正向 0.085 比特", "Forward 0.085 bits"],
-      [[200, 1, 0], "不给光留份额", "No mass on Light", "正向 ∞", "Forward ∞"]
+      [[200, 0, 0], "B 和 C 平分", "Split between B and C", "正向 0.085 比特", "Forward 0.085 bits"],
+      [[200, 1, 0], "Q(C) = 0", "Q(C) = 0", "正向 ∞", "Forward ∞"]
     ],
-    "insight": ["真实分布还能抽中光，预测却说它绝不可能。反过来从预测分布抽，光一次也不会出现，反向仍为有限值。", "The true distribution can still draw Light, which the forecast rules out. In reverse, draws from the forecast never include Light, so the reverse cost stays finite."]
+    "insight": ["只要 P(C) 为正而 Q(C) 为零，正向 KL 就发散。反向 KL 对该项的权重为零。", "If P(C) is positive and Q(C) zero, forward KL diverges. Reverse KL gives the term zero weight."]
   },
   "information-surprise": {
     "question": ["概率从八分之一再减半，代价也翻倍吗？", "Halve a probability of one eighth. Does the cost double?"],
@@ -136,12 +137,12 @@
     "insight": ["看橙点的高度。概率每减半一次，就多花 1 比特。", "Watch the height of the orange dot. Each halving adds one bit."]
   },
   "information-teacher": {
-    "question": ["第一选择一样，教师还能提供什么信息？", "If the first choice agrees, what else can the teacher convey?"],
+    "question": ["首选类别相同，蒸馏梯度也为零吗？", "Does top-class agreement imply zero distillation gradient?"],
     "frames": [
-      [[2, 0, 0], "交换鱼和光", "Swap Fish and Light", "KL = 0.0990", "KL = 0.0990"],
+      [[2, 0, 0], "交换 B 和 C", "Swap B and C", "KL = 0.0990", "KL = 0.0990"],
       [[2, 1, 0], "完全匹配", "Exact match", "KL = 0.0000", "KL = 0.0000"]
     ],
-    "insight": ["球得到的概率一直是 4/7。交换另外两项后，学生给鱼的概率偏低，负梯度提示要调高它的分数。", "Ball keeps 4/7. Swapping the other two probabilities leaves the student too low on Fish. Its negative gradient calls for a higher score."]
+    "insight": ["两者都给 A 分配 4/7。交换后学生低估了 B，负梯度指向提高 B 得分的方向。", "Both assign 4/7 to A. After the swap the student underestimates B. Gradient descent raises its logit."]
   },
   "lora-orbit": {
     "question": ["同样两列，为什么有时没法把点往左推？", "Two columns in both cases. Why can one pair fail to move the point left?"],

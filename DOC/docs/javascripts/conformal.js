@@ -61,7 +61,7 @@
     const pos = 50 + score * 5;
     stage.innerHTML = `
       <div class="cf-scene">
-        <div class="cf-key"><strong>${t("揭晓后回放 · 留出哪一张？", "Replay · Which card is held out?")}</strong>
+        <div class="cf-key"><strong>${t("留一法 · 测试样本的位置", "Replay · Held-out position")}</strong>
           <span>${t("✓ 盖住　× 漏掉", "✓ covered　× missed")}</span></div>
         <div class="cf-cards" aria-hidden="true">${all
           .map(
@@ -79,7 +79,7 @@
               `<div class="${i + 1 === k ? "cf-k" : ""}"><span>${i + 1}</span><b>${show(v)}</b></div>`,
           )
           .join("")}</div>
-        <div class="cf-key"><strong>${t("页数 · 预测 20", "Pages · prediction 20")}</strong>
+        <div class="cf-key"><strong>${t("观测值 · 预测 20", "Target · prediction 20")}</strong>
           <b style="color:${mark}">${hit ? t("✓ 盖住", "✓ Covered") : t("× 漏掉", "× Missed")} · ${t("实际", "actual")} ${20 + score}</b></div>
         <div class="cf-axis" aria-hidden="true">
           <div class="cf-band" style="left:${50 - end}%;right:${50 - end}%">${q === Infinity ? "<span>‹</span><span>›</span>" : ""}</div>
@@ -110,7 +110,7 @@
     const split = x(9.5);
     let svg = `<rect x="${split}" width="${10 * dx}" y="22" height="158" fill="${ink.gold}" opacity=".055"/>
       ${label(x(4.5), 15, t("前 10 天", "Days 1–10"))}
-      ${label(x(14.5), 15, state.alt ? t("原样重复", "Repeat") : t("每天多读 8 页", "+8 pages/day"), ink.gold)}
+      ${label(x(14.5), 15, state.alt ? t("原样重复", "Repeat") : t("误差增加 8", "Errors +8"), ink.gold)}
       ${line(split, 22, split, 180, ink.gold, 1, 'stroke-dasharray="3 3"')}`;
     for (const n of [0, 7, 12, 17]) {
       svg +=
@@ -144,7 +144,7 @@
     const covered = (key) => rows.filter((row) => row.score <= row[key]).length + " / " + count;
     const unbounded = rows.filter((row) => row.q === Infinity).length;
     stage.innerHTML = `<div class="cf-scene">
-      <div class="cf-key"><strong>${t("误差与半径 · 页", "Error and radius · pages")}</strong>
+      <div class="cf-key"><strong>${t("绝对误差与半径", "Absolute error and radius")}</strong>
       <span>${t("横轴为天数", "Horizontal axis · day")}</span></div>
       <div class="cf-legend">
         <span style="color:${ink.gold}">┄ ${t("固定 7", "Fixed 7")}</span>
@@ -182,7 +182,7 @@
     const targets = [50, 75, 80, 90, 95];
     const state = { frame: initial, alt: false, target: 80 };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const name = rank ? t("留出的卡片", "Held-out card") : t("回放天数", "Day");
+    const name = rank ? t("留出的样本", "Held-out sample") : t("回放天数", "Day");
     let playing = !motion.matches && !globalThis.EasyMotion?.paused,
       visible = false,
       timer;
@@ -191,12 +191,12 @@
     root.setAttribute(
       "aria-label",
       rank
-        ? t("轮流留出一张误差卡", "Hold out one error card at a time")
-        : t("阅读日记逐日回放", "Reading diary replay"),
+        ? t("依次留出一个样本", "Hold out one sample at a time")
+        : t("时间序列逐日回放", "Time series replay"),
     );
     const modes = rank
       ? [t("无同分", "Distinct"), t("两个 7", "Two 7s")]
-      : [t("第 11 天起多读", "Read more from day 11"), t("原样重复", "Repeat")];
+      : [t("第 11 天起偏移", "Shift from day 11"), t("原样重复", "Repeat")];
     root.innerHTML = `<div class="run">
       <button class="play-toggle" type="button"></button>
       <label><span class="reading"></span><input type="range" min="1" max="${max}" step="1" aria-label="${name}"></label>
@@ -218,7 +218,7 @@
     function draw() {
       slider.value = state.frame;
       get(".reading").textContent =
-        (rank ? t("卡片 ", "Card ") : t("第 ", "Day ")) + state.frame + (!rank && zh ? " 天" : "");
+        (rank ? t("样本 ", "Card ") : t("第 ", "Day ")) + state.frame + (!rank && zh ? " 天" : "");
       if (select) select.value = state.target;
       modesEls.forEach((el, i) => el.setAttribute("aria-pressed", String(Boolean(i) === state.alt)));
       if (rank) {

@@ -1,38 +1,39 @@
-# With one test, should you pick the most uncertain setting?
+# Active learning and query value
 
-A lamp has seven brightness settings numbered 1 through 7. Below a certain setting, it stays completely dark. Assume that **once the lamp lights up, every higher setting works too**. Each test takes a minute. Must we budget seven minutes to learn how the whole lamp behaves?
+Active learning selects which label to request next. A query that best resolves parameter uncertainty need not reduce average prediction loss the most.
 
-Think of each setting as an unlabeled example and each test as asking a person to supply a label. **Active learning** lets a model use the answers so far to choose which example to ask about next.
+## Version space of a monotone threshold { #intuition }
 
-## Seven blanks in three tests { #intuition }
+$$
+y(x)=\mathbf1[x>k]
+$$
 
-Let $k$ count the dark settings. If $k=5$, the first five stay dark and the last two light up. If $k=0$, they all light up. You choose **True k**. Both methods have to work from their own test results.
+Let $x=1,\ldots,7$ with label $y=\mathbf1[x>k]$ and unknown integer $k$ from 0 through 7. Each label eliminates the thresholds inconsistent with it.
 
-<div data-acquire="ask">At k = 5, working up from setting 1 takes six tests to find the first light. Testing 4, 6 and 5 reveals all seven labels in three tests.</div>
+<div data-acquire="ask">For k=5 a sequential search from 1 takes six queries. Querying 4, 6 and 5 takes three.</div>
 
-Press **Reset** and look at the borders in the lower panel. A solid outline marks an answer that cost a minute. A lamp without that outline can already have color if we can infer its label from the ordering. The row marked $k$ tracks the remaining possible boundaries. Press plus to follow the steps.
+Solid frames mark actual queries. Other colored labels follow by monotonicity. Compare the number of feasible thresholds after each query.
 
-| Test | Result | Remaining k |
+| Query | Label | Remaining thresholds |
 | --- | --- | --- |
-| 4 | Off | 4, 5, 6, 7 |
-| 6 | On | 4, 5 |
-| 5 | Off | 5 |
+| 4 | 0 | 4, 5, 6, 7 |
+| 6 | 1 | 4, 5 |
+| 5 | 0 | 5 |
 
 Why can two tests never guarantee success? There are eight possible cuts. Each test has two outcomes, giving at most $2^2=4$ answer sequences in two tests. Three tests allow eight. Splitting the possibilities in half each time attains this bound. See [binary search for a threshold in Dasgupta, Figure 1](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf#page=2).
 
-Change **First test** to 1. If it lights up, one question settles everything. Otherwise seven possibilities remain. Minimizing the worst case and betting on one specific outcome can lead to different choices.
+Start at 1. Label 1 identifies $k=0$ immediately. Label 0 leaves seven possibilities. Binary search minimizes the worst-case query count.
 
-<div class="ai-quiz" role="group" aria-label="What does monotonicity buy us?">
-  <strong>Setting 6 has its own faulty contact. Even if 5 lights up, 6 can stay dark. Can we still rely on the three-test guarantee?</strong>
-  <button type="button" data-why="Testing 4 first splits the original eight possibilities. One cut k can no longer represent all allowed patterns.">Yes, just ask 4 first</button>
-  <button type="button" data-correct="true" data-why="Even a confirmed light at 5 can leave 6 unresolved. Some labels we once inferred no longer follow.">No, the inference rule has changed</button>
-  <button type="button" data-why="Only 6 has the extra fault. The other six settings retain their order. Test the exceptional setting separately.">All seven tests are now necessary</button>
+<div class="ai-quiz" role="group" aria-label="With noisy labels, 5 may be positive and 6 negative. Do three queries still guarantee identification?">
+  <strong>With noisy labels, 5 may be positive and 6 negative. Do three queries still guarantee identification?</strong>
+  <button type="button" data-why="One noisy response can exclude the true threshold.">Yes</button>
+  <button type="button" data-correct="true" data-why="The elimination argument assumes noise-free monotone labels.">No</button>
   <output aria-live="polite"></output>
 </div>
 
 ## Is the most uncertain setting the most useful one? { #derive }
 
-Take a fresh lamp. Each of the eight values of $k$ is **equally likely**. This time there is enough time for just one test. Afterward, predict whether each setting will light up for other users. Lose one point per mistake. You can update every prediction after seeing the answer. Should your choice depend on which setting they use most?
+Give all eight thresholds equal prior mass. With one query left, compare expected reductions in classification risk under the deployment frequencies.
 
 <div data-acquire="risk">Use setting 6 ten times and all others once each. Across eight possible boundaries there are 128 decisions. Without a test there are 34 mistakes. Testing 4 leaves 26, and testing 6 leaves just 10.</div>
 
@@ -40,7 +41,7 @@ The first strip shows the two possible answers. The middle pairs of bars count e
 
 ### Why does setting 4 give the most information?
 
-Setting $j$ lights up exactly when $k<j$. There are $j$ such boundaries, so the probability of light is $p=j/8$. The [entropy](../BASICS/information.md) of this binary answer in bits is
+Setting $j$ is positive exactly when $k<j$. There are $j$ such boundaries, so the probability of a positive is $p=j/8$. The [entropy](../BASICS/information.md) of this binary answer in bits is
 
 $$
 \begin{aligned}
@@ -49,18 +50,18 @@ H&=-p\log_2 p\\
 \end{aligned}
 $$
 
-The answer is deterministic given $k$. Its entropy therefore equals the information the answer gives us about the cut. Setting 4 has an even split and supplies one bit. Setting 6 lights up with probability $6/8$ and supplies only about 0.8113 bits.
+The answer is deterministic given $k$. Its entropy therefore equals the information the answer gives us about the cut. Setting 4 has an even split and supplies one bit. Setting 6 is positive with probability $6/8$ and supplies only about 0.8113 bits.
 
 ### Why can testing 6 prevent more errors?
 
-Count the lit and dark outcomes at each setting across the eight possible worlds. To minimize average mistakes, guess the majority and break ties either way. Setting 6 lights up in six worlds and stays dark in two. Guess on and miss twice. Use it ten times in each world and that column accounts for $2\times10=20$ errors.
+For each input count positive and negative labels under the eight hypotheses. Majority voting minimizes error. At position 6 there are six positive and two negative cases. With weight 10 this gives $2\times10=20$ weighted errors.
 
 Press **Reset** to give setting 6 ten uses.
 
-1. **Test 4**. When it lights up, 6 is certainly on. When it stays dark, $k$ is one of 4, 5, 6 or 7. At setting 6 this gives two lit and two dark outcomes. This column still contributes 20 mistakes overall. Other settings benefit and the total falls from 34 to 26.
-2. **Move the slider to 6**. All 20 mistakes at 6 disappear. A light leaves six cuts, $k=0$ through $5$. Settings 1 to 5 contribute 1, 2, 3, 2 and 1 errors respectively. Darkness leaves $k=6,7$, with one possible mistake at setting 7. Total remaining errors come to 10.
+1. **Query 4**. A positive forces position 6 positive. A negative leaves four hypotheses evenly split at 6. That column still contributes 20 errors. The total falls from 34 to 26.
+2. **Query 6**. All 20 errors there disappear. A positive leaves $k=0,\ldots,5$ and 1, 2, 3, 2, 1 errors across the first five columns. A negative leaves $k=6,7$ and one error at 7. The total is 10.
 
-Try it on paper. Let $w_i$ count uses of setting $i$ and $S$ be the surviving cuts. Let $n_i$ count the cuts in this set that light up setting $i$. The minimum total number of mistakes over those worlds is
+Let $w_i$ be the usage frequency at position $i$ and $S$ the thresholds consistent with current observations. Count the thresholds $n_i$ assigning a positive label at $i$. Weighting the minority counts gives the minimum total number of errors.
 
 $$
 \begin{aligned}
@@ -81,7 +82,7 @@ The numerator already counts each cut once. If you computed separate error rates
 
 <div class="ai-quiz" role="group" aria-label="Change usage alone">
   <strong>Mirror the most frequent setting from 6 to 2 and keep everything else fixed. Which answer gives the most information? Which test leaves the fewest mistakes?</strong>
-  <button type="button" data-why="Only usage changed. Each of the eight cuts is still equally likely. Setting 2 lights up with probability 2/8.">Both at 2</button>
+  <button type="button" data-why="Only usage changed. Each of the eight cuts is still equally likely. Setting 2 is positive with probability 2/8.">Both at 2</button>
   <button type="button" data-why="Setting 4 still halves the possibilities. Clearing the tenfold column in the middle plot saves more errors.">Both at 4</button>
   <button type="button" data-correct="true" data-why="The cut distribution stays fixed. Setting 4 still gives one bit. After reflection, the minimum of 10 errors occurs when you test 2.">Most information at 4, fewest errors at 2</button>
   <output aria-live="polite"></output>
@@ -91,19 +92,19 @@ These rules ask different questions. How much does the answer tell me? How many 
 
 **Do unlabeled data always help?** Track the first error through [semi-supervised learning](../MACHINE_LEARNING/pseudolabel.md) and identify which predictions it changes.
 
-## Can we score a model directly on the examples we chose? { #research }
+## Selective labeling and importance weighting { #research }
 
-Now **freeze the model**. It always predicts off for the first four settings and on for the rest. Our target is its error rate under equal use of the seven settings. With true $k=6$ it misses just settings 5 and 6, giving $2/7$. The figure reveals the full truth so you can check the arithmetic. A real evaluation would reveal only the answer at the sampled setting.
+Freeze the decision threshold at 4 and the true threshold at 6. Errors occur at 5 and 6 only. Under a uniform target distribution the true risk is $2/7$. What does the empirical average estimate under selective sampling?
 
-<div data-acquire="audit">Among fourteen tickets, five show setting 5 and just one shows setting 6. The raw fraction wrong is 6/14. After correction five tickets contribute 0.4 each and one contributes 2. The average is 2/7 again.</div>
+<div data-acquire="audit">Of 14 equal-mass units, five correspond to position 5 and one to position 6. The raw error is 6/14. The weighted mean is 2/7.</div>
 
-Press **Reset** and inspect the 14 equally likely tickets. Their numbers are settings. Crosses mark errors. Draw one ticket, test that setting and put the ticket back. The slider visits each ticket’s contribution. The bottom row averages over all tickets, showing what this sampling rule gives in the long run.
+Each cell represents sampling mass 1/14. Numbers identify input positions and crosses indicate errors. Move the slider to compare weighted contributions.
 
-The draw favors settings 4 and 5. The same error at 5 gets five tickets. Counting errors directly gives $6/14=3/7$. To estimate equal-use performance, give less weight to each occurrence of a frequently sampled setting.
+Positions 5 and 6 have sampling probabilities $5/14$ and $1/14$. Averaging the errors directly gives $6/14=3/7$, above target risk.
 
-### How can a single contribution exceed 1?
+### Why can importance weights exceed 1?
 
-Setting $i$ has $a_i$ tickets, giving draw probability $q_i=a_i/14$. Write $\ell_i=1$ for an error and 0 otherwise. As long as every setting can be drawn, weight each observation by **target probability divided by draw probability**.
+Let $a_i$ cells represent position $i$, with sampling probability $q_i=a_i/14$ and error indicator $\ell_i$. With $q_i>0$ throughout the target support, use the ratio of target to sampling probability as the weight.
 
 $$
 \begin{aligned}
@@ -114,7 +115,7 @@ Z_i&=\frac{1/7}{q_i}\ell_i
 \end{aligned}
 $$
 
-Each of five wrong tickets for 5 contributes 0.4. The single wrong ticket for 6 contributes 2. The total is 4 and dividing by 14 gives $2/7$. **The 2 is one weighted contribution to a mean**. It can exceed 1. Even an average over a few draws can exceed 1.
+Five cells for position 5 contribute 0.4 each. One cell for position 6 contributes 2. Their sum is 4 and the average over 14 cells is $2/7$. A single weighted contribution can exceed 1, so a finite-sample mean can too.
 
 | Draws | Raw error | Adjusted mean | Single-draw variance |
 | --- | ---: | ---: | ---: |
@@ -122,10 +123,10 @@ Each of five wrong tickets for 5 contributes 0.4. The single wrong ticket for 6 
 | Favor 4, 5 | 3/7 | 2/7 | 0.2612 |
 | Favor 5, 6 | 9/14 | 2/7 | 0.0469 |
 
-All three corrected means agree. Their variability differs. Favoring 4 and 5 occasionally yields a contribution of 2, making this estimate more variable than uniform sampling. Favoring 5 and 6 happens to allocate extra draws to both mistakes. In practice you must design the draw before seeing the answers. Choosing a rule after seeing the errors would overstate the labeling savings.
+All three weighted estimates have the same expectation but different variances. Favoring 4 and 5 makes 6 rare and heavily weighted, increasing variance. Favoring 5 and 6 concentrates labels in the error region and reduces variance. Choose the design before observing those labels.
 
 <div class="ai-quiz" role="group" aria-label="Settings never sampled">
-  <strong>Select “Only 4, 5”. Both settings are dark. Do these observations determine the equal-use error rate across all seven settings?</strong>
+  <strong>Select “Only 4, 5”. Both labels are negative. Do these observations determine the equal-use error rate across all seven settings?</strong>
   <button type="button" data-correct="true" data-why="Change true k. At 5 the model misses one setting and at 6 it misses two. Every ticket you can draw looks identical in the two worlds.">No, at least two worlds fit the observations</button>
   <button type="button" data-why="Half the tickets being wrong describes this draw. Setting 6 has probability zero and cannot be recovered by weighting.">Yes, half of the settings are wrong</button>
   <button type="button" data-why="The ordering tells us 1 through 4 must be dark, but the cutoff above 5 remains unknown.">Yes, monotonicity fills in the rest</button>

@@ -1,22 +1,24 @@
-# Does 80% confidence mean exactly eight hits in ten photos?
+# Probability calibration and reliability diagrams
 
-A model labels photos of cats and dogs. For each photo it first picks an animal, then reports how sure it is that its choice is right. Ten pictures all get 80% confidence. You reveal the labels and find only seven correct. Should you turn down the model’s confidence?
+Confidence $C$ is the probability assigned to the predicted class. For a calibrated model, predictions near confidence $c$ are correct about a fraction $c$ of the time.
 
-Start with a fictional album and learn to read a chart. Then see if moving just two boundaries can turn 12% calibration error into zero. Finally, use new photos to adjust the model’s confidence yourself.
+## From observed frequencies to a calibration curve { #intuition }
 
-## Group photos by confidence { #intuition }
+$$
+P(\hat Y=Y\mid C=c)=c
+$$
 
-[The calibration example](11.md) asked about the probability that a photo **contains a cat**. Here we ask whether **the chosen label is correct**. We use the highest class probability as confidence. If the model gives cat 20% and dog 80%, it picks dog with 80% confidence. If it gives cat 80% and dog 20%, it picks cat with the same 80% confidence.
+Group by the largest class probability. Compare mean confidence and accuracy within each bin. The vertical gap measures departure from the diagonal.
 
-<div data-calibration="reliability">The first ten photos at 80% confidence yield seven hits. Another ten bring the total to 15/20. With all 50 photos, confidence levels of 60%, 70%, 80% and 90% have observed accuracies of 40%, 90%, 75% and 100%.</div>
+<div data-calibration="reliability">The first ten samples at 80% confidence yield seven hits. Another ten bring the total to 15/20. With all 50 samples, confidence levels of 60%, 70%, 80% and 90% have observed accuracies of 40%, 90%, 75% and 100%.</div>
 
 ### Follow the dot at 80%
 
-Select **10**. Each row holds ten photos. The horizontal axis gives reported confidence. The vertical axis gives accuracy after checking the labels. Hollow squares on the dashed line mark perfect agreement. The ringed dot sits at 80 horizontally and 70 vertically, ten percentage points below the line. The chart uses pp for percentage points.
+Select **10**. Each row holds ten samples. The horizontal axis gives reported confidence. The vertical axis gives accuracy after checking the labels. Hollow squares on the dashed line mark perfect agreement. The ringed dot sits at 80 horizontally and 70 vertically, ten percentage points below the line. The chart uses pp for percentage points.
 
 Select **20**. The new row adds eight hits. Both rows report 80%, so we draw a single dot. It rises to $(7+8)/20=75\%$, halving its distance from the line. **The horizontal coordinate stayed fixed. We gained evidence without retraining the model.**
 
-Select **50** to see all four points. A dot below the line means fewer hits than predicted in that group. A dot above means more. Compare the 70% and 80% groups. The more confident group did worse here. Check how many photos each group contains before deciding how seriously to take the gaps.
+Select **50** to see all four points. A dot below the line means fewer hits than predicted in that group. A dot above means more. Compare the 70% and 80% groups. The more confident group did worse here. Check how many samples each group contains before deciding how seriously to take the gaps.
 
 | Score | Expected hits | Hits |
 | --- | ---: | ---: |
@@ -31,7 +33,7 @@ $$
 P(H=1\mid C=c)=c.
 $$
 
-In words, keep bringing in similar photos. Among predictions made with 80% confidence, 80% should be right in the long run. Real models rarely repeat some exact scores, so the next chart groups nearby scores in bins. Compare the definition and binning procedure in [Guo et al., Section 2](https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=2).
+In words, keep bringing in similar samples. Among predictions made with 80% confidence, 80% should be right in the long run. Real models rarely repeat some exact scores, so the next chart groups nearby scores in bins. Compare the definition and binning procedure in [Guo et al., Section 2](https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=2).
 
 ### Suppose the chance really is 80%
 
@@ -45,19 +47,19 @@ $$
 \end{aligned}
 $$
 
-Here $K$ counts hits. Even perfectly honest confidence gives only about a 30% chance of exactly eight hits in ten. If the photos are consecutive shots of the same cat, errors might come in clusters. Then the independence assumption deserves another look.
+Here $K$ counts correct predictions. Under the binomial model the probability of exactly eight out of ten is about 30%. Repeated measurements of the same subject require a check of independence.
 
-<div class="ai-quiz" role="group" aria-label="Check overall and group calibration">
-  <strong>Suppose the second row at 80% includes five cat guesses, all correct, and five dog guesses, three correct. What do you learn?</strong>
-  <button type="button" data-why="The two rates are 100% and 60%. Their combined 80% hides that difference.">Both cat and dog guesses were exactly 80% correct.</button>
-  <button type="button" data-correct="true" data-why="The ten photos gave eight hits, but splitting by predicted class reveals a difference. Five per group is still too little for a firm conclusion.">The overall rate matches, but the two predicted classes differ.</button>
-  <button type="button" data-why="An 80% cat probability applies when the model picked cat. When it chose dog at 80%, it assigned cat only 20%.">Each photo had an 80% predicted chance of showing a cat.</button>
+<div class="ai-quiz" role="group" aria-label="Ten predictions have confidence 80%. All five A predictions and three of five B predictions are correct. What follows?">
+  <strong>Ten predictions have confidence 80%. All five A predictions and three of five B predictions are correct. What follows?</strong>
+  <button type="button" data-why="The group accuracies are 100% and 60%.">Both groups are calibrated</button>
+  <button type="button" data-correct="true" data-why="Opposite group errors cancel to give 80% overall.">Aggregate agreement hides group errors</button>
+  <button type="button" data-why="Confidence refers to the predicted class, which can be B.">A has probability 80% in every case</button>
   <output aria-live="polite"></output>
 </div>
 
 ## How can moving boundaries erase the error? { #derive }
 
-Across 50 photos the model expected $6+7+16+9=38$ hits and got 38. All four dots missed the diagonal, yet the totals match. Keep every photo, score and label fixed. Change only which rows we count together.
+Across 50 samples the model expected $6+7+16+9=38$ hits and got 38. All four dots missed the diagonal, yet the totals match. Keep every sample, score and label fixed. Change only which rows we count together.
 
 <div data-calibration="bins">At the four confidence levels the differences between observed and expected hits are −2, +2, −1 and +1. Binned ECE is 6/50. Pooling the first pair and the last pair cancels both gaps and gives zero ECE. The original Brier score stays at 0.1600.</div>
 
@@ -69,7 +71,7 @@ A highlighted percentage is an active cut. For example, keeping **75%** sends sc
 
 ### Write the calculation as ECE
 
-Sum the confidences in bin $B$ to get the predicted number of hits. Write $d_B$ for observed hits minus that number. Use probabilities as fractions. There are $n_B$ photos in this bin and $N$ in total.
+Sum the confidences in bin $B$ to get the predicted number of hits. Write $d_B$ for observed hits minus that number. Use probabilities as fractions. There are $n_B$ samples in this bin and $N$ in total.
 
 $$
 \begin{aligned}
@@ -78,7 +80,7 @@ d_B&=\sum_{i\in B}(H_i-C_i),\\
 \end{aligned}
 $$
 
-We use the common binned version of **expected calibration error**, or ECE. For each nonempty bin, take the absolute difference between accuracy and mean confidence. Weight it by the bin’s share of photos.
+We use the common binned version of **expected calibration error**, or ECE. For each nonempty bin, take the absolute difference between accuracy and mean confidence. Weight it by the bin’s share of samples.
 
 $$
 \begin{aligned}
@@ -88,7 +90,7 @@ $$
 \end{aligned}
 $$
 
-Why not give each of the four dots a quarter of the weight? Twenty photos received 80% confidence, making up 40% of the album. Equal weighting across groups gives 13.75% and answers a different question.
+Why not give each of the four dots a quarter of the weight? Twenty samples received 80% confidence, making up 40% of the dataset. Equal weighting across groups gives 13.75% and answers a different question.
 
 When two bins merge, $|a+b|\leq |a|+|b|$. So **on fixed records, merging alone cannot increase this ECE**. Moving boundaries in a way that both splits and merges bins gives no such guarantee. Even with the same number of bins, their boundaries matter.
 
@@ -102,15 +104,15 @@ When two bins merge, $|a+b|\leq |a|+|b|$. So **on fixed records, merging alone c
 
 ### Would reporting 76% every time be better?
 
-Try a retrospective comparison. Keep each chosen animal but replace every confidence with the album’s accuracy, $38/50=76\%$. Any choice of cuts puts all these photos in a single bin. ECE is always zero. Confidence alone no longer helps us decide which pictures deserve a second look.
+Try a retrospective comparison. Keep each chosen animal but replace every confidence with the dataset’s accuracy, $38/50=76\%$. Any choice of cuts puts all these samples in a single bin. ECE is always zero. Confidence alone no longer helps us decide which pictures deserve a second look.
 
-Now consider the **Brier score**. Treat a correct chosen label as one binary event. For every photo, square the gap between its probability and the outcome 0 or 1. Average these scores. Lower is better.
+Now consider the **Brier score**. Treat a correct chosen label as one binary event. For every sample, square the gap between its probability and the outcome 0 or 1. Average these scores. Lower is better.
 
 $$
 S=\frac1N\sum_i (C_i-H_i)^2.
 $$
 
-Of ten photos at 60% confidence, four hits cost $0.4^2$ each and six misses cost $0.6^2$ each. Together they cost $0.64+2.16=2.8$. The other groups contribute 1.3, 3.8 and 0.1.
+Of ten samples at 60% confidence, four hits cost $0.4^2$ each and six misses cost $0.6^2$ each. Together they cost $0.64+2.16=2.8$. The other groups contribute 1.3, 3.8 and 0.1.
 
 $$
 \begin{aligned}
@@ -120,9 +122,9 @@ S_{\rm flat}&=0.76\times0.24\\
 \end{aligned}
 $$
 
-With four bins the original forecasts have higher ECE but a better Brier score. ECE checks agreement after grouping. Brier also rewards distinguishing easier photos from harder ones. We chose the constant 76% after seeing the answers, so this comparison only describes the current album. For a fresh evaluation, choose your baseline in advance.
+With four bins the original forecasts have higher ECE but a better Brier score. ECE checks agreement after grouping. Brier also rewards distinguishing easier samples from harder ones. We chose the constant 76% after seeing the answers, so this comparison only describes the current dataset. For a fresh evaluation, choose your baseline in advance.
 
-**Change one photo.** Select **Four bins**, then **One fewer hit at 90%**. The last group drops from 10/10 to 9/10 and now matches its confidence. Four-bin ECE falls from 12% to 10% even though the model made one more mistake. That photo’s squared cost rises from 0.01 to 0.81, so Brier rises by $0.8/50=0.016$. The fixed 76% forecast also stops matching. Actual accuracy is now 37/50, two points lower. Use **Reset** to restore the album.
+**Change one sample.** Select **Four bins**, then **One fewer hit at 90%**. The last group drops from 10/10 to 9/10 and now matches its confidence. Four-bin ECE falls from 12% to 10% even though the model made one more mistake. That sample’s squared cost rises from 0.01 to 0.81, so Brier rises by $0.8/50=0.016$. The fixed 76% forecast also stops matching. Actual accuracy is now 37/50, two points lower. Use **Reset** to restore the dataset.
 
 **Why pay a squared penalty for reporting the wrong probability?** For pictures with true hit probability $r$, suppose we always report $c$. Weight the costs of hits and misses by their probabilities, expand, then complete the square.
 
@@ -138,9 +140,9 @@ The final term is independent of the report. The first vanishes only at $c=r$. W
 
 ## Can confidence improve without changing any answers? { #research }
 
-Start a separate experiment. The classifier has already been trained. Freeze its parameters. Use **24 fresh photos** to tune one parameter, then hold out two more albums of 20 photos each for testing. The three sets are disjoint, with fictional counts chosen for hand calculation.
+Freeze the classifier and fit the temperature on 24 calibration observations. Evaluate on two test sets A and B of size 20. All sets are disjoint.
 
-<div data-calibration="temperature">Two calibration groups of 12 have eight and nine hits. Temperature 2 changes 80% and 90% to about 66.7% and 75%. Mean log loss drops from 0.6700 to 0.5994. The fixed temperature improves loss on album A but worsens it on album B.</div>
+<div data-calibration="temperature">Two calibration groups of 12 have eight and nine hits. Temperature 2 changes 80% and 90% to about 66.7% and 75%. Mean log loss drops from 0.6700 to 0.5994. The fixed temperature improves loss on dataset A but worsens it on dataset B.</div>
 
 Select **Fit**. Drag from 1 to 2 and then to 3. Bars represent adjusted confidence. Vertical ticks mark observed accuracy. Check when the bars meet their ticks, then look at the dot on the curve. Select **Lock** and the program chooses the candidate temperature with the lowest mean log loss on calibration data. Even if you stopped at 3, it locks at 2.
 
@@ -178,23 +180,23 @@ L'(q)&=\frac{q-r}{q(1-q)}.
 \end{aligned}
 $$
 
-When $0<r<1$, reporting too little gives a negative derivative, so raising the report lowers the loss. Reporting too much reverses the sign. Each group minimizes loss at $q=r$. Here the same temperature 2 reaches both groups’ minima, so it also minimizes their average. Real groups may need adjustments in opposite directions. In our first album, the 70% group needed a higher report and the 80% group needed a lower one.
+When $0<r<1$, reporting too little gives a negative derivative, so raising the report lowers the loss. Reporting too much reverses the sign. Each group minimizes loss at $q=r$. Here the same temperature 2 reaches both groups’ minima, so it also minimizes their average. Real groups may need adjustments in opposite directions. In our first dataset, the 70% group needed a higher report and the 80% group needed a lower one.
 
-### Take the temperature to two new albums
+### Take the temperature to two new datasets
 
-Select **Test A**, then **Test B**. Each album has ten photos originally scored at 80% and ten at 90%. The curve always uses calibration data. Read the test results alongside it and compare them with the original predictions.
+Select **Test A**, then **Test B**. Each dataset has ten samples originally scored at 80% and ten at 90%. The curve always uses calibration data. Read the test results alongside it and compare them with the original predictions.
 
-| Album | Group hits | Loss before → after |
+| Dataset | Group hits | Loss before → after |
 | --- | --- | ---: |
 | A | 7, 8 | 0.5919 → 0.5604 |
 | B | 8, 9 | 0.4127 → 0.4708 |
 
-In A, both groups’ hit rates are closer to the reduced confidences. In B, both rates originally matched 80% and 90%, so the adjustment moves them farther away. Accuracy remains 75% in A and 85% in B. A worse result could reflect sampling noise or a change in where the photos came from. This small table cannot distinguish those explanations.
+In A, both groups’ hit rates are closer to the reduced confidences. In B, both rates originally matched 80% and 90%, so the adjustment moves them farther away. Accuracy remains 75% in A and 85% in B. A worse result could reflect sampling noise or a change in where the samples came from. This small table cannot distinguish those explanations.
 
 <div class="ai-quiz" role="group" aria-label="Distinguish tuning from independent testing">
   <strong>After seeing B, you switch back to temperature 1 and report B as the test of the chosen temperature. What went wrong?</strong>
   <button type="button" data-why="Positive temperature leaves the winning label unchanged. Accuracy on B stayed at 85%.">The temperature changed the predicted classes.</button>
-  <button type="button" data-correct="true" data-why="B now helped select the temperature. You can use it for tuning, but evaluating that decision requires fresh photos.">B helped choose the temperature and lost its independence as a test.</button>
+  <button type="button" data-correct="true" data-why="B now helped select the temperature. You can use it for tuning, but evaluating that decision requires fresh samples.">B helped choose the temperature and lost its independence as a test.</button>
   <button type="button" data-why="Loss on B did improve after switching back. Reporting performance on data used for selection can still be optimistic.">Nothing went wrong because loss fell.</button>
   <output aria-live="polite"></output>
 </div>
@@ -203,13 +205,13 @@ In A, both groups’ hit rates are closer to the reduced confidences. In B, both
 
 Read [equation (9) and Table 1 in Guo et al.](https://proceedings.mlr.press/v70/guo17a/guo17a.pdf#page=6). They choose temperature using validation negative log-likelihood, while the table compares **15-bin ECE**. Find ResNet 110 on CIFAR-100. The original 16.53% falls to 1.26% after scaling, a difference of 15.27 percentage points. Now find DAN 3 on Reuters. Its 0.85% rises to 0.91%. The first row’s direction is no guarantee for another model.
 
-In [Roelofs et al. on bias in calibration error estimates](https://proceedings.mlr.press/v151/roelofs22a/roelofs22a.pdf#page=2), watch the sample size, bin count and binning rule. Coarse bins can hide opposing gaps. In the other direction, a perfectly calibrated model may show positive ECE in small samples. Return to our independent ten-photo experiment. Enumerate the probabilities of zero through ten hits. The expected single-bin gap $|K/10-0.8|$ is about **9.66 percentage points** from sampling variation alone.
+In [Roelofs et al. on bias in calibration error estimates](https://proceedings.mlr.press/v151/roelofs22a/roelofs22a.pdf#page=2), watch the sample size, bin count and binning rule. Coarse bins can hide opposing gaps. In the other direction, a perfectly calibrated model may show positive ECE in small samples. Return to our independent ten-sample experiment. Enumerate the probabilities of zero through ten hits. The expected single-bin gap $|K/10-0.8|$ is about **9.66 percentage points** from sampling variation alone.
 
 [Conformal prediction](../TOPICS/conformal.md) also uses calibration data. There we pick a prediction radius and check whether the next observation falls inside the range. Here we adjust confidence in a label and check agreement with accuracy. The two procedures answer different questions.
 
 ### Reproduce the calculations with the standard library
 
-The program stores original confidence as integer percentages. It sums signed differences within bins before dividing by 100. Only the 24 calibration photos select the temperature.
+The program stores original confidence as integer percentages. It sums signed differences within bins before dividing by 100. Only the 24 calibration samples select the temperature.
 
 ```python
 from math import comb, isclose, log

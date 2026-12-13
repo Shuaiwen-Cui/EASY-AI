@@ -1,8 +1,12 @@
-# Why can a better model lose on a fresh sample?
+# Sampling distributions and uncertainty in the mean
 
-Two models predict the same trip. Take one trip per driver. Subtract the new absolute error from the old one. A positive difference means fewer minutes of error. Suppose the new model saves 3 minutes for half of drivers and loses 1 for the rest.
+Let $D$ be the old absolute error minus the new error on the same observation. If $D$ takes 3 and $-1$ with equal probability, the population mean is 1 while a sample mean may be negative.
 
-## Each bar represents many possible test sets { #intuition }
+## Independent sample size and spread { #intuition }
+
+$$
+\mathrm{Var}(\bar D)=\frac{\mathrm{Var}(D)}{n}
+$$
 
 Before drawing a driver we do not know the difference. A number determined by a random outcome is a **random variable**, here $D$. Its expectation is $(3-1)/2=1$. Draw independent batches of drivers and record the mean for each batch. Those means have their own **sampling distribution**.
 

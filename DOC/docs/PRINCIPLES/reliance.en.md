@@ -1,8 +1,8 @@
-# Is a feature with zero importance safe to drop?
+# Permutation importance and redundant features
 
-Two sensors carry identical signals. During training a model chooses the first and learns $\hat y=X_1$. The second has zero permutation importance. Can it still predict the target?
+Permutation importance measures how much a fixed model relies on a feature. If $X_1=X_2$ and only $X_1$ is used, permuting the second feature has no effect even though it could replace the first after refitting.
 
-## First hold the fitted model fixed { #intuition }
+## Permutation, removal and refitting { #intuition }
 
 In four held-out cases both signals happen to agree with the label. Move the last value of one column to the top, shifting the rest down. Counts of zeros and ones stay fixed. Their alignment with labels changes. Only the final frame allows retraining.
 

@@ -31,6 +31,10 @@ class Page(HTMLParser):
         self.article = False
         self.route_depth = 0
         self.catalog = []
+        self.exercise_links = []
+        self.reading_paths = []
+        self.dl_links = []
+        self.in_dl_next = False
         self.footer_next = None
         self.diary_links = []
         self.lang = ""
@@ -77,6 +81,11 @@ class Page(HTMLParser):
             self.lang = a.get("lang")
         if tag == "article":
             self.article = True
+        if tag == "div" and "dl-next" in classes:
+            self.in_dl_next = True
+        if self.in_dl_next and tag == "a" and "lex-hint" not in classes:
+            target = urlsplit(urljoin(BASE + self.name, a["href"]))
+            self.dl_links.append((target.path.lstrip("/"), target.fragment))
         if tag == "a" and "md-footer__link--next" in classes:
             self.footer_next = urlsplit(urljoin(BASE + self.name, a["href"])).path.lstrip("/")
         if self.article and tag == "a" and "ml-diary-link" in classes:
@@ -106,7 +115,12 @@ class Page(HTMLParser):
             return
         if tag == "div" and (self.route_depth or "route-list" in classes):
             self.route_depth += 1
-        if self.route_depth and tag == "a" and a.get("href"):
+        if self.route_depth and tag == "a" and "route-practice" in classes:
+            dest = urlsplit(urljoin(BASE + self.name, a["href"]))
+            self.exercise_links.append((dest.path.lstrip("/"), dest.fragment))
+        if self.route_depth and tag == "a" and a.get("href", "").endswith("#research"):
+            self.reading_paths.append(urlsplit(urljoin(BASE + self.name, a["href"])).path.lstrip("/"))
+        if self.route_depth and tag == "a" and "route-entry" in classes:
             self.catalog.append(urlsplit(urljoin(BASE + self.name, a["href"])).path.lstrip("/"))
         if tag == "a" and a.get("href", "").startswith(("https://", "http://")):
             address = a["href"]
@@ -169,6 +183,8 @@ class Page(HTMLParser):
             self.references[-1] += text
 
     def handle_endtag(self, tag):
+        if tag == "div":
+            self.in_dl_next = False
         if tag == "div" and self.route_depth:
             self.route_depth -= 1
         if tag == "samp":
@@ -331,15 +347,33 @@ if __name__ == "__main__":
             index = pages[lang + folder + "index.html"]
             index.check("python-pack" in index.ids and any(href.endswith(zip_path) for href in index.links),
                         "No Python companion download")
-        for stage, subject in enumerate(("ml", "dl")):
+        for stage, subject in enumerate(("ml", "dl", "lm", "embodied", "other")):
             hub = pages[lang + "ROUTES/" + subject + "/index.html"]
             routes = {d["route"] for d in diagrams if d["stage"] == stage}
             hub.check(bool(routes) and sorted(hub.catalog) == sorted(lang+r for r in routes),
                       "the subject catalog and interactive lesson inventory must match")
+            exercises = [(r, "practice") for r in hub.catalog if pages[r+"index.html"].practice]
+            hub.check(hub.exercise_links == exercises, "missing or misplaced chapter exercises")
+            hub.check(set(hub.reading_paths) <= set(hub.catalog), "reading path belongs to another guide")
+            hub.check(any(link.endswith(f"?subject={subject}#find") for link in hub.links),
+                      "missing subject-specific diagram finder")
             for route in sorted(routes):
                 lesson = pages[lang + route + "index.html"]
-                lesson.check(lesson.downloads and len(lesson.quizzes) >= 2,
-                             "ML/DL lesson needs a runnable example and two knowledge checks")
+                lesson.check(len(lesson.quizzes) >= 2, "each lesson needs two knowledge checks")
+                if subject in ("ml", "dl"):
+                    lesson.check(lesson.downloads, "ML/DL lessons need a runnable example")
+        dl = pages[lang + "ROUTES/dl/index.html"]
+        order = dl.catalog
+        for current, following in zip([lang + "ROUTES/dl/"] + order, order):
+            lesson = pages[current + "index.html"]
+            lesson.check(lesson.footer_next == following, f"DL footer should continue to {following}")
+        for current, following in zip(order, order[1:] + [lang + "ROUTES/dl/"]):
+            lesson = pages[current + "index.html"]
+            lesson.check(len(lesson.dl_links) == 2 and
+                         lesson.dl_links[0][0] == lang + "ROUTES/dl/" and
+                         lesson.dl_links[0][1] in dl.ids and
+                         lesson.dl_links[1] == (following, "synthesis" if current == order[-1] else ""),
+                         f"DL transition should lead to {following}")
         # The chapter numbers come from the bilingual book index, independently
         # of the sidebar. A new optional lesson must not interrupt a first pass.
         hub = pages[lang + "ROUTES/ml/index.html"]

@@ -31,7 +31,7 @@ test("one window gives four distinct tasks", () => {
   assert.match(read("b01", 4, 0), /Prediction 5 Actual 7/);
   assert.match(read("b01", 4, 1), /Predicted 0 Actual 1/);
   assert.match(read("b01", 4, 2), /Mean 3.33 Cluster Low/);
-  assert.match(read("b01", 4, 3), /Action Wait Cost 5/);
+  assert.match(read("b01", 4, 3), /Action Skip Cost 5/);
   assert.match(read("b01", 5, 0), /\[2, 5, 7\]/);
 });
 
@@ -63,7 +63,7 @@ test("refitting, stable logits and attention heatmap", () => {
 test("decision threshold moves with consequences, including every tie", () => {
   for (const cost of [2, 5, 10]) {
     for (let p = 0; p <= 100; p++) {
-      const choice = p === 100 / cost ? "Tie" : p > 100 / cost ? "Bring in" : "Wait";
+      const choice = p === 100 / cost ? "Tie" : p > 100 / cost ? "Intervene" : "Skip";
       const display = read("b01a", p, cost);
       assert.ok(display.includes("Tie at " + 100 / cost + "%"));
       assert.ok(display.includes("Choice " + choice));
@@ -120,8 +120,8 @@ test("two positive votes need conditional rates, not just two marginal scores", 
       previous=d.posterior;
     }
   }
-  assert.match(read("b05a",0,1), /Cat 81 No cat 99 Cat share 45.0%/);
-  assert.match(read("b05a",50,1), /Cat 85.5 No cat 544.5 Cat share 13.6%/);
-  assert.match(read("b05a",100,1), /Cat 90 No cat 990 Cat share 8.3%/);
-  assert.match(read("b05a",100,10), /Cat 900 No cat 900 Cat share 50.0%/);
+  assert.match(read("b05a",0,1), /Positive 81 Negative 99 Precision 45.0%/);
+  assert.match(read("b05a",50,1), /Positive 85.5 Negative 544.5 Precision 13.6%/);
+  assert.match(read("b05a",100,1), /Positive 90 Negative 990 Precision 8.3%/);
+  assert.match(read("b05a",100,10), /Positive 900 Negative 900 Precision 50.0%/);
 });

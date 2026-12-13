@@ -93,7 +93,7 @@
   function mount(root) {
     const kind=root.dataset.boost;
     const [title, options, min, max, start, initial] = {
-      rows: [t("把六行分开","Group six rows"),t(["已有预测","都猜 0.5"],["Current model","All at 0.5"]),1,5,3,0],
+      rows: [t("把六行分开","Group six rows"),t(["已有预测","初始概率 0.5"],["Current model","All at 0.5"]),1,5,3,0],
       gain: [t("五种切法","Five cuts"),t(["残差","二阶 · λ = 0","二阶 · λ = 1"],["Residual","Newton · λ = 0","Newton · λ = 1"]),1,5,5,1],
       step: [t("一步走多远","Step length"),["p = 0.95","p = 0.8","p = 0.6"],0,20,6,0],
     }[kind];

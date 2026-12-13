@@ -79,22 +79,22 @@
     const dials = now.w.map((w, i) => '<span class="' + (i < p ? "ddn-set" : "ddn-off") + '">' +
       letters[i] + '<i><em style="--ddn-prior:' + pos(25 * previous.w[i]) + '%;height:' + pos(25 * w) + '%"></em></i><b>' +
       (i < p ? weightLabel(w) : "–") + "</b></span>").join("");
-    const legend = key(["teal", "□ " + t("训练", "Train")], ["violet", "● " + t("试音", "Test")]);
+    const legend = key(["teal", "□ " + t("训练", "Train")], ["violet", "● " + t("测试", "Test")]);
     const art = legend + plot + '<div class="ddn-caption">' + t("学到的权重", "Fitted weights") +
       '</div><div class="ddn-dials">' + dials + "</div>";
     const title = t("均方误差", "Mean squared error");
     const details = line(t("训练误差", "Train MSE"), fmt(now.train)) +
       line(t("第 3 行预测", "Row 3 prediction"), fmt(now.last)) + line(t("训练矩阵的秩", "Training rank"), now.rank);
-    const verdict = t("试音误差 ", "Test MSE ") + fmt(now.test);
+    const verdict = t("测试误差 ", "Test MSE ") + fmt(now.test);
     const why = p === 1
-      ? t("没有 B 的权重。试音时单独转动 B，模型少算了它的作用。", "B has no weight yet. The model misses the effect of turning B alone.")
+      ? t("没有 B 的权重。测试时单独转动 B，模型少算了它的作用。", "B has no weight yet. The model misses the effect of turning B alone.")
       : delta === 0
-        ? t("第 3 行读数为零。从 B 加入起，训练和试音都准确。", "Row 3 reads zero. Once B is available, training and test predictions are both exact.")
+        ? t("第 3 行读数为零。从 B 加入起，训练和测试都准确。", "Row 3 reads zero. Once B is available, training and test predictions are both exact.")
         : p === 2
-          ? t("只差第 3 行。保留这个偏差，反而能答对全部试音题。", "Only row 3 is wrong. Leaving its error alone gets every test right.")
+          ? t("只差第 3 行。保留这个偏差，反而能答对全部测试点。", "Only row 3 is wrong. Leaving its error alone gets every test right.")
           : p === 3
-            ? t("C 独自补足读数。只转 C 试音时，模型会预测出本不存在的效果。", "C alone explains the reading. Turning C alone now gives a spurious effect.")
-            : t("训练依旧全对。多个权重分担了第 3 行的偏差，单独试音时影响更小。", "The fit stays exact. Sharing the discrepancy across weights reduces its effect on separate tests.");
+            ? t("C 独自补足读数。只转 C 测试时，模型会预测出本不存在的效果。", "C alone explains the reading. Turning C alone now gives a spurious effect.")
+            : t("训练依旧全对。多个权重分担了第 3 行的偏差，单独测试时影响更小。", "The fit stays exact. Sharing the discrepancy across weights reduces its effect on separate tests.");
     const summary = [title, verdict, t("训练 ", "Train ") + fmt(now.train),
       t("第 3 行预测 ", "Row 3 prediction ") + fmt(now.last), t("秩 ", "Rank ") + now.rank,
       t("权重 ", "Weights ") + now.w.slice(0, p).map((v, i) => letters[i] + " " + weightLabel(v)).join(", "), why].join(". ");
@@ -128,7 +128,7 @@
     const art = legend + plot + '<div class="ddn-formula">' + equation + "</div>";
     const verdict = "c = " + fmt(c) + " · d = " + fmt(d);
     const details = line("c² + d²", fmt(norm2)) + line(t("训练误差", "Train MSE"), "0") +
-      line(t("试音误差", "Test MSE"), fmt(test));
+      line(t("测试误差", "Test MSE"), fmt(test));
     const why = hit
       ? t("橙圈套住青点。到原点的线段垂直于紫线，长度最短。", "The ring surrounds the teal dot. The shortest segment from the origin is perpendicular to the violet line.")
       : d === 0
@@ -139,7 +139,7 @@
             ? t("往左走，C 省下的平方比 D 新增的多，直到碰到青点。", "Move left toward the teal dot. The drop in C’s square outweighs the increase in D’s.")
             : t("已经越过青点。D 承担更多，权重的平方和开始上升。", "Past the teal dot, shifting more to D increases the sum of squares.");
     const summary = [title, verdict, equation, t("最近点 ", "Nearest ") + best.map((v) => fmt(v)).join(", "),
-      t("平方和 ", "Sum of squares ") + fmt(norm2), t("训练误差 0，试音误差 ", "Train MSE 0, test MSE ") +
+      t("平方和 ", "Sum of squares ") + fmt(norm2), t("训练误差 0，测试误差 ", "Train MSE 0, test MSE ") +
       fmt(test), why].join(". ");
     return { title, art, details, verdict, why, summary };
   }
@@ -163,7 +163,7 @@
       }).join("");
       return body + label(x, Y(test) - 11, fmt(test), "ddn-bold") + label(x, 178, i + 3);
     }).join("");
-    const title = t("试音均方误差", "Test mean squared error");
+    const title = t("测试均方误差", "Test mean squared error");
     const art = key(["violet", "C × 1"], ["teal", "D × " + u], ["orange", "E × " + v]) +
       svg(189, grid + '<g style="--ddn-ratio:' + pos(sq((v - 1) / v)) + '">' + bars + "</g>" + label(14, 178, "p"));
     const saved = results[1].test - sum(results[2].parts.slice(2, 4));
@@ -176,7 +176,7 @@
       '<b class="ddn-caption">' + t("p = 5 时的预测", "Predictions at p = 5") + "</b>" +
       numerators.map((n, i) => line(letters[2 + i], "−" + n + " / 9")).join("");
     const why = cost > saved
-      ? t("E 增加的损失超过 C、D 省下的部分。权重更短，试音却更差。", "The cost on E exceeds the savings on C and D. A shorter weight vector now does worse.")
+      ? t("E 增加的损失超过 C、D 省下的部分。权重更短，测试却更差。", "The cost on E exceeds the savings on C and D. A shorter weight vector now does worse.")
       : u === 3
         ? t("D 放大后，第四个参数反而有害。第五个参数还能分走一些影响。", "A stronger D makes the fourth parameter hurt. The fifth can still spread some of that effect.")
         : t("加入 E 后，C、D 省下的损失超过 E 带来的损失。再加大 E 试试。", "After adding E, savings on C and D exceed the new cost on E. Try a larger E.");
@@ -188,7 +188,7 @@
   }
   function config(kind, t) {
     if (kind === "curve") return {
-      title: t("逐个加入旋钮", "One knob at a time"),
+      title: t("逐个加入特征", "One feature at a time"),
       min: 1, max: 5, start: 1, delay: 3200,
       describe: (p) => "p = " + p,
       groups: [
@@ -205,7 +205,7 @@
       draw: ([k, m]) => weightsFrame(k, m ? 0.5 : 1, t),
     };
     if (kind === "probes") return {
-      title: t("改变试音幅度", "Change the sound check"),
+      title: t("改变测试幅度", "Change the sound check"),
       min: 1, max: 6, start: 1, delay: 2900,
       describe: (v) => t("E 幅度 ", "E size ") + v,
       groups: [[t("D 幅度", "D size"), ["1", "3"]]],

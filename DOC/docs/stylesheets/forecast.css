@@ -114,3 +114,14 @@
 @media print {
   [data-forecast] button,[data-forecast] input,.fc-answer { display:none; }
 }
+
+.fc-dual {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem}
+.fc-dual .fc-fit {fill:var(--purple)}
+.fc-dual .fc-point {fill:var(--amber); stroke:var(--md-default-bg-color);stroke-width:1.5}
+.fc-readout {display:flex;justify-content:space-around;gap:.45rem;flex-wrap:wrap;background:var(--md-code-bg-color);padding:.46rem}
+.fc-readout b {color:var(--ai-head)}
+@container forecast (max-width: 510px) {
+  .fc-dual {grid-template-columns:1fr}
+  .fc-dual svg {max-width:17rem;margin:auto}
+  [data-forecast="slope"] label {flex-basis:100%;order:2}
+}

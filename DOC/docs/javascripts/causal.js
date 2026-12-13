@@ -80,7 +80,7 @@
         })
         .join("");
       return {
-        title: t("50 人的拼图成绩", "50 puzzle players"),
+        title: t("50 个样本的干预与结果", "50 puzzle players"),
         delay: 4000,
         options,
         steps: 3,

@@ -145,6 +145,12 @@ $$
 
 只把偏置改成 $b=0$，上界仍是 1。第二层的输入却变成了 8，输出接近 1，整条路径的导数 $4y(1-y)$ 只剩约 0.00134。权重决定了这里的上界，偏置也会影响实际落在曲线的哪一段。
 
-[下一讲 · 一个权重怎样收到梯度 →](backprop.md)
-
 延伸阅读可看 [《动手学深度学习》的激活函数图解](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html)和 [Elfwing 等人的 SiLU 论文](https://arxiv.org/abs/1702.03118)。
+
+<div class="dl-next" markdown>
+
+一个点的斜率很小，整批样本的梯度也会很小吗？
+
+[特征与梯度](../ROUTES/dl.md#features) [激活函数图鉴 :material-arrow-right:](../TOPICS/activations.md)
+
+</div>

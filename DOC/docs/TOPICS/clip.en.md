@@ -296,4 +296,10 @@ The last three numbers should be `-0.0756`, `0.64153` and `0.64079`. Change the 
 
 [How images are encoded](vision.md) · [Review cross-entropy](../BASICS/information.md) · [Retrieve text by vector](rag.md)
 
-**Another question**　[If two views match perfectly, has the model learned anything?](selfsupervised.md)
+<div class="dl-next" markdown>
+
+Similarity can select an image from a set. With no candidates, how could we generate a new image?
+
+[Learning signals and transfer](../ROUTES/dl.md#supervision) [Variational autoencoders :material-arrow-right:](vae.md)
+
+</div>

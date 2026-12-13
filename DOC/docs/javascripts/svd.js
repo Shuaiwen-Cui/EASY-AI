@@ -202,7 +202,7 @@
       body += line(q, foot, c, 2, 'stroke-dasharray="3 2"') + point(foot, c, 3.5, shape, bg);
     }
     const alt =
-      t("直尺从 u₁ 逆时针转过", "Ruler turned counterclockwise from u₁ by") +
+      t("投影轴从 u₁ 逆时针转过", "Ruler turned counterclockwise from u₁ by") +
       " " +
       phi +
       "°, " +

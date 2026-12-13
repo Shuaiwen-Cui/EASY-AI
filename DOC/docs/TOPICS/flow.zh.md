@@ -275,3 +275,11 @@ for rho in (0, 1, -0.8):
 </div>
 
 [导数与切线](../BASICS/06.md) · [误差的两部分](../BASICS/12.md) · [扩散模型里的反向采样](diffusion.md)
+
+<div class="dl-next" markdown>
+
+回到最初的问题。判断箭头朝向、标注箭头像素和生成一张新图，三种任务各要保留什么？
+
+[生成模型](../ROUTES/dl.md#generation) [综合练习 :material-arrow-right:](../ROUTES/dl.md#synthesis)
+
+</div>

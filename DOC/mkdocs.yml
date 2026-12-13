@@ -148,32 +148,36 @@ plugins:
             Causal inference: 因果推断
             Deep Learning: 深度学习
             Deep Learning overview: 深度学习导读
-            Neural networks: 神经网络
+            Features and gradients: 特征与梯度
+            Training and diagnosis: 训练与诊断
+            Space, time and neighborhoods: 空间、时间与邻域
+            Attention and Transformers: 注意力与 Transformer
+            Prediction targets and outputs: 预测目标与输出结构
+            Learning signals and transfer: 学习信号与迁移
+            Generative models: 生成模型
+            Transformer blocks: Transformer 模块
+            Classification and semantic segmentation: 图像分类与语义分割
             "Perceptrons and XOR": "感知机与 XOR"
             "Activations": "激活函数"
             "Backpropagation": "反向传播"
             Training XOR: 训练异或网络
             Activation atlas: 激活函数图鉴
-            Training and debugging: 训练与调试
             "Training loops": "训练循环"
             "Optimizers": "优化器"
             "Training stability": "训练稳定性"
             Automatic differentiation: 自动微分
             Normalization axes: 归一化的范围
-            Images and sequences: 图像与序列
             "Convolution": "卷积与感受野"
             "CNNs and residual blocks": "CNN 与残差块"
             "Recurrent networks": "RNN、LSTM 与 GRU"
             CTC alignment: CTC 序列对齐
             Selective state space models: 选择性状态空间模型
-            Representation learning: 表示学习
             Data augmentation: 数据增强
             Self-supervised learning: 自监督学习
             Vision Transformer: 视觉 Transformer
             Object detection: 目标检测
             Image and text with CLIP: 图文对比学习与 CLIP
             Graph neural networks: 图神经网络
-            Generative models: 生成模型
             Variational autoencoders: 变分自编码器
             Diffusion models: 扩散模型
             Flow matching: 流匹配
@@ -209,15 +213,18 @@ plugins:
             "Values and returns": "价值与回报"
             "Exploration": "探索与策略"
             Policy gradients: 策略梯度
-            State estimation: 状态估计
+            State estimation and control: 状态估计与控制
             Kalman filter: 卡尔曼滤波
             PID control: PID 控制
             Imitation learning: 模仿学习
             Behavior cloning and DAgger: 行为克隆与 DAgger
             Other: 其他
-            Applications and indexes: 工程、应用与索引
-            AI Infra · Training: AI Infra · 训练系统
-            AI Infra · Serving: AI Infra · 推理服务
+            Forecasting, ranking and evaluation: 预测、排序与线上评估
+            Serving language models: 生成与调度
+            Systems and reasoning overview: 系统与推理导读
+            Training performance: 训练性能
+            Distributed training: 分布式训练
+            Batching and service quality: 批处理与服务质量
             Profiling and critical paths: 性能分析与关键路径
             GPU compute and bandwidth: GPU 算力与带宽
             Input pipelines: 数据管线与预取
@@ -239,15 +246,12 @@ plugins:
             Transfer learning: 迁移学习
             Generative adversarial networks: 生成对抗网络
             Game trees: 博弈树
-            Engineering and evaluation: 工程与实验设计
             "Features in time": "特征与时间"
             "Inference services": "推理服务"
             "Online evaluation": "线上评估"
-            Applications: 跨领域应用
             Time series forecasting: 时间序列预测
             Recommender systems: 推荐系统
             Physics-informed learning: 物理约束
-            Book indexes: 全书索引
             Concept glossary: 中英概念速查
             Course index: 课程目录
             Explore by question: 按问题选读
@@ -336,7 +340,11 @@ markdown_extensions:
 
 # Use paths without the language suffix here and in Markdown links.
 nav:
-  - Roadmap: index.md
+  - Roadmap:
+      - Roadmap: index.md
+      - Course index: BASICS/index.md
+      - Explore by question: TOPICS/index.md
+      - Concept glossary: BASICS/terms.md
   - Machine Learning:
       - Machine Learning overview: ROUTES/ml.md
       - Data and tasks:
@@ -400,36 +408,46 @@ nav:
           - Bayesian networks: PRINCIPLES/evidence.md
           - Causal inference: TOPICS/causal.md
           - Case study · A change of routes: MACHINE_LEARNING/dispatch.md
+      - Forecasting, ranking and evaluation:
+          - "Features in time": BASICS/34.md
+          - Time series forecasting: BASICS/series.md
+          - Recommender systems: TOPICS/ranking.md
+          - "Online evaluation": BASICS/36.md
   - Deep Learning:
       - Deep Learning overview: ROUTES/dl.md
-      - Neural networks:
+      - Features and gradients:
           - "Perceptrons and XOR": BASICS/19.md
           - "Activations": DEEP_LEARNING/index.md
-          - "Backpropagation": DEEP_LEARNING/backprop.md
-          - Training XOR: BASICS/xor.md
           - Activation atlas: TOPICS/activations.md
-      - Training and debugging:
+          - "Backpropagation": DEEP_LEARNING/backprop.md
+          - Automatic differentiation: BASICS/autodiff.md
+      - Training and diagnosis:
           - "Training loops": BASICS/22.md
+          - Training XOR: BASICS/xor.md
           - "Optimizers": BASICS/23.md
           - "Training stability": BASICS/24.md
-          - Automatic differentiation: BASICS/autodiff.md
           - Normalization axes: BASICS/norms.md
           - Network diagnostics: BASICS/fitnet.md
-      - Images and sequences:
+      - Space, time and neighborhoods:
           - "Convolution": BASICS/25.md
           - "CNNs and residual blocks": BASICS/26.md
           - "Recurrent networks": BASICS/27.md
-          - Three kinds of attention: PRINCIPLES/routing.md
-          - CTC alignment: BASICS/ctc.md
           - Selective state space models: TOPICS/ssm.md
-      - Representation learning:
-          - Data augmentation: TOPICS/augmentation.md
-          - Transfer learning: PRINCIPLES/transfer.md
-          - Self-supervised learning: TOPICS/selfsupervised.md
-          - Vision Transformer: TOPICS/vision.md
-          - Object detection: TOPICS/detection.md
-          - Image and text with CLIP: TOPICS/clip.md
           - Graph neural networks: TOPICS/graph.md
+      - Attention and Transformers:
+          - Three kinds of attention: PRINCIPLES/routing.md
+          - Transformer blocks: DEEP_LEARNING/transformer.md
+          - Vision Transformer: TOPICS/vision.md
+      - Prediction targets and outputs:
+          - Classification and semantic segmentation: DEEP_LEARNING/readout.md
+          - Object detection: TOPICS/detection.md
+          - CTC alignment: BASICS/ctc.md
+      - Learning signals and transfer:
+          - Data augmentation: TOPICS/augmentation.md
+          - Physics-informed learning: TOPICS/physics.md
+          - Self-supervised learning: TOPICS/selfsupervised.md
+          - Transfer learning: PRINCIPLES/transfer.md
+          - Image and text with CLIP: TOPICS/clip.md
       - Generative models:
           - Variational autoencoders: TOPICS/vae.md
           - Generative adversarial networks: PRINCIPLES/adversary.md
@@ -454,6 +472,9 @@ nav:
           - KV cache and GQA: TOPICS/kvcache.md
           - Low-bit quantization: TOPICS/quantization.md
           - Speculative decoding: TOPICS/speculative.md
+      - Serving language models:
+          - Paged KV memory: INFRA/paging.md
+          - Prefill and decode scheduling: INFRA/prefilling.md
       - Retrieval, tools and evaluation:
           - Retrieval and RAG: TOPICS/rag.md
           - Tool use: TOPICS/agents.md
@@ -467,37 +488,25 @@ nav:
           - "Values and returns": BASICS/32.md
           - "Exploration": BASICS/33.md
           - Policy gradients: BASICS/policy.md
-      - State estimation:
+      - State estimation and control:
           - Kalman filter: TOPICS/kalman.md
           - PID control: TOPICS/pid.md
       - Imitation learning:
           - Behavior cloning and DAgger: TOPICS/imitation.md
   - Other:
-      - Applications and indexes: ROUTES/other.md
-      - AI Infra · Training:
+      - Systems and reasoning overview: ROUTES/other.md
+      - Training performance:
           - Profiling and critical paths: INFRA/profile.md
           - GPU compute and bandwidth: INFRA/roofline.md
           - Input pipelines: INFRA/prefetch.md
+      - Distributed training:
           - Gradient synchronization: INFRA/collective.md
           - Training memory and sharding: INFRA/sharding.md
           - Parallelism and pipeline bubbles: INFRA/pipelinepp.md
           - Checkpoints and recovery: INFRA/recovery.md
-      - AI Infra · Serving:
-          - Paged KV memory: INFRA/paging.md
-          - Prefill and decode scheduling: INFRA/prefilling.md
+      - Batching and service quality:
+          - "Inference services": BASICS/35.md
           - Service objectives and goodput: INFRA/goodput.md
       - Reasoning and games:
           - Constraint satisfaction: PRINCIPLES/constraints.md
           - Game trees: PRINCIPLES/game.md
-      - Engineering and evaluation:
-          - "Features in time": BASICS/34.md
-          - "Inference services": BASICS/35.md
-          - "Online evaluation": BASICS/36.md
-      - Applications:
-          - Time series forecasting: BASICS/series.md
-          - Recommender systems: TOPICS/ranking.md
-          - Physics-informed learning: TOPICS/physics.md
-      - Book indexes:
-          - Concept glossary: BASICS/terms.md
-          - Course index: BASICS/index.md
-          - Explore by question: TOPICS/index.md

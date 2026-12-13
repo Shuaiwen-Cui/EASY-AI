@@ -238,3 +238,11 @@ for data in (corners, corners+extra):
 ```
 
 Try one more run. Set only $b_1$ in A’s first unit to 0.51. Record $a_1-b_1$ at steps 1, 8 and 500 and revisit the two points summing to 0.2. The proof no longer applies. Compute the predictions to see whether the labels are separated.
+
+<div class="dl-next" markdown>
+
+Fix the starting point and change only the update rule. How does the path through parameter space change?
+
+[Training and diagnosis](../ROUTES/dl.md#training) [Optimizers :material-arrow-right:](23.md)
+
+</div>

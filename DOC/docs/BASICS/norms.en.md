@@ -265,3 +265,11 @@ assert isclose(pooled[1], (5 + 38)/2 + 1.5**2)
 The final line should be `2.5 23.75`. Change `replay(order, 0.5)` to `replay(order, 0.1)`. First predict whether the evaluation output will change sign. The initial mean of zero still carries 81% of the weight. Both orders leave the saved mean below 1, so both outputs turn positive.
 
 [Review signals and gradients](24.md) · [Find a tensor axis](02.md) · [Locate normalization in a decoder](30.md)
+
+<div class="dl-next" markdown>
+
+With stable signals, which cues does the network rely on? Change the background behind the arrow.
+
+[Training and diagnosis](../ROUTES/dl.md#training) [Network diagnostics :material-arrow-right:](fitnet.md)
+
+</div>

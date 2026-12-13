@@ -18,5 +18,25 @@
       "两次前向分数都等于 1，检查最后一个因子。",
       "Both scores equal 1. Inspect the last factor."
     ]
+  ],
+  "DEEP_LEARNING/transformer": [
+    [
+      "保持查询位置不变，检查四个块的最大值是否改变。",
+      "Keep the query fixed and compare all four maxima."
+    ],
+    [
+      "即使两个头读数相同，第一条残差路径还带来了哪个值？",
+      "Even with equal head outputs, what does the first residual path carry?"
+    ]
+  ],
+  "DEEP_LEARNING/readout": [
+    [
+      "分别写出真实前景和预测前景的格子集合。",
+      "List the cells in the true and predicted foreground."
+    ],
+    [
+      "把背景也算进准确率，再看前景交集有几格。",
+      "Count background cells for accuracy, then count foreground hits."
+    ]
   ]
 }

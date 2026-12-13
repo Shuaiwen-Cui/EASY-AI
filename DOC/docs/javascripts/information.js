@@ -59,7 +59,7 @@
       : (x !== 0 && Math.abs(x) < 0.5 * 10 ** -k ? x.toExponential(1) : x.toFixed(k)).replaceAll("-", "−");
   const signed = (x) => (x > 0 ? "+" : "") + fmt(x);
   const pct = (p) => String(+(100 * p).toFixed(1)) + "%";
-  const labels = (tr) => tr(["球", "鱼", "光"], ["Ball", "Fish", "Light"]);
+  const labels = (tr) => tr(["A", "B", "C"], ["A", "B", "C"]);
   const label = (x, y, s, c = ink, align = "middle", bold = false) =>
     `<text x="${x}" y="${y}" fill="${c}" text-anchor="${align}" font-weight="${bold ? 650 : 400}">${s}</text>`;
   const line = (x, y, X, Y, c = ink, dash = "", o = 1, r = 1) =>
@@ -324,7 +324,7 @@
     });
     const desc = names.map((name, i) => name + " P " + pct(P[i]) + ", Q " + pct(Q[i])).join(". ");
     const message =
-      tr("鱼的分数梯度", "Fish logit gradient") +
+      tr("B 的分数梯度", "B logit gradient") +
       "　" +
       fmt(gradient[1], 4) +
       "　·　× T²　" +
@@ -378,7 +378,7 @@
       },
       cost: {
         title: tr("同一批词，两份账单", "Two bills for the same words"),
-        label: tr("预测球的概率 q", "Probability q of Ball"),
+        label: tr("预测 A 的概率 q", "Probability q of A"),
         initial: 75,
         min: 0,
         max: 100,
@@ -388,14 +388,14 @@
       },
       direction: {
         title: tr("谁在抽样，谁在打分？", "Who draws the words?"),
-        label: tr("预测球的概率 q", "Probability q of Ball"),
+        label: tr("预测 A 的概率 q", "Probability q of A"),
         initial: 150,
         min: 0,
         max: 300,
         render: direction,
         stops: [0, 150, 200, 225, 300],
         show: (n) => (n === 200 ? "2/3" : pct(n / 300)),
-        options: [tr("鱼和光平分", "Split the rest"), tr("不给光", "No Light")],
+        options: [tr("B 和 C平分", "Split the rest"), tr("不给 C", "No C")],
       },
       teacher: {
         title: tr("模仿老师的第二选择", "Learning the second choice"),
@@ -406,7 +406,7 @@
         render: teacher,
         stops: [1, 2, 4, 8, 16],
         show: (n) => String(n / 2),
-        options: [tr("交换鱼和光", "Swap Fish and Light"), tr("完全匹配", "Exact match")],
+        options: [tr("交换 B 和 C", "Swap B and C"), tr("完全匹配", "Exact match")],
       },
     };
     if (!Object.hasOwn(settings, scene)) return () => {};

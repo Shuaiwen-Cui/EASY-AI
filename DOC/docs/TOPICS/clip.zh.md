@@ -296,4 +296,10 @@ assert shifted[0][1] > 0 and after < before
 
 [回看图像怎样编码](vision.md) · [复习交叉熵](../BASICS/information.md) · [用向量检索文本](rag.md)
 
-**接着想一想**　[两种视图的表示完全一致，模型就学会了吗？](selfsupervised.md)
+<div class="dl-next" markdown>
+
+图文相似度可以选出最匹配的图片。若手里没有候选图片，怎样生成一张新的？
+
+[学习信号与迁移](../ROUTES/dl.md#supervision) [变分自编码器 :material-arrow-right:](vae.md)
+
+</div>

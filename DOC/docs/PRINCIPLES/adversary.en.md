@@ -48,3 +48,11 @@ for q in (0, 0.5, 1):
     scores = [0.5 / (0.5 + g) for g in fake]
     print(q, [round(d, 4) for d in scores])
 ```
+
+<div class="dl-next" markdown>
+
+A discriminator scores whole samples. Can a model learn to remove perturbations at different noise levels instead?
+
+[Generative models](../ROUTES/dl.md#generation) [Diffusion models :material-arrow-right:](../TOPICS/diffusion.md)
+
+</div>

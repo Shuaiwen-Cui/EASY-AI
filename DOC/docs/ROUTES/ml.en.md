@@ -8,13 +8,13 @@
 
 Start with a prediction. See how errors guide changes to the model and how new data tests what it learned. Then remove the labels and look for structure in the data.
 
-[First prediction :material-arrow-right:](../BASICS/first-model.md) [Compare algorithms](../BASICS/index.md#algorithm-tour)
+[First prediction :material-arrow-right:](../BASICS/first-model.md) [Compare eight algorithms](#algorithm-tour) [Find diagrams](../BASICS/index.md?subject=ml#find)
 
 </div>
 
 ## Learning path { #path }
 
-Each chapter returns to the same reading log. What counts as a good result when predicting a page count, deciding whether a reader meets a goal, or compressing the log?
+Start with a line through a scatterplot. Turn residuals into a loss, follow the gradient to update parameters, then compare classification boundaries, generalization and unsupervised geometry.
 
 <div class="ml-links" markdown>
 
@@ -26,37 +26,43 @@ Each chapter returns to the same reading log. What counts as a good result when 
 
 <!-- ml-list BASICS/first-model.md -->
 
-[Reading log · Can the baseline use the test mean? :material-arrow-right:](../BASICS/03.md#diary){ .ml-diary-link }
+[Test the baseline for leakage :material-arrow-right:](../BASICS/03.md#diary){ .ml-diary-link }
 
 ### Mathematical tools { #core-2 }
 
 <!-- ml-list FOUNDATIONS/index.md -->
 
-[Reading log · Does equal loss imply the same update direction? :material-arrow-right:](../BASICS/06.md#diary){ .ml-diary-link }
+[Gradients at equal loss :material-arrow-right:](../BASICS/06.md#diary){ .ml-diary-link }
 
 ### Regression and classification { #core-3 }
 
 <!-- ml-list EXPERIMENTS/two-lines.md -->
 
-[Reading log · How likely is the reader to reach six pages? :material-arrow-right:](../BASICS/09.md#diary){ .ml-diary-link }
+[Binarize the target :material-arrow-right:](../BASICS/09.md#diary){ .ml-diary-link }
 
 ### Evaluation and generalization { #core-4 }
 
 <!-- ml-list MACHINE_LEARNING/index.md -->
 
-[Reading log · Do five correct decisions justify the threshold? :material-arrow-right:](../BASICS/12.md#diary){ .ml-diary-link }
+[Thresholds and validation :material-arrow-right:](../BASICS/12.md#diary){ .ml-diary-link }
 
 ### Classical supervised learning { #core-5 }
 
 <!-- ml-list BASICS/13.md -->
 
-[Reading log · How many votes can one wrong label change? :material-arrow-right:](../BASICS/15.md#diary){ .ml-diary-link }
+[Label noise and voting :material-arrow-right:](../BASICS/15.md#diary){ .ml-diary-link }
 
 ### Unsupervised learning { #core-6 }
 
 <!-- ml-list BASICS/16.md -->
 
-[Reading log · Why do prediction and compression favor different lines? :material-arrow-right:](../BASICS/18.md#diary){ .ml-diary-link }
+[Regression versus orthogonal projection :material-arrow-right:](../BASICS/18.md#diary){ .ml-diary-link }
+
+### Compare classic algorithms { #algorithm-tour }
+
+Watch [logistic regression](../BASICS/09.md#algorithm-09), [neighbors and SVMs](../BASICS/13.md#algorithm-13), [a decision tree](../BASICS/14.md#algorithm-14) and [a random forest](../BASICS/15.md#algorithm-15) divide the same points. Which boundaries are straight, curved or stepped? Remove the labels and see how [K-means](../BASICS/16.md#algorithm-16) groups them.
+
+Change the task. Compare how [linear regression](../EXPERIMENTS/two-lines.md#algorithm-07) fits numbers and how [naive Bayes](../BASICS/05.md#algorithm-05) combines evidence for a class.
 
 ## Further study { #questions }
 
@@ -101,6 +107,12 @@ Change the distance measure or dimension, inspect the [clusters](../BASICS/16.md
 Use [conditional probability](../BASICS/05.md) to distinguish observed differences from the effects of an intervention.
 
 <!-- ml-list PRINCIPLES/evidence.md -->
+
+### Forecasting, ranking and evaluation { #further-8 }
+
+Track which information is available during training, backtesting and deployment. Then examine how retrieval, ranking and traffic allocation affect evaluation.
+
+<!-- ml-list BASICS/34.md -->
 
 ## Practice { #checkpoint }
 

@@ -181,3 +181,11 @@ assert abs(fmean(max(0, x)**2 for x in xs) - .5) < 1e-12
 ```
 
 把 `b` 换成 −1。SwiGLU 的均值从约 +0.2055 变成 −0.2055，标准差和三种计数都不变。再换成 0，三种计数都会变成 256。回到图上检验你的判断。
+
+<div class="dl-next" markdown>
+
+曲线给出了局部斜率。损失怎样沿着这些斜率，影响更早的权重？
+
+[特征与梯度](../ROUTES/dl.md#features) [反向传播 :material-arrow-right:](../DEEP_LEARNING/backprop.md)
+
+</div>

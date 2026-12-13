@@ -145,6 +145,12 @@ Take $x=0,w=16,b=-8$. The first output is 0.5. The second input is $16\times0.5-
 
 Change only the bias to $b=0$. The bound stays at 1, yet the second input becomes 8. Its output is close to 1, so the full derivative $4y(1-y)$ is only about 0.00134. The weight sets this bound. The bias also helps determine where we land on the curve.
 
-[Next lesson · How does a weight get its gradient? →](backprop.md)
-
 For more detail see [Dive into Deep Learning on activations](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html) and the [SiLU paper](https://arxiv.org/abs/1702.03118).
+
+<div class="dl-next" markdown>
+
+If the slope is small at one point, how much of the full batch will lose its gradient?
+
+[Features and gradients](../ROUTES/dl.md#features) [Activation atlas :material-arrow-right:](../TOPICS/activations.md)
+
+</div>

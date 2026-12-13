@@ -1,8 +1,12 @@
-# Why can a coefficient flip sign with the same perfect fit?
+# Collinearity and ridge regression
 
-Two inputs each predict a target well, yet one fitted coefficient is negative. Remove the other input and the sign turns positive. What does the sign tell us?
+With nearly collinear features, large coefficient changes in certain directions barely affect predictions. Ridge regularization limits sensitivity by penalizing coefficient length.
 
-## Make one input an almost exact copy { #intuition }
+## Bringing two columns together { #intuition }
+
+$$
+\min_w\left(\Vert Xw-y\Vert ^2+\lambda\Vert w\Vert ^2\right)
+$$
 
 Use four records and two orthogonal directions of variation. Each column is centered so the intercept can be omitted.
 

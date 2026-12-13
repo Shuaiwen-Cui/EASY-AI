@@ -48,3 +48,11 @@ for q in (0, 0.5, 1):
     scores = [0.5 / (0.5 + g) for g in fake]
     print(q, [round(d, 4) for d in scores])
 ```
+
+<div class="dl-next" markdown>
+
+判别器给整份样本打分。若改成在每个噪声水平预测一次扰动，能否逐步生成样本？
+
+[生成模型](../ROUTES/dl.md#generation) [扩散模型 :material-arrow-right:](../TOPICS/diffusion.md)
+
+</div>

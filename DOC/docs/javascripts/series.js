@@ -115,7 +115,7 @@
       const speech =
         dayLabel(t, d) +
         ", " +
-        (known ? val + t(" 页", " pages") : t("未知", "unknown")) +
+        (known ? val + "" : t("未知", "unknown")) +
         " " +
         tag +
         (both ? t("，参与配对", ", also in fit") : "");
@@ -128,7 +128,7 @@
           `<div role="img" aria-label="${dayLabel(t, upper)} − ${dayLabel(t, lower)} = ${sign(diff)}"><small>${upper}</small><b>${sign(diff)}</b></div>`,
       )
       .join("");
-    const explanation = t("每格上方是日期，下方是页数", "Each cell shows day above pages");
+    const explanation = t("每格上方是日期，下方是观测值", "Each cell shows day above observation");
     const plot =
       note(explanation) +
       legend([
@@ -137,7 +137,7 @@
         [actualColor, t("◇ 目标日", "◇ Target")],
       ]) +
       `<div class="ts-calendar">${week.map((d) => "<b>" + d + "</b>").join("")}${squares}</div>` +
-      `<div class="ts-pairs-label">${t("当天比一周前多读几页？", "Change from a week earlier")}</div><div class="ts-pairs">${sums}</div>`;
+      `<div class="ts-pairs-label">${t("与上周同日相比，增量是多少？", "Change from a week earlier")}</div><div class="ts-pairs">${sums}</div>`;
     const diffs = f.pairs.map((r) => r.diff);
     const detail =
       note(
@@ -205,7 +205,7 @@
         if (err === 0) body += `<circle cx="${left + barW / 2}" cy="${y(0)}" r="2.6" fill="${colors[j]}"/>`;
       });
     });
-    const title = dayLabel(t, end) + t("，实际 ", " · Actual ") + diary[end] + t(" 页", " pages");
+    const title = dayLabel(t, end) + t("，实际 ", " · Actual ") + diary[end] + "";
     const description =
       title +
       ", " +
@@ -215,7 +215,7 @@
     const plot =
       note(
         (test ? t("测试", "Test") : t("验证", "Validation")) +
-          t(" · 每天差几页", " · Daily absolute error in pages"),
+          t(" · 每日绝对误差", " · Daily absolute error"),
       ) +
       legend(rows.map((_, i) => [colors[i], "▮ " + names[i]])) +
       svg(body, description);
@@ -329,7 +329,7 @@
     ];
     const desc = dayLabel(t, day) + ", " + dataLine.map(([, s, v]) => s + " " + v).join(", ");
     const plot =
-      note(t("第 28 天定整周，逐晚再猜明天", "Week set on day 28, then nightly guesses")) +
+      note(t("固定起点与逐日滚动预测", "Fixed origin and daily updates")) +
       legend(dataLine) +
       svg(body, desc) +
       arrivalStrip(t, data, fresh);
@@ -402,7 +402,7 @@
             "reveal",
             t("当天", "Target"),
             [
-              [0, t("先猜", "Predict")],
+              [0, t("预测", "Predict")],
               [1, t("揭晓", "Reveal")],
             ],
           ],

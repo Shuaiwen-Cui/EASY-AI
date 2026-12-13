@@ -254,3 +254,11 @@ The function has derivative 1 at zero. But both ReLUs in the program sit at thei
 **Choose addition** and you get $|t|$. Both endpoints have height $h$, so the centered difference is always 0 even though the two slopes point opposite ways. When checking a gradient, ask three questions. Did we lose a path? Is the difference step large enough to resolve a change? Does any operation sit at a kink? The three figures let you reproduce each check.
 
 **Another question**　[Why can a spring hit every marked position and still move incorrectly?](../TOPICS/physics.md)
+
+<div class="dl-next" markdown>
+
+A graph gives one set of derivatives. What should be kept or cleared when the next batch arrives?
+
+[Features and gradients](../ROUTES/dl.md#features) [Training loops :material-arrow-right:](22.md)
+
+</div>

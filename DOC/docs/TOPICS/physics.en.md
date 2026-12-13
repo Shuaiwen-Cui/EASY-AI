@@ -323,3 +323,11 @@ check(4, grid + [pi/8])
 Across the final two lines the maximum absolute sampled residual should rise from 0 to 12.6. Replace 0.2 in `train(0.2, b, weight)` with 0. When the equation is correct too, all three penalty weights have the same optimum. Have they arrived at the same parameter after 12 steps?
 
 [Follow gradients through a computation graph](../BASICS/autodiff.md) · [Hold out future observations](../BASICS/series.md)
+
+<div class="dl-next" markdown>
+
+The equation gave us an extra check. Without a known equation, can two views of the same image teach a model useful features?
+
+[Learning signals and transfer](../ROUTES/dl.md#supervision) [Self-supervised learning :material-arrow-right:](selfsupervised.md)
+
+</div>

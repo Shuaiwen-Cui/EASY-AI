@@ -19,6 +19,8 @@ All rows share one horizontal scale. Vertical separation only identifies the inp
 
 ## Lost information or a limited readout? { #derive }
 
+This is the same limitation as [two masks producing one pooled map](../DEEP_LEARNING/readout.md#derive). Choose two images with different target labels and compare their frozen features layer by layer. If pooling erases their difference, try attaching a head before pooling. If the features remain distinct, examine the capacity of the head.
+
 The four values are $-1,1-2t,2t-1,1$. At $t=0$ each group of identical $z$ contains one positive and one negative. Any deterministic classifier of $z$ alone gets at most two correct. This bounds the frozen representation.
 
 At $t=0.2$ the labels in sorted order are negative, positive, negative, positive. The values are distinct. A lookup table could solve the four cases but one threshold cannot separate alternating labels. The plotted zero threshold still gets two correct. **A weak linear probe alone cannot establish information loss.**
@@ -49,3 +51,11 @@ for t in (0, 0.5, 1):
         new += pred == y
     print(t, old, new)
 ```
+
+<div class="dl-next" markdown>
+
+An old representation constrains a new task. What distinctions survive if captions supervise image features?
+
+[Learning signals and transfer](../ROUTES/dl.md#supervision) [Image and text with CLIP :material-arrow-right:](../TOPICS/clip.md)
+
+</div>

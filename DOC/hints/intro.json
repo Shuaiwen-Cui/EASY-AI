@@ -1,11 +1,11 @@
 {
   "BASICS/01": [
-    ["先想象十轮里有三轮下大雨。把十轮的扣分加起来再比较。", "Imagine three heavy rainstorms in ten rounds. Compare the total cost of each action over those ten rounds."],
-    ["上张牌是预测时的线索。标签要用新翻出的牌，还要留意“达到”是否包含等号。", "The old card is a clue. Label the new card and decide whether the threshold includes equality."]
+    ["比较固定成本 1 和正类概率乘以漏报成本 5 的结果。", "Compare the fixed cost 1 with the positive probability times the miss cost 5."],
+    ["两个目标都由下一观测决定。注意大于等于包含等号。", "Both targets use the next observation. Check whether equality qualifies."]
   ],
   "BASICS/02": [
     ["把两个形状的最右端对齐。末轴长度若不同，其中有一个是 1 吗？", "Align the shapes on the right. If the last dimensions differ, is either one equal to 1?"],
-    ["把两份成绩写在方阵的行和列上。哪组数据能让对角线外的误差暴露出来？", "Write scores along both edges of a square. Which batch could reveal errors away from the diagonal?"]
+    ["广播产生的非对角项何时会与对角项不同？", "When do off-diagonal broadcast terms differ from diagonal terms?"]
   ],
   "BASICS/03": [
     ["先从 8 减去训练均值 4，再用三个训练点的均方偏差开平方作除数。", "Subtract the training mean of 4 from 8. Divide by the square root of the mean squared training deviation."],
@@ -16,8 +16,8 @@
     ["单位化后只需比较两个候选的第一项。先用各自的长度除原坐标。", "Divide each candidate by its own length. With this query, compare just the first coordinates."]
   ],
   "BASICS/05": [
-    ["画 100 个格子，先分猫照和非猫照。两边各有几个进入了入选集合？", "Split 100 photos into cats and non-cats. Count how many from each group enter the selected set."],
-    ["设想第二个筛选器照抄第一个，再设想它独立复查。各自的检出率能区分这两种情况吗？", "Compare a second filter copying the first with an independent check. Would their individual detection rates distinguish these cases?"]
+    ["分别计算真正例和假正例的概率质量，再将前者除以两者之和。", "Compute true-positive and false-positive masses. Divide the former by their sum."],
+    ["比较条件独立和第二次完全复制第一次的情况。", "Compare conditional independence with a duplicate of the first decision."]
   ],
   "BASICS/06": [
     ["只取 1 和 1.1 两个横坐标，先把它们分别平方，再算高度差除以水平距离。", "Use just 1 and 1.1. Square each, then divide the height difference by the horizontal distance."],
@@ -36,15 +36,15 @@
     ["其他两项固定时，把分母写成“C 的指数加一个正数”。比较改动前后的分数。", "Hold the other scores fixed. Write the denominator as the exponential for C plus a positive constant."]
   ],
   "MACHINE_LEARNING/index": [
-    ["为两个门槛各写一行误选数和漏选数。先确认这次哪一列要乘 10。", "List false alarms and misses for each cutoff. Which column gets multiplied by 10 this time?"],
-    ["先算每张牌不翻开时能达到的最低平均扣分，再看花 3 分能省下多少。", "Find the smaller expected cost for each unopened card. How much would paying 3 to reveal it save?"]
+    ["先统计两种阈值下的误报数和漏报数，再分别乘以代价。", "Count false positives and misses at each cutoff and weight by their costs."],
+    ["先算直接判正与判负的最小风险，再减去复核成本。", "Subtract review cost from the smaller direct decision risk."]
   ],
   "BASICS/first-model": [
-    ["把“定速度”和“决定用哪条线”分成两步。第六张卡片有没有影响其中一步？", "Separate setting the speed from choosing a line. Did the sixth card influence either step?"],
-    ["想象四张等可能的牌，一张写 15，其余写 12。试着求四张牌的平均数。", "Make four equally likely cards. Write 15 on one and 12 on the others. Find their mean."]
+    ["把估计参数与选择模型分开。测试标签是否参与了任一决策？", "Separate parameter fitting from model selection. Did either decision use the test label?"],
+    ["写出 12 和 15 各自的概率，再求加权平均。", "Write down the probabilities of 12 and 15 and take the weighted mean."]
   ],
   "BASICS/information": [
-    ["给球分完全部概率以后，鱼还有多少？轮到鱼时，需要支付多少比特？", "After assigning everything to Ball, what probability remains for Fish? What would that draw cost in bits?"],
+    ["令 Q(A) 为 1，检查 B 在真实分布和预测分布下的概率。", "Set Q(A) to 1 and compare the probability of B in each distribution."],
     ["先算教师与学生对同一结果的概率比。两次训练中，比值的对数各是多少？", "Divide the teacher probability by the student probability for the same outcome. Take the logarithm in each run."]
   ],
   "BASICS/matrices": [

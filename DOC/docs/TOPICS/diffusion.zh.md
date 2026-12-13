@@ -263,4 +263,10 @@ $$
   <output aria-live="polite"></output>
 </div>
 
-**接着想一想**　[用直线教模型，为什么生成时走的是曲线？](flow.md)
+<div class="dl-next" markdown>
+
+从噪声走向数据，也可以直接学习每个位置的速度。为什么训练用直线，采样却走曲线？
+
+[生成模型](../ROUTES/dl.md#generation) [流匹配 :material-arrow-right:](flow.md)
+
+</div>

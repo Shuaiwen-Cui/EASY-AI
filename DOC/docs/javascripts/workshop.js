@@ -69,7 +69,53 @@ const Workshop = (() => {
     const [u,v]=planes.map(p=>p[start+1]-p[start]+p[start+4]-p[start+3]);
     return {start,u,v:v*mix,out:u+mix*v+1};
   }
-  return {dev,fold,run,train,valid,points,cluster,planes,convolve};
+  // Keep the same 4x4 response map and row-major peak positions as the CNN lesson.
+  const patch = i => 2*Math.floor(i/8)+Math.floor(i%4/2);
+  function features(peak, shape="point") {
+    const cells=shape==="blank"?[]:shape==="corner"?[peak,peak^1,peak^4]:[peak];
+    const fine=Array.from({length:16},(_,i)=>cells.includes(i)?9:1);
+    const pooled=Array(4).fill(1);
+    fine.forEach((v,i)=>{pooled[patch(i)]=Math.max(pooled[patch(i)],v);});
+    return {fine,pooled};
+  }
+  function mix(peak,gain) {
+    const {fine,pooled}=features(peak);
+    const values=pooled.map(v=>(v-1)/8);
+    const global=[.25,.25,.25,.25];
+    // Fixed query at the upper left. Only the second head gets a positional bias.
+    const local=[gain,1,1,1].map(x=>x/(gain+3));
+    const read=w=>w.reduce((sum,a,i)=>sum+a*values[i],0);
+    const g=read(global), l=read(local), delta=l-g;
+    const hidden=[values[0]+g,delta];
+    const out=[hidden[0],delta+Math.max(0,delta)];
+    return {fine,values,global,local,g,l,hidden,out};
+  }
+  function bounds(mask) {
+    const on=mask.flatMap((v,i)=>v?[i]:[]);
+    if(!on.length)return null;
+    const x=on.map(i=>i%4), y=on.map(i=>Math.floor(i/4));
+    return [Math.min(...x), Math.min(...y), Math.max(...x)+1, Math.max(...y)+1];
+  }
+  function readout(peak,mode) {
+    const [shape,rule]=mode.split("-");
+    const {fine,pooled}=features(peak,shape);
+    const truth=fine.map(x=>x>5);
+    const mask=fine.map((x,i)=>pooled[patch(i)]>5 && (rule==="coarse" || x>5));
+    const a=bounds(truth), b=bounds(mask);
+    function area(box) {return (box[2]-box[0])*(box[3]-box[1]);}
+    let boxIoU=null;
+    if(a && b) {
+      const overlap=[Math.max(a[0],b[0]),Math.max(a[1],b[1]),
+                     Math.min(a[2],b[2]),Math.min(a[3],b[3])];
+      const shared=Math.max(0,overlap[2]-overlap[0])*Math.max(0,overlap[3]-overlap[1]);
+      boxIoU=shared/(area(a)+area(b)-shared);
+    }
+    const hits=mask.filter((v,i)=>v && truth[i]).length;
+    const union=mask.filter((v,i)=>v || truth[i]).length;
+    return {fine,pooled,truth,mask,a,b,hits,union,dice:union?2*hits/(union+hits):null,present:pooled.some(v=>v>5),
+            boxIoU,maskIoU:union?hits/union:null,accuracy:1-(union-hits)/16};
+  }
+  return {features,mix,readout,dev,fold,run,train,valid,points,cluster,planes,convolve};
 })();
 if (typeof module!=="undefined") module.exports = {...Workshop, labs:workshopLabs};
 
@@ -173,10 +219,75 @@ function workshopLabs({tr,fmt}) {
     return plot(w,95+5*d,tr("两路响应相加后只加一次偏置","Sum two responses then add one bias"),g,
       [["C1",u],["C2",v],[tr("输出","Output"),out]]);
   }
+  // In every panel a filled dot marks the active cell even without color.
+  function grid(data,n,cx,y,d,color,text,on) {
+    let g="";
+    data.forEach((v,i)=>{
+      const x=cx+(i%n-n/2)*d, top=y+Math.floor(i/n)*d;
+      const active=on(v,i);
+      g+=box(x+1,top+1,d-2,d-2,active?color:G,active ? .23 : .52);
+      const value=text(v,i);
+      if (value!=="") g+=label(x+d/2,top+d/2+4,value);
+      if(active && value==="")g+=dot(x+d/2,top+d/2,color,Math.min(4,d*.2));
+    });
+    return g;
+  }
+  function patchmix(i,gain,w) {
+    const m=W.mix(i,gain), d=Math.min(34,(w-22)/8);
+    const y=29, x1=w*.25,x2=w*.75;
+    let g=label(x1,17,tr("响应","Features"))+label(x2,17,tr("块值","Values"));
+    g+=grid(m.fine,4,x1,y,d,V,String,v=>v===9);
+    g+=grid(m.values,2,x2,y,d*2,V,String,Boolean);
+    const mid=y+4*d+29;
+    g+=label(x1,mid,tr("头 A · 等权","Head A · uniform"))+label(x2,mid,tr("头 B · 位置","Head B · position"));
+    const z=mid+10;
+    for (const [x,weights,c] of [[x1,m.global,V],[x2,m.local,T]]) {
+      weights.forEach((a,j)=>{
+        const left=x+(j%2-1)*d*2, top=z+Math.floor(j/2)*d*1.42;
+        g+=box(left+1,top+1,2*d-2,1.42*d-2,c,.06+.32*a);
+        g+=label(left+d,top+.7*d+3,String(Math.round(a*8))+"/8");
+        if(m.values[j])g+=dot(left+d,top+1.42*d-5,O,3);
+      });
+    }
+    const bottom=z+2.84*d;
+    g+=label(x1,bottom+19,"A = "+m.g)+label(x2,bottom+19,"B = "+m.l);
+    g+=label(w/2,bottom+45,tr("橙点 · 唯一非零块","Dot · only nonzero value"));
+    return plot(w,bottom+56,tr("两个头读取同一张特征图","Two heads reading the same map"),g,[
+      ["B − A",fmt(m.hidden[1],3)], [tr("前馈增量","FFN adds"),fmt(Math.max(0,m.hidden[1]),3)],
+      [tr("输出通道 2","Output 2"),fmt(m.out[1],3)]]);
+  }
+  function pixelhead(i,mode,w) {
+    const m=W.readout(i,mode), d=Math.min(40,(w-28)/8), x1=w*.25,x2=w*.75, y=32;
+    let g=label(x1,18,tr("真实前景","Truth"))+label(x2,18,tr("预测前景","Prediction"));
+    for (const [x,mask,rect,c] of [[x1,m.truth,m.a,T],[x2,m.mask,m.b,V]]) {
+      g+=grid(mask,4,x,y,d,c,()=>"",Boolean);
+      if (rect) {
+        const [l,t,r,b]=rect;
+        g+='<rect x="'+(x+(l-2)*d)+'" y="'+(y+t*d)+'" width="'+((r-l)*d)+'" height="'+((b-t)*d)+'" fill="none" stroke="'+c+'" stroke-width="2"/>';
+      }
+    }
+    const foot=y+d*4+25;
+    g+=label(w/2,foot,tr("前景交集 / 并集","Shared / union")+"  "+m.hits+" / "+m.union);
+    g+=label(w/2,foot+23,tr("像素准确率","Pixel accuracy")+"  "+(16*m.accuracy)+" / 16");
+    const show=n=>n===null?"—":fmt(n,2);
+    return plot(w,foot+38,tr("同一张图的包围框与掩码","Boxes and masks on the same image"),g,[
+      [tr("有目标吗","Object?"),m.present?tr("有","Yes"):tr("无","No")],
+      [tr("框 IoU","Box IoU"),show(m.boxIoU)],[tr("前景 IoU","Mask IoU"),show(m.maskIoU)],["Dice",show(m.dice)]]);
+  }
+  const vision=(choice,choices,draw)=>({options:{label:tr("峰位置","Peak"),min:0,max:15,
+    initial:0,step:1,seconds:1.25,stops:[0,1,2,5,10,15],choice,choices},draw});
   function steps(label,max,seconds,choice,choices,draw) {
     return {options:{label,min:0,max,initial:0,step:1,seconds,choice,choices,display:i=>String(i+1)},draw};
   }
   return {
+    patchmix:vision(tr("头 B","Head B"),[[tr("偏向左上","Favor top left"),5],[tr("等权","Uniform"),1]],patchmix),
+    pixelhead:vision(tr("形状与读法","Shape & rule"),[
+      [tr("单点 · 粗图","Point · coarse"),"point-coarse"],
+      [tr("单点 · 融合","Point · fusion"),"point-fine"],
+      [tr("L 形 · 粗图","L · coarse"),"corner-coarse"],
+      [tr("L 形 · 融合","L · fusion"),"corner-fine"],
+      [tr("空图","Empty"),"blank-coarse"]
+    ],pixelhead),
     pipeline:steps(tr("验证折","Fold"),2,2.4,tr("候选模型","Model"),
       [["K = 1",1],["K = 3",3],["K = 5",5],[tr("中位数基线","Median baseline"),0]],pipeline),
     fitnet:{options:{label:tr("更新次数","Updates"),min:0,max:40,initial:0,step:1,speed:3,stops:[0,1,10,40],

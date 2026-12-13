@@ -1,19 +1,19 @@
 {
   "b01": {
-    "question": ["同样猜下一轮，答错的含义一样吗？", "What counts as a mistake on the same round?"],
+    "question": ["同一个预测误差如何影响不同任务？", "How does a numerical error change a decision?"],
     "frames": [
-      [4, 0, "预测雨量", "Predict rainfall", "猜 5，实际 7", "Predicted 5, actual 7"],
-      [4, 1, "预测是否大雨", "Predict heavy rain", "猜 0，实际 1", "Predicted 0, actual 1"]
+      [4, 0, "连续响应", "Regression", "预测 5，观测 7", "Predicted 5, observed 7"],
+      [4, 1, "二值标签", "Classification", "预测 0，标签 1", "Predicted 0, label 1"]
     ],
-    "insight": ["雨量差了 2。用 6 作分界线时，这个差距刚好跨过了分类边界。", "A miss of 2 matters here because the two values straddle the cutoff of 6."]
+    "insight": ["绝对误差为 2。阈值 6 位于 5 和 7 之间，因此分类结果也发生变化。", "The absolute error is 2. The threshold 6 lies between 5 and 7, reversing the predicted class."]
   },
   "b01a": {
-    "question": ["下雨概率不变，也值得改主意吗？", "Can the same rain forecast lead to a different choice?"],
+    "question": ["固定概率，改变漏报代价会怎样？", "How does miss cost affect the optimal action?"],
     "frames": [
-      [30, 1, "淋湿扣 2 分", "Wet cost 2", "等一等，期望扣 0.60", "Wait, expected cost 0.60"],
-      [30, 2, "淋湿扣 10 分", "Wet cost 10", "收衣服，固定扣 1", "Bring in, fixed cost 1"]
+      [30, 1, "漏报成本 2", "Miss cost 2", "不干预，风险 0.60", "Skip, risk 0.60"],
+      [30, 2, "漏报成本 10", "Miss cost 10", "干预，风险 1", "Intervene, risk 1"]
     ],
-    "insight": ["大雨概率都是 30%。第二次等待的期望代价涨到 3，超过收衣服的 1。", "Rain has a 30% chance in both cases. In the second, waiting costs 3 on average, more than the fixed 1."]
+    "insight": ["正类概率固定为 30%。不干预的风险从 0.6 上升到 3，越过固定干预成本 1。", "At 30% prevalence the risk of inaction rises from 0.6 to 3, crossing the intervention cost of 1."]
   },
   "b02": {
     "question": ["右上角的 3 该加哪一个偏置？", "Which bias goes with the 3 at the top right?"],
@@ -24,12 +24,12 @@
     "insight": ["同一格处在第一行和第三列。长度为 1 的轴会重复使用同一个数。", "This entry lies in the first row and third column. An axis of length 1 reuses its value."]
   },
   "b02a": {
-    "question": ["全猜对，为什么误差还能更大？", "How can perfect predictions score worse?"],
+    "question": ["错误广播如何改变最优解？", "How can broadcasting change the optimum?"],
     "frames": [
-      [0, 0, "按原顺序全猜对", "All correct, in order", "整表均值 17.33", "Grid mean 17.33"],
-      [100, 0, "全猜 4", "Always predict 4", "整表均值 8.67", "Grid mean 8.67"]
+      [0, 0, "逐项预测正确", "Exact predictions", "全表均值 17.33", "Matrix mean 17.33"],
+      [100, 0, "常数预测 4", "Constant 4", "全表均值 8.67", "Matrix mean 8.67"]
     ],
-    "insight": ["只有对角线在比较同一个人。把其他六格也算进去，会奖励更靠近全组平均数的预测。", "Only the diagonal compares each person to themselves. Including six other cells rewards moves toward the group mean."]
+    "insight": ["只有对角线是正确配对。额外六项把目标改成了对所有标签的平均距离。", "Only the diagonal pairs match. Six off-diagonal terms reward predictions near the overall mean."]
   },
   "b03": {
     "question": ["改测试值，训练中的 4 会移动吗？", "Should the test value move the training point 4?"],
@@ -48,20 +48,20 @@
     "insight": ["右边矩阵的第一列不动。左边换一行，就得到另一个输入在同一组权重下的结果。", "Keep the first column of the right matrix fixed. Changing rows applies the same weights to another input."]
   },
   "b05": {
-    "question": ["选猫的规则没换，入选后有猫的比例呢？", "How much does the album change precision?"],
+    "question": ["检出率不变，精确率为何下降？", "Why can precision fall at fixed recall?"],
     "frames": [
-      [1, 0, "猫照占 1%", "1% cats", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"],
-      [50, 0, "猫照占 50%", "50% cats", "4500 / 5000 = 90%", "4500 / 5000 = 90%"]
+      [1, 0, "正类占 1%", "1% positives", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"],
+      [50, 0, "正类占 50%", "50% positives", "4500 / 5000 = 90%", "4500 / 5000 = 90%"]
     ],
-    "insight": ["两次都误选了无猫照片的 10%。当无猫照片特别多时，这一小部分就足以淹没真正的猫照。", "Both runs select 10% of the photos without cats. With enough such photos, these false picks can dominate."]
+    "insight": ["假正率固定为 10%。当负类数量足够大时，假正例会超过真正例。", "At a fixed 10% false positive rate, false positives can outnumber true positives when negatives dominate."]
   },
   "b05a": {
-    "question": ["再投一次赞成票，能多带来多少证据？", "What does a second positive vote add?"],
+    "question": ["重复检测能增加多少证据？", "How much evidence does a second test add?"],
     "frames": [
-      [0, 0, "组内独立复查", "Independent within groups", "81 / 180 = 45%", "81 / 180 = 45%"],
-      [100, 0, "完全照抄", "Copy the first vote", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"]
+      [0, 0, "条件独立", "Conditional independence", "81 / 180 = 45%", "81 / 180 = 45%"],
+      [100, 0, "完全相关", "Identical outputs", "90 / 1080 ≈ 8.3%", "90 / 1080 ≈ 8.3%"]
     ],
-    "insight": ["猫照占 1%。照抄会让上次的误选全部通过，第二票没有再筛掉任何一张。", "Cats make up 1%. Copying passes every false pick from the first round, so the second vote removes nothing."]
+    "insight": ["正类先验为 1%。完全相关时，第一次的所有假正例都保留，后验概率不变。", "At 1% prevalence a duplicate result retains all false positives and leaves the posterior unchanged."]
   },
   "b06": {
     "question": ["把取样间距缩小，左右斜率会靠拢吗？", "Do the slopes agree as the gap shrinks?"],
@@ -88,12 +88,12 @@
     "insight": ["第五个点在横坐标均值 3.5 的右边。抬高它会把拟合线的右端拉高得更多。", "Point five lies to the right of the mean input, 3.5. Raising it pulls up the right end more."]
   },
   "b08a": {
-    "question": ["权重平均都是 2，为什么损失不同？", "Both means equal 2. Why do the losses differ?"],
+    "question": ["期望参数相同，期望损失也相同吗？", "Does equal mean weight imply equal expected loss?"],
     "frames": [
-      [2, 0, "放回抽两次", "Two independent draws", "平均多付 0.15625", "Mean excess 0.15625"],
-      [2, 2, "两张都看一次", "Both cards once", "平均多付 0.03125", "Mean excess 0.03125"]
+      [2, 0, "有放回采样", "With replacement", "额外损失 0.15625", "Excess loss 0.15625"],
+      [2, 2, "不放回采样", "Without replacement", "额外损失 0.03125", "Excess loss 0.03125"]
     ],
-    "insight": ["洗牌排除了连续抽到同一张的两种走法。橙色示例仍是先 1 后 3，变化的是所有结果的分散程度。", "Shuffling removes the two paths that repeat the same card. Orange still draws 1 then 3. What changes is the spread across runs."]
+    "insight": ["两次更新后的平均参数都是 2。不放回采样减少了围绕最优点的方差。", "Both means equal 2 after two updates. Sampling without replacement reduces variance around the optimum."]
   },
   "b09": {
     "question": ["所有分数都加 1000，概率会变吗？", "What if every score goes up by 1000?"],
@@ -104,19 +104,19 @@
     "insight": ["每个指数项都乘上相同的因子，分子分母可以约掉它。先减去最大分数还能避免溢出。", "Every exponential gains the same factor, which cancels in the ratio. Subtracting the maximum first also avoids overflow."]
   },
   "b09a": {
-    "question": ["兔子的分数降低，概率反而升高？", "Can the rabbit’s probability rise as its score falls?"],
+    "question": ["得分下降，概率能上升吗？", "Can a falling logit gain probability?"],
     "frames": [
-      [0, 1, "高分猜错 · 更新前", "Confident error · before", "P(C) ≈ 4.66%", "P(C) ≈ 4.66%"],
-      [1, 1, "同一张图 · η = 1", "Same photo · η = 1", "P(C) ≈ 9.73%", "P(C) ≈ 9.73%"]
+      [0, 1, "更新前", "Before update", "P(C) ≈ 4.66%", "P(C) ≈ 4.66%"],
+      [1, 1, "更新后 η = 1", "After step η = 1", "P(C) ≈ 9.73%", "P(C) ≈ 9.73%"]
     ],
-    "insight": ["得分最高的 B 降得更多。C 的指数项虽然缩小，它在所有指数项里占的份额却变大了。", "The leading score B falls further. The exponential for C shrinks but gains a larger share of the total."]
+    "insight": ["B 的得分下降更多。Softmax 分母的相对降幅超过了 C 的分子。", "The B logit falls further. The Softmax denominator shrinks proportionally more than the numerator for C."]
   },
   "b10a": {
-    "question": ["有猫概率 60%，该直接选中吗？", "At 60% cat probability, should you pick right away?"],
+    "question": ["正类概率为 60%，复核是否划算？", "Is review worthwhile at 60% positive probability?"],
     "frames": [
-      [6, 1, "不能翻牌", "No flip", "选中，平均扣 4 分", "Pick · 4 points on average"],
-      [6, 0, "翻牌费 3 分", "Flip fee 3", "翻牌，平均扣 3 分", "Flip · 3 points on average"]
+      [6, 1, "禁止复核", "No review", "判正，风险 4", "Positive, risk 4"],
+      [6, 0, "复核成本 3", "Review cost 3", "复核，风险 3", "Review, risk 3"]
     ],
-    "insight": ["直接选中有 40% 的机会扣 10 分。平均要扣 4 分，比翻牌贵 1 分。", "If you pick, you have a 40% chance of losing 10 points. That averages 4 points, or 1 more than flipping."]
+    "insight": ["直接判正的风险为 0.4 × 10 = 4。准确复核的固定成本为 3，每次平均节省 1。", "Predicting positive costs 0.4 × 10 = 4 in expectation. Perfect review costs 3, saving 1 per decision."]
   }
 }

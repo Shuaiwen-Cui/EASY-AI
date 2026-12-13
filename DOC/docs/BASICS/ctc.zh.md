@@ -268,3 +268,11 @@ P(AA)&=0.5a^2.
 $$
 
 这两式只比较了两个结果。用代码检查其他七个结果，才能确认谁赢。手算例只更新第 2 帧的三个独立分数。真实网络还要把梯度传回各帧共用的参数。长序列的概率连乘容易小到被舍成 0，[原文第 4.1 节末尾](https://www.cs.toronto.edu/~graves/icml_2006.pdf#page=5)介绍了逐步缩放。这里验证的是求和与梯度，没复现论文第 5 节在语音数据上的识别实验。
+
+<div class="dl-next" markdown>
+
+音频拉长，文字可能不变。把箭头水平翻转，方向标签和像素标签还能原样保留吗？
+
+[预测目标与输出结构](../ROUTES/dl.md#outputs) [数据增强 :material-arrow-right:](../TOPICS/augmentation.md)
+
+</div>

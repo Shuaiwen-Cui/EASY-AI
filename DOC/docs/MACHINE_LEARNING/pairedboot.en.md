@@ -1,8 +1,8 @@
-# Why can duplicating records shrink an interval?
+# Paired bootstrap and sampling units
 
-Return to the [sampling lesson](sampling.md), now with an unknown population win rate. An independent test contains four drivers. The new model reduces mean absolute error by 1 minute. Does copying the table eight times make that finding more convincing?
+Preserve error pairs when comparing models on the same observations. Resample repeated measurements together by independent unit to preserve within-unit dependence.
 
-## Pair the errors before choosing what to resample { #intuition }
+## Independent units and repeated observations { #intuition }
 
 | Driver | Old error | New error | Old minus new |
 |---|---:|---:|---:|

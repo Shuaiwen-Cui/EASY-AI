@@ -268,3 +268,11 @@ P(AA)&=0.5a^2.
 $$
 
 These two formulas compare only two outcomes. Check the other seven in code to confirm the winner. The hand calculation updates just three independent scores at frame 2. A real network also propagates gradients into parameters shared across frames. Long products can become so small that they round to zero. [The end of Section 4.1](https://www.cs.toronto.edu/~graves/icml_2006.pdf#page=5) describes rescaling. This experiment checks the sums and gradients. It does not reproduce the speech recognition experiments in Section 5.
+
+<div class="dl-next" markdown>
+
+Stretching audio may preserve the transcript. Can we keep both direction and pixel labels when flipping an arrow?
+
+[Prediction targets and outputs](../ROUTES/dl.md#outputs) [Data augmentation :material-arrow-right:](../TOPICS/augmentation.md)
+
+</div>

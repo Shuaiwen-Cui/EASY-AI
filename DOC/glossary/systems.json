@@ -87,7 +87,7 @@
       "训练时能同时给多个位置评分。逐词生成时，后一个位置还得等前一个词元确定。",
       "Training can score many positions together. During autoregressive generation, the next step still depends on the chosen token."
     ],
-    "link": "BASICS/30.md#figure-b30"
+    "link": "DEEP_LEARNING/transformer.md#research"
   },
   {
     "id": "attention",
@@ -156,7 +156,7 @@
       "拼接增加的是每个位置的特征数。头数翻倍，原来的 4 个位置仍然只有 4 个。",
       "Concatenation joins features within a position. Doubling the number of heads leaves the four token positions unchanged."
     ],
-    "link": "LLM/index.md#figure-b29"
+    "link": "DEEP_LEARNING/transformer.md#figure-patchmix"
   },
   {
     "id": "autoregressive-generation",

@@ -1,12 +1,14 @@
-# Why didn’t the book you wanted most make the list?
+# Retrieval, ranking and diversity
 
-You often borrow astronomy books, but this weekend you are going to the coast. **F, Life in a Tide Pool**, is the book you want most. The recommendation page has five slots. The system finds five candidates, and F is missing. It finds one more, and F appears. Add one more and F disappears again.
+A recommender retrieves candidates, scores them and may rerank for diversity. Each stage constrains what later stages can achieve.
 
-Follow F through the system. The two disappearances call for different fixes.
+## Candidate sets bound the final ranking { #intuition }
 
-## If the first stage misses a book, can the next one rescue it? { #intuition }
+$$
+{\rm Top}\text{-}K\subseteq C\subseteq\mathcal I
+$$
 
-Here are two sets of scores for seven books. The model assigns $s$ points out of 100 based on what it knows. You read every description and give your own interest grade $y$. A 0 means no interest, 1 means you would browse, 2 means you want to read it, and 3 marks your favorite. **The model cannot see these grades.** We save them for evaluation. The books and scores are invented for this lesson.
+The candidate pool $C$ is a subset of the catalog. Scores $s$ drive ranking and relevance grades $y$ are reserved for evaluation. Track item F to separate a retrieval failure from a ranking failure.
 
 | Book | Topic | $s$ | $y$ |
 | :--- | :--- | ---: | ---: |

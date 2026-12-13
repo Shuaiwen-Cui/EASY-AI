@@ -65,3 +65,38 @@ test("Each bilingual workshop can draw and bookmark both presets",()=>{
     }
   }
 });
+
+test("position bias changes access to a block but cannot resolve sub-block positions",()=>{
+  for(let i=0;i<16;i++){
+    const block=2*Math.floor(i/8)+Math.floor((i%4)/2);
+    const m=W.mix(i,5), equal=W.mix(i,1);
+    assert.equal(m.values.indexOf(1),block);
+    assert.equal(m.g,.25);
+    assert.equal(m.l,block===0 ? .625 : .125);
+    assert.deepEqual(m.out,block===0?[1.25,.75]:[.25,-.125]);
+    assert.deepEqual(equal.out,[.25+Number(block===0),0]);
+    assert.deepEqual(W.mix(i^1,5).out,m.out);
+    assert.deepEqual(W.mix(i^4,5).out,m.out);
+  }
+});
+test("one pooled map supports a perfect box with a wrong mask",()=>{
+  for(let i=0;i<16;i++){
+    const point=W.readout(i,"point-coarse");
+    const corner=W.readout(i,"corner-coarse");
+    assert.deepEqual(point.pooled,corner.pooled);
+    assert.deepEqual(point.mask,corner.mask);
+    assert.deepEqual([point.boxIoU,point.maskIoU,point.accuracy],[.25,.25,13/16]);
+    assert.deepEqual([corner.boxIoU,corner.maskIoU,corner.accuracy],[1,.75,15/16]);
+    near(point.dice,2/5);
+    near(corner.dice,6/7);
+    assert.equal(corner.truth[i^5],false);
+    for(const shape of ["point","corner"]){
+      const fused=W.readout(i,shape+"-fine");
+      assert.deepEqual(fused.truth,fused.mask);
+      assert.deepEqual([fused.boxIoU,fused.maskIoU,fused.accuracy],[1,1,1]);
+    }
+  }
+  const empty=W.readout(0,"blank-coarse");
+  assert.equal(empty.dice,null);
+  assert.deepEqual([empty.present,empty.boxIoU,empty.maskIoU,empty.accuracy],[false,null,null,1]);
+});

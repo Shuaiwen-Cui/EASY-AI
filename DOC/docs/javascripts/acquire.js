@@ -62,7 +62,7 @@
   const heading=(name,value)=>`<div class="aq-heading"><b>${name}</b><span>${value}</span></div>`;
   const group=(title,art)=>`<div class="aq-block">${title}${art}</div>`;
   const chips=(content,count,cls="")=>`<div class="aq-grid ${cls}" style="--aq-cols:${count}">${content}</div>`;
-  const verdict=(state,t)=>state==="off"?t("暗","Off"):state==="on"?t("亮","On"):"?";
+  const verdict=(state,t)=>state==="off"?"0":state==="on"?"1":"?";
   function searchView(time,first,k,t) {
     const a=snapshot(k,0,time),b=snapshot(k,first,time);
     function board(title,frame) {
@@ -84,9 +84,9 @@
       +readings([t("真实 k","True k"),k],[t("逐档次数","In order"),a.tried.length],[t("对半次数","Split"),b.tried.length]);
     const picked=b.tried.at(-1);
     const caption=b.done?t("下图只剩一种可能，剩下的档位靠推断也能填齐。换个真实 k，再比较需要测几次。","The lower panel has one possible cut. Deduction completes the row. Change the true k and compare the cost.") :
-      !picked?t("先猜下图第一问的答案。若灯亮，分界 k 在所测档位左侧。若灯暗，k 至少等于该档。","Predict the first result below. Light means k is smaller than the setting. Darkness means k is at least that large."):
-      t(`第 ${picked} 档${picked>k?"亮了":"没亮"}，所以 k ${picked>k?"小于":"至少为"} ${picked}。下一问测第 ${b.next} 档。`,
-        `Setting ${picked} is ${picked>k?"on":"off"}, so k is ${picked>k?"less than":"at least"} ${picked}. Test ${b.next} next.`);
+      !picked?t("正标签意味着 k 小于查询位置，负标签意味着 k 大于等于该位置。","Positive means k is below the query position. Negative means k is at or above it."):
+      t(`第 ${picked} 档${picked>k?"为正":"为负"}，所以 k ${picked>k?"小于":"至少为"} ${picked}。下一问测第 ${b.next} 档。`,
+        `Setting ${picked} is ${picked>k?"positive":"negative"}, so k is ${picked>k?"less than":"at least"} ${picked}. Test ${b.next} next.`);
     const summary=f=>`k ∈ [${f.lo}, ${f.hi}] · ${f.tried.join(", ")||"—"}`;
     const status=t("逐档 ","In order ")+summary(a)+t("，对半 ",". Split ")+summary(b);
     return {html,status,caption};
@@ -105,14 +105,14 @@
         <i style="height:${100*before[z]/cap}%"></i><i style="height:${100*after[z]/cap}%"></i>
       </div><b><em>${before[z]}</em><i>→</i><em>${after[z]}</em></b><span>${i}</span></div>`).join(""),7,"aq-bars");
     const key=`<div class="aq-legend"><span>${t("查询前","Before")}</span><span>${t("查询后","After")}</span></div>`;
-    const split=`<div class="aq-split" style="--aq-split:${12.5*j}%"><b>${t("亮","On")} ${j}/8</b><b>${t("暗","Off")} ${8-j}/8</b></div>`;
+    const split=`<div class="aq-split" style="--aq-split:${12.5*j}%"><b>${t("正","Pos")} ${j}/8</b><b>${t("负","Neg")} ${8-j}/8</b></div>`;
     const html=group(heading(t("第 "+j+" 档的两种答案","Two answers at "+j),fmt(bits(j))+" bit"),split)+
       group(heading(t("各档错几次","Mistakes by setting"),key),columns)+
       group(heading(t("改问别档，还会错几次？","Errors left per query"),t("最少 · ","Min · ")+optimal.join(", ")),bars(losses,Math.max(...losses),j,optimal,"loss"))+
       readings([t("查询前","Before"),prior+"/"+denom],[t("查询后","After"),post+"/"+denom],[t("少错","Saved"),gain]);
-    const caption=t(`若灯亮，在这张表里错 ${sum(lit)} 次。若灯暗，错 ${sum(dark)} 次。两组已按出现次数计数，合起来就是 ${post} 次。`,
-      `The lit cases account for ${sum(lit)} errors and the dark cases for ${sum(dark)}. Counts already reflect frequency. This gives ${post} errors in all.`);
-    const status=t("亮的概率 ","Chance of light ")+j+"/8. "+t("剩余错误 ","Errors left ")+post+"/"+denom+". "+t("最佳查询 ","Best query ")+optimal.join(", ");
+    const caption=t(`若标签为正，误判 ${sum(lit)} 次。若标签为负，误判 ${sum(dark)} 次。两组已按出现次数计数，合起来就是 ${post} 次。`,
+      `The positive cases account for ${sum(lit)} errors and the negative cases for ${sum(dark)}. Counts already reflect frequency. This gives ${post} errors in all.`);
+    const status=t("正类概率 ","Chance of light ")+j+"/8. "+t("剩余错误 ","Errors left ")+post+"/"+denom+". "+t("最佳查询 ","Best query ")+optimal.join(", ");
     return {html,status,caption};
   }
 
@@ -122,20 +122,20 @@
     const {id,loss,weighted}=tickets[i-1];
     const row=(label,entry)=>`<div class="aq-row"><b>${label}</b>${chips(make(7,j=>`<span class="${j+1===id?"aq-current":""} ${errors[j]?"aq-err":""}">${entry(j)}</span>`),7)}</div>`;
     const model=row(t("档位","Level"),j=>j+1)+row(t("预测","Guess"),j=>verdict(j>=4?"on":"off",t))+
-      row(t("实际","Truth"),j=>verdict(j>=k?"on":"off",t))+row(t("签数","Tickets"),j=>counts[j]);
+      row(t("实际","Truth"),j=>verdict(j>=k?"on":"off",t))+row(t("频数","Count"),j=>counts[j]);
     const grid=chips(tickets.map((a,n)=>`<div class="aq-ticket ${a.loss?"aq-wrong":""} ${i===n+1?"aq-selected":""}">
       <small>${a.id}</small><b>${a.loss?"×":"✓"}</b></div>`).join(""),7,"aq-pool");
     const piece=loss?"1 × 2/"+counts[id-1]+" = "+fmt(weighted):"0 × 2/"+counts[id-1]+" = 0";
     const average=missing.length?t("缺档","Gaps"):pct(adjusted);
     const html=group(heading(t("固定模型 · k̂ = 4","Fixed model · k̂ = 4"),"k = "+k),model)+
-      group(heading(t("14 张等可能的签","14 equally likely tickets"),t("错 ","Errors ")+sum(tickets.map(x=>x.loss))+"/14"),grid+
-        `<div class="aq-formula">${t("这张签的贡献","Selected contribution")}　${piece}</div>`)+
-      group(heading(t("所有签的平均结果","Average over all tickets"),t("单次方差 ","Var. ")+(missing.length?"—":fmt(variance))),
+      group(heading(t("14 个等概率单元","14 equal-mass cells"),t("错 ","Errors ")+sum(tickets.map(x=>x.loss))+"/14"),grid+
+        `<div class="aq-formula">${t("当前加权贡献","Selected contribution")}　${piece}</div>`)+
+      group(heading(t("加权平均","Average across cells"),t("单次方差 ","Var. ")+(missing.length?"—":fmt(variance))),
         readings([t("直接算","Raw"),pct(raw)],[t("校正后","Adjusted"),average],[t("真实值","True"),pct(truth)]));
-    const caption=missing.length?t("只会抽到第 4、5 档。切换真实 k，签面结果不变，真实错误率却变了。",
-      "Only settings 4 and 5 appear. Change the true k. The tickets look identical while the true error rate changes.") :
-      t(`抽中第 ${id} 档。它有 ${counts[id-1]} 张签，每张的权重是 2 除以这个签数。逐张看贡献，比较哪种抽法波动大。`,
-        `Setting ${id} has ${counts[id-1]} tickets. Each gets weight 2 divided by this count. Compare how much the contributions vary.`);
+    const caption=missing.length?t("只会采到第 4、5 档。切换真实 k，观测结果不变，真实错误率却变了。",
+      "Only settings 4 and 5 appear. Change the true k. Observations stay fixed while the true error rate changes.") :
+      t(`抽中第 ${id} 档。它有 ${counts[id-1]} 个单元，每格权重为 2 除以该频数。比较不同分布下贡献的方差。`,
+        `Setting ${id} has ${counts[id-1]} cells. Each gets weight 2 divided by this count. Compare how much the contributions vary.`);
     return {html,caption,status:t("第 ","Level ")+id+". "+piece+". "+t("直接算 ","Raw ")+pct(raw)+t("，校正后 ",". Adjusted ")+average+t("，真实值 ",". True ")+pct(truth)};
   }
   if(typeof module!=="undefined")module.exports={paths,pools,trace,snapshot,bits,risks,rank,evaluate,searchView,riskView,auditView};
@@ -145,8 +145,8 @@
   function mount(root){
     const kind=root.dataset.acquire;
     const ask=kind==="ask",risk=kind==="risk";
-    const title=ask?t("定位明暗分界","Find the boundary"):risk?t("只准问一次","Only one test"):t("错了几档？","How many errors?");
-    const label=ask?t("轮次","Round"):risk?t("查询档位","Test level"):t("签号","Ticket");
+    const title=ask?t("识别分类阈值","Find the boundary"):risk?t("只准问一次","Only one test"):t("错了几档？","How many errors?");
+    const label=ask?t("轮次","Round"):risk?t("查询档位","Test level"):t("单元","Cell");
     const choices=ask?levels:risk?t(["均匀","6 档 ×10","2 档 ×10"],["Even","6 ×10","2 ×10"]):
       t(["均匀","偏 4、5","偏 5、6","只测 4、5"],["Even","Favor 4, 5","Favor 5, 6","Only 4, 5"]);
     const cutsToUse=ask?cuts:risk?[]:[5,6];

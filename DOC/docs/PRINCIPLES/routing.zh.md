@@ -50,3 +50,11 @@ for name, values, n in [("self", [2, 4, 10], 3),
     out = sum(w * v for w, v in zip(weights, values)) / sum(weights)
     print(name, round(out, 4))
 ```
+
+<div class="dl-next" markdown>
+
+一个头只给出一种加权读法。让两个头同时看四个图块，怎样把结果写回原位置？
+
+[注意力与 Transformer](../ROUTES/dl.md#attention) [Transformer 模块 :material-arrow-right:](../DEEP_LEARNING/transformer.md)
+
+</div>

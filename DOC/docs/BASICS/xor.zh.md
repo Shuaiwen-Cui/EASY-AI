@@ -238,3 +238,11 @@ for data in (corners, corners+extra):
 ```
 
 再试一次。只把 A 的第一个单元的 $b_1$ 改成 0.51。记录第 1、8、500 步的 $a_1-b_1$，再比较那对和为 0.2 的点。证明的前提已变，能否分对仍需计算。
+
+<div class="dl-next" markdown>
+
+同一批数据可以学出不同的分界。若固定起点，只换更新规则，路径会怎样改变？
+
+[训练与诊断](../ROUTES/dl.md#training) [优化器 :material-arrow-right:](23.md)
+
+</div>

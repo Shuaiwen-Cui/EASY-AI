@@ -85,10 +85,10 @@ function principleLabs({tr, fmt}) {
         `<div class="pr-area" aria-hidden="true">
          <div style="flex:1">${tile(1-s,"ink")}${tile(s,"teal")}</div>
          <div style="flex:4">${tile(1-s,"off")}${tile(s,"tan")}</div></div>`+
-        line(tr("只下雨","Rain only"),pct(.2*(1-s)),.2*(1-s))+
-        line(tr("雨和喷水","Both"),pct(.2*s),.2*s,"teal")+
-        line(tr("只喷水","Sprinkler only"),pct(.8*s),.8*s,"tan")+
-        line(tr("都没有","Neither"),pct(.8*(1-s)),.8*(1-s),"off"),
+        line(tr("仅 R","R only"),pct(.2*(1-s)),.2*(1-s))+
+        line(tr("R 与 S","Both"),pct(.2*s),.2*s,"teal")+
+        line(tr("仅 S","S only"),pct(.8*s),.8*s,"tan")+
+        line(tr("均为 0","Neither"),pct(.8*(1-s)),.8*(1-s),"off"),
         "P(R | W) = 0.2 / "+fmt(wet,2)+" = "+fmt(.2/wet));
     },{min:1,initial:5,display:x=>fmt(x/10,1),stops:[1,5,9]}),
     routing:lab(tr("末位得分","Last score"),3,(x,mode)=>{

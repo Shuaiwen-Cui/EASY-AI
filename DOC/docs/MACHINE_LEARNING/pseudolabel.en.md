@@ -1,10 +1,10 @@
-# Can unlabeled data help a mistake spread?
+# Semi-supervised learning and pseudo-label propagation
 
-Arrange eleven samples by a measured value, at positions 0 through 10. Human labels give class 0 at the left end and class 1 at the right. Can the nine unlabeled samples help?
+Semi-supervised learning exploits the geometry of unlabeled inputs. When local smoothness fails, propagating labels can amplify systematic error despite strong local agreement.
 
-## Move one step per round { #intuition }
+## Local agreement and the true boundary { #intuition }
 
-Semi-supervised learning uses both labeled and unlabeled data. Here a simple neighborhood rule shows how pseudo-labels enter later rounds. An unlabeled point checks its immediate neighbors. If any are labeled and their votes agree, adopt that class. With silence or disagreement, abstain. Update simultaneously each round and freeze accepted labels.
+On a chain from 0 to 10, label only the endpoints 0 and 1 respectively. Update simultaneously. Assign and freeze a label when the set of labeled neighbors is nonempty and unanimous.
 
 <div data-ai-demo="pseudolabel" data-autoplay="true"></div>
 

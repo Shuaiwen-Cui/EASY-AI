@@ -183,9 +183,9 @@ Review　[Matrix products](../BASICS/matrices.md)
 
 <span class="study-label">Intervals · Conformal prediction</span>
 
-### [You predicted 20 pages. Is 28 surprising?](conformal.md) { #conformal }
+### [How do residual ranks determine interval coverage?](conformal.md) { #conformal }
 
-Hide one card at a time. Watch the same prediction go from a miss to a hit as you change the coverage target.
+Sort calibration errors and vary target coverage. Compare rank, interval radius and empirical coverage.
 
 [Explore →](conformal.md#intuition) [Why the eighth score?](conformal.md#derive) [What if the group changes?](conformal.md#research)
 
@@ -231,9 +231,9 @@ Review　[Sampling](../BASICS/30.md)
 
 <span class="study-label">Causal inference · Confounding</span>
 
-### [Why do fewer players finish with a hint?](causal.md) { #causal }
+### [When does standardization identify a causal effect?](causal.md) { #causal }
 
-Compare easy and hard puzzles separately. Change just their proportions to reverse the overall gap.
+Fix within-stratum rates and vary the weights to separate differences in outcomes from differences in sample composition.
 
 [Explore →](causal.md#intuition) [Match difficulty](causal.md#derive) [Test assumptions](causal.md#research)
 
@@ -411,9 +411,9 @@ Review　[Exploration](../BASICS/33.md)
 
 <span class="study-label">Anomaly detection · Mahalanobis distance</span>
 
-### [Temperature and current are both in range. Why is this still an anomaly?](anomaly.md) { #anomaly }
+### [Why can individually typical features be jointly anomalous?](anomaly.md) { #anomaly }
 
-Compare per-reading limits with the Mahalanobis distance. After whitening, the tilted ellipse becomes a circle and points that break the correlation stand out.
+Hold marginal scales fixed and compare coordinate thresholds with covariance-based distance contours.
 
 [Explore →](anomaly.md#intuition) [Derive distance and threshold](anomaly.md#derive) [High dimensions and time series](anomaly.md#research)
 
@@ -427,9 +427,9 @@ Review　[PCA](../BASICS/18.md)
 
 <span class="study-label">Recommender systems</span>
 
-### [Why didn’t the book you wanted most make the list?](ranking.md) { #ranking }
+### [How do retrieval, ranking and reranking constrain quality?](ranking.md) { #ranking }
 
-Follow a book as the candidate pool grows from five to seven. Adjust the reranker and compare relevance with variety.
+Fix relevance labels. Change the candidate set, ranking and reranking weights to compare recall and discounted gain.
 
 [Explore →](ranking.md#intuition) [Discount by rank](ranking.md#derive) [Rerank the top five](ranking.md#research)
 
@@ -527,9 +527,9 @@ Review　[Language modeling](../BASICS/30.md)
 
 <span class="study-label">Active learning</span>
 
-### [With one test, should you pick the most uncertain setting?](acquire.md) { #acquire }
+### [Does maximum uncertainty maximize query value?](acquire.md) { #acquire }
 
-A lamp has seven settings. Spend one test at different settings and compare information gained with mistakes prevented.
+Change the queried feature value in a threshold model. Compare information gain with reduction in weighted error.
 
 [Explore →](acquire.md#intuition) [Count the errors left](acquire.md#derive) [Correct selection bias](acquire.md#research)
 
@@ -575,9 +575,9 @@ Review　[Principal components](../BASICS/18.md)
 
 <span class="study-label">Double descent</span>
 
-### [What happens if we add parameters after a perfect fit?](descent2.md) { #descent2 }
+### [Why can test error fall beyond interpolation?](descent2.md) { #descent2 }
 
-Fit three tuning records with five knobs. Locate the error peak, then change the test sounds and reverse the last part of the curve.
+Add features while holding three training observations fixed. Compare training error, test error and weight norm across the interpolation threshold.
 
 [Explore →](descent2.md#intuition) [Find the minimum norm](descent2.md#derive) [Change the test range](descent2.md#research)
 

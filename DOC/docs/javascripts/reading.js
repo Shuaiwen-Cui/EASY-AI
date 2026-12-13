@@ -6,12 +6,12 @@
   const { pages, predict, loss } = EasyAI.reading;
   const X = (minutes) => 36 + minutes * 79;
   const Y = (count) => 234 - 14 * count;
-  const label = tr("每分钟预测页数", "Predicted pages per minute");
+  const label = tr("斜率 w", "Slope w");
   root.innerHTML = `
     <div class="fit-legend">
-      <span>${tr("实际页数", "Observed")}</span><span>${tr("模型预测", "Prediction")}</span><span>${tr("误差", "Error")}</span>
+      <span>${tr("观测值", "Observed")}</span><span>${tr("模型预测", "Prediction")}</span><span>${tr("误差", "Error")}</span>
     </div>
-    <svg viewBox="0 0 478 285" role="img" aria-label="${tr("直线预测阅读页数，橙色线段表示预测与实际的距离。", "Reading time versus pages. Orange segments show the gaps between predictions and observations.")}">
+    <svg viewBox="0 0 478 285" role="img" aria-label="${tr("线性拟合。橙色线段的长度是残差的绝对值。", "Linear fit with orange segments marking the absolute residuals.")}">
       <defs>
         <linearGradient id="fit-fill" x1="0" y1="0" x2="0" y2="1">
           <stop stop-color="#4ee6ce" stop-opacity=".16"/><stop offset="1" stop-color="#4ee6ce" stop-opacity="0"/>
@@ -19,8 +19,8 @@
       </defs>
       ${[0,3,6,9,12,15].map(y=>`<path d="M36 ${Y(y)}H460" class="fit-grid"/><text x="25" y="${Y(y)+5}" text-anchor="end">${y}</text>`).join("")}
       ${pages.map((_,i)=>`<path d="M${X(i+1)} 24V234" class="fit-grid"/><text x="${X(i+1)}" y="255" text-anchor="middle">${i+1}</text>`).join("")}
-      <text x="37" y="14">${tr("页数", "Pages")}</text>
-      <text x="242" y="277" text-anchor="middle">${tr("时间（分钟）", "Time (min)")}</text>
+      <text x="37" y="14">${tr("响应 y", "Target y")}</text>
+      <text x="242" y="277" text-anchor="middle">${tr("输入 x", "Input x")}</text>
       <path d="M36 24V234H460" fill="none" stroke="#b7bde6" stroke-opacity=".52" />
       <path class="fit-fill" fill="url(#fit-fill)"/>
       <path class="fit-line" fill="none" stroke="#54f2d4" stroke-width="3.8" stroke-linecap="round"/>
@@ -33,7 +33,7 @@
       </g>`).join("")}
     </svg>
     <div class="fit-numbers">
-      <span>${tr("阅读速度", "Pages/min")} <strong></strong>${tr(" 页/分", "")}</span>
+      <span>${tr("斜率 w", "Slope w")} <strong></strong></span>
       <span>${tr("均方误差", "Mean squared error")} <strong></strong></span>
     </div>
     <div class="fit-slider"><button type="button"></button>
@@ -56,7 +56,7 @@
     range.value = weight;
     speed.textContent = weight.toFixed(2);
     mse.textContent = loss(weight).toFixed(2);
-    range.setAttribute("aria-valuetext", speed.textContent + tr(" 页/分，均方误差 ", " pages/min, mean squared error ") + mse.textContent);
+    range.setAttribute("aria-valuetext", speed.textContent + tr("，均方误差 ", ", mean squared error ") + mse.textContent);
     const d = `M36 234L${X(5.3)} ${Y(weight*5.3)}`;
     area.setAttribute("d", d + "V234Z");
     line.setAttribute("d", d);

@@ -1,8 +1,8 @@
-# Which decision boundaries move when one label changes?
+# Diagnosing model errors
 
-For one labeled dataset, which would you trust among a single threshold, two cuts, a handcrafted feature and nearest neighbors? Predict where each will fail before looking at the scores.
+Hold the data distribution fixed and vary one factor at a time. Changes in the decision region can separate model restrictions, label noise and information loss.
 
-## Meet the four rules { #intuition }
+## Four rules on a common label set { #intuition }
 
 Train on eleven integers from −5 through 5. The true class is 1 when distance from center $c$ exceeds 2.5, otherwise 0. Start at $c=0$. Both ends are 1 and the center is 0. The learners see only training inputs and labels.
 

@@ -102,15 +102,15 @@
   const mini = (name, value) => `<div>${name}<strong>${value}</strong></div>`;
   const button = (name, label, extra = "") =>
     `<button type="button" class="mx-${name}" ${extra}>${label}</button>`;
-  const labelNames = () => tr(["小青", "小蓝"], ["Qing", "Lan"]);
-  const metrics = () => tr(["总分", "首尾差"], ["Total", "Gain"]);
+  const labelNames = () => tr(["样本 A", "样本 B"], ["Row A", "Row B"]);
+  const metrics = () => tr(["求和", "首尾差"], ["Total", "Gain"]);
   function matrix(name) {
     const output = name === "Y",
       score = name === "X";
     const source = output ? reference : base[name];
     const names = labelNames();
     const columns = output ? metrics() : source[0].map((_, j) => j + 1);
-    const title = { X: tr("分数", "Scores"), W: tr("规则", "Rules"), Y: tr("最终结果", "Final results") }[
+    const title = { X: tr("输入", "Inputs"), W: tr("权重", "Weights"), Y: tr("输出", "Outputs") }[
       name
     ];
     const rowLabel = (i) => (output || score ? names[i] : i + 1);

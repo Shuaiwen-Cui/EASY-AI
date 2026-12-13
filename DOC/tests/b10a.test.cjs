@@ -60,7 +60,7 @@ function verifyGraphic(html, w, n, fee, zh) {
   assert.equal(+width, w);
   assert.ok(alt.includes("p = " + n * 10 + "%"));
   const { costs, direct, best, saving } = risk(n, fee);
-  const labels = zh ? ["跳过", "选中", "翻牌"] : ["Skip", "Pick", "Flip"];
+  const labels = zh ? ["判负", "判正", "复核"] : ["Neg", "Pos", "Review"];
   const winners = labels.filter((_, i) => costs[i] === best).join(" / ");
   assert.ok(alt.includes(winners));
   assert.ok(html.includes(" · " + winners + "</div>"));
@@ -162,7 +162,7 @@ test("all frames draw the ledger, probability curves and savings at mobile and d
   }
 });
 
-test("both editions and the two-frame guide land on the intended fee and cat probability", () => {
+test("both editions and the two-frame guide land on the intended fee and positive probability", () => {
   const { b10a: guide } = require("../guides/intro.json");
   assert.deepEqual(guide.frames.map((f) => f.slice(0, 2)), [[6, 1], [6, 0]]);
   let previous;

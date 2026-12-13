@@ -1,8 +1,12 @@
-# Why can a downhill step make the loss worse?
+# Gradient descent and step size
 
-We found the best-fitting line directly in [linear regression](../EXPERIMENTS/two-lines.md). Can we find the answer by nudging the model a little at a time? Take only the first observation $(1,2)$ from [that lesson](../EXPERIMENTS/two-lines.md) and fit a line through the origin, $\hat y=wx$. There is only one number to adjust.
+The gradient gives the local uphill direction and $\eta$ sets the step taken downhill. For $L(w)=(w-2)^2/2$, each step multiplies the parameter error by the same factor.
 
-Start at $w=0$. Change the learning rate from **1.6** to **2.1**. Both cross the minimum. Which one moves farther away at every step?
+$$
+w_{t+1}-2=(1-\eta)(w_t-2)
+$$
+
+The axes show the parameter and loss. Increase the learning rate to distinguish monotone approach, oscillatory convergence and divergence.
 
 <div data-ai-demo="descent" data-autoplay="true"></div>
 
@@ -53,17 +57,17 @@ for rate in (0.4, 1, 1.6, 2, 2.1):
 
 For $L(w)=c(w-2)^2/2$ with $c>0$, the multiplier becomes $1-\eta c$. Convergence from a nonoptimal start requires $0<\eta<2/c$. A rate of 1 solves the original example in one step, but diverges when $c=4$. Always check the scale of the loss.
 
-## Why do two pages per minute minimize the overall error? { #reading }
+## Least-squares curvature and convergence { #reading }
 
-The [five reading sessions from the introduction](../BASICS/first-model.md) have times $x=(1,2,3,4,5)$ in minutes and page counts $y=(2,5,5,7,11)$. The line goes through the origin. Its slope $w$ is the predicted number of pages per minute. Move the slider and watch the orange gaps. Does matching the last observation exactly minimize the overall error?
+Fit a line through the origin to the [opening data](../BASICS/first-model.md). Fix $x=(1,2,3,4,5)$ and $y=(2,5,5,7,11)$. Vary $w$ and track the residuals at different input magnitudes.
 
 <div class="atlas-plot" data-reading>
-<p>The observations are (1, 2), (2, 5), (3, 5), (4, 7) and (5, 11). At two pages per minute the mean squared error reaches its minimum of 0.8.</p>
+<p>At slope 2 the MSE reaches its minimum of 0.8.</p>
 </div>
 
 At $w=2$ the predictions minus observations are $0,-1,1,1,-1$. Their squares add up to 4.
 
-Change the slope to $2+d$. The one-minute prediction increases by $d$ pages and the five-minute prediction by $5d$. Squaring each gap shows why a longer session can pull harder on the line.
+At slope $2+d$, prediction $i$ changes by $x_i d$. The coefficient of the quadratic term at $x_i=5$ is 25 times that at $x_i=1$. Expanding the sum of squared errors gives
 
 $$
 \begin{aligned}
@@ -74,9 +78,9 @@ $$
 \end{aligned}
 $$
 
-The linear terms cancel. Divide by 5 to get the mean squared error $L(w)=0.8+11(w-2)^2$. Any nonzero $d$ makes the loss larger than 0.8. **Even the best line makes mistakes** because one constant reading speed cannot fit all five observations exactly.
+The linear term vanishes because $x^\top(2x-y)=0$. Dividing by 5 gives $L(w)=0.8+11(w-2)^2$. The curvature is 22, with a residual error of 0.8 at the minimum.
 
-The animation subtracts $1/44$ of the slope $22(w-2)$ at each step, halving the distance to 2. Try starting at 1 and 3. How do the losses compare? This five-point mean square has a different curvature from the half squared error of a single point in the earlier animation.
+The update gives $w_{k+1}-2=(1-22\eta)(w_k-2)$. At $\eta=1/44$ the parameter error halves and the excess loss falls by a factor of four per step. Compare the trajectories from 1 and 3.
 
 ## Can we use the same rate after multiplying the input by ten?
 
@@ -86,17 +90,17 @@ With the same rate of 0.4 the signed distance multiplier is $1-100\times0.4=-39$
 
 ## Already at the minimum. Why move away? { #sampling }
 
-Two reading cards each cover a single minute. One says 1 page, the other 3. You can only give one prediction $w$. Guessing 2 misses each by one page. **What happens if training starts from that best prediction?**
+Fit a constant to labels 1 and 3. The squared-loss optimum is 2. Here the full gradient vanishes while individual half-squared-loss gradients are $+1,-1$.
 
 <div data-ai-demo="b08a" data-autoplay="true"></div>
 
-Choose **2** updates. Switch to **Both** and the orange dot stays at 2. Keep the update count and select **Replace · 0.5**. Draw a card at random and put it back after every step. Each card always has a one-half chance. Using the slope of just the drawn example to estimate the slope of the full loss is a simple form of **stochastic gradient descent** (SGD).
+Hold the update count fixed. Compare full batches with sampling one observation with replacement. Even at the optimum a single-sample update moves the parameter.
 
-The orange path draws 1 and then 3. With a learning rate of 0.5, each update goes halfway toward the drawn value, giving $2\to1.5\to2.25$. Thin lines above show all possible paths. The lower plot asks another question. **If both cards score every path, how much extra loss do we pay on average relative to the minimum?**
+The orange trajectory samples 1 then 3. With learning rate 0.5 the parameter follows $2\to1.5\to2.25$. The top panel shows possible paths. The bottom averages their excess full-data losses.
 
 ### Work through two updates before taking an average
 
-For one card with label $y$, the derivative of the half squared error is $w-y$. Averaging the losses of the two cards gives
+The derivative of the half-squared loss on one observation is $w-y$. Averaging over both observations gives
 
 $$
 \begin{aligned}
@@ -117,7 +121,7 @@ Even the best prediction pays the constant $1/2$. The lower plot tracks only the
 All four paths are equally likely. Their weights average to exactly 2, yet no path ends at 2. The last column averages to **0.15625**. Averaging weights first lets opposite errors cancel. Computing losses first squares each error before it enters the average.
 
 <div class="ai-quiz" role="group" aria-label="Two draws">
-  <strong>Switch to Shuffle. Each pair of updates sees both cards once, in random order. What is the mean excess loss after step two?</strong>
+  <strong>Switch to Shuffle. Each pair of updates sees both samples once, in random order. What is the mean excess loss after step two?</strong>
   <button type="button" data-why="The first update changes the weight. The second gradient uses this new weight, so the two gradients need not cancel.">0</button>
   <button type="button" data-correct="true" data-why="Only the middle two rows remain. Both weights end up 0.25 away from 2. Squaring 0.25 and dividing by 2 gives 0.03125.">0.03125</button>
   <button type="button" data-why="This includes drawing the same card twice. Shuffling makes those two rows impossible.">0.15625</button>
@@ -134,7 +138,7 @@ $$
 
 A fresh card is independent of the past and has mean offset zero. At a fixed $w$ the two possible gradients average to $w-2$, exactly the full gradient. Starting at $e_0=0$, the mean displacement stays zero on every step.
 
-Now square the update. The cross term averages to zero because wherever we landed, the two possible next cards give opposite contributions with equal probability. In the last term, $\xi_{k+1}^2=1$. Write $M_k=E[e_k^2]$ to get
+Now square the update. The cross term averages to zero because wherever we landed, the two possible next samples give opposite contributions with equal probability. In the last term, $\xi_{k+1}^2=1$. Write $M_k=E[e_k^2]$ to get
 
 $$
 M_{k+1}=(1-\eta)^2M_k+\eta^2.
@@ -149,15 +153,15 @@ $$
 =\frac{\eta}{2(2-\eta)}.
 $$
 
-Select **6**. With rate 0.5, the 64 equally likely paths average about 0.16663 in excess loss, close to $1/6$. At rate 1 the weight copies the latest label and the mean excess is 0.5. Compare [accumulating gradients before updating](../BASICS/22.md), which lets both cards vote at the same weight.
+Select **6**. With rate 0.5, the 64 equally likely paths average about 0.16663 in excess loss, close to $1/6$. At rate 1 the weight copies the latest label and the mean excess is 0.5. Compare [accumulating gradients before updating](../BASICS/22.md), which lets both samples vote at the same weight.
 
-**Why the formula stops working after shuffling.** If the first card is 1, the second must be 3. The fresh draw reveals something about the previous step, so the cross term can survive. The figure counts updates. Computing both gradients at the same point reads an extra card, so this count alone cannot tell you elapsed time.
+**Without replacement** the first draw determines the second. A first draw of 1 forces 3 next. Correlation means the expected cross term need not vanish. The plot fixes the number of updates. Full batches process more samples per update, so update count alone cannot measure runtime.
 
 [Landscapes and gradient descent](https://d2l.ai/chapter_optimization/gd.html)
 
 <div class="ml-next" markdown>
 
-Changing the numeric codes for cats, dogs and rabbits changes squared error. How can a loss avoid depending on the codes?
+Squared error depends on the numeric codes assigned to categories. Which loss is invariant to reindexing?
 
 [Regression and classification](../ROUTES/ml.md#core-3) [Classification losses :material-arrow-right:](../BASICS/09.md)
 

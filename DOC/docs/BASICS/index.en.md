@@ -29,6 +29,8 @@ hide:
 
 ### Machine Learning { #part-1 }
 
+Follow the [machine learning guide](../ROUTES/ml.md) from data to evaluation, or [compare eight algorithms](../ROUTES/ml.md#algorithm-tour).
+
 <div class="atlas-sequence" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -41,15 +43,15 @@ Data and tasks
 
 </div>
 
-[**Problem definition** <span>Can the same rainfall data predict a number, a category or a decision?</span>](../BASICS/01.md)
+[**Problem definition** <span>How do targets and costs define a task?</span>](../BASICS/01.md)
 
-[**Tensors and broadcasting** <span>Slide offsets along the batch or feature axis. Which entries change together?</span>](../BASICS/02.md)
+[**Tensors and broadcasting** <span>Which axes share a bias and which axes reduce the loss?</span>](../BASICS/02.md)
 
-[**Splitting data** <span>Move a held-out point. Can it change standardized training values?</span>](../BASICS/03.md)
+[**Splitting data** <span>Can test observations change preprocessing?</span>](../BASICS/03.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Center two columns](../BASICS/03.md#practice)
+[:material-pencil-outline: Practice · Column centering](../BASICS/03.md#practice)
 
 </div>
 
@@ -65,15 +67,15 @@ Mathematical tools
 
 </div>
 
-[**Vector projection** <span>Triple the length. Compare the dot product with the cosine.</span>](../FOUNDATIONS/index.md)
+[**Vector projection** <span>How do rescaling and rotation affect similarity?</span>](../FOUNDATIONS/index.md)
 
-[**Bayes' rule** <span>If fewer photos contain cats, can we still trust the matches?</span>](../BASICS/05.md)
+[**Bayes' rule** <span>How does prevalence change the posterior?</span>](../BASICS/05.md)
 
-[**Derivatives** <span>Bring two points closer. When will a secant approach a tangent?</span>](../BASICS/06.md)
+[**Derivatives** <span>When does a secant converge to the tangent?</span>](../BASICS/06.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Weather and loss](../BASICS/06.md#practice)
+[:material-pencil-outline: Practice · Conditional risk](../BASICS/06.md#practice)
 
 </div>
 
@@ -89,15 +91,15 @@ Regression and classification
 
 </div>
 
-[**Regression losses** <span>Move one point. Can the two error metrics disagree?</span>](../EXPERIMENTS/two-lines.md)
+[**Regression losses** <span>How does an outlier change the ranking under MAE and MSE?</span>](../EXPERIMENTS/two-lines.md)
 
-[**Gradient descent** <span>Which steps cross the minimum and still converge?</span>](../MACHINE_LEARNING/descent.md)
+[**Gradient descent** <span>When do iterates converge, oscillate or diverge?</span>](../MACHINE_LEARNING/descent.md)
 
-[**Classification losses** <span>Shift all logits together. Do probabilities or cross-entropy change?</span>](../BASICS/09.md)
+[**Classification losses** <span>Why can correct predictions have nonzero gradients?</span>](../BASICS/09.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Four cards, one step](../BASICS/09.md#practice)
+[:material-pencil-outline: Practice · Batch gradients](../BASICS/09.md#practice)
 
 </div>
 
@@ -119,15 +121,15 @@ Evaluation and generalization
 
 </div>
 
-[**Confusion matrix** <span>Which missed cats reappear as the threshold falls?</span>](../MACHINE_LEARNING/index.md)
+[**Confusion matrix** <span>Why can equal accuracy imply different costs?</span>](../MACHINE_LEARNING/index.md)
 
-[**ROC, PR and calibration** <span>What happens to ROC and PR when fewer photos contain cats?</span>](../BASICS/11.md)
+[**ROC, PR and calibration** <span>Which metrics are stable under a prevalence change?</span>](../BASICS/11.md)
 
-[**Generalization** <span>Resample the training set. How much do the fitted curves move?</span>](../BASICS/12.md)
+[**Generalization** <span>How does regularization trade bias against variance?</span>](../BASICS/12.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Pick meteor photos](../BASICS/12.md#practice)
+[:material-pencil-outline: Practice · Thresholds and cost](../BASICS/12.md#practice)
 
 </div>
 
@@ -143,15 +145,15 @@ Classical supervised learning
 
 </div>
 
-[**KNN and SVM** <span>Add a neighbor or move a support vector. Where does the boundary change?</span>](../BASICS/13.md)
+[**KNN and SVM** <span>How do neighborhoods and margins set boundaries?</span>](../BASICS/13.md)
 
-[**Trees** <span>Slide the split. How much impurity disappears?</span>](../BASICS/14.md)
+[**Trees** <span>Does greedy splitting give the best tree?</span>](../BASICS/14.md)
 
-[**Ensembles** <span>Add one tree at a time. Compare voting with fitting negative gradients.</span>](../BASICS/15.md)
+[**Ensembles** <span>How does averaging differ from fitting residuals?</span>](../BASICS/15.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · A second tree for seedlings](../BASICS/15.md#practice)
+[:material-pencil-outline: Practice · Residual fitting](../BASICS/15.md#practice)
 
 </div>
 
@@ -167,15 +169,15 @@ Unsupervised learning
 
 </div>
 
-[**K-means** <span>Change only the starting centers. Which groups switch?</span>](../BASICS/16.md)
+[**K-means** <span>How does initialization affect clustering?</span>](../BASICS/16.md)
 
-[**Mixtures and EM** <span>Separate two distributions. How do assignment probabilities change?</span>](../BASICS/17.md)
+[**Mixtures and EM** <span>How do densities determine responsibilities and updates?</span>](../BASICS/17.md)
 
-[**PCA and SVD** <span>Rotate one axis. What happens to reconstruction error when projected variance peaks?</span>](../BASICS/18.md)
+[**PCA and SVD** <span>How do variance and reconstruction error trade off?</span>](../BASICS/18.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Compress a park map](../BASICS/18.md#practice)
+[:material-pencil-outline: Practice · Reduction and reconstruction](../BASICS/18.md#practice)
 
 </div>
 
@@ -186,6 +188,8 @@ Unsupervised learning
 <span id="03"></span>
 
 ### Deep Learning { #part-3 }
+
+The [deep learning guide](../ROUTES/dl.md) connects training, images and sequences, attention, prediction and generation.
 
 <div class="atlas-sequence" markdown>
 
@@ -267,6 +271,8 @@ Images and sequences
 
 ### Large Models { #part-4 }
 
+The [large models guide](../ROUTES/lm.md) goes from generating a token to serving many requests.
+
 <div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -297,6 +303,8 @@ Transformers and language models
 
 ### Embodied AI { #part-5 }
 
+Follow a slipping cart in the [embodied AI guide](../ROUTES/embodied.md) to study planning, sensing and control.
+
 <div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -325,7 +333,9 @@ Search and reinforcement learning
 
 </div>
 
-### Other { #part-6 }
+### From prediction to deployment { #part-6 }
+
+Connect [prediction and evaluation](../ROUTES/ml.md#further-8) with [serving](../ROUTES/other.md#service) to check data, timing and outcomes.
 
 <div class="atlas-sequence atlas-single" markdown>
 
@@ -339,15 +349,15 @@ Engineering and experimentation
 
 </div>
 
-[**Features in time** <span>Turn the clock back. Was this value available at prediction time?</span>](../BASICS/34.md)
+[**Features in time** <span>How do event, availability and prediction times align?</span>](../BASICS/34.md)
 
 [**Inference services** <span>Increase batch size. Do throughput and latency move together?</span>](../BASICS/35.md)
 
-[**Online evaluation** <span>Can you do better on both easy and hard questions and still score lower overall?</span>](../BASICS/36.md)
+[**Online evaluation** <span>How do sample mix and randomization affect an experiment?</span>](../BASICS/36.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: Practice · Compare two filters](../BASICS/36.md#practice)
+[:material-pencil-outline: Practice · Stratification and standardization](../BASICS/36.md#practice)
 
 </div>
 
@@ -405,15 +415,15 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 [<b>Reason</b> **Constraint satisfaction** <span>Can rules alone produce a schedule?</span>](../PRINCIPLES/constraints.md)
 
-[<b>Estimate</b> **Likelihood and prediction** <span>After four heads, is the probability of another head 1?</span>](../PRINCIPLES/likelihood.md)
+[<b>Estimate</b> **Likelihood and prediction** <span>How do likelihood, posterior mode and prediction differ?</span>](../PRINCIPLES/likelihood.md)
 
-[<b>Decide</b> **Base rates and decisions** <span>Why do the same alerts become less reliable?</span>](../PRINCIPLES/shift.md)
+[<b>Decide</b> **Base rates and decisions** <span>How does prior shift affect precision?</span>](../PRINCIPLES/shift.md)
 
-[<b>Test</b> **Paired model comparison** <span>How strong is a gain of six correct answers?</span>](../PRINCIPLES/compare.md)
+[<b>Test</b> **Paired model comparison** <span>How does discordance affect evidence at a fixed accuracy gap?</span>](../PRINCIPLES/compare.md)
 
-[<b>Explain</b> **Feature importance** <span>Is a feature with zero importance safe to drop?</span>](../PRINCIPLES/reliance.md)
+[<b>Explain</b> **Feature importance** <span>Does zero permutation importance justify removal?</span>](../PRINCIPLES/reliance.md)
 
-[<b>Infer</b> **Bayesian networks** <span>How can independent causes become associated?</span>](../PRINCIPLES/evidence.md)
+[<b>Infer</b> **Bayesian networks** <span>How does conditioning on an effect change independence?</span>](../PRINCIPLES/evidence.md)
 
 [<b>Attend</b> **Three kinds of attention** <span>Who asks the question and which keys are visible?</span>](../PRINCIPLES/routing.md)
 
@@ -431,17 +441,17 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 <div class="atlas-worked" markdown>
 
-[<b>Prerequisite · Tensors and dot products</b> **Matrix multiplication** <span>Edit one game score. Which outputs change?</span>](../BASICS/matrices.md)
+[<b>Prerequisite · Tensors and dot products</b> **Matrix multiplication** <span>Where is the feature axis contracted and how do gradients flow?</span>](../BASICS/matrices.md)
 
-[<b>Prerequisite · Probability and cross-entropy</b> **Entropy and KL** <span>What does a wrong distribution cost, even if the top choice is right?</span>](../BASICS/information.md)
+[<b>Prerequisite · Probability and cross-entropy</b> **Entropy and KL** <span>How much of cross-entropy comes from mismatch?</span>](../BASICS/information.md)
 
-[<b>Prerequisite · Classification and calibration</b> **Probability calibration** <span>Does 80% confidence require eight correct answers in every ten?</span>](../BASICS/calibration.md)
+[<b>Prerequisite · Classification and calibration</b> **Probability calibration** <span>Why do bin boundaries affect calibration error?</span>](../BASICS/calibration.md)
 
-[<b>Prerequisite · Losses and ensembles</b> **Second-order boosting** <span>Three seeds sprout and three do not. Why isolate only the last seed?</span>](../BASICS/boost.md)
+[<b>Prerequisite · Losses and ensembles</b> **Second-order boosting** <span>How do gradient and curvature determine a split?</span>](../BASICS/boost.md)
 
-[<b>Prerequisite · Data splits and neighbors</b> **Model selection** <span>How do you compare four predictors with missing data?</span>](../BASICS/pipeline.md)
+[<b>Prerequisite · Data splits and neighbors</b> **Model selection** <span>What must be estimated within each fold?</span>](../BASICS/pipeline.md)
 
-[<b>Prerequisite · Projection and PCA</b> **Singular values** <span>Stretch a circle into an ellipse. Which direction would you keep?</span>](../BASICS/svd.md)
+[<b>Prerequisite · Projection and PCA</b> **Singular values** <span>How do singular values set approximation error?</span>](../BASICS/svd.md)
 
 [<b>Prerequisite · Activations and backpropagation</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](../BASICS/xor.md)
 
@@ -451,13 +461,17 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 [<b>Prerequisite · Network training</b> **Network diagnostics** <span>Why does a background swap break every prediction?</span>](../BASICS/fitnet.md)
 
+[<b>Prerequisite · Attention and residuals</b> **Transformer blocks** <span>Why do two attention heads read different numbers from the same map?</span>](../DEEP_LEARNING/transformer.md)
+
+[<b>Prerequisite · Convolution and pooling</b> **Classification and semantic segmentation** <span>How can a correct class and a perfect box still miss a pixel?</span>](../DEEP_LEARNING/readout.md)
+
 [<b>Prerequisite · Classification and recurrence</b> **CTC alignment** <span>Two drumbeats, three frames. Where do the labels go?</span>](../BASICS/ctc.md)
 
 [<b>Prerequisite · Tokens and attention</b> **Tiny decoder** <span>Can we catch a model peeking at the answer by training just one weight?</span>](../BASICS/decoder.md)
 
 [<b>Prerequisite · Values and policies</b> **Policy gradients** <span>Can a zero reward improve the next choice?</span>](../BASICS/policy.md)
 
-[<b>Prerequisite · Splits and time features</b> **Time series forecasting** <span>Is forecasting a week tonight the same as predicting tomorrow every day?</span>](../BASICS/series.md)
+[<b>Prerequisite · Splits and time features</b> **Time series forecasting** <span>Which observations can each forecast use?</span>](../BASICS/series.md)
 
 </div>
 
@@ -506,7 +520,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/prediction.svg)
 
-[**Why can a perfect fit miss the next point?**](../BASICS/first-model.md#intuition)
+[**How do residuals, MSE and test risk relate?**](../BASICS/first-model.md#intuition)
 
 [Define the task](../BASICS/01.md) → [Find the optimum](../BASICS/first-model.md#derive) → [Retest on new data](../BASICS/first-model.md#research)
 
@@ -618,7 +632,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/conformal.svg)
 
-[**Can we put a range around a prediction?**](../TOPICS/conformal.md#intuition)
+[**How do residual ranks determine interval coverage?**](../TOPICS/conformal.md#intuition)
 
 [Count outcomes](../BASICS/05.md) → [Rank errors](../TOPICS/conformal.md#derive) → [Test for shifts](../TOPICS/conformal.md#research)
 
@@ -648,7 +662,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/causal.svg)
 
-[**Can both groups improve while the total drops?**](../TOPICS/causal.md#intuition)
+[**When does standardization identify a causal effect?**](../TOPICS/causal.md#intuition)
 
 [Compare groups](../BASICS/36.md) → [Match weights](../TOPICS/causal.md#derive) → [Bound effects](../TOPICS/causal.md#research)
 
@@ -740,7 +754,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/ranking.svg)
 
-[**Why didn’t the book you wanted most make the list?**](../TOPICS/ranking.md#intuition)
+[**How do retrieval, ranking and reranking constrain quality?**](../TOPICS/ranking.md#intuition)
 
 [Ranking and recall](../BASICS/11.md) → [Discount by rank](../TOPICS/ranking.md#derive) → [Rerank the top five](../TOPICS/ranking.md#research)
 
@@ -790,7 +804,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/anomaly.svg)
 
-[**Temperature and current are both in range. Why is this still an anomaly?**](../TOPICS/anomaly.md#intuition)
+[**Why can individually typical features be jointly anomalous?**](../TOPICS/anomaly.md#intuition)
 
 [PCA and variance](../BASICS/18.md) → [Derive distance and threshold](../TOPICS/anomaly.md#derive) → [High dimensions and time series](../TOPICS/anomaly.md#research)
 
@@ -852,7 +866,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/acquire.svg)
 
-[**With one test, should you pick the most uncertain setting?**](../TOPICS/acquire.md#intuition)
+[**Does maximum uncertainty maximize query value?**](../TOPICS/acquire.md#intuition)
 
 [Entropy](../BASICS/information.md) → [Count the errors left](../TOPICS/acquire.md#derive) → [Correct selection bias](../TOPICS/acquire.md#research)
 
@@ -872,7 +886,7 @@ Pick a question to open its animation. Use the links below each question to revi
 
 ![](../static/images/topics/descent2.svg)
 
-[**What happens if we add parameters after a perfect fit?**](../TOPICS/descent2.md#intuition)
+[**Why can test error fall beyond interpolation?**](../TOPICS/descent2.md#intuition)
 
 [Low-rank approximation](../BASICS/svd.md) → [Find the minimum norm](../TOPICS/descent2.md#derive) → [Change the test range](../TOPICS/descent2.md#research)
 

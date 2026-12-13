@@ -1,19 +1,19 @@
 {
   "b11": {
-    "question": ["阈值固定在 0.75，误选率相同，精确率呢？", "At 0.75, can precision change while the false positive rate stays fixed?"],
+    "question": ["假正率固定，精确率如何变化？", "How does precision change at fixed false positive rate?"],
     "frames": [
-      [75, 0, "无猫照 98 张", "98 non-cat photos", "精确率 50.0%", "Precision 50.0%"],
-      [75, 1, "无猫照 980 张", "980 non-cat photos", "精确率 9.1%", "Precision 9.1%"]
+      [75, 0, "98 个负样本", "98 negatives", "精确率 50.0%", "Precision 50.0%"],
+      [75, 1, "980 个负样本", "980 negatives", "精确率 9.1%", "Precision 9.1%"]
     ],
-    "insight": ["两次都找到 1 张真猫照。按原比例误选，错选数从 1 增到 10，选中的照片里只有 1/11 有猫。", "Both find 1 cat photo. At the same rate, false hits rise from 1 to 10, so only 1/11 of the picks show a cat."]
+    "insight": ["真正例保持 1 个，假正例从 1 增至 10。精确率从 1/2 降至 1/11。", "True positives stay at 1. False positives rise from 1 to 10, reducing precision from 1/2 to 1/11."]
   },
   "b11a": {
-    "question": ["多赢一对，平均精确率也会上升吗？", "Does one more pair won raise average precision?"],
+    "question": ["AUC 上升时 AP 会怎样？", "Does higher AUC imply higher AP?"],
     "frames": [
       [6, 0, "排序 A", "Order A", "AUC 0.625，AP 0.700", "AUC 0.625, AP 0.700"],
-      [6, 1, "排序 B", "Order B", "AUC 0.750，AP 约 0.583", "AUC 0.750, AP ≈ 0.583"]
+      [6, 1, "排序 B", "Order B", "AUC 0.750，AP 0.583", "AUC 0.750, AP 0.583"]
     ],
-    "insight": ["第一张猫照从第 1 名退到第 2 名，第二张从第 5 名升到第 3 名。配对多赢一次，第一块面积却缩水一半。", "The first cat drops from 1st to 2nd and the second rises from 5th to 3rd. The cats win one extra pair but lose half of the first rectangle."]
+    "insight": ["两个正例从第 1、5 名移到第 2、3 名。正确排序的样本对更多，首个正例处的精确率却减半。", "Positives move from ranks 1 and 5 to 2 and 3. More pairs are ordered correctly, but precision at the first positive halves."]
   },
   "b11c": {
     "question": ["正例只占 5%，加权能多找出多少？", "Positives are 5%. How many more does weighting find?"],
@@ -32,12 +32,12 @@
     "insight": ["方差从 0.239 降到 0.027，但直线被压得太平，平均预测偏离真值，偏差平方涨得更多。", "Variance falls from 0.239 to 0.027. The lines flatten so much that squared bias rises by more."]
   },
   "b12a": {
-    "question": ["同样试 16 张，满分的机会能差多少？", "How different are the odds of a perfect score with 16 cards?"],
+    "question": ["预测向量之间的依赖如何影响验证结果？", "How does dependence affect the validation maximum?"],
     "frames": [
-      [16, 1, "全照抄", "Copy the first", "满分概率 6.25%", "Perfect score 6.25%"],
-      [16, 2, "不放回", "Without replacement", "满分概率 100%", "Perfect score 100%"]
+      [16, 1, "复制同一向量", "Identical vectors", "全对概率 6.25%", "Perfect fit 6.25%"],
+      [16, 2, "不放回抽样", "Without replacement", "全对概率 100%", "Perfect fit 100%"]
     ],
-    "insight": ["照抄只给了一次猜测机会。不放回能试遍 16 种写法，但两位冠军在新题上都平均答对一半。", "Copying gives one chance. Drawing without replacement covers all 16 possibilities. Both winners still average half right on fresh questions."]
+    "insight": ["四位二元预测有 16 种。复制只覆盖一种，不放回抽取 16 次覆盖全部。", "There are 16 binary vectors of length four. Copies cover one, while 16 draws without replacement cover all."]
   },
   "b12c": {
     "question": ["同一个 λ，哪种惩罚会把较小的系数压成 0？", "At the same λ, which penalty pushes the smaller coefficient to 0?"],
@@ -82,26 +82,26 @@
   "b14": {
     "question": ["左边都只有紫棋，切分效果就一样吗？", "If the left side is all violet, are both splits equally good?"],
     "frames": [
-      [1, 0, "左边 1 枚", "1 piece on the left", "基尼下降 0.071", "Gini drop 0.071"],
-      [3, 0, "左边 3 枚", "3 pieces on the left", "基尼下降 0.300", "Gini drop 0.300"]
+      [1, 0, "左边 1 个", "1 piece on the left", "基尼下降 0.071", "Gini drop 0.071"],
+      [3, 0, "左边 3 个", "3 pieces on the left", "基尼下降 0.300", "Gini drop 0.300"]
     ],
-    "insight": ["棋子多的一边权重也大。多移走 2 枚紫棋，右边只剩 1 紫 4 青，也更纯了。", "Larger groups count more. Moving 2 violet pieces leaves a purer right side with 1 violet and 4 teal."]
+    "insight": ["样本多的一边权重也大。多移走 2 个紫棋，右边只剩 1 紫 4 青，也更纯了。", "Larger groups count more. Moving 2 violet pieces leaves a purer right side with 1 violet and 4 teal."]
   },
   "b14a": {
-    "question": ["第一问少错 4 枚，第二问后还领先吗？", "Does a lead of 4 fewer errors survive a second question?"],
+    "question": ["根节点的最优选择取决于树深吗？", "Does the best root split depend on depth?"],
     "frames": [
-      [1, 0, "问1次，C猜中3/4", "1 question, C matches 3/4", "先C错4枚，先A错8枚", "C first misses 4, A misses 8"],
-      [2, 0, "问2次，C猜中3/4", "2 questions, C matches 3/4", "先C错4枚，先A错0枚", "C first misses 4, A misses 0"]
+      [1, 0, "深度 1", "Depth 1", "C 错 4，A 错 8", "C misses 4, A misses 8"],
+      [2, 0, "深度 2", "Depth 2", "C 错 4，A 错 0", "C misses 4, A misses 0"]
     ],
-    "insight": ["先问 C，再问 A 或 B，各组少数颜色仍占 1/4。先问 A 再问 B，就知道是否恰有一个点。", "After C, asking A or B leaves a minority of 1/4 in each group. Asking A then B reveals whether there is exactly one dot."]
+    "insight": ["C 的即时增益较高。允许两层分裂后，A 与 B 的交互能完全恢复标签。", "C gives the largest immediate gain. With two levels the interaction between A and B perfectly recovers the label."]
   },
   "b15": {
-    "question": ["第 4 行真值为 4，加树都能猜得更近吗？", "The target in row 4 is 4. Does another tree help both methods?"],
+    "question": ["第 4 行真值为 4，加树都能降低误差吗？", "The target in row 4 is 4. Does another tree help both methods?"],
     "frames": [
       [1, 0, "1 棵树，步长 0.5", "1 tree, rate 0.5", "装袋3.00，提升1.50", "Bagging 3.00, boosting 1.50"],
       [2, 0, "2 棵树，步长 0.5", "2 trees, rate 0.5", "装袋2.50，提升2.75", "Bagging 2.50, boosting 2.75"]
     ],
-    "insight": ["装袋的新树猜 2，拉低了平均值。提升树估计还差 2.5，把一半补到上轮预测里。", "Bagging averages in a lower guess of 2. Boosting estimates a shortfall of 2.5 and adds half of it."]
+    "insight": ["装袋的新树预测 2，拉低了平均值。提升树估计还差 2.5，把一半补到上轮预测里。", "Bagging averages in a lower guess of 2. Boosting estimates a shortfall of 2.5 and adds half of it."]
   },
   "b15a": {
     "question": ["每棵树的均方误差都是 1，平均之后呢？", "Each tree has mean squared error 1. What happens after averaging?"],
@@ -109,7 +109,7 @@
       [4, 1, "4 棵同错", "4 trees, shared errors", "ρ=1，MSE=1", "ρ=1, MSE=1"],
       [4, 2, "4 棵，两高两低", "4 trees, two high and two low", "ρ=−1/3，MSE=0", "ρ=−1/3, MSE=0"]
     ],
-    "insight": ["每棵都差 1，同向的误差会保留下来。每张卡都两高两低时，正负误差刚好抵消，均值总是 4。", "Each tree misses by 1, so shared errors persist. With two high and two low on each card, the errors cancel and the mean is always 4."]
+    "insight": ["每棵都差 1，同向的误差会保留下来。每个样本都两高两低时，正负误差刚好抵消，均值总是 4。", "Each tree misses by 1, so shared errors persist. With two high and two low on each card, the errors cancel and the mean is always 4."]
   },
   "b16": {
     "question": ["分组都不再变化，最后的代价就一样吗？", "Once assignments stop changing, must the final costs match?"],
@@ -120,12 +120,12 @@
     "insight": ["长方形横向更宽。左右分时每个点离中心 1，上下分时离中心 3，距离平方就差了 9 倍。", "This wide rectangle gives distances of 1 for left/right and 3 for top/bottom. Squaring gives a factor of 9."]
   },
   "b16a": {
-    "question": ["两分钟换个写法，最优分组会变吗？", "Can a change of time units flip the best split?"],
+    "question": ["缩放一个特征会改变最优划分吗？", "Does scaling one feature change the optimum?"],
     "frames": [
-      [1, 0, "每分钟 1 格", "1 unit per minute", "左右分 4，上下分 36", "Left/right 4, top/bottom 36"],
-      [4, 0, "每分钟 4 格", "4 units per minute", "左右分 64，上下分 36", "Left/right 64, top/bottom 36"]
+      [1, 0, "t = 1", "t = 1", "左右分 4，上下分 36", "Vertical 4, horizontal 36"],
+      [4, 0, "t = 4", "t = 4", "左右分 64，上下分 36", "Vertical 64, horizontal 36"]
     ],
-    "insight": ["纵向距离乘 4，平方就乘 16。左右分的组内差异全在纵向，上下分的代价却只取决于横向距离。", "Multiply vertical distances by 4 and their squares grow by 16. The left/right split pays only vertical costs, the top/bottom split only horizontal ones."]
+    "insight": ["第二维的尺度乘以 4，该维度的距离平方就乘以 16。两种划分的损失排序反转。", "Scaling the second feature by 4 multiplies its squared distance by 16 and reverses the cost ordering."]
   },
   "b17": {
     "question": ["右组份额都是 50%，落在 0 附近一样常见吗？", "With a 50% right share, are landings near 0 equally common?"],
@@ -141,7 +141,7 @@
       [4, 0, "第 4 步，EM 软分配", "Step 4, soft EM weights", "对数似然 −3.8071", "Log-likelihood −3.8071"],
       [4, 1, "第 4 步，硬分组", "Step 4, hard assignment", "对数似然 −4.1393", "Log-likelihood −4.1393"]
     ],
-    "insight": ["硬分组把中间球全给左组，右中心跳到 1。对数似然反而低于更新前的 −3.8961。", "The middle ball goes left. The right center jumps to 1 and log-likelihood drops below −3.8961."]
+    "insight": ["硬分组把中间样本全给左组，右中心跳到 1。对数似然反而低于更新前的 −3.8961。", "The middle sample goes left. The right center jumps to 1 and log-likelihood drops below −3.8961."]
   },
   "b18": {
     "question": ["投影点越分散，还原时丢得越多吗？", "Do more spread-out projections lose more on reconstruction?"],
@@ -154,8 +154,8 @@
   "b18a": {
     "question": ["读数有误差，保留更多方差会让颜色更好认吗？", "With noisy readings, does more variance make the colors easier to tell apart?"],
     "frames": [
-      [75, 0, "75° · 上限 1", "75° · radius 1", "保留 65%，最多猜对 85.4%", "Keep 65%, at best 85.4% correct"],
-      [90, 0, "90° · 上限 1", "90° · radius 1", "保留 50%，最多猜对 100%", "Keep 50%, at best 100% correct"]
+      [75, 0, "75° · 上限 1", "75° · radius 1", "保留 65%，最高准确率 85.4%", "Keep 65%, at best 85.4% correct"],
+      [90, 0, "90° · 上限 1", "90° · radius 1", "保留 50%，最高准确率 100%", "Keep 50%, at best 100% correct"]
     ],
     "insight": ["保留方差看四个点，辨认颜色只看两条色带。两条带子从重叠到只接触一个点，正负号就足够判断颜色。", "Variance uses all four points. Color depends on the two bars. When they touch at only one point, the sign suffices almost surely."]
   },

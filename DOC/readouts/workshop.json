@@ -28,5 +28,15 @@
     3,
     "坍缩后 KL 为零，重构误差停在数据方差。",
     "After collapse the KL is zero and reconstruction error stays at the data variance."
+  ],
+  "DEEP_LEARNING/transformer:1": [
+    3,
+    "格 1 和格 2 只差一步，却跨过窗口边界。第二个通道由正变负，ReLU 的增量归零。",
+    "Moving from cell 1 to cell 2 crosses a pool boundary. The second channel becomes negative, so ReLU adds zero."
+  ],
+  "DEEP_LEARNING/readout:1": [
+    3,
+    "L 形的框覆盖了整个窗口，框 IoU 为 1。右下角多预测了一格，前景 IoU 只有 0.75。",
+    "The L fills its bounding box in both directions. The extra lower-right prediction reduces mask IoU to 0.75 despite perfect box IoU."
   ]
 }

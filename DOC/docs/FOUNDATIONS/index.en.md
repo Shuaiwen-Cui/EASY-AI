@@ -1,6 +1,12 @@
-# Does a longer vector point in a more similar direction?
+# Dot product, projection and cosine similarity
 
-Draw an arrow pointing up and to the right. If you make it three times as long, does it point any more to the right? Take a unit vector $u=(1,0)$ pointing right. Rotate the purple vector $v$ and watch its teal projection onto the horizontal axis.
+A dot product combines **length and angle**. For a unit vector $u$, it gives the signed projection of $v$ onto $u$.
+
+$$
+u^\top v=\Vert u\Vert \,\Vert v\Vert \cos\theta
+$$
+
+First rescale $v$ at a fixed angle. Then rotate it at a fixed length. When do the horizontal projection and the cosine change differently?
 
 <div data-ai-demo="projection" data-autoplay="true"></div>
 
@@ -10,7 +16,7 @@ Choose **60°** and length 3. The orange guide drops the tip to the horizontal a
 
 For two nonzero vectors, align the horizontal axis with one vector. Project the other onto that direction, keep the sign and multiply by the first vector’s length.
 
-**Try two columns first.** Two reading sessions take 1 and 2 minutes and cover 2 and 5 pages. Put the times in $x=(1,2)$ and counts in $y=(2,5)$. Multiply matching entries to get 2 and 10, then add for 12. Write this single number as $x^\top y$. The superscript $\top$ turns a column into a row. The symbol $\sum_i$ means to visit each position and add its product. The formula below connects this calculation to the projection.
+For $x=(1,2)$ and $y=(2,5)$ the dot product is $x^\top y=1\times2+2\times5=12$. The superscript $\top$ transposes a column into a row. Resolve $x$ into components parallel and perpendicular to $y$. Only the parallel component contributes.
 
 $$
 u^\top v=\sum_i u_i v_i=\lVert u\rVert\lVert v\rVert\cos\theta
@@ -72,7 +78,7 @@ Scale every nonzero candidate to unit length. For a fixed nonzero query the deno
 
 <div class="ml-next" markdown>
 
-If a filter finds nine in ten cat photos, are nine in ten selected photos of cats?
+Does a true positive rate of 90% imply precision of 90%?
 
 [Mathematical tools](../ROUTES/ml.md#core-2) [Bayes' rule :material-arrow-right:](../BASICS/05.md)
 

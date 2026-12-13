@@ -1,26 +1,20 @@
-# Matrix multiplication · How can one cell combine a whole row and column?
+# Matrix multiplication as a linear map
 
-Qing scores **1, 2, 3** over three rounds. Lan scores **4, 5, 6**. The scoreboard needs two numbers for each player, the **total** and the **gain from the first round to the last**. If Qing's second score changes from 2 to 3, which entry will move? What if we change the scoring rule for round two instead?
+A matrix product computes dot products between samples and weight vectors. Rows of $X$ index samples and columns of $W$ index outputs. The shared feature axis $k$ is summed out.
 
-## Explore · Read rows and columns on a scoreboard { #intuition }
+## Tracing an input to its outputs { #intuition }
 
-Take the scores from [Tensors and broadcasting](02.md). Put the two players in the rows of $X$ and the two scoring rules in the columns of $W$.
+$$
+Y_{ij}=\sum_k X_{ik}W_{kj}
+$$
 
-| Round | Qing | Lan | Total weight | Gain weight |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 4 | 1 | −1 |
-| 2 | 2 | 5 | 1 | 0 |
-| 3 | 3 | 6 | 1 | 1 |
-
-The table groups everything for one round together. In the animation, **each player's scores run horizontally** and the rules still run vertically. The diagrams and equations count from **1**. The Python example at the end counts from 0.
-
-**Select Qing's gain in the results, then press “Replay cell”.** The purple row holds scores, the orange column holds weights and the teal outline marks the final result. Why does the running sum stay still on the second multiplication?
+Use rows $(1,2,3)$ and $(4,5,6)$ in $X$. The weight columns compute the sum and last minus first. Change $X_{12}$ and see why the second output stays fixed.
 
 <div data-matrices="product"></div>
 
 ### Calculate one cell
 
-Write the result as $Y=XW$. Qing occupies row 1, and gain occupies column 2, so we want $Y_{12}$. The animation labels it `Y[1,2]`. The index $k$ tells us which round we are pairing.
+In $Y=XW$, entry $Y_{12}$ is the dot product of sample A with the second weight column. The figure uses one-based indexing. The index $k$ marks the current feature and weight.
 
 | $k$ | Score × weight | Term | Running sum |
 | ---: | --- | ---: | ---: |
@@ -28,9 +22,9 @@ Write the result as $Y=XW$. Qing occupies row 1, and gain occupies column 2, so 
 | 2 | $2\times0$ | 0 | −1 |
 | 3 | $3\times1$ | 3 | 2 |
 
-Subtract the first score, multiply the second by zero and add the last. The result is exactly the last score minus the first. At step 2 the **−1** in the sum column is still a subtotal. The $Y$ panel always shows completed results for comparison.
+The second weight column $(-1,0,1)$ computes the last feature minus the first. The middle weight is zero, so the second feature contributes nothing to this output.
 
-Switch to “Cells”. Stay on Qing's row and pick the total. You now read the weights $(1,1,1)$. Move down to Lan. The rule stays fixed while the scores change to $(4,5,6)$.
+Switch to “Cells”. Stay on row A's row and pick the total. You now read the weights $(1,1,1)$. Move down to row B. The rule stays fixed while the scores change to $(4,5,6)$.
 
 $$
 \begin{aligned}
@@ -45,22 +39,22 @@ $$
 
 Reset to the original scores. An underline marks the **input being edited**. Use the bottom slider or plus and minus buttons. The $\Delta$ below each result gives its change from the original scoreboard. Choosing another input restores the previous one.
 
-1. **Change a score.** Select `X[1,2]` and change 2 to 3. Qing's total rises by 1 and the gain stays fixed. Those changes match the second row of $W$, namely $(1,0)$. Lan's results stay put.
-2. **Change a rule.** Select `W[2,2]` and change 0 to 1. The gain column now also adds each player's second score. Qing goes from 2 to 4 and Lan from 2 to 7. The increases of 2 and 5 are the second column of $X$.
+1. **Change a score.** Select `X[1,2]` and change 2 to 3. row A's total rises by 1 and the gain stays fixed. Those changes match the second row of $W$, namely $(1,0)$. row B's results stay put.
+2. **Change a rule.** Select `W[2,2]` and change 0 to 1. The gain column now also adds each sample's second score. row A goes from 2 to 4 and row B from 2 to 7. The increases of 2 and 5 are the second column of $X$.
 
 After editing a rule, “Gain” identifies the original column. Its new rule now includes an extra term.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
   <strong>From the original inputs, change only W[1,2] from −1 to 0. How does the second column change?</strong>
-  <button type="button" data-why="The weight increases by 1, which multiplies each player's first score.">Both players gain 1</button>
-  <button type="button" data-why="We used to subtract first scores of 1 and 4. Removing that deduction adds 1 and 4 respectively." data-correct="true">Qing gains 1 and Lan gains 4</button>
-  <button type="button" data-why="Row one in the rule matrix means the first round. Rows in the score matrix identify players.">Only Qing's result changes</button>
+  <button type="button" data-why="The weight increases by 1, which multiplies each sample's first score.">Both samples gain 1</button>
+  <button type="button" data-why="We used to subtract first scores of 1 and 4. Removing that deduction adds 1 and 4 respectively." data-correct="true">row A gains 1 and row B gains 4</button>
+  <button type="button" data-why="Row one in the rule matrix means the first feature. Rows in the score matrix identify samples.">Only row A's result changes</button>
   <output aria-live="polite"></output>
 </div>
 
 ## Derive · Where does the middle dimension go? { #derive }
 
-Read player $i$'s scores across a row and rule $j$'s weights down a column. Line them up by round $k$, multiply each pair and add the products. This is the [dot product](../FOUNDATIONS/index.md).
+Sample $i$ occupies one row of $X$. Coefficients for output $j$ occupy one column of $W$. Align the feature index $k$ and take their [dot product](../FOUNDATIONS/index.md).
 
 $$
 Y_{ij}=\sum_{k=1}^{3}X_{ik}W_{kj}
@@ -73,11 +67,11 @@ $$
 \longrightarrow 2\times2
 $$
 
-With $m$ players, $d$ rounds and $n$ rules, the input shapes are $m\times d$ and $d\times n$, and the output is $m\times n$. The two axes of length $d$ must also agree on **what comes first**. Reverse the rounds in $X$ alone. Totals stay fixed but both gains go from 2 to −2. The output shape still looks perfect.
+For $m$ samples, $d$ features and $n$ outputs, shapes are $m\times d$, $d\times n$ and $m\times n$. Feature order must also agree. Reversing only the columns of $X$ preserves the output shape and the first sum but reverses the sign of the second output.
 
 ### What survives in a result and what is lost?
 
-Replace Qing's scores by $(2,0,4)$. The total is still 6 and the gain still 2. The new row differs by $(1,-2,1)$. Take the dot product of this change with each rule.
+Replace row A's scores by $(2,0,4)$. The total is still 6 and the gain still 2. The new row differs by $(1,-2,1)$. Take the dot product of this change with each rule.
 
 $$
 \begin{aligned}
@@ -101,7 +95,7 @@ $$
 \end{aligned}
 $$
 
-Run $j$ over all columns to get the changes across row $i$. Conversely, increasing only $W_{kj}$ by $t$ adds $tX_{ik}$ to each player's entry in column $j$. A cell on the affected row or column **can stay fixed** if the number multiplying $t$ is zero.
+Run $j$ over all columns to get the changes across row $i$. Conversely, increasing only $W_{kj}$ by $t$ adds $tX_{ik}$ to each sample's entry in column $j$. A cell on the affected row or column **can stay fixed** if the number multiplying $t$ is zero.
 
 ### Three operations to distinguish
 
@@ -117,7 +111,7 @@ X\odot W^\top=
 \end{bmatrix}
 $$
 
-The first player gets only the total rule. The second gets only the gain rule. Even summing each row leaves us with just 6 and 2, missing the other two player-rule combinations.
+The first sample gets only the total rule. The second gets only the gain rule. Even summing each row leaves us with just 6 and 2, missing the other two sample-rule combinations.
 
 **Transposition.** A transpose exchanges rows and columns. If you started by writing the two rules as rows of $R=W^\top$, use $XR^\top$ so each rule becomes a column again. In [Causal attention](../LLM/index.md), queries and keys are both stored as rows. The product $QK^\top$ pairs each query with **every key** for the same reason. See [Section 3.2.1 of the Transformer paper](https://arxiv.org/pdf/1706.03762#page=4).
 
@@ -132,15 +126,15 @@ WX=
 \end{bmatrix}
 $$
 
-The top-left cell is $1\times1-1\times4=-3$, far from the original 6. The two axes of length 2 happen to count rules and players. Pairing those axes also loses the meaning of the scoreboard. To transpose the **result**, transpose both inputs and reverse their order.
+The top-left cell is $1\times1-1\times4=-3$, far from the original 6. The two axes of length 2 happen to count rules and samples. Pairing those axes also loses the meaning of the scoreboard. To transpose the **result**, transpose both inputs and reverse their order.
 
 $$
 (XW)^\top=W^\top X^\top
 $$
 
-Check the cell at row 2, column 1 on the left. The right side pairs the gain rule with Qing's three scores, giving 2 again.
+Check the cell at row 2, column 1 on the left. The right side pairs the gain rule with row A's three scores, giving 2 again.
 
-## Research · How does a weight receive feedback from both players? { #research }
+## Research · How does a weight receive feedback from both samples? { #research }
 
 ### Trace an edit backward
 
@@ -160,7 +154,7 @@ G=Y-T=
 \begin{bmatrix}1&-2\\-1&1\end{bmatrix}
 $$
 
-Remember how increasing `W[2,2]` by 1 raised the second column by 2 and 5? Those same coefficients apply to tiny changes. Use the [chain rule](../DEEP_LEARNING/backprop.md). Along each path multiply the coefficient by the corresponding output gradient, then add both players' contributions.
+Remember how increasing `W[2,2]` by 1 raised the second column by 2 and 5? Those same coefficients apply to tiny changes. Use the [chain rule](../DEEP_LEARNING/backprop.md). Along each path multiply the coefficient by the corresponding output gradient, then add both samples' contributions.
 
 $$
 \begin{aligned}
@@ -202,7 +196,7 @@ Now choose `W[3,2]` and return $h$ to 1. The contributions are −6 and 6, givin
 
 ### Compare with the matrix formula in the paper
 
-For a particular weight $W_{kj}$, sum over players. For an input $X_{ik}$, sum over rules. Write out all those dot products at once and the transposes appear naturally.
+For a particular weight $W_{kj}$, sum over samples. For an input $X_{ik}$, sum over rules. Write out all those dot products at once and the transposes appear naturally.
 
 $$
 \begin{aligned}
@@ -282,8 +276,8 @@ The final assertion runs 12 times. Each time, hold all other entries fixed and c
 
 <div class="ai-quiz" role="group" aria-label="Check your gradient">
   <strong>Change only the target T[1,2] from 4 to 5. What is the gradient for W[3,2] now?</strong>
-  <button type="button" data-why="The target matters. Qing's error goes from −2 to −3, so the contribution changes too.">Still 0</button>
-  <button type="button" data-correct="true" data-why="The new error is 2 − 5 = −3. The round-three scores are still 3 and 6, so the gradient is 3 × (−3) + 6 × 1 = −3.">−3</button>
+  <button type="button" data-why="The target matters. row A's error goes from −2 to −3, so the contribution changes too.">Still 0</button>
+  <button type="button" data-correct="true" data-why="The new error is 2 − 5 = −3. The third-feature values are still 3 and 6, so the gradient is 3 × (−3) + 6 × 1 = −3.">−3</button>
   <button type="button" data-why="The target rises by 1 and the actual output stays fixed. Actual minus target must decrease by 1.">+3</button>
   <output aria-live="polite"></output>
 </div>

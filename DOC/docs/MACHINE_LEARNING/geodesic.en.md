@@ -1,8 +1,8 @@
-# How far apart are nearby points along the data?
+# Neighborhood graphs and geodesic distance
 
-Bend a string into a U. Its tips are close, yet an ant on the string must travel all the way around. Remove the string and keep only a few sampled points. Can we reconstruct the ant’s distances?
+Two points may be close in the ambient space yet far apart along a curved manifold. A neighborhood graph chains local segments into paths and approximates intrinsic distance by the shortest path length.
 
-## Build a neighborhood before finding paths { #intuition }
+## Neighborhood size, disconnection and shortcuts { #intuition }
 
 A through D descend, D through F go right, and F through I ascend. Consecutive samples are one unit apart. Join pairs within the selected radius, weighting edges by Euclidean distance. Teal shows a shortest path from A to I.
 

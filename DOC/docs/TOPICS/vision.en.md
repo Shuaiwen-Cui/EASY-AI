@@ -6,6 +6,8 @@ Where did the information disappear? First use a single number to describe a pat
 
 ## Read an image as four tokens { #intuition }
 
+In the [two-head example](../DEEP_LEARNING/transformer.md#figure-patchmix), max pooling gave the values and a score bias favored one position. Now project each patch linearly and allow position information to enter before attention. Inspect the projection first.
+
 Our house is an $8\times8$ single-channel image. Color shows each number. The orange roof is $+1$, teal walls are $-1$ and blank pixels are 0. All patches use the same weights, so a single [matrix multiplication](../BASICS/matrices.md) can process all four.
 
 <div data-vision="patch">Each patch contains 16 numbers. Multiply each by 0.1 and sum. Each roof tile gives 1 and each wall tile gives −1.</div>
@@ -190,3 +192,11 @@ for side, patch in [(224, 16), (224, 8), (448, 16)]:
 The two count lists should be `[1, 3, 6, 6]` and `[1, 6, 23, 24]`. Change the weights in the two right columns from 11 to 10. Predict what happens to the tied pair from the new patch values. Then update the assertion involving −500 and test your prediction.
 
 [Review convolution](../BASICS/25.md) · [Compare text positions](../BASICS/28.md) · [Trace a tiny decoder](../BASICS/decoder.md)
+
+<div class="dl-next" markdown>
+
+One vector might identify a house. To label the roof pixel by pixel, which positions must remain distinct?
+
+[Attention and Transformers](../ROUTES/dl.md#attention) [Classification and semantic segmentation :material-arrow-right:](../DEEP_LEARNING/readout.md)
+
+</div>

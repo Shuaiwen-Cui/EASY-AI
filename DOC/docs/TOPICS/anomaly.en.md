@@ -1,10 +1,12 @@
-# Temperature and current are both in range. Why is this still an anomaly?
+# Covariance and anomaly detection
 
-A motor carries two sensors, one for temperature and one for current. A heavier load draws more current and runs hotter, so the two readings usually rise and fall together. The most common alarm rule sets limits on each reading separately, such as the mean plus or minus 3 standard deviations. That rule misses a kind of fault where each reading looks normal on its own but the combination makes no sense.
+Axis-wise thresholds ignore correlations. Mahalanobis distance accounts for directional variability through the covariance $\Sigma$ before measuring deviation from the center $\mu$.
 
-First we compare the two rules, then derive the Mahalanobis distance and how to set its threshold, and finally look at high-dimensional data and time series.
+## Rectangular thresholds and elliptical contours { #intuition }
 
-## Each reading is normal, the combination is not { #intuition }
+$$
+d^2=(x-\mu)^\top\Sigma^{-1}(x-\mu)
+$$
 
 The left panel shows 150 readings from normal operation, with temperature across and current up. Their correlation is about 0.91. Three squares are added: A is hot with low current, B is hot with high current, and C is cool with high current. Points inside the violet region count as normal and orange means an alarm. Drag the threshold $k$, then switch rules.
 

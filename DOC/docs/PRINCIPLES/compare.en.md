@@ -1,8 +1,8 @@
-# How strong is a gain of six correct answers?
+# Paired tests for classifiers
 
-A solves 80 of 100 questions, B solves 86 on the same set. Would you be more convinced if B fixed six errors and broke nothing, or fixed thirteen and broke seven?
+Two classifiers label 80 and 86 of the same 100 cases correctly. The accuracy gap is always six percentage points. Its statistical evidence also depends on the number of discordant pairs.
 
-## Keep the paired outcomes { #intuition }
+## Vary disagreements at a fixed net difference { #intuition }
 
 Set aside cases where both agree. They contribute zero to the difference. The upper right cell counts A-only wins $t$, the lower left B-only wins $t+6$. Each bar below gives the null probability of an A-only win count, assuming equal chances.
 

@@ -1,19 +1,14 @@
-# Singular value decomposition and best low-rank approximation
+# Singular values and low-rank approximation
 
-Draw a circle with one pen and let a second pen follow. For each step to the right, the second pen moves one square right and two down. For each step up, it moves two right and one down. For a diagonal step, add the two movements.
+The singular value decomposition factors a linear map into an input basis change, scaling along orthogonal axes and an output basis change. The middle step controls the lengths of the singular directions.
 
-When the first pen finishes its unit circle, what will the second pen draw? If the second pen can only slide along a ruler, **how should you place the ruler to preserve as much of the drawing as possible?**
-
-## Watch one transformation in three moves { #intuition }
-
-Start both pens at the origin. Lift the first pen, move it to $(1,0)$ and put it down to draw a circle. Write its position as a column vector $x$, with right and up positive. Put the two movement rules in the columns of a matrix to get the second position $y$.
+## From the unit circle to an ellipse { #intuition }
 
 $$
-A=\begin{bmatrix}1&2\\-2&-1\end{bmatrix},
-\quad y=Ax.
+A=U\Sigma V^\top
 $$
 
-Each grid square is one unit wide. The purple dot and teal square mark two points on the circle. The orange diamond tracks a point you choose. Watch one cycle. **Which move changes the shape?** The stage buttons stop at the end of each move. Use the slider or focus it and press the arrow keys to inspect the steps in between. Select Reset and then Play to replay.
+Use $A=\left[\begin{smallmatrix}1&2\\-2&-1\end{smallmatrix}\right]$. Track the three markers to separate orientation changes from scaling. The semiaxis lengths give the singular values.
 
 <div data-svd="steps"></div>
 
@@ -71,19 +66,19 @@ $$
 
 Orthogonal transformations can also include reflections, still preserving lengths and angles. A singular value can be zero. That direction disappears completely.
 
-## One ruler left. Why keep the long axis? { #derive }
+## Why keep the long axis at rank one? { #derive }
 
-The **rank** of a matrix counts how many independent output directions it can control. Confining the output to one line through the origin gives rank at most one. Fix the ruler for a moment. The closest point to any target is the foot of the perpendicular. Sliding away from that point adds the square of the extra distance to the squared error.
+The **rank** of a matrix counts how many independent output directions it can control. Confining the output to one line through the origin gives rank at most one. Fix the projection axis for a moment. The closest point to any target is the foot of the perpendicular. Sliding away from that point adds the square of the extra distance to the squared error.
 
-The second diagram keeps the ellipse. This time you turn the **output ruler**. The angle $\phi$ starts at the purple long axis and increases counterclockwise. It differs from the input angle above. The thick orange segment covers all the points the pen can reach after projection. The open circle and square show where the two markers land. Leave $\sigma_2=1$ and try **0°, 45° and 90°**.
+The second diagram keeps the ellipse. This time you turn the **output axis**. The angle $\phi$ starts at the purple long axis and increases counterclockwise. It differs from the input angle above. The thick orange segment covers all the points the pen can reach after projection. The open circle and square show where the two markers land. Leave $\sigma_2=1$ and try **0°, 45° and 90°**.
 
 <div data-svd="rank"></div>
 
-The orange curve plots the ruler angle horizontally and the sum of squared perpendicular distances vertically. Its little ring moves with the ruler. Lower means less loss.
+The orange curve plots the projection axis angle horizontally and the sum of squared perpendicular distances vertically. Its little ring moves with the projection axis. Lower means less loss.
 
 - At **0°**, the purple dot stays put and the teal square falls to the origin. The squared distances sum to $0+1=1$.
-- At **45°**, the ruler is horizontal. The vertical distances are $3/\sqrt2$ and $1/\sqrt2$. Their squares sum to $4.5+0.5=5$.
-- At **90°**, the teal square stays put but you lose the entire purple semiaxis. The cost climbs to 9. At **180°**, the ruler lies on the original line again.
+- At **45°**, the projection axis is horizontal. The vertical distances are $3/\sqrt2$ and $1/\sqrt2$. Their squares sum to $4.5+0.5=5$.
+- At **90°**, the teal square stays put but you lose the entire purple semiaxis. The cost climbs to 9. At **180°**, the projection axis lies on the original line again.
 
 ### Can two points score an entire matrix?
 
@@ -109,9 +104,9 @@ $$
 
 Add the rows and you have the score in the diagram. If you sample angles uniformly around the circle, the mean squared error per stroke is **half** this score. Each input component has mean square $1/2$, and opposite signs cancel in the cross term.
 
-### How can we rule out every tilted ruler?
+### How can we rule out every tilted projection axis?
 
-Call the ruler's unit direction $w$. For a target $Ax$, measure the signed length with a dot product and multiply by $w$ to get $w(w^\top Ax)$. A single fixed matrix $B=ww^\top A$ implements this closest-point rule. It does as well as any map with outputs on that line. All that remains is to choose the line.
+Call the projection axis's unit direction $w$. For a target $Ax$, measure the signed length with a dot product and multiply by $w$ to get $w(w^\top Ax)$. A single fixed matrix $B=ww^\top A$ implements this closest-point rule. It does as well as any map with outputs on that line. All that remains is to choose the line.
 
 The purple dot is $3|\sin\phi|$ from the line. The teal square is a quarter turn away, so its distance is $|\cos\phi|$. This gives
 
@@ -133,12 +128,12 @@ $$
 
 Each entry misses by half a unit. The four squared differences sum to 1. The full bar represents the original sum of squares $3^2+1^2=10$, also called total energy here. The colored part is the loss. You keep 9, or 90%. Yet the orange segment encloses zero area. On input $v_2$, the output falls from $u_2$ to zero. **That stroke is completely lost.**
 
-Change just the second singular value to try a different matrix. At **0**, the ellipse is already a line segment. Keep its line to get zero error. At **3**, the two semiaxes have equal lengths and the orange curve becomes horizontal. Every ruler scores $9\sin^2\phi+9\cos^2\phi=9$. There can be many optimal matrices.
+Change just the second singular value to try a different matrix. At **0**, the ellipse is already a line segment. Keep its line to get zero error. At **3**, the two semiaxes have equal lengths and the orange curve becomes horizontal. Every projection axis scores $9\sin^2\phi+9\cos^2\phi=9$. There can be many optimal matrices.
 
 <div class="ai-quiz" role="group" aria-label="Check your understanding">
-  <strong>Go back to singular values 3 and 1. If only input v₂ matters, where should the ruler go to reproduce that stroke exactly?</strong>
+  <strong>Go back to singular values 3 and 1. If only input v₂ matters, where should the projection axis go to reproduce that stroke exactly?</strong>
   <button type="button" data-why="The total score is lowest at 0°, but the target for v₂ lies on the short axis and projects to zero.">Along the long axis at 0°</button>
-  <button type="button" data-why="At 45° the square still misses the ruler by 1/√2.">Horizontally at 45°</button>
+  <button type="button" data-why="At 45° the square still misses the projection axis by 1/√2.">Horizontally at 45°</button>
   <button type="button" data-correct="true" data-why="Av₂ equals u₂ and lies on this line. You sacrifice the stroke for v₁.">Along the short axis at 90°</button>
   <output aria-live="polite"></output>
 </div>
@@ -172,7 +167,7 @@ When $\sigma_i=0$, the image $Av_i$ is zero, so skip that term. For an $m$ by $n
 
 Revisit [the four points](18.md). Stack the centered points as rows of $X$. Its singular values are 4 and 2. Keeping one term gives squared reconstruction error $2^2=4$. Divide by the four points to recover the mean error of 1 from that lesson.
 
-### From one ruler to any rank
+### From one projection axis to any rank
 
 Split the input into components along the axes. Applying $A$ to each component produces output along just one direction or sends it to zero. Sort the singular values from largest to smallest and omit the zero terms.
 
@@ -196,7 +191,7 @@ $$
 =\sum_{i>k}\sigma_i^2.
 $$
 
-Why can't another low-rank matrix do better? Replace the ruler with any output space of dimension at most $k$. Let $P$ project orthogonally onto it. Each column still has a closest point given by its projection, so the best approximation in that space is $PA$. As in the two-row example, switching to a full input basis of $v_i$ vectors preserves the sum of squares. The amount kept is
+Why can't another low-rank matrix do better? Replace the projection axis with any output space of dimension at most $k$. Let $P$ project orthogonally onto it. Each column still has a closest point given by its projection, so the best approximation in that space is $PA$. As in the two-row example, switching to a full input basis of $v_i$ vectors preserves the sum of squares. The amount kept is
 
 $$
 \begin{aligned}
@@ -213,7 +208,7 @@ The score matters. Suppose we care only about the **worst single stroke** over u
 
 ## What if the inputs change? { #research }
 
-Give the second pen 100 strokes, each marking a single point. Some inputs are $v_1$ and the rest are $v_2$. Now the score is **mean squared output error per stroke**. Set the purple share to **5%**. Which ruler will win? Each symbol is one stroke. The bars take the color of the discarded input type and share a 0 to 9 scale.
+Give the second pen 100 strokes, each marking a single point. Some inputs are $v_1$ and the rest are $v_2$. Now the score is **mean squared output error per stroke**. Set the purple share to **5%**. Which projection axis will win? Each symbol is one stroke. The bars take the color of the discarded input type and share a 0 to 9 scale.
 
 <div data-svd="mix"></div>
 

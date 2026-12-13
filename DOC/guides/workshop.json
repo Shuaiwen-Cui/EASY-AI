@@ -110,5 +110,61 @@
       "窗口对齐，先把两个通道的响应相加，再加一次偏置。",
       "Align the windows, sum both channel responses and add one bias."
     ]
+  },
+  "patchmix": {
+    "question": [
+      "移动同一个峰，哪个头读出的数会变？",
+      "Which head changes when the peak moves?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "峰在格 1",
+        "Peak in cell 1",
+        "A = 0.25，B = 0.625",
+        "A = 0.25, B = 0.625"
+      ],
+      [
+        2,
+        0,
+        "峰在格 2",
+        "Peak in cell 2",
+        "A = 0.25，B = 0.125",
+        "A = 0.25, B = 0.125"
+      ]
+    ],
+    "insight": [
+      "跨过池化窗口的边界，非零值从左上块移到右上块。头 A 平均读取，头 B 更看重左上块。",
+      "Crossing a pooling boundary moves the only active value to the upper right. Head A averages all four values. Head B favors the upper left."
+    ]
+  },
+  "pixelhead": {
+    "question": [
+      "分类一直正确，框和像素也一定正确吗？",
+      "Does getting the class right guarantee the box and mask?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "单点 · 粗图",
+        "Point · coarse",
+        "框 0.25，前景 0.25",
+        "Box 0.25, mask 0.25"
+      ],
+      [
+        0,
+        2,
+        "L 形 · 粗图",
+        "L · coarse",
+        "框 1.00，前景 0.75",
+        "Box 1.00, mask 0.75"
+      ]
+    ],
+    "insight": [
+      "两个形状有相同的池化结果。L 形与整块的外接框相同，内部却差一格。",
+      "Both shapes give the same pooled map. The L and the square have identical boxes but differ by one cell."
+    ]
   }
 }

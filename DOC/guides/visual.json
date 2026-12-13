@@ -24,12 +24,12 @@
     "insight": ["这里学习率为 2 时，从 0 一步跨到 4，再从 4 回到 0。到最低点的距离始终相同。", "At a rate of 2 the parameter jumps from 0 to 4, then from 4 to 0. Its distance from the minimum stays fixed."]
   },
   "classification": {
-    "question": ["准确率一样，为什么一个选择更贵？", "Can equal accuracy hide different costs?"],
+    "question": ["准确率相同，成本为何不同？", "Why do equal accuracies give different costs?"],
     "frames": [
-      [95, 0, "阈值 0.95", "Cutoff 0.95", "漏掉 2 张，代价 20", "2 misses, cost 20"],
-      [40, 0, "阈值 0.40", "Cutoff 0.40", "误选 2 张，代价 2", "2 false picks, cost 2"]
+      [95, 0, "阈值 0.95", "Threshold 0.95", "漏报 2，成本 20", "2 misses, cost 20"],
+      [40, 0, "阈值 0.40", "Threshold 0.40", "误报 2，成本 2", "2 false alarms, cost 2"]
     ],
-    "insight": ["两次都答对了 98 张。按这里的规则，漏掉一张猫照的代价是误选一张的 10 倍。", "Both get 98 photos right. Here missing a cat costs 10 times as much as selecting a photo without one."]
+    "insight": ["两种阈值都正确分类 98 个样本。单次漏报成本是误报的 10 倍。", "Both thresholds classify 98 samples correctly. One miss costs 10 times as much as one false alarm."]
   },
   "activation": {
     "question": ["横坐标只差 0.01，反传方向也会变吗？", "Can a change of 0.01 reverse the gradient?"],

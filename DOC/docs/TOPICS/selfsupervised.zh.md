@@ -231,3 +231,11 @@ for name, columns in [
 ```
 
 **再试一次。** 把 `copy` 那行的第二列换成 `[-v for v in p]`。两个圆的数值是否还相同？此时协方差从 $4/3$ 变成 $-4/3$，两支的惩罚仍约 3.556，还是只能得到两个点。
+
+<div class="dl-next" markdown>
+
+若让两个视图的表示越来越像，新任务需要的那一点差异还在吗？
+
+[学习信号与迁移](../ROUTES/dl.md#supervision) [迁移学习 :material-arrow-right:](../PRINCIPLES/transfer.md)
+
+</div>

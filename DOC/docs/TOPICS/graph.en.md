@@ -6,6 +6,8 @@ Follow one message first. Then let everyone start with the same note. Finally, g
 
 ## Who receives the next message? { #intuition }
 
+Make each pixel a node and connect its four nearest grid neighbors. A convolution can weight left and right differently. Summing neighbors without direction can make bright-left and bright-right patterns indistinguishable. Direction and edge type affect which structures a model can tell apart.
+
 Draw people as **nodes**. Connect each pair that can exchange notes with an **edge**. This is a graph. Each node holds one number, its feature. A starts with 6. The other five nodes start with 0. Each person adds their number to those of their two neighbors and divides by 3. Everyone swaps notes simultaneously. One exchange is one layer.
 
 <div data-graph="send">After one layer A, B and F each have 2. The others have 0. D first receives a signal at layer three, reaching 4/9.</div>
@@ -224,3 +226,11 @@ for n in (3, 4, 5):
 **A further counterexample.** Take $n=9$ and observe just eight steps. An 18-cycle and two 9-cycles agree on all eight columns. Replace both occurrences of `range(1, 9)` by `range(1, n + 1)` to include the first difference. A finite return vector also has a limited view.
 
 [Revisit matrix multiplication](../BASICS/matrices.md) · [Compare image convolution](../BASICS/25.md) · [Position in vision models](vision.md)
+
+<div class="dl-next" markdown>
+
+Graph edges specify who can communicate. How can the receiving position choose whom to listen to?
+
+[Space, time and neighborhoods](../ROUTES/dl.md#structure) [Three kinds of attention :material-arrow-right:](../PRINCIPLES/routing.md)
+
+</div>

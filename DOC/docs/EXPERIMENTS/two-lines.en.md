@@ -1,8 +1,12 @@
-# Comparing two lines
+# Linear regression and loss functions
 
-Estimate a walking time in minutes from the number of city blocks. One friend suggests two minutes per block. Another suggests one minute per block plus two minutes for traffic lights. Compare the rules on six invented walks.
+The same residuals $r_i=y_i-\hat y_i$ can rank models differently. Absolute loss grows linearly with distance. Squared loss amplifies large errors.
 
-Move only the fifth observation in orange. Keep the lines and five other observations fixed. **Where do two error metrics prefer different lines?** The solid line predicts 10 and the dashed line predicts 7. Short vertical segments show the residual distances.
+$$
+\ell_1(r)=\lvert r\rvert,\quad\ell_2(r)=r^2
+$$
+
+Compare $\hat y=2x$ and $\hat y=x+2$. Move only the fifth observation and watch how the two losses rank the lines.
 
 <div data-ai-demo="lines" data-autoplay="true"></div>
 

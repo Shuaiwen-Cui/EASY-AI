@@ -120,23 +120,23 @@
       [
         1,
         0,
-        "喷水概率 0.1",
-        "Sprinkler 0.1",
-        "地湿后，下雨概率约 0.71。",
-        "Given wet ground, rain probability is about 0.71."
+        "P(S) = 0.1",
+        "P(S) = 0.1",
+        "后验约为 0.71",
+        "Posterior ≈ 0.71"
       ],
       [
         5,
         0,
-        "喷水概率 0.5",
-        "Sprinkler 0.5",
-        "地湿后，下雨概率约 0.33。",
-        "Given wet ground, rain probability is about 0.33."
+        "P(S) = 0.5",
+        "P(S) = 0.5",
+        "后验约为 0.33",
+        "Posterior ≈ 0.33"
       ]
     ],
     "insight": [
-      "把另一个原因调得更常见，同一条证据对下雨的支持就变弱了。",
-      "A more common alternative cause weakens the evidence for rain."
+      "固定 R 的先验。提高 S 的概率只会增加分母 P(W)，因此 R 的后验概率下降。",
+      "With the prior on R fixed, raising the probability of S increases the denominator P(W), lowering the posterior for R."
     ]
   },
   "shift": {

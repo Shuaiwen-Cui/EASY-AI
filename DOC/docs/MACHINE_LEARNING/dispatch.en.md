@@ -1,10 +1,8 @@
-# Does lower average error justify changing models on new routes?
+# Model selection under distribution shift
 
-Choose a trip-time predictor for new routes. The team reports that the new model lowered mean absolute error from 6 minutes to 5. Would you switch on that one number?
+Historical mean absolute errors of 6 and 5 minutes can reverse when the mix of short and long trips changes. Estimate errors by group and specify the expected deployment mix.
 
-This case brings the ML lessons together. Answer three questions before proceeding. What is the evaluation unit? What may change in future inputs? What evidence would change your decision?
-
-## Recover two trips per driver from the aggregate { #intuition }
+## From paired errors to target risk { #intuition }
 
 Each of four drivers completed one short and one long trip. Both models predict the same trips and every minute of error costs the same. The old model misses by 6 minutes each time. The table gives new absolute errors and reductions. Both models were fixed before this independent evaluation.
 

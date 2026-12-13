@@ -1,8 +1,8 @@
-# Can the winning score also evaluate the selection process?
+# Nested cross-validation and selection bias
 
-The [trip prediction example](../BASICS/pipeline.md) sealed a test set before choosing a neighbor count. With scarce data, can every group judge once without influencing the selection it judges?
+Taking the minimum validation error favors both good candidates and favorable noise. Nested cross-validation selects in the inner loop and evaluates that procedure in the outer loop.
 
-## Hide a row, choose a rule, then score { #intuition }
+## Rotate the outer test fold { #intuition }
 
 Start with two predefined rules A and B that need no fitting. Three independent equal-sized groups of trips give mean absolute errors in minutes. Lower is better. The orange row evaluates a choice made using only the teal rows.
 

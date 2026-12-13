@@ -6,6 +6,8 @@ Combine [backpropagation](../DEEP_LEARNING/backprop.md), [training loops](22.md)
 
 ## Reverse the association in validation { #intuition }
 
+Fix a right-facing arrow. Darkening the background changes only $b$ and preserves the answer. A horizontal flip changes the sign of $x$ and the answer becomes left. The first intervention tests background reliance while keeping the label fixed.
+
 | Data | Right, label 1 | Left, label 0 |
 |---|---|---|
 | Train | (1, 2), (0.5, 2) | (−1, −2), (−0.5, −2) |
@@ -112,3 +114,11 @@ This standard-library program accumulates all gradients before updating. At step
 **Apply the diagnostic elsewhere.** Try to fit a small fixed batch. If training loss stalls, check label alignment, gradients and parameter updates. If training improves while validation deteriorates, group errors by background, source or time. Run a paired check changing only the background. Save a copy of the best validation weights and preprocessing rules. Reload them and check predictions on a fixed batch. With Dropout or BatchNorm, distinguish [training and evaluation](24.md).
 
 If background itself defines the label, reversing it creates mislabeled examples. Revisit [augmentation assumptions](../TOPICS/augmentation.md) and [background cues in image–text learning](../TOPICS/clip.md).
+
+<div class="dl-next" markdown>
+
+We supplied arrow direction as a feature. Given only pixels, how could neighboring intensities reveal an edge?
+
+[Training and diagnosis](../ROUTES/dl.md#training) [Convolution :material-arrow-right:](25.md)
+
+</div>

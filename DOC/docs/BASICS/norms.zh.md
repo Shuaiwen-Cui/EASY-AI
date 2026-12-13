@@ -265,3 +265,11 @@ assert isclose(pooled[1], (5 + 38)/2 + 1.5**2)
 最后一行应为 `2.5 23.75`。把第一处 `replay(order, 0.5)` 改成 `replay(order, 0.1)`，先猜评估输出会不会变号。初始均值 0 还占 81%，两种顺序保存的均值都低于 1，因此输出都转为正。
 
 [回到信号与梯度](24.md) · [看张量沿哪条轴运算](02.md) · [看解码器把归一化放在哪里](30.md)
+
+<div class="dl-next" markdown>
+
+数值稳定后，还要检查网络依赖什么。背景一换，箭头方向的判断还能成立吗？
+
+[训练与诊断](../ROUTES/dl.md#training) [网络学到了什么 :material-arrow-right:](fitnet.md)
+
+</div>

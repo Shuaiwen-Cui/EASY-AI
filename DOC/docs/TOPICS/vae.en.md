@@ -106,4 +106,10 @@ for beta in (0.01, 1, 5, 8):
 
 [The paper by Kingma and Welling](https://arxiv.org/abs/1312.6114) · [Diffusion models](diffusion.md) · [Entropy and KL divergence](../BASICS/information.md)
 
-**Change one assumption**　[How does a discriminator reveal missing modes?](../PRINCIPLES/adversary.md)
+<div class="dl-next" markdown>
+
+A VAE learns from reconstruction. Can a learned discriminator reveal which examples a generator misses?
+
+[Generative models](../ROUTES/dl.md#generation) [Generative adversarial networks :material-arrow-right:](../PRINCIPLES/adversary.md)
+
+</div>

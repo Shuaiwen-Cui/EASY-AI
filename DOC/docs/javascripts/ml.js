@@ -112,7 +112,7 @@ function mlLabs({tr,fmt}) {
       diary.map(({x,p})=>txt(64+52*(x-1),Y(p)-10,percent(p),"ml-cut")).join(""));
   }
   return {
-    diarysplit:lab(tr("第六次页数","Held-out pages"),9,16,12,y=>{
+    diarysplit:lab(tr("测试标签","Held-out y"),9,16,12,y=>{
       const train=meanPages,pooled=(train*diary.length+y)/(diary.length+1);
       const Y=v=>181-9*v;
       const chart=svg(221,line(14,181,311,181)+line(254,15,254,208,"faint",1,"4 4")+
@@ -127,7 +127,7 @@ function mlLabs({tr,fmt}) {
         row(tr("虚线 · 混入测试","Dashed · leaked mean"),fmt(pooled,2)),
         tr("预测不变，绝对误差","Fixed prediction · absolute error")+" "+Math.abs(y-train));
     },{stops:[9,12,15],seconds:1.8}),
-    diaryslope:lab(tr("每分钟页数 w","Pages per minute w"),0,8,2,k=>{
+    diaryslope:lab(tr("斜率 w","Slope w"),0,8,2,k=>{
       const w=k/4+1,slope=mean(diary.map(({x,pages})=>2*x*(w*x-pages)));
       const X=v=>160+118*(v-2),Y=v=>166-v*11,L=errorsAt(w);
       const tangent=u=>L+slope*(u-w);
@@ -142,18 +142,18 @@ function mlLabs({tr,fmt}) {
         row(tr("均方误差","MSE"),fmt(L,4))+row(tr("切线斜率","Slope"),signed(slope,1)),
         slope<0?tr("向右走一小步","Take a small step right"):slope>0?tr("向左走一小步","Take a small step left"):tr("谷底 · 斜率为零","Minimum · zero slope"));
     },{display:k=>fmt(1+k/4,2),stops:[2,4,6],seconds:1.8}),
-    diaryscore:lab(tr("阅读分钟 x","Minutes x"),1,5,3,x=>{
+    diaryscore:lab(tr("输入 x","Input x"),1,5,3,x=>{
       const {p,label}=diary[x-1],assigned=label?p:1-p;
-      return card(tr("柱高是预测达标概率 · y 是真值","Bar height is P(pass) · y is observed"),probabilityChart(x,null)+
+      return card(tr("柱高为正类概率 · y 为标签","Bars show P(positive) · y is the label"),probabilityChart(x,null)+
         row("x − 3",x-3)+row(tr("真实类别的概率","Probability of true class"),percent(assigned)),
         tr("对数损失","Log loss")+" "+fmt(-Math.log(assigned),3));
     },{stops:[2,3,4],seconds:2.5}),
-    diarycut:lab(tr("达标判定阈值","Decision threshold"),1,9,5,k=>{
+    diarycut:lab(tr("分类阈值","Decision threshold"),1,9,5,k=>{
       const t=k/10;
       const fp=diary.filter(d=>!d.label&&d.p>=t).length,fn=diary.filter(d=>d.label&&d.p<t).length;
       return card(tr("虚线是阈值 · 红色下划线标错判","Dashed cutoff · errors underlined"),probabilityChart(null,t)+
         row(tr("误报","False positives"),fp)+row(tr("漏报","False negatives"),fn),
-        tr("这批记录答对","Correct on this set")+" "+(5-fp-fn)+" / 5");
+        tr("正确分类","Correct on this set")+" "+(5-fp-fn)+" / 5");
     },{display:k=>k*10+"%",stops:[5,7,8],seconds:2.2}),
     diaryvotes:lab(tr("第 2 条的标签","Label of record 2"),0,1,0,flip=>{
       const labels=diary.map(d=>d.x===2?flip:d.label);
@@ -170,8 +170,8 @@ function mlLabs({tr,fmt}) {
               dot(a,y,"faint",3);
           }).join("")+txt(294,y+5,"→ "+votes[j]);
         }).join(""));
-      return card(tr("离 2.1 分钟从近到远","Nearest to farthest from 2.1 min"),chart+
-        row(tr("支持达标的模型","Votes for a pass"),sum(votes)+" / 3"),
+      return card(tr("离 x = 2.1从近到远","By distance to x = 2.1"),chart+
+        row(tr("判正模型数","Positive votes"),sum(votes)+" / 3"),
         tr("多数票预测","Majority prediction")+" · "+Number(sum(votes)>=2));
     },{stops:[0,1],seconds:3.3}),
     diaryaxis:lab(tr("直线与横轴夹角","Angle from horizontal"),0,18,0,k=>{
@@ -186,7 +186,7 @@ function mlLabs({tr,fmt}) {
           loss+=(x-z*u)**2+(y-z*v)**2;
           return line(...p,...q,"tan",2,"4 2")+dot(...p,"teal",5)+dot(...q,"line",3.5);
         }).join(""));
-      return card(tr("横轴分钟 · 纵轴页数 · 已减均值","Centered minutes x and pages y"),chart+
+      return card(tr("中心化坐标 x、y","Centered input and target"),chart+
         row(tr("重建误差平方和","Total squared error"),fmt(loss,3)),
         tr("直线经过均值点","Line through means")+" (3, 6)");
     },{display:k=>5*k+"°",stops:[0,12,13,18],seconds:1.2}),

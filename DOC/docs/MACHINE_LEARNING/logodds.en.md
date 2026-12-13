@@ -1,8 +1,8 @@
-# Why do weights grow after perfect classification?
+# Log-odds and separation in logistic regression
 
-Use two observations. At $x=-1$ the label is 0, at $x=1$ it is 1. The score is $wx$ with no intercept. Every positive $w$ classifies both correctly at threshold 0.5. What is left to optimize?
+For $(-1,0)$ and $(1,1)$, logistic regression without an intercept classifies both correctly at threshold 0.5 for any $w>0$. As $w$ increases, cross-entropy keeps falling at zero classification error.
 
-## Read the odds behind a probability { #intuition }
+## Weight scale and probability slope { #intuition }
 
 Pass the score through the [sigmoid](../BASICS/09.md), giving $p=1/(1+e^{-wx})$. A probability of 0.8 means odds of $0.8/0.2=4$ in favor. Rearranging gives odds $e^{wx}$. Take natural logs.
 

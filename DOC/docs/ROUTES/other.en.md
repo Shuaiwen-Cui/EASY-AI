@@ -4,22 +4,44 @@
 
 ![](../static/images/chapters/12.svg)
 
-**What systems connect training to deployment?**
+**Where does time go between training and serving a model?**
 
-Follow data, compute, communication and serving to reason about speed, memory and deadlines. Also explore reasoning, applications and indexes.
+Trace computation, communication and waiting to see what helps more requests finish on time. Or explore how far explicit rules alone can take a decision.
 
-[Start AI Infra :material-arrow-right:](../INFRA/profile.md) [Concept glossary](../BASICS/terms.md)
+[Start with a training trace :material-arrow-right:](../INFRA/profile.md) [Reasoning and games](#reasoning) [Find diagrams](../BASICS/index.md?subject=other#find)
 
 </div>
 
-## AI Infra · AI infrastructure
+<span id="section-1"></span><span id="section-3"></span><span id="ai-infra-ai-infrastructure"></span><span id="ai-infra-training"></span>
 
-- **Locate the bottleneck.** Use a [training trace](../INFRA/profile.md), [GPU limits](../INFRA/roofline.md) and [prefetching](../INFRA/prefetch.md).
-- **Scale training.** Trace [gradient synchronization](../INFRA/collective.md), budget [memory](../INFRA/sharding.md), choose [parallelism](../INFRA/pipelinepp.md) and test [recovery](../INFRA/recovery.md).
-- **Evaluate service quality.** Compare [KV paging](../INFRA/paging.md) and [prefill scheduling](../INFRA/prefilling.md), then measure [goodput](../INFRA/goodput.md).
+## Training performance { #training }
 
-## Reasoning from rules
+Locate the step that determines total time. Is the GPU computing, moving data or waiting for the next batch?
 
-[Constraint satisfaction](../PRINCIPLES/constraints.md) asks which assignments work. [Path search](../BASICS/31.md) attaches costs to actions and compares routes to a goal. [Game trees](../PRINCIPLES/game.md) introduce an opponent. Why should an opponent and a random event combine scores differently?
+<!-- other-list INFRA/profile.md -->
 
-<!-- easy-ai-route -->
+## Distributed training { #distributed }
+
+Multiple devices share work and exchange results. What can be split, what must be synchronized and where can training resume after failure?
+
+<!-- other-list INFRA/collective.md -->
+
+<span id="section-4"></span><span id="section-6"></span><span id="ai-infra-serving"></span><span id="engineering-and-evaluation"></span>
+
+## Batching and service quality { #service }
+
+Batching can save work while making the earliest request wait longer. Text generation also involves [caching and scheduling](lm.md#serving).
+
+<!-- other-list BASICS/35.md -->
+
+<span id="section-2"></span><span id="section-5"></span><span id="reasoning-from-rules"></span><span id="reasoning-and-games"></span>
+
+## Reasoning and games { #reasoning }
+
+First eliminate impossible assignments. [Path search](../BASICS/31.md) compares the cost of feasible choices. A game tree also considers what an opponent might do.
+
+<!-- other-list PRINCIPLES/constraints.md -->
+
+<span id="section-7"></span><span id="section-8"></span><span id="applications"></span><span id="book-indexes"></span>
+
+[Course index](../BASICS/index.md) · [Explore by question](../TOPICS/index.md) · [Concept glossary](../BASICS/terms.md)

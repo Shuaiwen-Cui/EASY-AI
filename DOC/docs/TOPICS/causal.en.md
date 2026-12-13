@@ -1,44 +1,46 @@
-# Why do fewer players finish with a puzzle hint?
+# Confounding, standardization and causal effects
 
-Fifty people come to a weekend puzzle club. Of the 25 who choose a hint, 12 finish on time. Of the 25 who skip it, 13 finish. Should the club switch hints off next time?
+Comparing treated and untreated groups mixes within-stratum differences with differences in group composition. Estimating a target population effect requires identification assumptions and a common weighting distribution.
 
-Two questions are easy to confuse. **How did the people who chose a hint do? What would happen if the same people all saw a hint, compared with none of them seeing it?** Let’s see how far a fictional score sheet can take us.
+## Reversal between strata and the aggregate { #intuition }
 
-## Find the reversal in 50 tiles { #intuition }
+$$
+\mathrm{ATE}=\mathbb E[Y(1)-Y(0)]
+$$
 
-Each player gets an easy or a hard puzzle, then chooses an opening screen. Those who choose a hint see the finished picture for ten seconds. The others see a blank screen for ten seconds. Everyone then has three minutes to solve their puzzle alone. They play once. Record whether they finish in time.
+In a task-completion study let $A=1$ denote showing a hint and $A=0$ withholding it. Let $Y$ indicate completion and $X$ denote pre-treatment difficulty. Compare marginal success rates and then condition on $X$.
 
-<div data-causal="mix">Overall, 12/25 finish with a hint and 13/25 without one. On easy puzzles the counts are 4/5 versus 12/20. On hard puzzles they are 8/20 versus 1/5.</div>
+<div data-causal="mix">Overall, 12/25 finish with a hint and 13/25 without one. On easy tasks the counts are 4/5 versus 12/20. On hard tasks they are 8/20 versus 1/5.</div>
 
 Select **Easy**. On the left, 4 of 5 bright circles have checks. On the right, 12 of 20 do. More people finished on the right, but four times as many people played there. Now select **Hard** and count the bright squares on each side. Nobody has moved or changed their result.
 
-| Puzzles | Hint | No hint | Gap |
+| Tasks | Hint | No hint | Gap |
 | --- | --- | --- | --- |
 | Easy | 4/5 | 12/20 | +20 pp |
 | Hard | 8/20 | 1/5 | +20 pp |
 | All | 12/25 | 13/25 | −4 pp |
 
-We always subtract the no-hint rate from the hint rate. The unit pp means percentage points. Easy puzzles give 80% minus 60%. Hard puzzles give 40% minus 20%. Both gaps are positive, yet pooling the groups gives 48% minus 52%. This is **Simpson’s reversal** from [Online evaluation](../BASICS/36.md).
+We always subtract the no-hint rate from the hint rate. The unit pp means percentage points. Easy tasks give 80% minus 60%. Hard tasks give 40% minus 20%. Both gaps are positive, yet pooling the groups gives 48% minus 52%. This is **Simpson’s reversal** from [Online evaluation](../BASICS/36.md).
 
 ### Who asks for help?
 
-Pick someone from the hint group at random. The chance they got a hard puzzle is 20/25. In the no-hint group it is only 5/25. The hint group had to tackle many more hard puzzles.
+Pick someone from the hint group at random. The chance they got a hard task is 20/25. In the no-hint group it is only 5/25. The hint group had to tackle many more hard tasks.
 
-Now turn the question around. Among players with hard puzzles, 20/25 chose a hint. Among players with easy puzzles, only 5/25 did. The numbers happen to agree in both directions because there are 25 people at each difficulty and 25 choosing each screen. In another table, check the [denominator of each conditional probability](../BASICS/05.md) again.
+Now turn the question around. Among participants with hard tasks, 20/25 chose a hint. Among participants with easy tasks, only 5/25 did. The numbers happen to agree in both directions because there are 25 people at each difficulty and 25 choosing each screen. In another table, check the [denominator of each conditional probability](../BASICS/05.md) again.
 
 If difficulty affects both seeking help and finishing, it is a **confounder**. A gap between groups that chose their own screens could appear even if hints did nothing.
 
 <div class="ai-quiz" role="group" aria-label="Explain the reversal">
-  <strong>Keep the four within-group rates fixed. If both groups get 30% easy puzzles, what is the gap?</strong>
+  <strong>Keep the four within-group rates fixed. If both groups get 30% easy tasks, what is the gap?</strong>
   <button type="button" data-why="−4 came from easy shares of 20% and 80%. The weights are now equal across groups.">−4 pp</button>
-  <button type="button" data-why="The gaps within easy and hard puzzles remain. The two rates are 52% and 32%.">0 pp</button>
+  <button type="button" data-why="The gaps within easy and hard tasks remain. The two rates are 52% and 32%.">0 pp</button>
   <button type="button" data-correct="true" data-why="The gap is 20 points at both difficulties. Weighting gives 0.3 × 20 + 0.7 × 20, still 20.">+20 pp</button>
   <output aria-live="polite"></output>
 </div>
 
 ## Does balancing difficulty answer the causal question? { #derive }
 
-Let $q$ be the fraction of easy puzzles. Recalculate each group’s finish rate at that mix. Subscript 1 denotes a hint and 0 a blank screen.
+Let $q$ be the fraction of easy tasks. Recalculate each group’s finish rate at that mix. Subscript 1 denotes a hint and 0 a blank screen.
 
 $$
 \begin{aligned}
@@ -51,11 +53,11 @@ $$
 
 <div data-causal="standardize">Raise the easy share from 20% to 50% in the hint group and lower it from 80% to 50% in the other group. The finish rates tie at 50% along the way and end at 60% versus 40%.</div>
 
-**Start with area.** Press **Reset**. Each grid has 20 columns and 5 rows. In the top grid, easy puzzles take 4 columns and their finish rate fills 4 rows, coloring 16 cells. Hard puzzles take 16 columns and fill 2 rows, coloring 32 cells. That makes 48 cells. Each cell contributes one percentage point. The 100 cells are a measuring scale. We still have just 50 players.
+**Start with area.** Press **Reset**. Each grid has 20 columns and 5 rows. In the top grid, easy tasks take 4 columns and their finish rate fills 4 rows, coloring 16 cells. Hard tasks take 16 columns and fill 2 rows, coloring 32 cells. That makes 48 cells. Each cell contributes one percentage point. The 100 cells are a measuring scale. We still have just 50 participants.
 
-**Press the right arrow once.** The top grid gains one easy column and the bottom grid loses one. The top gains two filled cells and the bottom loses two, leaving both with 50. Their easy shares are 25% and 75%. **Equal finish rates can still hide very different puzzle mixes.**
+**Press the right arrow once.** The top grid gains one easy column and the bottom grid loses one. The top gains two filled cells and the bottom loses two, leaving both with 50. Their easy shares are 25% and 75%. **Equal finish rates can still hide very different task mixes.**
 
-**Drag all the way right.** Half the original 50 got easy puzzles. Giving each group that half-easy, half-hard mix yields 60% and 40%. Reweighting to a common target population is called **standardization**. If the gaps at the two difficulties differed, the choice of target population would affect the final gap.
+**Drag all the way right.** Half the original 50 got easy tasks. Giving each group that half-easy, half-hard mix yields 60% and 40%. Reweighting to a common target population is called **standardization**. If the gaps at the two difficulties differed, the choice of target population would affect the final gap.
 
 Where do the extra 24 points from −4 to +20 come from? Substitute the original easy shares $q_1=0.2$ and $q_0=0.8$ into the two formulas. The gap has two parts.
 
@@ -67,23 +69,23 @@ $$
 \end{aligned}
 $$
 
-### Two questions for each player, only one recorded answer
+### Two questions for each participant, only one recorded answer
 
-Imagine returning to one player’s first attempt, with the same puzzle and time limit. Write $Y(1)$ for whether they would finish if shown the hint and $Y(0)$ for whether they would finish with a blank screen. These two binary values are **potential outcomes**. Call the actual screen $A$ and the recorded outcome $Y$. The outcome under the other screen is **counterfactual**. A replay could benefit from memory, so it cannot recover that first attempt under the other screen.
+Each unit has two **potential outcomes**. $Y(1)$ is the outcome with treatment and $Y(0)$ the outcome without. Under consistency we observe $Y=Y(A)$. The other potential outcome is missing. Repeating the task can introduce learning effects.
 
-We want to compare this group’s finish rates if everyone saw a hint and if nobody did. For these 50 players the average effect is the difference between the two columns’ finish counts divided by 50. Choose **Blanks** to see what the scorekeeper could never record.
+We want to compare this group’s finish rates if everyone saw a hint and if nobody did. For these 50 participants the average effect is the difference between the two columns’ finish counts divided by 50. Choose **Blanks** to see what the scorekeeper could never record.
 
 <div data-causal="worlds">Keep the four observed groups fixed. Copying finish rates within difficulty gives 30/50 versus 20/50. Unchanged individual results give 25/50 on both sides. Distraction could also give 20/50 versus 30/50.</div>
 
-Start with the first row. Five players actually saw the hint and four finished. How many would have finished with a blank screen? Any integer from zero to five fits the records. Try the same question for each of the other rows.
+Start with the first row. Five participants actually saw the hint and four finished. How many would have finished with a blank screen? Any integer from zero to five fits the records. Try the same question for each of the other rows.
 
 - **Matched.** Within a difficulty, assume people switching screens would match the finish rate of those who actually saw that screen. Fill the first blank with $5\times 60\%=3$ and the second with $20\times 80\%=16$. The two columns total 30 and 20 finishes, a gap of +20 points.
-- **Same.** Suppose every player’s result would stay the same if their screen changed. Both columns total 25 finishes. Perhaps experienced players are keener to see the picture and more likely to finish anyway.
-- **Harm.** Perhaps small details in the picture distract some players. Fill the blanks from top to bottom with 5, 8, 12 and 0. If everyone sees the hint, $4+8+8+0=20$ finish. If nobody sees it, $5+12+12+1=30$ finish. The effect is −20 points.
+- **Same.** Suppose every participant’s result would stay the same if their screen changed. Both columns total 25 finishes. Perhaps experienced participants are keener to see the picture and more likely to finish anyway.
+- **Harm.** Perhaps small details in the picture distract some participants. Fill the blanks from top to bottom with 5, 8, 12 and 0. If everyone sees the hint, $4+8+8+0=20$ finish. If nobody sees it, $5+12+12+1=30$ finish. The effect is −20 points.
 
-Can that last scenario work player by player? Within each row put actual finishers first. In each column, count from the start of the same line to mark the required number of finishers. Everyone who would finish with a hint would also finish with a blank screen. Ten others would finish only with a blank screen. This is one possible pairing. The score sheet cannot tell us who those ten would be.
+Can that last scenario work participant by participant? Within each row put actual finishers first. In each column, count from the start of the same line to mark the required number of finishers. Everyone who would finish with a hint would also finish with a blank screen. Ten others would finish only with a blank screen. This is one possible pairing. The score sheet cannot tell us who those ten would be.
 
-**Now change a single box.** Select **Matched** and drag the lower slider from 16 to 6. Row two contains 20 players who actually skipped the hint. Suppose only six would have finished with a hint. Keep the other three rows fixed. The All see total drops from 30 to 20. The None see total stays at 20. Move one tick farther left and the effect becomes −2 points. Which record in the first chart needs updating?
+**Now change a single box.** Select **Matched** and drag the lower slider from 16 to 6. Row two contains 20 participants who actually skipped the hint. Suppose only six would have finished with a hint. Keep the other three rows fixed. The All see total drops from 30 to 20. The None see total stays at 20. Move one tick farther left and the effect becomes −2 points. Which record in the first chart needs updating?
 
 None. You changed only an outcome that this group never experienced. Select **Matched** again to undo the edit.
 
@@ -98,9 +100,9 @@ $$
 \end{aligned}
 $$
 
-Select **Lower** and **Upper**. Setting $(u,v)$ to $(0,25)$ and $(25,0)$ attains −52 and +48 points. A single additional finish in either column moves the gap by two points. The line marks the range. Only 51 values are feasible for these players. We have assigned no probabilities to them. This range is distinct from a confidence interval for sampling uncertainty.
+Select **Lower** and **Upper**. Setting $(u,v)$ to $(0,25)$ and $(25,0)$ attains −52 and +48 points. A single additional finish in either column moves the gap by two points. The line marks the range. Only 51 values are feasible for these participants. We have assigned no probabilities to them. This range is distinct from a confidence interval for sampling uncertainty.
 
-Every scenario leaves the first chart untouched. Even if we treat these 50 players as types with population weight 1/50 each and know the observable distribution exactly, the sign of the effect still has no unique answer. This is **non-identifiability**. A model that reproduces the table perfectly could still fail to tell us whether to show hints. [Pearl’s analysis of Simpson’s paradox, pp. 9–10](https://ftp.cs.ucla.edu/pub/stat_ser/r414.pdf#page=9) also distinguishes observing a choice from setting it by intervention.
+Every scenario leaves the first chart untouched. Even if we treat these 50 participants as types with population weight 1/50 each and know the observable distribution exactly, the sign of the effect still has no unique answer. This is **non-identifiability**. A model that reproduces the table perfectly could still fail to tell us whether to show hints. [Pearl’s analysis of Simpson’s paradox, pp. 9–10](https://ftp.cs.ucla.edu/pub/stat_ser/r414.pdf#page=9) also distinguishes observing a choice from setting it by intervention.
 
 <div class="ai-quiz" role="group" aria-label="Reason about counterfactuals">
   <strong>Suppose we know for sure that a hint cannot harm any individual. What can we conclude?</strong>
@@ -114,11 +116,11 @@ Every scenario leaves the first chart untouched. Even if we treat these 50 playe
 
 Now consider the population generating records like these. Write $X$ for difficulty before the choice and $a$ for the screen we would assign. Giving the Matched calculation a causal interpretation requires assumptions. [Shalit et al., p. 2](https://arxiv.org/pdf/1606.03976#page=2) express identification conditions using potential outcomes.
 
-1. **Define both screens and prevent interference.** Use the same rules for hint content and duration. One player’s screen should not affect another’s outcome. When the actual screen is $a$, we observe $Y(a)$. This last condition is consistency. If a compulsory hint changes motivation differently from a chosen one, treat them as distinct interventions.
+1. **Define both screens and prevent interference.** Use the same rules for hint content and duration. One participant’s screen should not affect another’s outcome. When the actual screen is $a$, we observe $Y(a)$. This last condition is consistency. If a compulsory hint changes motivation differently from a chosen one, treat them as distinct interventions.
 2. **Exchangeability within difficulty.** For the average effect, it suffices to require equal means separately for each screen. Within a difficulty, if everyone saw a given screen, those who chose it and those who skipped it would have the same mean outcome. If experience influences both choice and performance, recording difficulty alone might be insufficient.
-3. **Overlap.** At each difficulty in the target population, either screen must have positive probability. If hard puzzles always come with hints, records cannot reveal their no-hint rate. Even with observations, a cell of five people can fluctuate considerably.
+3. **Overlap.** At each difficulty in the target population, either screen must have positive probability. If hard tasks always come with hints, records cannot reveal their no-hint rate. Even with observations, a cell of five people can fluctuate considerably.
 
-Write $m_a(x)$ for the observed mean among players at difficulty $x$ who saw screen $a$. Exchangeability justifies the first equality below, consistency the second. Overlap makes the conditional means well defined.
+Write $m_a(x)$ for the observed mean among participants at difficulty $x$ who saw screen $a$. Exchangeability justifies the first equality below, consistency the second. Overlap makes the conditional means well defined.
 
 $$
 \begin{aligned}
@@ -137,23 +139,23 @@ $$
 \end{aligned}
 $$
 
-Plugging in sample proportions gives the estimate at the right end of the second chart. Even under these conditions a finite sample can fluctuate. An average difference is also a net change, so some players might benefit and others lose out. We cannot claim that exactly ten players benefited. To support exchangeability by design, assign screens randomly within each difficulty. If we randomize only an invitation that players may ignore, comparing the assigned groups estimates the effect of **sending the invitation**.
+Plugging in sample proportions gives the estimate at the right end of the second chart. Even under these conditions a finite sample can fluctuate. An average difference is also a net change, so some participants might benefit and others lose out. We cannot claim that exactly ten participants benefited. To support exchangeability by design, assign screens randomly within each difficulty. If we randomize only an invitation that participants may ignore, comparing the assigned groups estimates the effect of **sending the invitation**.
 
 ## How do researchers handle the missing half? { #research }
 
 ### What if matching rates is off by 20 points?
 
-Return to the 50 players. Allow the finish rate in each dashed box to differ from Matched by up to 20 points. There are 5, 20, 20 and 5 players in the four rows, so we may move their counts by at most 1, 4, 4 and 1.
+Return to the 50 participants. Allow the finish rate in each dashed box to differ from Matched by up to 20 points. There are 5, 20, 20 and 5 participants in the four rows, so we may move their counts by at most 1, 4, 4 and 1.
 
 To minimize the effect, lower the missing counts in the All see column and raise those in None see. This reduces the gap by at most ten finishes. Reversing the changes increases it by at most ten. Both extremes are feasible here. The single value +20 expands to **0 through +40 points**. Allow 40 points of deviation and even Harm qualifies. This **sensitivity analysis** asks how much the conclusion depends on an assumption.
 
-Another approach constrains how much hidden characteristics could affect **choice**. [Frauen et al., Section 3.3, p. 5](https://arxiv.org/pdf/2305.16988#page=5) discuss models of this kind. The observed probability of choosing a hint on easy puzzles is 1/5. The odds of choosing versus skipping are 1/4. Suppose knowing hidden experience could at most double or halve those odds. The resulting odds range from 1/8 to 1/2. Convert odds $o$ to probability using $p=o/(1+o)$ to get 1/9 through 1/3. This assumption restricts selection odds, so our previous bounds on finish rates do not carry over directly.
+Another approach constrains how much hidden characteristics could affect **choice**. [Frauen et al., Section 3.3, p. 5](https://arxiv.org/pdf/2305.16988#page=5) discuss models of this kind. The observed probability of choosing a hint on easy tasks is 1/5. The odds of choosing versus skipping are 1/4. Suppose knowing hidden experience could at most double or halve those odds. The resulting odds range from 1/8 to 1/2. Convert odds $o$ to probability using $p=o/(1+o)$ to get 1/9 through 1/3. This assumption restricts selection odds, so our previous bounds on finish rates do not carry over directly.
 
 ### How can models help with many recorded features?
 
-If we also record previous practice, piece count and picture type, fine groups soon get small. We can learn two quantities from data. One is the finish rate $m_a(x)$, the other the chance $p_a(x)$ of seeing that screen. The latter reveals which choices are rare. Both use features available before the screen appears. The player’s first move after the hint would be a poor substitute for a baseline characteristic.
+If we also record previous practice, piece count and picture type, fine groups soon get small. We can learn two quantities from data. One is the finish rate $m_a(x)$, the other the chance $p_a(x)$ of seeing that screen. The latter reveals which choices are rare. Both use features available before the screen appears. The participant’s first move after the hint would be a poor substitute for a baseline characteristic.
 
-Look at [equation (5.3) and footnote 10 in the double machine learning paper](https://arxiv.org/pdf/1608.00060#page=35). Isolate the part for screen $a$. Hats denote model estimates. Set $I_a$ to 1 if this player actually saw that screen and 0 otherwise. Suppressing the feature arguments, compute a score for each person.
+Look at [equation (5.3) and footnote 10 in the double machine learning paper](https://arxiv.org/pdf/1608.00060#page=35). Isolate the part for screen $a$. Hats denote model estimates. Set $I_a$ to 1 if this participant actually saw that screen and 0 otherwise. Suppressing the feature arguments, compute a score for each person.
 
 $$
 \begin{aligned}
@@ -164,7 +166,7 @@ $$
 
 Everyone contributes a prediction. Those who actually saw the screen also contribute their prediction error. Rarer choices get larger correction weights. Average the scores for each screen, then subtract. **A single score can exceed 1. It cannot be read as an individual probability of success.**
 
-For the 25 easy puzzles, suppose a model predicts a finish rate of 0.5 with a hint and a hint probability of 0.2. Five players saw hints and four finished. Their errors sum to $4-5\times0.5=1.5$. The mean score over the whole group is
+For the 25 easy tasks, suppose a model predicts a finish rate of 0.5 with a hint and a hint probability of 0.2. Five participants saw hints and four finished. Their errors sum to $4-5\times0.5=1.5$. The mean score over the whole group is
 
 $$
 0.5+\frac{1.5}{25\times0.2}=0.8.
@@ -182,12 +184,12 @@ s_a-m_a&=\left(1-\frac{p_a}{\hat p_a}\right)B_a.
 \end{aligned}
 $$
 
-If either model gives the true value, the product on the right vanishes. This is the idea of **double robustness**. The correction works in expectation. In practice, cross-fitting splits players into folds, scores each fold with models trained on the others, then combines the results. This helps avoid fitting a player’s own answer and scoring it again. Inference still requires conditions on overlap and how quickly model errors shrink. See [Section 3](https://arxiv.org/pdf/1608.00060#page=24) and [Assumption 5.1](https://arxiv.org/pdf/1608.00060#page=36).
+If either model gives the true value, the product on the right vanishes. This is the idea of **double robustness**. The correction works in expectation. In practice, cross-fitting splits participants into folds, scores each fold with models trained on the others, then combines the results. This helps avoid fitting a participant’s own answer and scoring it again. Inference still requires conditions on overlap and how quickly model errors shrink. See [Section 3](https://arxiv.org/pdf/1608.00060#page=24) and [Assumption 5.1](https://arxiv.org/pdf/1608.00060#page=36).
 
 <div class="ai-quiz" role="group" aria-label="Distinguish estimation from identification">
   <strong>Experience affects both choice and performance but is unrecorded. If both models learn the observed probabilities exactly, can we rule out Harm?</strong>
   <button type="button" data-why="Double robustness can repair certain fitting errors. Causal identification still needs assumptions about hidden differences.">Yes, both models are correct.</button>
-  <button type="button" data-why="Cross-fitting keeps each player's answer out of their training folds. It cannot change how they chose their screen.">Yes, with cross-fitting.</button>
+  <button type="button" data-why="Cross-fitting keeps each participant's answer out of their training folds. It cannot change how they chose their screen.">Yes, with cross-fitting.</button>
   <button type="button" data-correct="true" data-why="Matched and Harm have identical screen probabilities and observed finish rates. Distinguishing them needs design, measurements or further assumptions.">No, both scenarios give the same observed probabilities.</button>
   <output aria-live="polite"></output>
 </div>

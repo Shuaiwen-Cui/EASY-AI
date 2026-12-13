@@ -29,6 +29,8 @@ hide:
 
 ### 机器学习 { #part-1 }
 
+[机器学习导读](../ROUTES/ml.md)串起数据、模型与评估，也可以直接[对照八种经典算法](../ROUTES/ml.md#algorithm-tour)。
+
 <div class="atlas-sequence" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -41,15 +43,15 @@ hide:
 
 </div>
 
-[**任务定义** <span>同一组雨量，能预测数值、类别，还是决定要不要收衣服？</span>](../BASICS/01.md)
+[**任务定义** <span>同一输入怎样定义回归、分类、聚类与决策？</span>](../BASICS/01.md)
 
-[**张量与广播** <span>沿批次和特征两个方向分别平移同一组数，结果一样吗？</span>](../BASICS/02.md)
+[**张量与广播** <span>偏置沿哪个轴共享，损失在哪个轴上求平均？</span>](../BASICS/02.md)
 
-[**数据划分** <span>先标准化再划分，测试集的信息怎样进入了训练集？</span>](../BASICS/03.md)
+[**数据划分** <span>测试样本怎样影响预处理参数？</span>](../BASICS/03.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 两列阅读记录](../BASICS/03.md#practice)
+[:material-pencil-outline: 练习 · 按列中心化](../BASICS/03.md#practice)
 
 </div>
 
@@ -65,15 +67,15 @@ hide:
 
 </div>
 
-[**向量与投影** <span>把向量长度增至三倍，点积和余弦各变多少？</span>](../FOUNDATIONS/index.md)
+[**向量与投影** <span>缩放向量时，点积和余弦相似度怎样变化？</span>](../FOUNDATIONS/index.md)
 
-[**概率与贝叶斯** <span>相册里有猫的照片变少，搜索结果还一样可信吗？</span>](../BASICS/05.md)
+[**概率与贝叶斯** <span>给定检出率与误报率，先验怎样影响后验？</span>](../BASICS/05.md)
 
-[**导数与梯度** <span>移动两个采样点，何时割线能逼近切线？</span>](../BASICS/06.md)
+[**导数与梯度** <span>割线怎样收敛到切线，梯度怎样决定方向？</span>](../BASICS/06.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 晴雨天的损失](../BASICS/06.md#practice)
+[:material-pencil-outline: 练习 · 条件期望与风险](../BASICS/06.md#practice)
 
 </div>
 
@@ -89,15 +91,15 @@ hide:
 
 </div>
 
-[**误差与回归** <span>只拖一个点，哪种误差更容易改变两条线的排名？</span>](../EXPERIMENTS/two-lines.md)
+[**误差与回归** <span>离群点为何改变 MAE 和 MSE 的模型排序？</span>](../EXPERIMENTS/two-lines.md)
 
-[**梯度下降** <span>沿同一条曲线，何时跨过谷底反而越走越远？</span>](../MACHINE_LEARNING/descent.md)
+[**梯度下降** <span>学习率怎样决定收敛、振荡与发散？</span>](../MACHINE_LEARNING/descent.md)
 
-[**分类与交叉熵** <span>给全部分数加同一个常量，Softmax 和交叉熵会变吗？</span>](../BASICS/09.md)
+[**分类与交叉熵** <span>分类正确时，交叉熵梯度为什么仍然存在？</span>](../BASICS/09.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 四张卡的梯度](../BASICS/09.md#practice)
+[:material-pencil-outline: 练习 · 批量梯度](../BASICS/09.md#practice)
 
 </div>
 
@@ -119,15 +121,15 @@ hide:
 
 </div>
 
-[**混淆矩阵** <span>降低阈值，哪些漏掉的猫会重新被找到？</span>](../MACHINE_LEARNING/index.md)
+[**混淆矩阵** <span>相同准确率下，误判成本为什么不同？</span>](../MACHINE_LEARNING/index.md)
 
-[**ROC、PR 与校准** <span>有猫的照片占比变了，ROC 和 PR 会一起变吗？</span>](../BASICS/11.md)
+[**ROC、PR 与校准** <span>改变类别比例，哪些评价指标保持不变？</span>](../BASICS/11.md)
 
-[**泛化与正则化** <span>反复换训练集，模型曲线的摆动能告诉你什么？</span>](../BASICS/12.md)
+[**泛化与正则化** <span>正则化如何在偏差与方差之间取舍？</span>](../BASICS/12.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 筛选流星照片](../BASICS/12.md#practice)
+[:material-pencil-outline: 练习 · 阈值与成本](../BASICS/12.md#practice)
 
 </div>
 
@@ -143,15 +145,15 @@ hide:
 
 </div>
 
-[**KNN 与 SVM** <span>加一个近邻或移动一个支持向量，哪段边界会变化？</span>](../BASICS/13.md)
+[**KNN 与 SVM** <span>局部投票和最大间隔怎样决定分类边界？</span>](../BASICS/13.md)
 
-[**决策树** <span>滑动一次切分线，父节点和子节点的混杂程度怎样变化？</span>](../BASICS/14.md)
+[**决策树** <span>最大化单步增益，能否得到最优的整棵树？</span>](../BASICS/14.md)
 
-[**集成学习** <span>逐棵加入决策树，对比森林投票与逐轮拟合负梯度。</span>](../BASICS/15.md)
+[**集成学习** <span>平均预测与逐轮拟合残差有什么区别？</span>](../BASICS/15.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 给豆苗预测加一棵树](../BASICS/15.md#practice)
+[:material-pencil-outline: 练习 · 拟合残差](../BASICS/15.md#practice)
 
 </div>
 
@@ -167,15 +169,15 @@ hide:
 
 </div>
 
-[**K-means** <span>固定样本改变初始中心，分组为什么会不同？</span>](../BASICS/16.md)
+[**K-means** <span>初始中心为什么会改变聚类结果？</span>](../BASICS/16.md)
 
-[**高斯混合与 EM** <span>拉开两个分布，边界上的样本怎样改变归属概率？</span>](../BASICS/17.md)
+[**高斯混合与 EM** <span>加权密度如何转化为责任度和均值更新？</span>](../BASICS/17.md)
 
-[**PCA 与 SVD** <span>旋转投影轴，方差最大时，重建误差怎样变化？</span>](../BASICS/18.md)
+[**PCA 与 SVD** <span>投影方差与重建误差为什么此消彼长？</span>](../BASICS/18.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 压缩公园地图](../BASICS/18.md#practice)
+[:material-pencil-outline: 练习 · 降维与重建](../BASICS/18.md#practice)
 
 </div>
 
@@ -186,6 +188,8 @@ hide:
 <span id="03"></span>
 
 ### 深度学习 { #part-3 }
+
+[深度学习导读](../ROUTES/dl.md)串起网络训练、图像与序列、注意力、预测和生成。
 
 <div class="atlas-sequence" markdown>
 
@@ -267,6 +271,8 @@ hide:
 
 ### 大模型 { #part-4 }
 
+[大模型导读](../ROUTES/lm.md)从生成一个词讲到同时响应多个请求。
+
 <div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -297,6 +303,8 @@ Transformer 与语言模型
 
 ### 具身智能 { #part-5 }
 
+[具身智能导读](../ROUTES/embodied.md)跟着一辆打滑的小车，理解规划、观测与控制。
+
 <div class="atlas-sequence atlas-single" markdown>
 
 <div class="atlas-chapter" markdown>
@@ -325,7 +333,9 @@ Transformer 与语言模型
 
 </div>
 
-### 其他 { #part-6 }
+### 从预测到上线 { #part-6 }
+
+把[预测与线上评估](../ROUTES/ml.md#further-8)放回[实际服务](../ROUTES/other.md#service)，检查数据、时间和效果。
 
 <div class="atlas-sequence atlas-single" markdown>
 
@@ -339,15 +349,15 @@ Transformer 与语言模型
 
 </div>
 
-[**特征与时间** <span>把时间拨回昨天，预测时真的能拿到这个数吗？</span>](../BASICS/34.md)
+[**特征与时间** <span>事件时间、可用时间和预测时间如何对齐？</span>](../BASICS/34.md)
 
 [**推理服务** <span>增大批次，吞吐量和单次请求等待时间如何变化？</span>](../BASICS/35.md)
 
-[**线上评估** <span>简单题和难题都答得更好，总分为什么反而低了？</span>](../BASICS/36.md)
+[**线上评估** <span>样本构成与随机化单位怎样影响实验结论？</span>](../BASICS/36.md)
 
 <div class="atlas-challenge" markdown>
 
-[:material-pencil-outline: 练习 · 比较两版滤镜](../BASICS/36.md#practice)
+[:material-pencil-outline: 练习 · 分层与标准化](../BASICS/36.md#practice)
 
 </div>
 
@@ -405,15 +415,15 @@ Transformer 与语言模型
 
 [<b>推理</b> **约束满足** <span>不用训练也能排出日程吗？</span>](../PRINCIPLES/constraints.md)
 
-[<b>估计</b> **似然与预测** <span>连续四次正面，下次概率就是 1 吗？</span>](../PRINCIPLES/likelihood.md)
+[<b>估计</b> **似然与预测** <span>最大似然、后验众数和预测概率有何差异？</span>](../PRINCIPLES/likelihood.md)
 
-[<b>决策</b> **基率与决策** <span>同一个模型，报警怎么突然不准了？</span>](../PRINCIPLES/shift.md)
+[<b>决策</b> **基率与决策** <span>先验变化怎样影响判正样本的可信度？</span>](../PRINCIPLES/shift.md)
 
-[<b>验证</b> **模型的配对比较** <span>多答对六题，证据有多强？</span>](../PRINCIPLES/compare.md)
+[<b>验证</b> **模型的配对比较** <span>准确率差相同，分歧数怎样改变统计证据？</span>](../PRINCIPLES/compare.md)
 
-[<b>解释</b> **特征重要性** <span>重要性为零，就能删掉这一列吗？</span>](../PRINCIPLES/reliance.md)
+[<b>解释</b> **特征重要性** <span>置换重要性为零的特征一定可以删除吗？</span>](../PRINCIPLES/reliance.md)
 
-[<b>推断</b> **贝叶斯网络** <span>两个独立的原因，怎么忽然相关了？</span>](../PRINCIPLES/evidence.md)
+[<b>推断</b> **贝叶斯网络** <span>对共同结果做条件化，独立性如何变化？</span>](../PRINCIPLES/evidence.md)
 
 [<b>序列</b> **三种注意力** <span>谁在查询，谁可以被看到？</span>](../PRINCIPLES/routing.md)
 
@@ -431,17 +441,17 @@ Transformer 与语言模型
 
 <div class="atlas-worked" markdown>
 
-[<b>先修 · 张量与点积</b> **矩阵相乘** <span>改一格游戏得分，哪些结果会跟着变？</span>](../BASICS/matrices.md)
+[<b>先修 · 张量与点积</b> **矩阵相乘** <span>特征维度在哪里被求和，梯度又如何分配？</span>](../BASICS/matrices.md)
 
-[<b>先修 · 概率与交叉熵</b> **熵与 KL 散度** <span>最常出现的词猜对了，为什么还要付出额外代价？</span>](../BASICS/information.md)
+[<b>先修 · 概率与交叉熵</b> **熵与 KL 散度** <span>交叉熵中多少损失来自分布失配？</span>](../BASICS/information.md)
 
-[<b>先修 · 分类与校准</b> **概率校准** <span>说有八成把握，十张照片就必须猜对八张吗？</span>](../BASICS/calibration.md)
+[<b>先修 · 分类与校准</b> **概率校准** <span>校准误差为什么受分箱边界影响？</span>](../BASICS/calibration.md)
 
-[<b>先修 · 分类损失与集成</b> **二阶提升树** <span>三粒发芽、三粒没发芽，树为什么只挑出最后一粒？</span>](../BASICS/boost.md)
+[<b>先修 · 分类损失与集成</b> **二阶提升树** <span>梯度和曲率如何共同决定最优切分？</span>](../BASICS/boost.md)
 
-[<b>先修 · 数据划分与近邻</b> **从表格到独立测试** <span>里程缺了一格，怎样公平比较四种预测方法？</span>](../BASICS/pipeline.md)
+[<b>先修 · 数据划分与近邻</b> **从表格到独立测试** <span>在每一折中，哪些统计量必须重新估计？</span>](../BASICS/pipeline.md)
 
-[<b>先修 · 投影与降维</b> **奇异值分解** <span>把圆拉成椭圆，如果只能留一个方向，应该留哪一个？</span>](../BASICS/svd.md)
+[<b>先修 · 投影与降维</b> **奇异值分解** <span>奇异值怎样决定低秩近似的误差？</span>](../BASICS/svd.md)
 
 [<b>先修 · 激活与反向传播</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](../BASICS/xor.md)
 
@@ -451,13 +461,17 @@ Transformer 与语言模型
 
 [<b>先修 · 网络训练</b> **网络学到了什么** <span>训练全对，为什么换个背景就全错？</span>](../BASICS/fitnet.md)
 
+[<b>先修 · 注意力与残差</b> **Transformer 模块** <span>同一张特征图，两个注意力头为什么读出不同的数？</span>](../DEEP_LEARNING/transformer.md)
+
+[<b>先修 · 卷积与池化</b> **图像分类与语义分割** <span>分类正确、框也准确，像素为什么还会标错？</span>](../DEEP_LEARNING/readout.md)
+
 [<b>先修 · 分类与循环网络</b> **CTC 序列对齐** <span>只听见两声鼓，怎样知道哪一帧该写字？</span>](../BASICS/ctc.md)
 
 [<b>先修 · 分词与注意力</b> **微型解码器** <span>只训练一个参数，能看出模型有没有偷看答案吗？</span>](../BASICS/decoder.md)
 
 [<b>先修 · 价值与策略</b> **策略梯度** <span>拿到 0 分的那一次，能让下一次选择更好吗？</span>](../BASICS/policy.md)
 
-[<b>先修 · 划分与时间特征</b> **时间序列预测** <span>今晚一次猜完七天，和每天猜明天一样吗？</span>](../BASICS/series.md)
+[<b>先修 · 划分与时间特征</b> **时间序列预测** <span>滚动预测与固定起点预测能用哪些信息？</span>](../BASICS/series.md)
 
 </div>
 
@@ -465,7 +479,7 @@ Transformer 与语言模型
 
 **跟着同一批点走。** 从[逻辑回归的阈值](09.md#algorithm-09)开始，比较 [KNN 和 SVM 的分界](13.md#algorithm-13)，再看[决策树怎样切平面](14.md#algorithm-14)、[随机森林怎样投票](15.md#algorithm-15)。最后擦掉标签，观察 [K-means 的三个中心](16.md#algorithm-16)。
 
-**换一种预测任务。** 看[线性回归怎样找到斜率](../EXPERIMENTS/two-lines.md#algorithm-07)，或试试[朴素贝叶斯会不会相信重复的消息](05.md#algorithm-05)。
+**换一种预测任务。** 看[线性回归怎样找到斜率](../EXPERIMENTS/two-lines.md#algorithm-07)，或试试[朴素贝叶斯的条件独立假设](05.md#algorithm-05)。
 
 ## 怎样读这些动画？
 
@@ -489,8 +503,8 @@ Transformer 与语言模型
 **为什么一个字接着一个字，就能写成一句话？**<br>
 [向量的方向](../FOUNDATIONS/index.md) → [文字变成向量](../BASICS/28.md) → [哪些词彼此可见](../LLM/index.md) → [从概率里选下一个词](../BASICS/30.md) → [训练一个参数](../BASICS/decoder.md)
 
-**相册找猫，准确率 98% 为什么还可能一只都没找到？**<br>
-[从总数算概率](../BASICS/05.md) → [数清每种错误](../MACHINE_LEARNING/index.md) → [改变相册中猫的比例](../BASICS/11.md)
+**准确率为 98%，召回率为什么可能为零？**<br>
+[从总数算概率](../BASICS/05.md) → [数清每种错误](../MACHINE_LEARNING/index.md) → [改变类别先验](../BASICS/11.md)
 
 </div>
 
@@ -506,7 +520,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/prediction.svg)
 
-[**为什么练习题全对，下一题却猜错了？**](../BASICS/first-model.md#intuition)
+[**残差、均方误差与样本外风险如何联系？**](../BASICS/first-model.md#intuition)
 
 [定义任务](../BASICS/01.md) → [求最佳猜测](../BASICS/first-model.md#derive) → [换一批数据](../BASICS/first-model.md#research)
 
@@ -618,7 +632,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/conformal.svg)
 
-[**怎样给不确定的答案画一个范围？**](../TOPICS/conformal.md#intuition)
+[**残差的秩如何确定预测区间与覆盖率？**](../TOPICS/conformal.md#intuition)
 
 [条件概率](../BASICS/05.md) → [排误差的名次](../TOPICS/conformal.md#derive) → [检验分布变化](../TOPICS/conformal.md#research)
 
@@ -648,7 +662,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/causal.svg)
 
-[**两组的完成率都更高，合起来怎么更低？**](../TOPICS/causal.md#intuition)
+[**分层与标准化何时能识别因果效应？**](../TOPICS/causal.md#intuition)
 
 [分组比较](../BASICS/36.md) → [统一权重](../TOPICS/causal.md#derive) → [推算因果界限](../TOPICS/causal.md#research)
 
@@ -740,9 +754,9 @@ Transformer 与语言模型
 
 ![](../static/images/topics/ranking.svg)
 
-[**最想读的那本书，为什么没上推荐榜？**](../TOPICS/ranking.md#intuition)
+[**召回、排序和重排分别限制哪些指标？**](../TOPICS/ranking.md#intuition)
 
-[排序与召回](../BASICS/11.md) → [折算排名得分](../TOPICS/ranking.md#derive) → [重排前五本](../TOPICS/ranking.md#research)
+[排序与召回](../BASICS/11.md) → [折算排名得分](../TOPICS/ranking.md#derive) → [前五项重排](../TOPICS/ranking.md#research)
 
 </div>
 
@@ -790,7 +804,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/anomaly.svg)
 
-[**温度和电流都在正常范围里，为什么还算异常？**](../TOPICS/anomaly.md#intuition)
+[**单个特征都在正常范围，联合分布为何异常？**](../TOPICS/anomaly.md#intuition)
 
 [PCA 与方差](../BASICS/18.md) → [推导距离与阈值](../TOPICS/anomaly.md#derive) → [高维与时间序列](../TOPICS/anomaly.md#research)
 
@@ -852,7 +866,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/acquire.svg)
 
-[**只准测一次，应该挑最拿不准的那一档吗？**](../TOPICS/acquire.md#intuition)
+[**预测最不确定的点，标注价值一定最高吗？**](../TOPICS/acquire.md#intuition)
 
 [信息熵](../BASICS/information.md) → [算还会错几次](../TOPICS/acquire.md#derive) → [校正抽样偏差](../TOPICS/acquire.md#research)
 
@@ -872,7 +886,7 @@ Transformer 与语言模型
 
 ![](../static/images/topics/descent2.svg)
 
-[**训练误差归零后，再加参数会怎样？**](../TOPICS/descent2.md#intuition)
+[**越过插值阈值，测试误差为什么可能再次下降？**](../TOPICS/descent2.md#intuition)
 
 [低秩近似](../BASICS/svd.md) → [寻找最小范数解](../TOPICS/descent2.md#derive) → [改变试音范围](../TOPICS/descent2.md#research)
 

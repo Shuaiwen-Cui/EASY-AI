@@ -106,4 +106,10 @@ for beta in (0.01, 1, 5, 8):
 
 [Kingma 与 Welling 原文](https://arxiv.org/abs/1312.6114) · [扩散模型](diffusion.md) · [熵与 KL 散度](../BASICS/information.md)
 
-**换个条件想一想**　[如果训练信号来自判别器，怎样发现生成器漏掉的模式？](../PRINCIPLES/adversary.md)
+<div class="dl-next" markdown>
+
+VAE 用重构误差训练解码器。如果换成一个学习区分真假的网络，它能指出生成器漏掉了什么吗？
+
+[生成模型](../ROUTES/dl.md#generation) [生成对抗网络 :material-arrow-right:](../PRINCIPLES/adversary.md)
+
+</div>
