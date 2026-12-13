@@ -1,0 +1,142 @@
+{
+  "copies": {
+    "question": [
+      "复制已有特征，训练结果会相同吗？",
+      "Does copying a feature preserve the fitted prediction?"
+    ],
+    "frames": [
+      [
+        24,
+        0,
+        "m = 1",
+        "m = 1",
+        "探针 ≈ 0.50",
+        "Probe ≈ 0.50"
+      ],
+      [
+        24,
+        2,
+        "m = 7",
+        "m = 7",
+        "探针 ≈ 0.13",
+        "Probe ≈ 0.13"
+      ]
+    ],
+    "insight": [
+      "同一个训练约束可以对应不同的外推规则。",
+      "One training constraint admits different extrapolations."
+    ]
+  },
+  "kernelstep": {
+    "question": [
+      "误判样本对不同通道传回多少梯度？",
+      "How much gradient reaches each channel on an error?"
+    ],
+    "frames": [
+      [
+        10,
+        0,
+        "通道 3",
+        "Channel 3",
+        "梯度范数 1.717",
+        "Gradient norm 1.717"
+      ],
+      [
+        10,
+        2,
+        "通道 1",
+        "Channel 1",
+        "梯度范数 0",
+        "Gradient norm 0"
+      ]
+    ],
+    "insight": [
+      "输出有误差时，局部导数仍可能截断某个通道的梯度。",
+      "An output error can coexist with zero gradient through a channel."
+    ]
+  },
+  "adjointblock": {
+    "question": [
+      "位置 1 的损失能影响位置 2 吗？",
+      "Can the loss at position 1 affect position 2?"
+    ],
+    "frames": [
+      [
+        17,
+        0,
+        "双向",
+        "Full",
+        "输入梯度 1.821",
+        "Input gradient 1.821"
+      ],
+      [
+        17,
+        1,
+        "因果",
+        "Causal",
+        "输入梯度 0",
+        "Input gradient 0"
+      ]
+    ],
+    "insight": [
+      "因果掩码移除前向依赖，也截断同一依赖上的反向导数。",
+      "A causal mask removes a forward dependency and its reverse derivative."
+    ]
+  },
+  "fusionpath": {
+    "question": [
+      "粗图完全相同，移动一格还能区分吗？",
+      "Can the decoder distinguish shifts inside a coarse cell?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "仅粗图",
+        "Coarse only",
+        "差值 0",
+        "Contrast 0"
+      ],
+      [
+        2,
+        2,
+        "拼接后投影",
+        "Concatenate and project",
+        "差值 0.80",
+        "Contrast 0.80"
+      ]
+    ],
+    "insight": [
+      "细尺度保留位置信息，最终读出决定这份信息能否被利用。",
+      "The fine map preserves location. The readout determines how much survives."
+    ]
+  },
+  "vaepath": {
+    "question": [
+      "改变噪声方向，尺度梯度一定反向吗？",
+      "Does reversing noise reverse the scale gradient?"
+    ],
+    "frames": [
+      [
+        5,
+        0,
+        "ε = −1",
+        "ε = −1",
+        "尺度梯度 2.989",
+        "Scale gradient 2.989"
+      ],
+      [
+        15,
+        0,
+        "ε = 1",
+        "ε = 1",
+        "尺度梯度 0.589",
+        "Scale gradient 0.589"
+      ]
+    ],
+    "insight": [
+      "噪声同时改变重构偏差和尺度的局部导数，两次变化可能互相抵消。",
+      "Noise changes both the residual and the local scale derivative. Two sign flips can cancel."
+    ]
+  }
+}

@@ -130,7 +130,7 @@ Hit **Reset** and try three changes in order.
 | A and B, 500 steps | **Add 4 points** at one quarter of each corner’s coordinates | Both fit the new points. Move to $(0.9,-0.1)$. A now predicts negative where it used to predict positive. Both strips narrowed. |
 | Eight training points, 500 steps | Change the right map to **A + B** | Training two differently oriented pairs together gets all 100 grid points right here. |
 
-### Would another million steps help A?
+### How symmetry limits the learned mapping
 
 Every unit in A starts with $a_j=b_j$. It can only read $x+y$. Swapping the inputs preserves both prediction and label. Every $(x,y)$ has an equally weighted partner $(y,x)$. The difference between the two weight gradients, summed over this pair, is
 
@@ -140,7 +140,7 @@ $$
 
 A full-batch update therefore preserves $a_j=b_j$. Repeat this argument in exact arithmetic and A can only ever read the sum. Consider $(0.1,0.1)$ and $(-0.3,0.5)$. Both sum to 0.2 but need opposite answers. **At least one must be wrong, however long we train.** Recheck the symmetry if you change to minibatches or perturb the starting directions. The restriction is specific to this training path. Other two-unit networks can follow different paths.
 
-### How can A + B separate the signs?
+### Complementary projections and decision regions
 
 Inspect the four rows under AB units and bias in the program output. After 500 steps on the corners, the two pairs share slope magnitude $a\approx1.6722$, bias $d\approx1.6722$ and output weight magnitude $v\approx3.3977$, rounded to four decimal places. Output weights are positive for the first pair and negative for the second, with $c$ near zero. Analyze the corresponding symmetric form.
 
@@ -161,6 +161,26 @@ $F$ is even. For $a,d>0$ and $s>0$, we have $|d+as|>|d-as|$. The slope of tanh d
   <button type="button" data-why="Equal gradients stay equal when multiplied by the same learning rate. The speed of learning may change.">Halve the learning rate for every weight.</button>
   <output aria-live="polite"></output>
 </div>
+
+### Can redundant channels change a prediction? { #implicit }
+
+Freeze the representation and train a linear readout on $(x,y,\ldots,y)$ with $m$ copies of $y$. The only constraint is to predict 1 at $(1,1)$. Probe $(1,0)$ under the additional assumption that the desired rule returns $x$.
+
+<div data-ai-demo="copies" data-autoplay="true"></div>
+
+Teal and orange show half squared error on the training point and probe. Bars show readout weights. With zero initialization every coordinate receives the same gradient. Let $s_t$ be the weight sum. At step size $1/8$,
+
+$$
+\begin{aligned}
+a&=1-(m+1)/8\\
+s_{t+1}-1&=a(s_t-1)\\
+w_{j,t}&=s_t/(m+1).
+\end{aligned}
+$$
+
+As the fit tends to 1, each coordinate tends to $1/(m+1)$. Equal weights minimize the squared norm at fixed sum. Descent selects the [minimum-norm interpolant](../TOPICS/descent2.md) without an explicit norm penalty. The probe reads only the first coordinate. Duplicating a feature can therefore change predictions without adding information.
+
+This implicit bias concerns an underdetermined linear readout initialized at zero. Nonzero initialization preserves components orthogonal to the training feature. The same conclusion need not hold when learning the entire nonlinear network.
 
 ### Look for disagreements in a paper
 

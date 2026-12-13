@@ -107,6 +107,22 @@ The outline marks the small object. Colors in the first three panels saturate at
 
 This controlled comparison fixes the input and threshold. Real networks learn features and how to combine scales. Check overall IoU alongside recall by object size and boundary errors. The best weight on one image need not transfer.
 
+### What do different skip connections preserve? { #pyramid }
+
+Take a 12-cell profile $F$ with a unit peak on zeros. Max pool pairs and replicate each maximum to get $C$. Move the peak and compare the two scores in the same window.
+
+<div data-ai-demo="fusionpath" data-autoplay="true"></div>
+
+Using only $C$ loses the order within the pair. Equal fusion uses $(F+C)/2$. Concatenation followed by channel projection here uses $0.8F+0.2C$. These are prescribed weights. An equal projection reproduces the second mode. **Concatenation preserves a choice. Learning to exploit detail is a separate problem.**
+
+| Architecture | Merge | Consequence |
+| --- | --- | --- |
+| [ResNet](../BASICS/26.md) | Add aligned tensors | Learn a correction with a direct gradient path |
+| U-Net | Concatenate encoder and upsampled decoder features | Later convolutions access detail and context separately |
+| FPN | Add upsampled deep features to lateral projections | Predictions can use multiple resolutions |
+
+This comparison isolates whether sources remain distinguishable before mixing. Real FPN lateral projections can learn weights before addition. Compare the [patch projection in ViT](../TOPICS/vision.md). When all accessible paths map two inputs to identical features, deterministic readout cannot recover their difference.
+
 ### Reproduce the metrics with sets
 
 The columns show true positions, box IoU, mask IoU and pixel accuracy. Move the missing corner of the L and predict which numbers stay fixed.

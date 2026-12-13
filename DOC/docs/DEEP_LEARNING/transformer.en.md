@@ -106,6 +106,26 @@ Suppose four patches have eight channels each and two heads produce four channel
 
 The [original Transformer](https://arxiv.org/pdf/1706.03762#page=3) normalizes after each residual addition. The numerical table above omits both variants. Trace the path around a branch to see whether that path passes through normalization.
 
+### A complete forward and backward pass { #blockpass }
+
+Use the two residual additions above with two positions and three channels per row. The inputs are $(1,0,-1)$ and $(0,1,0.5)$ with position already included. Attach a loss only to the first position, $L=Z_{11}^2/2$. Indices start at 1.
+
+<div data-ai-demo="adjointblock" data-autoplay="true"></div>
+
+The forward sweep shows the current matrix. In reverse, the value stays above its derivative. The two parallel heads are displayed in sequence. Use these rules to reproduce the block.
+
+- Both LayerNorm operations use rowwise population variance plus $10^{-5}$ with no affine transformation. Call the first output $H$.
+- Take scalar queries, keys and values from columns $(1,2,3)$ and $(2,3,1)$ of $H$. Form dot products, mask, normalize each row to obtain $P_h$ and multiply by the value column. Project the two outputs $a,b$ into $A=(a,b,(a+b)/2)$.
+- Set $U=X+A$ and $B=\mathrm{LN}(U)$. The feed-forward branch computes $F_j=\mathrm{ReLU}(B_j+0.25B_{j+1})/2$ with cyclic columns. Finally $Z=U+F$.
+
+**Read the two backward paths.** Write $\bar U=\partial L/\partial U$ and let $J_F$ map perturbations of $B$ to perturbations of $F$. View matrices as flattened for this expression.
+
+$$
+\bar U=\bar Z+J_{\rm LN}^\top J_F^\top\bar Z
+$$
+
+The first term follows the identity. The second crosses the feed-forward branch and normalization. At $X$ the same addition occurs, but attention also connects rows. Full attention gives $\partial L/\partial X_{23}\approx1.821$. With a causal mask the first row can access only itself and all second-row input gradients vanish. A loss on the second row can restore gradients there.
+
 ### Separate the two paths
 
 With uniform attention, neither head distinguishes the two locations, yet the first output channel distinguishes cells 0 and 2. Remove the residual contribution $v_0$ in the code and the last assertion fails.

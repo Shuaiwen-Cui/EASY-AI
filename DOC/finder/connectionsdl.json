@@ -1,0 +1,27 @@
+{
+  "copies": [
+    "过参数化与隐式偏置",
+    "Overparameterization and implicit bias",
+    "interpolation 最小范数 过参数化 泛化 线性读出"
+  ],
+  "kernelstep": [
+    "同一通道的权重与梯度",
+    "Channel weights and gradients",
+    "卷积核 单样本 梯度更新 Adam CNN"
+  ],
+  "adjointblock": [
+    "完整 Transformer 模块的双向计算",
+    "Forward and reverse through a Transformer block",
+    "自动微分 残差 链式法则 attention backprop pre-LN"
+  ],
+  "fusionpath": [
+    "多尺度特征的连接与读出",
+    "Multi-scale feature fusion",
+    "FPN U-Net ResNet 跳连 skip pyramid feature segmentation"
+  ],
+  "vaepath": [
+    "潜变量采样与重参数化梯度",
+    "Latent sampling and pathwise gradients",
+    "VAE 随机变量 Monte Carlo 反向传播"
+  ]
+}

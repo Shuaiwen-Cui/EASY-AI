@@ -72,6 +72,16 @@ $$
   <output aria-live="polite"></output>
 </div>
 
+### 一次潜变量采样能传回什么梯度？ { #pathwise }
+
+固定上式中的 $\beta=1$。取 $b=2$、$\mu=0.4x$、$s=\sqrt{0.2}$。沿横轴扫描噪声 $\varepsilon$，而非随机抽样。每个位置都用同一个 $\varepsilon$ 计算潜变量 $z=\mu+s\varepsilon$ 与单次重构损失 $R_\varepsilon=(bz-x)^2/2$。
+
+<div data-ai-demo="vaepath" data-autoplay="true"></div>
+
+紫线给出单次损失，横柱给出对均值和标准差的偏导。求导时固定噪声，令 $g=b(bz-x)$，两个梯度分别为 $g$ 与 $g\varepsilon$。在零噪声处，尺度梯度为零，均值梯度仍可能非零。
+
+若真正从标准正态采样，利用 $\mathbb E[\varepsilon]=0$ 与 $\mathbb E[\varepsilon^2]=1$，重构项对 $s$ 的期望梯度为 $b^2s$。加上 KL 项的 $s-1/s$，得到 $5s-1/s=0$。这解释了为何已经到达期望目标的驻点，单个样本的梯度仍在变化。均匀扫描滑块不能代替按高斯密度求期望。
+
 ### 用另一种算法核实重构误差 { #verify }
 
 从误差 $(1-ab)x-bs\varepsilon$ 展开平方。噪声独立且均值为零，交叉项消失。固定解码器噪声方差为 1，看看增大到 $\beta=8$ 后公式应走哪一支。

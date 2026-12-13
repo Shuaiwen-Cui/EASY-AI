@@ -72,6 +72,16 @@ The second term measures mismatch with the prior. Variance can match while shape
   <output aria-live="polite"></output>
 </div>
 
+### Which gradients reach a sampled latent variable? { #pathwise }
+
+Fix $\beta=1$, $b=2$, $\mu=0.4x$ and $s=\sqrt{0.2}$. Sweep noise $\varepsilon$ horizontally. Each position uses the same draw in $z=\mu+s\varepsilon$ and the single-sample reconstruction loss $R_\varepsilon=(bz-x)^2/2$.
+
+<div data-ai-demo="vaepath" data-autoplay="true"></div>
+
+Purple shows reconstruction loss. Bars give derivatives with respect to mean and standard deviation. Hold noise fixed and let $g=b(bz-x)$. The two gradients are $g$ and $g\varepsilon$. Zero noise eliminates the scale gradient even when the mean gradient persists.
+
+For actual standard normal draws, $\mathbb E[\varepsilon]=0$ and $\mathbb E[\varepsilon^2]=1$ give expected reconstruction gradient $b^2s$ with respect to $s$. Adding the KL contribution $s-1/s$ gives $5s-1/s=0$. Individual gradients can fluctuate at a stationary point of the expectation. A uniform slider sweep cannot substitute for Gaussian weighting.
+
 ### Cross-check reconstruction error independently { #verify }
 
 Square the error $(1-ab)x-bs\varepsilon$. The cross term vanishes for independent zero-mean noise. With unit decoder variance, check which branch applies at $\beta=8$.
