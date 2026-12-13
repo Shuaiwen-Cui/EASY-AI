@@ -1,10 +1,10 @@
-# How can two small tables teach a model a new skill?
+# Low-rank adaptation and the update subspace
 
-A drawing model traces a circle of radius one. Imagine attaching a one-unit arrow to every point, tangent to the circle and pointing in the direction of counterclockwise travel. At the right edge the arrow points up. At the top it points left. To draw the **tips of the arrows**, does the model need to learn a whole new curve?
+Full fine-tuning permits unrestricted updates to a weight matrix. Low-rank adaptation (LoRA) factors the update as $\Delta W=BA$. With an inner dimension of 1 every correction lies on one line through the origin.
 
-Try teaching only **how to move an existing point**. This is the idea behind low-rank adaptation (LoRA). Keep the original weights and learn two small tables. One reads the input. The other turns that reading into a correction.
+Inputs move around a unit circle. The desired correction is the counterclockwise unit tangent. Track how its direction changes to determine what rank is needed.
 
-## What can a pen do with only vertical corrections? { #intuition }
+## Rank and available update directions { #intuition }
 
 In the “After addition” plot, purple marks the original position, teal marks the corrected result and the orange diamond is the target. The “Correction” plot moves the start of every arrow to the origin so we can study **the correction itself**. Choose **One column** and compare **0°** with **90°**.
 

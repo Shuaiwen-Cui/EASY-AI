@@ -1,4 +1,4 @@
-# Why so many cat cards when every card is valid?
+# Constrained decoding and probability shifts
 
 You build a card dispenser that accepts just four designs.
 

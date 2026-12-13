@@ -1,4 +1,4 @@
-# How much memory does training a billion parameters take?
+# Training memory and state sharding
 
 A billion parameters at two bytes each need just 2 GB of weights. Why might a 12 GB device fail to train this model? Account for what persists across an update and what appears temporarily.
 
@@ -31,6 +31,25 @@ Prefetching a new layer before releasing the previous one can hide communication
   <button type="button" data-why="State is only part of the peak.">Yes</button>
   <output aria-live="polite"></output>
 </div>
+
+### Activation peaks after sharding { #replaymemintro }
+
+After state sharding, backward computation still needs information from the forward pass. Consider a chain of $N$ equal-width layers. Each backward operation needs only its layer input and the upstream gradient. Split the chain into segments of $d$ layers, retaining only segment inputs. Rebuild the other inputs of one segment before backpropagating through it and freeing them.
+
+<div data-ai-demo="replaymem" data-autoplay="true"></div>
+
+Each cell represents a layer input in row order. Purple marks saved boundaries and orange marks inputs just rebuilt for the last segment. All boundaries are still live here. Later segments release them successively, so this is the peak. The lower plot stacks both terms.
+
+$$
+\begin{aligned}
+M(d)&=N/d+(d-1),\\
+F_{\mathrm{extra}}&=(N/d)(d-1).
+\end{aligned}
+$$
+
+$M$ counts simultaneous inputs, while $F_{\mathrm{extra}}$ counts extra forward layer evaluations over the whole backward pass. With $N=16,\ d=4$, four saved inputs plus three temporary ones give a peak of 7 and a total of 12 layer replays. Saving only the first input forces all 15 others to be reconstructed together.
+
+The continuous approximation has $M'(d)=1-N/d^2$, minimized at $\sqrt N$. Compare nearby divisors. This result assumes full segment reconstruction and excludes gradients, workspaces and branches. For a real network, choose boundaries using activation bytes and replay times per layer.
 
 ## What if only long sequences run out of memory? { #research }
 

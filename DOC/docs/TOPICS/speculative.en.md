@@ -1,4 +1,4 @@
-# Can a wrong draft still give the target distribution?
+# Speculative decoding and distribution correction
 
 Ask a typing assistant to continue the same prompt with one letter, A, B or C. The large model chooses A with probability 40%. The small model chooses it with probability 60%. **Both rank A first. Can the small model take over?**
 

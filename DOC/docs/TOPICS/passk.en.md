@@ -1,4 +1,4 @@
-# After k tries, can the model pick the right answer?
+# Repeated sampling, pass rates and selection
 
 **What is 3 + 4 × 2?** Multiply first and you get 11. Work from left to right and you get 14.
 

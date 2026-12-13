@@ -1,6 +1,6 @@
-# Does a bigger model win on a fixed training budget?
+# Scaling laws and training budgets
 
-You want to train a spelling assistant. Your budget lets a model with **1 billion parameters** read **20 billion tokens**. Switch to 2 billion parameters and the same budget buys about 10 billion tokens. Which would you pick?
+Training compute is roughly proportional to non-embedding parameters times training tokens. A budget that supports 1 billion parameters and 20 billion tokens might support 2 billion parameters and 10 billion tokens. Which allocation gives lower validation loss?
 
 First decide what counts as winning. Scoring the same text, writing a continuation, and serving many readers can favor different choices.
 

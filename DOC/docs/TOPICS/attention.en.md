@@ -1,4 +1,4 @@
-# Does attention need to store the whole table?
+# Blockwise attention and online normalization
 
 In “Cat / is / chasing / ball”, imagine you are at “chasing” and have room for just two scores. As soon as you finish “Cat” and “is”, you must erase both scores to make room for the next pair. **How much weight should you keep for “Cat” if a higher score could still turn up?**
 

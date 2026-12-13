@@ -1,10 +1,10 @@
-# Both say “48 pages left.” Which answer has evidence?
+# Tool use, state and execution checks
 
-You borrowed *The Cloud Post Office*. The library has two editions. On the way home, you ask your assistant, “How many pages do I have left in my copy?” It says 48. The next day you read eight more pages and ask again. Still 48. Where did things go wrong?
+Tool calls pass model-generated arguments to an external system. Two identical answers of “48 pages left” can differ in reliability because of a wrong edition, stale state or failed request.
 
-Let's replay what the assistant saw, which number it passed to the next tool, and when it should have said, “I couldn't check this time.”
+Inspect entity identifiers, timestamps and results in the execution trace. Decide whether the next operation should read, retry or stop.
 
-## Where did 48 come from? { #intuition }
+## Entities and state in tool calls { #intuition }
 
 There are just two catalog records. Edition A has 120 pages and B has 144. Reader M has one book on loan. The loan record tracks progress. “72 pages read” means every page from 1 through 72 is complete. Records stay fixed during a task.
 

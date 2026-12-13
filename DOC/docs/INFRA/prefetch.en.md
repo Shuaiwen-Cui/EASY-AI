@@ -1,4 +1,4 @@
-# Why can the GPU still wait after faster reads?
+# Data prefetching and pipeline stalls
 
 Reading, decoding, transforming and delivering a batch takes 8 ms. The GPU takes 5 ms to process it. Waiting until computation finishes to start the next read makes every batch cost 13 ms. Could preparation begin earlier?
 

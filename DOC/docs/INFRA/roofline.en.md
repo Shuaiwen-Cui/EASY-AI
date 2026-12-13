@@ -1,4 +1,4 @@
-# Is the GPU limited by compute or memory traffic?
+# Arithmetic intensity and bandwidth limits
 
 One layer needs a large set of weights from device memory. If several inputs reuse the same tile of weights on chip, traffic need not grow in proportion to the batch.
 

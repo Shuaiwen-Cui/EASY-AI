@@ -1,4 +1,4 @@
-# Why does a gradient become 0 when stored as FP16?
+# Floating-point range and mixed-precision training
 
 When training large models, switching from 32-bit floats (FP32) to 16 bits halves memory and bandwidth and makes matrix multiplication much faster. But 16 bits can only represent a finite set of numbers in a limited range. Gradients that are too small become 0, activations that are too large become ∞, and updates that are too fine get rounded away.
 

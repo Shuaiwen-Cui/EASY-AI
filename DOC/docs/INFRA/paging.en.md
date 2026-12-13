@@ -1,4 +1,4 @@
-# Why can free cache space fail to admit a request?
+# Paged caching and memory fragmentation
 
 Generation retains past keys and values for each active sequence. [KV caching](../TOPICS/kvcache.md) explains the compute savings. Now many sequences grow and leave at different times. How should a server allocate that memory?
 

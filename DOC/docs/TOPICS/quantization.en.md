@@ -1,6 +1,6 @@
-# Which signals disappear when a model uses only a few bits?
+# Low-bit quantization and representation error
 
-Imagine recording eight gentle taps and one loud drumbeat. If you have just three bits to store each amplitude, would you use them to capture the loudest sound accurately or to keep the quiet sounds distinct?
+Three bits allow at most 8 codes per scalar. Widening the range usually increases the step size. Reducing the step can clip extremes. Compare both errors on a fixed set of values with an outlier.
 
 **Quantization** maps a continuous range of values to a finite set of choices. We can store model weights and intermediate values this way. Sharing a scale across many numbers saves space. There is a catch. **A single large value can crowd many others close to zero.**
 

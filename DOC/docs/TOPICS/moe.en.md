@@ -1,4 +1,4 @@
-# How does a mixture of experts route tokens and balance load?
+# Mixture of experts, routing and load balance
 
 Compare “chase the ball” with “a formal ball.” Suppose both uses of “ball” occupy one token each. After reading different contexts, the model can represent them with different vectors. Must those vectors still go through exactly the same computations?
 

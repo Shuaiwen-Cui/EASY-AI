@@ -1,4 +1,4 @@
-# Why can a long prompt stall a streaming response?
+# Scheduling prefill and decode
 
 A is streaming a response when B submits a long prompt. Should the server read all of B first or pause to let A continue? The two readers experience speed differently.
 

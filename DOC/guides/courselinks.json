@@ -1,0 +1,170 @@
+{
+  "targetmask": {
+    "question": [
+      "只给回答评分，提示还能被读取吗？",
+      "Can the model still read the prompt when only the response is scored?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "全序列",
+        "All targets",
+        "5 项，均值 0.673",
+        "5 terms, mean 0.673"
+      ],
+      [
+        1,
+        1,
+        "仅回答",
+        "Response only",
+        "3 项，均值 0.280",
+        "3 terms, mean 0.280"
+      ]
+    ],
+    "insight": [
+      "可见区域保持不变，损失的分子和分母一起变化。",
+      "Visibility stays fixed while both the numerator and denominator change."
+    ]
+  },
+  "prefpath": {
+    "question": [
+      "相同的回答对，缩小 β 会改变哪一步？",
+      "For a fixed pair, which calculation changes with β?"
+    ],
+    "frames": [
+      [
+        4,
+        0,
+        "β = 1",
+        "β = 1",
+        "梯度 −0.269",
+        "Gradient −0.269"
+      ],
+      [
+        4,
+        1,
+        "β = 0.25",
+        "β = 0.25",
+        "梯度 −0.109",
+        "Gradient −0.109"
+      ]
+    ],
+    "insight": [
+      "累计差保持为 1，缩放改变偏好概率和损失斜率。",
+      "The margin stays at 1. Scaling changes the preference probability and loss slope."
+    ]
+  },
+  "corrstate": {
+    "question": [
+      "重复测量能消除共同误差吗？",
+      "Can repeated readings remove shared error?"
+    ],
+    "frames": [
+      [
+        8,
+        1,
+        "独立观测",
+        "Independent",
+        "后验方差 0.111",
+        "Posterior variance 0.111"
+      ],
+      [
+        8,
+        0,
+        "相关系数 0.5",
+        "Correlation 0.5",
+        "后验方差 0.360",
+        "Posterior variance 0.360"
+      ]
+    ],
+    "insight": [
+      "共同误差保留在均值里。假设独立会低估后验方差。",
+      "Shared error survives averaging. Assuming independence understates posterior variance."
+    ]
+  },
+  "horizon": {
+    "question": [
+      "同一个位置偏移，哪一步需要改变动作？",
+      "When should the action change after a position disturbance?"
+    ],
+    "frames": [
+      [
+        2,
+        1,
+        "开环",
+        "Open loop",
+        "动作 0，预计终点 8",
+        "Action 0, predicted end 8"
+      ],
+      [
+        2,
+        0,
+        "重规划",
+        "Replan",
+        "动作 −1，预计终点 6",
+        "Action −1, predicted end 6"
+      ]
+    ],
+    "insight": [
+      "动作先改变速度，再影响位置。等到位置越界才减速就晚了一步。",
+      "An action changes velocity first. Waiting for position to overshoot delays braking."
+    ]
+  },
+  "overlapgrad": {
+    "question": [
+      "通信总时间最短的方案，训练一步也最快吗？",
+      "Does the shortest transfer workload give the fastest step?"
+    ],
+    "frames": [
+      [
+        1,
+        0,
+        "每桶 2 层",
+        "2 layers per bucket",
+        "总时长 9.6 ms",
+        "Step 9.6 ms"
+      ],
+      [
+        3,
+        0,
+        "每桶 8 层",
+        "8 layers per bucket",
+        "总时长 12 ms",
+        "Step 12 ms"
+      ]
+    ],
+    "insight": [
+      "大桶减少启动次数，却推迟首次通信。看最后一次通信何时结束。",
+      "Large buckets save launches but delay the first transfer. Watch when the last one ends."
+    ]
+  },
+  "replaymem": {
+    "question": [
+      "保留更少的检查点，峰值一定更小吗？",
+      "Do fewer checkpoints always lower peak storage?"
+    ],
+    "frames": [
+      [
+        2,
+        0,
+        "每段 4 层",
+        "4 layers per segment",
+        "峰值 7 份",
+        "Peak 7 inputs"
+      ],
+      [
+        4,
+        0,
+        "每段 16 层",
+        "16 layers per segment",
+        "峰值 16 份",
+        "Peak 16 inputs"
+      ]
+    ],
+    "insight": [
+      "段越长，常驻输入越少，段内需要同时重建的输入越多。",
+      "Longer segments retain fewer boundaries but rebuild more inputs at once."
+    ]
+  }
+}

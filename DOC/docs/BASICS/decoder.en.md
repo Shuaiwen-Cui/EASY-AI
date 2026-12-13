@@ -1,10 +1,10 @@
-# What do cats chase? From a token to a weight update
+# Decoder predictions, loss and updates
 
-Cover the last word of “Cats / chase / **balls**” with a slip of paper. Someone secretly changes **balls** to **bugs**. Should your prediction of the next word change?
+Fix the prefix and parameters and replace only the target token. With correct causality the output distribution stays identical. The negative log probability of the chosen target and the resulting gradients change.
 
-You have seen exactly the same prefix. Your guess should stay the same. Lift the paper, though, and that same guess might earn a different score. In a language model, **the answer must be available for grading while remaining hidden during prediction**.
+The first two tokens form the input and the third supplies the label. Switch between “balls” and “bugs” and compare prediction, loss and update.
 
-## Predict the third word from two { #intuition }
+## Prefix and next token { #intuition }
 
 Choose **Reset**, then **Predict**. Of the five words available, “balls” gets about 57.3% probability. Keep the weight fixed for the first two steps, then let the model learn once.
 
@@ -118,9 +118,29 @@ $$
 
 For our opening example $\alpha_2=1/4$, so this derivative is about $-0.104$. Raising $\kappa$ leaves less attention for “chase” and more for “Cats”. Both parameters can raise the probability of “balls” by changing different parts of the model.
 
-## What did it learn with the answer in view? { #research }
+### Causality and supervised positions { #targetmaskintro }
 
-Take eight cards. Four start with “Cats chase”. Three end in “balls” and one in “bugs”. Of the four starting with “Frogs chase”, three end in “bugs” and one in “balls”. Call the less common ending for each prefix an **exception**. Each update uses the mean gradient of all eight cards, still with learning rate 1.
+Align the predictions. The input starts with BOS, followed by two prompt tokens P and two response tokens A. Shift the targets one step to the left and finish with EOS. **Rows** predict and **columns** supply inputs. The purple triangle enforces $j\le i$. Teal bars show each row's contribution to the mean loss.
+
+<div data-ai-demo="targetmask" data-autoplay="true"></div>
+
+Let $p_i$ be the probability assigned to the correct token, $z_i$ its logit and $m_i$ the binary supervision mask. For $M=\sum_i m_i>0$,
+
+$$
+\begin{aligned}
+L_i&=-m_i\log(p_i)/M,\\
+L&=\sum_i L_i,\\
+\frac{\partial L}{\partial z_i}&=\frac{m_i}{M}(p_i-1).
+\end{aligned}
+$$
+
+Hold row 3. It reads BOS, P₁ and P₂ to predict A₁. With response-only instruction tuning, its probability stays at 0.8 while the gradient changes from $-0.2/5$ to $-0.2/3$. The first two rows lose their direct supervision. Prompt keys and values can still receive gradients through later attention.
+
+The two means cover different target sets. The fall from 0.673 to 0.280 says nothing about learning here. Every parameter stayed fixed.
+
+## Future leakage and training failure { #research }
+
+The training set contains eight sequences split evenly between two prefixes. The frequencies of ball and bug are 3 to 1 after “Cats chase” and 1 to 3 after “Frogs chase”. Call the rarer ending in each group an **exception**. Each step uses the mean gradient over eight sequences and learning rate 1.
 
 <div data-decoder="training">The table below gives all three readings at step 40.</div>
 

@@ -1,6 +1,6 @@
-# How does a token read its context?
+# Causal attention and visibility
 
-At position three, “chasing”, the model is about to predict the next token. During training we have the entire sentence. How do we keep **position four** out of the computation? Follow the four steps and turn the causal mask off.
+Recall [backpropagation through a Transformer](../DEEP_LEARNING/transformer.md#blockpass). During autoregressive training, position $i$ predicts token $i+1$. Future positions must be excluded before softmax. Hold the third query fixed and compare denominators and outputs.
 
 <div data-ai-demo="attention" data-autoplay="true"></div>
 

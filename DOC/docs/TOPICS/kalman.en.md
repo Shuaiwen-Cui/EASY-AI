@@ -1,6 +1,6 @@
-# The wheels slip and the sensor is noisy. How does the cart know where it is?
+# State estimation and Kalman filtering
 
-A cart plans to move 1 unit per step, but its wheels slip, so every step goes a little too far or not far enough. A range sensor on the cart is noisy too. Trusting the plan alone lets errors pile up. Trusting the sensor alone makes the estimate jitter at every step.
+Two sources of uncertainty affect the state estimate. The motion model predicts displacement 1 each step, but random deviations accumulate under integration. Position measurements are noisy. Which weights on prediction and observation minimize error variance?
 
 A **Kalman filter** weights the two by how reliable each is, predicting and then correcting at every step. First we watch it track the cart, then derive where the weights come from, and finally see how it extends to real robots.
 
@@ -58,6 +58,24 @@ Back to the cart. With $q=0.25$, $r=1$ and a known start, $P=0$. At step 1, $P^-
   <button type="button" data-why="The mean is 2 only if we trust the reading completely (K = 1). Here both are equally reliable.">Mean 2, variance 0.5</button>
   <output aria-live="polite"></output>
 </div>
+
+### Correlation and effective information { #corrstateintro }
+
+Observe one scalar state $n$ times at the same instant with prior variance 1. Split measurement error into a shared term $b$ and individual terms $e_i$. These centered Gaussian terms are mutually independent and independent of the prior error. Their variances are $\rho$ and $1-\rho$ respectively. Each measurement has unit noise variance and every pair has correlation $\rho$.
+
+$$
+\begin{aligned}
+\bar y &= x+b+\frac{1}{n}\sum_i e_i,\\
+R_n &= \rho+\frac{1-\rho}{n},\\
+P^+ &= \frac{R_n}{1+R_n}.
+\end{aligned}
+$$
+
+<div data-ai-demo="corrstate" data-autoplay="true"></div>
+
+Purple uses the true noise variance $R_n$ of the mean. Orange assumes independent readings. Setting $1/n_{\mathrm{eff}}=R_n$ expresses the precision as a count of independent measurements. With $\rho=0.5$, even infinitely many readings only approach two independent observations and posterior variance $1/3$. With $\rho=1$ every reading repeats the same error. All information arrives with the first observation.
+
+The state is fixed during these measurements. A moving system requires propagation of state and process noise before its next update.
 
 ## From one track to a real robot { #research }
 

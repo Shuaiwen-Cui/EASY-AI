@@ -1,10 +1,10 @@
-# The model copied an expert driver. Why does one pothole send it off the road?
+# Imitation learning and state distribution shift
 
-The most direct way to teach a robot to drive is to record an expert and train a model to do what the expert did in each situation. This is **behavior cloning**, and at heart it is supervised learning.
+Behavior cloning (BC) fits actions at states visited by an expert. At deployment the model's actions determine its subsequent inputs. A mistake can move the system into poorly covered states where later errors grow.
 
-The trouble appears at test time. The expert almost always stays in the middle of the lane, so the training data covers only positions near the center. When the model drives and something pushes it toward the edge, it reaches positions it has never seen. First we watch the drift grow, then show why it grows with the square of time, and finally see how DAgger fills in the missing data.
+Hold the disturbance fixed and compare recovery under behavior cloning and dataset aggregation (DAgger). The key variable is coverage of off-trajectory states.
 
-## One pothole, and the drift keeps growing { #intuition }
+## Closed-loop trajectories after a disturbance { #intuition }
 
 The horizontal axis counts steps along the road and the vertical axis is the distance from the lane center. The teal region marks positions covered by expert demonstrations. A pothole at step 5 pushes the car 0.45 to one side. Drag the step, then switch the training method.
 

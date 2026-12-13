@@ -1,4 +1,4 @@
-# Must we recompute the prefix for every new token?
+# KV caching and grouped-query attention
 
 After “Cats / chase”, attention assigns **3/4** of its weight to “Cats”. Append “balls” and the new query gives “Cats” only **1/3**. If the share changes, how can we reuse any work from the first two positions? What should we discard if someone edits “Cats” to “Frogs”?
 

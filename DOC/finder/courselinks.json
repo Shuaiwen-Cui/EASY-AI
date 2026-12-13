@@ -1,0 +1,32 @@
+{
+  "targetmask": [
+    "因果掩码与监督位置",
+    "Causality and supervised positions",
+    "SFT teacher forcing prompt loss 全序列 指令微调"
+  ],
+  "prefpath": [
+    "词元贡献与偏好梯度",
+    "Token contributions and preference gradients",
+    "preference margin sequence log ratio 逐词 对数比"
+  ],
+  "corrstate": [
+    "相关观测与估计方差",
+    "Correlated measurements and uncertainty",
+    "covariance sensor fusion 传感器融合 有效样本量"
+  ],
+  "horizon": [
+    "扰动与反馈重规划",
+    "Disturbance and feedback replanning",
+    "模型预测控制 最优控制 finite horizon planning feedback"
+  ],
+  "overlapgrad": [
+    "梯度分桶与通信重叠",
+    "Gradient buckets and overlap",
+    "all-reduce overlap latency 梯度同步 通信延迟"
+  ],
+  "replaymem": [
+    "激活检查点与重算峰值",
+    "Activation checkpoints and replay peak",
+    "activation checkpointing recomputation 显存 反向传播"
+  ]
+}

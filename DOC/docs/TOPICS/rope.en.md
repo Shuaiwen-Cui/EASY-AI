@@ -1,4 +1,4 @@
-# Why can two tokens move together without changing their attention score?
+# Rotary embeddings and relative distance
 
 Compare “cats chase balls” with “balls chase cats.” The words match, yet the chase runs in reverse. When attention compares two vectors, how can it tell how far apart they are and which one came first?
 

@@ -6,7 +6,7 @@
 
 **Where does time go between training and serving a model?**
 
-Trace computation, communication and waiting to see what helps more requests finish on time. Or explore how far explicit rules alone can take a decision.
+AI infrastructure spans training, distributed execution and inference. Trace compute, communication and memory through one update, then measure latency and throughput from the request side. Reasoning and games explore how explicit constraints guide decision search.
 
 [Start with a training trace :material-arrow-right:](../INFRA/profile.md) [Reasoning and games](#reasoning) [Find diagrams](../BASICS/index.md?subject=other#find)
 

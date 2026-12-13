@@ -4,9 +4,9 @@
 
 ![](../static/images/chapters/10.svg)
 
-**How can a model tell which cat is chasing the other?**
+**How does a language model turn conditional probabilities into a sequence?**
 
-Follow a sentence from tokens through attention to next-token probabilities. Then investigate adaptation, retrieval and the memory cost of long answers.
+Given a prefix, a model produces a distribution over the next token. Training changes that distribution, decoding selects a token and the inference system determines the cost. Retrieval and tools connect generation to evidence and verifiable actions.
 
 [Start with tokens :material-arrow-right:](../BASICS/28.md) [Inside a tiny decoder](../BASICS/decoder.md) [Find diagrams](../BASICS/index.md?subject=lm#find)
 
@@ -16,7 +16,7 @@ Follow a sentence from tokens through attention to next-token probabilities. The
 
 ## Transformers and generation { #generation }
 
-Split a sentence into tokens. Follow the context available to each token, then choose the next one from a row of scores.
+Trace text into vectors and context through causal attention. Align predictions with targets, then compare training losses with generation decisions in one decoder.
 
 <!-- lm-list BASICS/28.md -->
 
@@ -24,7 +24,7 @@ Split a sentence into tokens. Follow the context available to each token, then c
 
 ## Scaling and adaptation { #adaptation }
 
-How much model and how much data fit a training budget? With an existing model, how can a small update change its answers?
+Pretraining learns token distributions. Supervised fine-tuning can restrict target positions. Preference learning compares responses. Use the compute budget to reason about scale, data and trainable parameters.
 
 <!-- lm-list TOPICS/scaling.md -->
 
@@ -48,6 +48,6 @@ Each conversation needs space for a growing cache. Can a long prompt be processe
 
 ## Retrieval, tools and evaluation { #evaluation }
 
-How can the answer be checked against evidence and used by another program? Account for repeated sampling when reporting success.
+Retrieval determines which evidence reaches the context. Tools can change external state. Constrained decoding restricts the output space. Evaluate evidence, execution and selection separately.
 
 <!-- lm-list TOPICS/rag.md -->

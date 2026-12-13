@@ -353,6 +353,10 @@ def page_assets(html, extra):
             if "geometry" not in scripts:
                 scripts.append("geometry")
             scripts.append("connections")
+        if set(demos) & {"targetmask", "prefpath", "corrstate", "horizon", "overlapgrad", "replaymem"}:
+            if "geometry" not in scripts:
+                scripts.append("geometry")
+            scripts.append("courseviews")
         if "hiddenmap" not in demos:
             scripts.append("labs")
     if reading:

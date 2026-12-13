@@ -1,4 +1,4 @@
-# Where does time go in a four-stage pipeline?
+# Pipeline parallelism and bubbles
 
 Split a network into four consecutive groups of layers, each on a different device. When the first receives input, the last has nothing to do. By the time that input reaches the final stage, is there more work for the first?
 

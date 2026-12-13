@@ -1,6 +1,6 @@
-# 一个词元怎样读取前文？
+# 因果注意力与可见范围
 
-假设模型在第三个位置「追」，正准备预测下一个词元。训练时整句已经在手边，怎样让第三个位置**读不到第四个位置**？观察下面四步，再把掩码从「开」切到「关」。
+沿用[Transformer 模块的反向传播](../DEEP_LEARNING/transformer.md#blockpass)。自回归训练时，位置 $i$ 负责预测 $i+1$ 处的词元，必须在 softmax 之前排除所有未来位置。固定第三行查询，比较掩码前后的分母与输出。
 
 <div data-ai-demo="attention" data-autoplay="true"></div>
 

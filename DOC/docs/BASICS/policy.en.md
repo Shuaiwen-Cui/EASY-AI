@@ -1,4 +1,4 @@
-# What can a zero reward teach us?
+# Policy gradients, baselines and update constraints
 
 You flip a coin at a fork in the road, take B and score zero. Should the chance of taking B next time fall from 50% to about 38%, or stay at 50%? Both update rules can point in the right direction **on average**. Keep that same zero on screen and change the score you compare it with.
 

@@ -1,8 +1,8 @@
-# Why does a cart overshoot its goal and swing back?
+# Feedback control and dynamic response
 
 A robot’s high-level policy decides where to go, and a low-level controller makes sure it gets there steadily. The most common low-level controller is **PID**: it applies one force for the current error (P), one for the accumulated error (I) and one for how fast the error changes (D), then adds them up.
 
-On this page a cart drives to position 1 against a headwind. First we see what problem each term solves, then use one second-order equation to compute the error and the swinging, and finally see how PID and learned policies share the work.
+Fix the target at position 1 and apply a constant disturbance. Track steady-state error, overshoot and settling speed. Derive the response from second-order dynamics, then examine how prediction changes action timing.
 
 ## Each term handles one thing { #intuition }
 
@@ -20,7 +20,7 @@ With **P only**, the push is proportional to the error. When the cart stops, the
   <output aria-live="polite"></output>
 </div>
 
-## One second-order equation explains it all { #derive }
+## Step response of a second-order system { #derive }
 
 Let $x$ be the position, the target 1, the error $e=1-x$, the friction coefficient $c=0.6$ and the headwind $d=-0.6$. The PID push is
 
@@ -54,6 +54,27 @@ With P only and $K_p=4$, $\zeta=0.6/4=0.15$, so the overshoot is about $e^{-\pi\
   <button type="button" data-why="Kd = 4 gives ζ = 4.6/4 = 1.15, above 1, so the response is slower than necessary.">4</button>
   <output aria-live="polite"></output>
 </div>
+
+### From error feedback to replanning { #horizonintro }
+
+PID constructs an action from the error. Known dynamics also let us predict the consequences of candidate actions. Start a discrete system at zero position and velocity with target position 6 and actions $u_t\in\{-1,0,1\}$.
+
+$$
+\begin{aligned}
+x_{t+1}&=x_t+v_t,\\
+v_{t+1}&=v_t+u_t,\\
+\ell_j&=(x_{j+1}-6)^2+0.25u_j^2,\\
+J_t&=\sum_{j=t}^{5}\ell_j.
+\end{aligned}
+$$
+
+The initial plan minimizes cost over $3^6=729$ sequences. At $t=2$ an external disturbance adds 2 to position without changing velocity. Teal dots mark the original plan, purple traces measurements and orange predicts future positions from the current state. The six cells distinguish executed and pending actions in the same colors.
+
+<div data-ai-demo="horizon" data-autoplay="true"></div>
+
+Pause at $t=2$. With $x_2=3,\ v_2=2$, every action leads to position 5 next. Holding velocity as planned takes position to 7 one step later. Reoptimizing the remaining four actions calls for immediate braking, giving $v_3=1$ and $x_4=6$.
+
+Here the terminal time is fixed and the remaining horizon shrinks. Optimizing a fixed number of steps ahead each time, applying only the first action and solving again with the next estimated state gives receding-horizon model predictive control.
 
 ## Where PID sits in a robot system { #research }
 

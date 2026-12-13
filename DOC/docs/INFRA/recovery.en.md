@@ -1,4 +1,4 @@
-# Do frequent checkpoints finish training sooner?
+# Recovery and checkpoint intervals
 
 A worker drops out and its group must restart. A morning checkpoint may lose hours by afternoon. Saving every minute can leave devices constantly waiting for writes.
 

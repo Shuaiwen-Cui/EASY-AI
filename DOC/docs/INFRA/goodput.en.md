@@ -1,4 +1,4 @@
-# Can higher throughput mean fewer on-time responses?
+# Service objectives and goodput
 
 Two configurations consume equal device time. One completes 10 requests per second, the other 12. Which would you choose if users need a response within 100 ms?
 

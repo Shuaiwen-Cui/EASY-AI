@@ -1,4 +1,4 @@
-# How do four devices agree on one gradient?
+# Data parallelism and gradient synchronization
 
 Data parallelism keeps replicas of one model on different devices, each processing different samples. Independent updates can move replicas apart. How can we compute a shared update for the combined batch?
 
@@ -35,6 +35,25 @@ Each GPU sends 6 MB and receives 6 MB. With balanced full-duplex links, startup 
   <button type="button" data-why="Averaging ranks overweights the smaller batch.">4</button>
   <output aria-live="polite"></output>
 </div>
+
+### Gradient readiness and overlap { #overlapgradintro }
+
+Purple blocks show a backward pass that produces one layer's gradient per millisecond for 8 layers. Group $b$ consecutive layers into a bucket. Synchronization can start once all its gradients are ready. Teal blocks share a serial communication stream that can run alongside computation. Each transfer costs $\alpha$ to launch plus 0.4 ms per layer.
+
+<div data-ai-demo="overlapgrad" data-autoplay="true"></div>
+
+Bucket $j$ becomes ready at $jb$ milliseconds. Write $E_{j-1}$ for the previous finish time and set $E_0=0$. Then
+
+$$
+\begin{aligned}
+S_j &=\max(jb,E_{j-1}),\\
+E_j &=S_j+\alpha+0.4b.
+\end{aligned}
+$$
+
+The orange segment $E_{8/b}-8$ measures the wait after backward computation. At $\alpha=0.8$, single-layer buckets arrive every 1 ms but take 1.2 ms each, pushing the finish to 10.6 ms. With two layers per bucket each transfer fits before the next arrival, bringing the finish to 9.6 ms. Combining all eight minimizes transfer work but postpones every transfer until computation ends.
+
+Reduce launch cost to 0.2 ms and compare the two smallest buckets. This model assumes equal layer sizes and no resource contention. Check readiness and actual overlap in a trace.
 
 ## Why might adding devices slow a step? { #research }
 

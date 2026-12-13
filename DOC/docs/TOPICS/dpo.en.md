@@ -1,12 +1,12 @@
-# Why can a lower preference loss make the chosen answer less likely?
+# Direct preference optimization and probability ratios
 
-Give “A paper plane flies past the window” a short title that captures the action. A reader compares **A “Flying Past the Window”** with **B “Paper Plane”** and chooses A. One training step on this preference lowers the loss from 0.6931 to 0.4055. Yet when the model writes a title on its own, the probability of A falls from 50% to 30.77%. Where did that probability go?
+Direct preference optimization (DPO) changes a response log probability ratio relative to a reference model. Here A is preferred to B. A third candidate C is outside the pair. Loss falls from 0.6931 to 0.4055 while the probability of A falls from 50% to 30.77%.
 
-We will find a third answer, calculate an actual parameter update and use the same numbers to test a modification from a later paper. You can check every probability by hand.
+Track both the A-to-B ratio and the mass assigned to C. Together they determine the absolute probability of A.
 
-## Intuition · Generating a title and judging a pair { #intuition }
+## Generation and preference probabilities { #intuition }
 
-To account for every outcome, suppose the model can write just three complete titles. Besides A and B there is **C “A Moment by the Window”**. The reader never saw C, so we have no judgment about it. The model samples one of the three titles according to its probabilities, as in [sampling](../BASICS/30.md).
+Fix the prompt and [sample](../BASICS/30.md) among three complete responses A, B and C. The preference label compares A with B and leaves the rank of C unspecified.
 
 **Direct preference optimization** (DPO) gets two answers to the same prompt and a record of which one the reader chose. It keeps a fixed **reference model** to measure change in the model being trained. Here the reference is a copy of the starting model.
 
@@ -58,7 +58,7 @@ $$
   <output aria-live="polite"></output>
 </div>
 
-## Derivation · Give the model a parameter we can update { #derive }
+## Log probability ratios and the objective { #derive }
 
 ### From a complete response to the preference loss
 
@@ -102,6 +102,21 @@ L&=-\ln q\\
 $$
 
 Substituting $d=\ln\rho$ at $\beta=1$ gives the first figure’s rule. Training typically averages losses across many preference records.
+
+### From tokens to a preference gradient { #prefpathintro }
+
+Score two equal-length responses under their own prefixes. At each position take the log probability change from reference to policy for A and subtract the corresponding change for B. The four differences are $0,\ 0.5,\ -0.3,\ 0.8$. The upper plot accumulates the margin $d$. The lower plot maps it to preference probability. Only the final frame uses the complete pair.
+
+<div data-ai-demo="prefpath" data-autoplay="true"></div>
+
+The third term takes the margin from 0.5 to 0.2. That position favors B while the cumulative score still favors A. Differentiating gives
+
+$$
+\frac{\partial L}{\partial d}
+=-\beta\,\sigma(-\beta d).
+$$
+
+Switch $\beta$ on the last frame. It affects saturation inside the sigmoid and scales the derivative outside it. An identical initial prefix cancels term by term because both responses have the same conditional probabilities there. After divergence even a repeated token can have different conditioning contexts.
 
 ### Where does the reference model come from?
 

@@ -4,9 +4,9 @@
 
 ![](../static/images/chapters/11.svg)
 
-**Why check the position again after planning a route?**
+**How can a system act on partial observations?**
 
-A cart must travel from 0 to 6. It can advance up to three cells per action and plans to move two each time. On the second move the wheels slip and it advances just one. Should it stick to the plan?
+An action changes the environment and the next observation. Trace how errors accumulate and can be corrected through state estimation, planning, control and policy learning.
 
 [Plan a route :material-arrow-right:](../BASICS/31.md) [Compare policies](../BASICS/policy.md) [Find diagrams](../BASICS/index.md?subject=embodied#find)
 
@@ -14,14 +14,14 @@ A cart must travel from 0 to 6. It can advance up to three cells per action and 
 
 <span id="section-1"></span><span id="how-feedback-changes-the-last-move"></span>
 
-## How feedback changes the last move { #feedback }
+## Open-loop planning and feedback { #feedback }
 
 | Actual position | Start | Move 1 | Move 2 | Move 3 |
 | --- | ---: | ---: | ---: | ---: |
 | Follow the plan | 0 | 2 | 3 | **5** |
 | Check and correct | 0 | 2 | 3 | **6** |
 
-Both carts reach 3 after the slip. The first still moves 2. The second measures its position, computes the remaining distance as $6-3=3$ and moves 3. This is **closed-loop control**. A measurement after one action changes the next action. [PID control](../TOPICS/pid.md) combines the current error, accumulated error and its rate of change to set the control input.
+The target is 6. A plan calls for three moves of 2 units. A disturbance leaves a deficit of 1 after the second move. Open-loop execution continues by 2 and ends at 5. Feedback revises the last action from position 3 to a move of 3.
 
 What if the sensor incorrectly reports position 4? The second cart also stops at 5. A single reading is not reliable, so a [Kalman filter](../TOPICS/kalman.md) weights the plan and the reading by how trustworthy each is. A single update can be worse. At true position 3, averaging a prediction of 5 and an exact reading of 3 gives 4. For unbiased estimates with independent errors of equal variance, averaging halves the error variance across repetitions.
 
@@ -37,7 +37,7 @@ With a known map, find a feasible path and compare costs. If an opponent can blo
 
 ## Reinforcement learning { #reinforcement }
 
-Without a map, actions also reveal information. Is a detour worth its immediate cost?
+With unknown dynamics, estimate future returns from rewards and allocate interaction between gathering information and exploiting the current policy.
 
 <!-- embodied-list BASICS/32.md -->
 
@@ -45,7 +45,7 @@ Without a map, actions also reveal information. Is a detour worth its immediate 
 
 ## State estimation and control { #control }
 
-Return to the slipping wheels. Estimate the position, then adjust the next action to the remaining distance.
+Estimate state from noisy observations and compare direct feedback with receding-horizon planning. Separate errors due to sensing, dynamics and control.
 
 <!-- embodied-list TOPICS/kalman.md -->
 
@@ -53,6 +53,6 @@ Return to the slipping wheels. Estimate the position, then adjust the next actio
 
 ## Imitation learning { #imitation }
 
-An expert can demonstrate a route. How does a learner recover when it drifts off that route?
+Demonstrations follow the expert policy. Deployment follows the learned policy. Comparing their state distributions explains why offline action error alone cannot predict closed-loop success.
 
 <!-- embodied-list TOPICS/imitation.md -->

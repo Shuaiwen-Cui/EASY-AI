@@ -1,14 +1,14 @@
-# Why can RAG find the right sources and still get the answer wrong?
+# Retrieval-augmented generation and evidence coverage
 
-**When does Saturday's paper plane class at Starlight Hall start, and what should I bring?** An assistant says, “It starts at 10:00 [B]. Bring one sheet of A4 paper [B].” Both answers are correct. Yet you open notice B and find no mention of paper. Where did the mistake happen?
+Retrieval-augmented generation (RAG) requires separate checks of correctness, evidence availability and citation support. The query asks for a time and a required item. Document B supports 10:00 but cannot establish the A4 paper requirement on its own.
 
-This can happen in retrieval-augmented generation (RAG). A system searches external material, passes selected text to a generator and asks it to answer the question. Check **what the search returned, what the generator received and what the answer cited** separately.
+Trace the query through retrieval, ranking, context assembly and generation. When increasing candidate count, check whether the model actually sees more evidence.
 
-## Intuition · Follow a notice that nearly gets lost { #intuition }
+## Retrieval scope and evidence coverage { #intuition }
 
-### Find the answer yourself
+### Query constraints and evidence labels
 
-Here is the entire collection. Each of these five fictional notices is a passage that can be retrieved independently. Cover the last column and find the two that directly establish the answers.
+The query specifies Saturday, Starlight Hall and the paper plane class. It asks for the start time and required item. Each of the five simulated notices forms one retrievable passage. A supporting passage must match all three constraints.
 
 | ID | Original notice | Human check |
 | --- | --- | --- |

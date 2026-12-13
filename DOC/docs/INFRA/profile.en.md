@@ -1,4 +1,4 @@
-# Why does a fourfold kernel speedup yield a modest gain?
+# Profiling and the critical path
 
 **AI infrastructure** brings data, accelerators, interconnects and services together. Keep three questions in view. How much useful work finishes per second? How long does one task wait? How much memory and device time does it consume?
 
