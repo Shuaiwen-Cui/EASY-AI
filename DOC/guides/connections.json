@@ -1,0 +1,58 @@
+{
+  "influence": {
+    "question": [
+      "离群值对估计的拉力有多大？",
+      "How strongly does an outlier pull the estimate?"
+    ],
+    "frames": [
+      [
+        15,
+        0,
+        "平方",
+        "Squared",
+        "导数 −7.5",
+        "Derivative −7.5"
+      ],
+      [
+        15,
+        2,
+        "Huber",
+        "Huber",
+        "导数 0",
+        "Derivative 0"
+      ]
+    ],
+    "insight": [
+      "对大残差限制斜率后，两个较小的正贡献可以抵消一个较大的负贡献。",
+      "Once the slope is capped, two small positive contributions can balance the negative one."
+    ]
+  },
+  "pairedgap": {
+    "question": [
+      "排名反转点附近，抽样误差有多大？",
+      "How uncertain is the ranking near the crossover?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "p = 0",
+        "p = 0",
+        "差 3.75",
+        "Gap 3.75"
+      ],
+      [
+        5,
+        0,
+        "p = 0.25",
+        "p = 0.25",
+        "差 0",
+        "Gap 0"
+      ]
+    ],
+    "insight": [
+      "点估计决定样本内排名，区间显示这个排名对重抽样有多敏感。",
+      "The estimate ranks this sample. The interval shows how sensitive that ranking is to resampling."
+    ]
+  }
+}

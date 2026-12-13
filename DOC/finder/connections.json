@@ -1,0 +1,12 @@
+{
+  "influence": [
+    "样本对估计量的影响",
+    "Influence of observations",
+    "Huber 稳健回归 最大似然 Laplace Gaussian robust regression"
+  ],
+  "pairedgap": [
+    "配对模型差异与部署占比",
+    "Paired accuracy gaps under shift",
+    "Bootstrap 重抽样 置信区间 模型选择 accuracy"
+  ]
+}

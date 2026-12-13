@@ -27,7 +27,7 @@ The top row shows training labels. Each model shows its condition for predicting
   <output aria-live="polite"></output>
 </div>
 
-## Change one condition at a time { #derive }
+## Label noise and lost feature information { #derive }
 
 **First keep center 0 and flip the label at 0.** Nearest neighbors memorize the error and retain perfect training accuracy. Both −0.25 and 0.25 now inherit the incorrect label. Two cuts can keep the central negative interval by accepting one training error. Both validation points remain correct.
 

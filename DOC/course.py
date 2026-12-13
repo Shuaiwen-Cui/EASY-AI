@@ -349,6 +349,10 @@ def page_assets(html, extra):
             if set(demos) & {"digitnet", "adaptcnn"}:
                 scripts.append("digittrace")
             scripts.append("network")
+        if set(demos) & {"influence", "pairedgap"}:
+            if "geometry" not in scripts:
+                scripts.append("geometry")
+            scripts.append("connections")
         if "hiddenmap" not in demos:
             scripts.append("labs")
     if reading:

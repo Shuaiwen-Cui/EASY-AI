@@ -61,7 +61,21 @@ Let $p$ be the deployment share with two hidden columns and the rest clean. Filt
 
 Data adapted from E. Alpaydin and C. Kaynak's [UCI handwritten digits](https://doi.org/10.24432/C50P49) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Interleave 3 and 8 in scikit-learn digits order and divide pixels by 16. Use the first 128 for training and the next 80 for evaluation. Masks and duplicates are constructed here.
 
-## Close the page and defend a decision { #research }
+### Sampling uncertainty at the crossover { #uncertainty }
+
+Resample the same 80 original images. Each contributes two predictions on clean inputs and two under occlusion. Let $d_{ic}$ be filtered minus full correctness, taking values $-1,0,1$. At mask share $p$ each image contributes one difference.
+
+$$
+d_i(p)=(1-p)d_{i0}+p d_{i1}
+$$
+
+<div data-ai-demo="pairedgap" data-autoplay="true"></div>
+
+Draw 80 original indices with replacement and keep the four predictions together. The histogram shows resampled means in percentage points. Outer bins include overflow. The purple dot is the observed mean. The line spans the 2.5% to 97.5% percentiles. The smaller experiment reuses a prefix of the same random sequence.
+
+At $p=0.25$ the observed gap is zero but resampled rankings vary. At $p=1$ a negative estimate need not persist in a different sample. The interval measures evaluation variability for fixed models and mixture under an independent, identically distributed image assumption. It omits training variation, writer dependence and uncertainty about deployment shares. Compare [resampling units](pairedboot.md) and [nested validation](nesting.md) to distinguish evaluation of fixed models from evaluation of the selection procedure.
+
+## Checking a choice against deployment conditions { #research }
 
 **Answer first, then check four points.** Short trips are expected to be only 10% of future traffic, and the long routes are new. The team wants to switch tomorrow.
 

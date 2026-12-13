@@ -389,7 +389,7 @@ const LearningGeometry=(()=>{
 })();
 if(typeof module!=="undefined")module.exports={...LearningGeometry,labs:geometryLabs};
 
-function geometryLabs({tr,fmt,extension=globalThis.networkViews}){
+function geometryLabs({tr,fmt,extension=globalThis.networkViews || globalThis.connectionViews || globalThis.systemViews}){
   const W=LearningGeometry,{seq,clamp}=W;
   const P="var(--a-line)",T="var(--a-teal)",O="var(--a-tan)",G="var(--a-grid)";
   const join=a=>a.join("");

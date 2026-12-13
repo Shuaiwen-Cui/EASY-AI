@@ -43,7 +43,7 @@ Every step multiplies the distance by $1-\eta$. The **sign** determines whether 
   <output aria-live="polite"></output>
 </div>
 
-## Compare two ways to cross the minimum
+## Convergence and divergence after overshoot
 
 At rate 1.6 the distance shrinks by a factor of 0.6 and loss by a factor of 0.36 each step. At 2.1 the distance grows by a factor of 1.1 and loss by 1.21. At exactly 2 the weight cycles between 0 and 4. Pause at step 6 and compare with the code.
 

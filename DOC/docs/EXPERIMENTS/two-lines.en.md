@@ -10,7 +10,7 @@ Compare $\hat y=2x$ and $\hat y=x+2$. Move only the fifth observation and watch 
 
 <div data-ai-demo="lines" data-autoplay="true"></div>
 
-## What does each error cost?
+## From residuals to loss
 
 Pause at **11**. The fifth observation sits 1 unit from the solid line and 4 from the dashed line. In absolute error, the second mistake costs four times as much. Squaring makes it sixteen times as costly. Average the costs over the sample to get the two metrics.
 
@@ -23,7 +23,7 @@ $$
 
 Here $y_i$ is the observed time and $\hat y_i$ the prediction. If one estimate is two minutes early and another two minutes late, their signed errors cancel. Mean absolute error counts two minutes for each mistake. Mean squared error counts four squared minutes for each.
 
-## Find the reversal
+## When the model ranking reverses
 
 Choose **7**. The dashed line now hits this point exactly. But the other five points contribute a total squared error of 4 for the solid line and 20 for the dashed line. Let the fifth observation be $t$.
 
@@ -54,7 +54,7 @@ Below $35/6\approx5.83$ the dashed line has lower MSE. Choose **5**. Its MSE is 
   <output aria-live="polite"></output>
 </div>
 
-## Let the model fit its own line
+## Least-squares fitting
 
 Keep the same six observations. The teal dashed line stays at $2x$. The purple line refits slope $w$ and intercept $b$ each frame. Move the fifth point from 11 to 5 and watch the other orange residuals change too.
 
@@ -80,7 +80,7 @@ For inputs 1 through 6 the denominator is 17.5. Lowering the fifth point by 1 re
 
 [Least squares regression](https://d2l.ai/chapter_linear-regression/linear-regression.html)
 
-## Watch a line turn toward the minimum { #algorithm-07 }
+## Iterative gradient updates { #algorithm-07 }
 
 Fix observation five at 11 minutes and start with a horizontal line. Watch the orange residuals on the left and the total effect on the right. Compare updates 1 and 6.
 
@@ -120,11 +120,30 @@ b = mean(y) - w*mean(x)
 print(round(w, 3), round(b, 3))
 ```
 
-## What if the model can choose only a constant prediction?
+## Mean and median as constant predictors
 
 Take targets 0, 0 and 9. The sum of squares is $2c^2+(9-c)^2$, with derivative $6c-18$. The derivative switches from negative to positive at the mean, 3.
 
 For $0\le c\le9$ the absolute errors sum to $9+c$. Each step right increases both distances to zero and decreases only the distance to 9. A step left from zero increases all three distances. The median, 0, minimizes MAE. Replace 9 with 90 and the mean moves to 30 while the median stays at 0.
+
+### From noise distributions to robust estimates { #robust }
+
+Keep $0,0,9$. Purple shows summed loss. Teal marks the minimum and orange the current prediction $\mu$. Bars give the individual derivatives with respect to $\mu$, with negatives extending left.
+
+<div data-ai-demo="influence" data-autoplay="true"></div>
+
+Fix $\mu=0.5$. Use $r=\mu-y$ here to differentiate directly with respect to the prediction. Under $r^2/2$, the derivatives $0.5,0.5,-8.5$ have a negative sum, so descent increases the prediction. Huber loss keeps the quadratic for $|r|\le1$ and extends its tangent lines beyond those limits.
+
+$$
+\begin{aligned}
+\ell'(r)&=\max(-1,\min(1,r))\\
+L'(0.5)&=0.5+0.5-1=0
+\end{aligned}
+$$
+
+The estimates are mean 3, median 0 and Huber solution 0.5. At the absolute-value kink the plot selects subgradient 0. Optimality requires zero to belong to the total subgradient set. One selected value can mislead.
+
+**The probability connection.** Assume independent observations with a shared location and write noise density as $p(r)\propto e^{-\ell(r)}$. At fixed scale minimizing summed loss maximizes [likelihood](../PRINCIPLES/likelihood.md). Squared loss implies Gaussian noise and absolute loss implies Laplace noise. Huber combines a Gaussian core with exponential tails. Capping the slope limits the effect of extreme responses. High-leverage inputs can still amplify weight gradients.
 
 [How does a learning rate affect fitting? →](../MACHINE_LEARNING/descent.md) · [Regression metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
