@@ -271,8 +271,8 @@ Try one more run. Set only $b_1$ in A’s first unit to 0.51. Record $a_1-b_1$ a
 
 <div class="dl-next" markdown>
 
-Fix the starting point and change only the update rule. How does the path through parameter space change?
+Breaking symmetry gives units different starting points. How large should the random weights be in a deep network?
 
-[Training and diagnosis](../ROUTES/dl.md#training) [Optimizers :material-arrow-right:](23.md)
+[Training and diagnosis](../ROUTES/dl.md#training) [Weight initialization :material-arrow-right:](../DEEP_LEARNING/initialization.md)
 
 </div>

@@ -163,6 +163,7 @@ plugins:
             Training XOR: 训练异或网络
             Activation atlas: 激活函数图鉴
             "Training loops": "训练循环"
+            "Weight initialization": "权重初始化"
             "Optimizers": "优化器"
             "Training stability": "训练稳定性"
             Automatic differentiation: 自动微分
@@ -424,6 +425,7 @@ nav:
       - Training and diagnosis:
           - "Training loops": BASICS/22.md
           - Training XOR: BASICS/xor.md
+          - Weight initialization: DEEP_LEARNING/initialization.md
           - "Optimizers": BASICS/23.md
           - "Training stability": BASICS/24.md
           - Normalization axes: BASICS/norms.md

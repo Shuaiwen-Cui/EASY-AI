@@ -24,7 +24,7 @@ A change of coordinates can make a straight boundary sufficient. How do hidden l
 
 ## Training and diagnosis { #training }
 
-Gradients and optimizers set the update direction. Depth and normalization affect signal scale. Change the validation distribution to separate optimization failures from generalization failures.
+Follow one training run, then trace how initialization affects signals and gradients. Compare optimizer trajectories and diagnose training through residual connections, normalization and validation shifts.
 
 <!-- dl-list BASICS/22.md -->
 

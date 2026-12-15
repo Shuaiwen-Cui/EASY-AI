@@ -1,0 +1,17 @@
+{
+  "initatlas": [
+    "六种权重初始化",
+    "Six weight initializations",
+    "Xavier He Kaiming orthogonal ReLU 正交 梯度消失 全零 Sigmoid GELU Tanh"
+  ],
+  "fangain": [
+    "输入与输出宽度",
+    "Fan-in and fan-out",
+    "LeCun Xavier He Glorot fan_in fan_out 二阶矩 权重方差"
+  ],
+  "initaxes": [
+    "雅可比矩阵的方向增益",
+    "Directional Jacobian gain",
+    "奇异值谱 动态等距 dynamical isometry 正交矩阵"
+  ]
+}

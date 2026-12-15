@@ -455,6 +455,8 @@ Predict what changes when one condition moves. Check the animation and the arith
 
 [<b>Prerequisite · Activations and backpropagation</b> **Training XOR** <span>Two networks fit the corners. What do they predict in the middle?</span>](../BASICS/xor.md)
 
+[<b>Prerequisite · Activations and backpropagation</b> **Weight initialization** <span>How can signals and gradients traverse a deep network?</span>](../DEEP_LEARNING/initialization.md)
+
 [<b>Prerequisite · Derivatives and gradients</b> **Automatic differentiation** <span>One input takes two paths. Which gradient comes back?</span>](../BASICS/autodiff.md)
 
 [<b>Prerequisite · Tensors and training stability</b> **Normalization axes** <span>Split a 3D tensor to see how the next frame can affect the first.</span>](../BASICS/norms.md)

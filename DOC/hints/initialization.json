@@ -1,0 +1,16 @@
+{
+  "DEEP_LEARNING/initialization": [
+    [
+      "先比较两个样本通过全零层后的输出。",
+      "Compare two outputs after the zero layer."
+    ],
+    [
+      "反向经过转置矩阵，每项输入梯度汇集几个输出？",
+      "How many outputs contribute to one input gradient through the transpose?"
+    ],
+    [
+      "尝试让两个平方奇异值之和等于 2。",
+      "Try two squared singular values that sum to 2."
+    ]
+  ]
+}

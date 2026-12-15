@@ -1,0 +1,7 @@
+{
+  "DEEP_LEARNING/initialization:1": [
+    1,
+    "两次运行的旋转相同，只有正增益不同。每层乘 √2，20 层后的比值为 1024。",
+    "Both runs share the rotation. A gain of √2 at each layer gives a ratio of 1024 after 20 layers."
+  ]
+}

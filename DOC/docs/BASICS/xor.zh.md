@@ -271,8 +271,8 @@ for data in (corners, corners+extra):
 
 <div class="dl-next" markdown>
 
-同一批数据可以学出不同的分界。若固定起点，只换更新规则，路径会怎样改变？
+打破对称性为不同单元提供了不同的起点。换成深层网络，随机权重的尺度该怎样选？
 
-[训练与诊断](../ROUTES/dl.md#training) [优化器 :material-arrow-right:](23.md)
+[训练与诊断](../ROUTES/dl.md#training) [权重初始化 :material-arrow-right:](../DEEP_LEARNING/initialization.md)
 
 </div>

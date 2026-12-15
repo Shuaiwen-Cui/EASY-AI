@@ -455,6 +455,8 @@ Transformer 与语言模型
 
 [<b>先修 · 激活与反向传播</b> **训练异或网络** <span>同样学对四个角，两个网络为什么会在中间意见相反？</span>](../BASICS/xor.md)
 
+[<b>先修 · 激活与反向传播</b> **权重初始化** <span>如何让信号和梯度穿过深层网络？</span>](../DEEP_LEARNING/initialization.md)
+
 [<b>先修 · 导数与梯度</b> **自动微分** <span>同一个数走了两条路，反传时该接住哪一路？</span>](../BASICS/autodiff.md)
 
 [<b>先修 · 张量与训练稳定性</b> **归一化的范围** <span>展开立方体，看下一帧怎样影响第一帧的输出。</span>](../BASICS/norms.md)

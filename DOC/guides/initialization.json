@@ -1,0 +1,86 @@
+{
+  "initatlas": {
+    "question": [
+      "正交权重能让所有激活函数都保持长度吗？",
+      "Do orthogonal weights preserve length across every activation?"
+    ],
+    "frames": [
+      [
+        20,
+        1,
+        "线性",
+        "Linear",
+        "正交组 RMS ≈ 0.982",
+        "Orthogonal RMS ≈ 0.982"
+      ],
+      [
+        20,
+        0,
+        "ReLU",
+        "ReLU",
+        "正交组 RMS ≈ 0.00063",
+        "Orthogonal RMS ≈ 0.00063"
+      ]
+    ],
+    "insight": [
+      "正交矩阵保持向量长度，随后的 ReLU 会移除负分量。",
+      "An orthogonal matrix preserves length. The following ReLU discards negative components."
+    ]
+  },
+  "fangain": {
+    "question": [
+      "输出宽度增大四倍，Xavier 怎样平衡两个方向？",
+      "How does Xavier balance a fourfold expansion?"
+    ],
+    "frames": [
+      [
+        4,
+        0,
+        "64 → 64",
+        "64 → 64",
+        "前向 1，反向 1",
+        "Forward 1, backward 1"
+      ],
+      [
+        16,
+        0,
+        "64 → 256",
+        "64 → 256",
+        "前向 0.4，反向 1.6",
+        "Forward 0.4, backward 1.6"
+      ]
+    ],
+    "insight": [
+      "两种倍率的平均值仍为 1。",
+      "The mean of the two gains stays at 1."
+    ]
+  },
+  "initaxes": {
+    "question": [
+      "方向转过直角，增益如何变化？",
+      "What happens to gain after a quarter turn?"
+    ],
+    "frames": [
+      [
+        0,
+        0,
+        "水平",
+        "Horizontal",
+        "长度 1.4",
+        "Length 1.4"
+      ],
+      [
+        90,
+        0,
+        "竖直",
+        "Vertical",
+        "长度 0.2",
+        "Length 0.2"
+      ]
+    ],
+    "insight": [
+      "均方增益相同，单个方向的响应可以相差 7 倍。",
+      "At fixed mean squared gain, directional responses can differ by a factor of 7."
+    ]
+  }
+}

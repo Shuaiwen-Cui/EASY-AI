@@ -1,0 +1,9 @@
+.ai-act .init-grid {display:grid;gap:1px;background:var(--a-grid);font-size:13px;font-variant-numeric:tabular-nums}
+.ai-act .init-grid section {background:var(--md-default-bg-color);padding:8px 10px}
+.ai-act .init-key,.ai-act .init-label,.ai-act .init-numbers,.ai-act .init-stats {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+.ai-act .init-label strong {font-size:15px}
+.ai-act .init-label span,.ai-act .init-stats {font-size:12px;color:var(--md-default-fg-color--light)}
+.ai-act .init-key {justify-content:center;gap:4px 16px;padding:.4rem .3rem;font-size:13px;border-bottom:1px solid var(--a-grid)}
+.ai-act .init-key b:first-child,.ai-act .init-numbers b:first-child {color:var(--a-teal)}
+.ai-act .init-key b+b,.ai-act .init-numbers b+b {color:var(--a-line)}
+.ai-act .init-grid svg {font-size:11px;margin:4px 0}
