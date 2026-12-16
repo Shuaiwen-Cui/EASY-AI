@@ -1,69 +1,89 @@
-/* Project introduction and learning roadmap. */
-.md-main__inner.md-grid:has(.atlas-hero) { max-width:46rem; width:100%; }
-.md-content__inner:has(.atlas-hero) { margin-top:.8rem; padding-top:0; }
-.md-content__inner:has(.atlas-hero)::before { display:none; }
-.atlas-hero {
-  padding:clamp(1rem,3vw,1.65rem) clamp(1rem,4vw,2rem);
-  border-radius:1.1rem;
-  color:#eff3ff;
-  isolation:isolate;
-  position:relative;
-  overflow:hidden;
-  background:radial-gradient(ellipse at 47% 120%,#5741bb88,transparent 62%),
-    radial-gradient(ellipse at 102% 5%,#1d837955,transparent 51%),#111830;
+/* Only the field map belongs here. Lesson-level navigation lives in the course index. */
+.md-main__inner.md-grid:has(.atlas-hero) { width:100%; max-width:34rem; }
+.md-content__inner:has(.atlas-hero) {
+  margin-block:clamp(1.15rem,4vh,2.3rem) 1rem;
+  text-align:center;
 }
-.atlas-hero::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background-image:radial-gradient(circle at 1px 1px,#bbceff2b 1px,transparent 1px);
-  background-size:19px 19px;
-  mask-image:linear-gradient(105deg,transparent 5%,#000 60%,#0002);
+.md-content__inner:has(.atlas-hero)::before,
+.atlas-hero .headerlink { display:none; }
+.md-typeset .atlas-hero h1 {
+  margin:0; font-size:clamp(1.36rem,3.4vw,1.8rem);
+  font-weight:760; line-height:1.35; color:var(--ai-head);
 }
-.atlas-hero p { margin:0; max-width:39rem; color:#e1e7fb; font-size:.87rem; line-height:1.8; }
-.atlas-hero h1 {
-  font-weight:780; font-size:clamp(1.3rem,4vw,1.85rem); color:#fff;
-  line-height:1.28; letter-spacing:-.03em; margin:0 0 .5rem;
+.md-typeset .atlas-hero p {
+  margin:.45rem 0 0;
+  color:var(--md-default-fg-color--light);
+  font-size:.8rem; line-height:1.6; text-wrap:balance;
 }
-.atlas-hero h1 .headerlink { display:none; }
-.md-typeset .atlas-hero ~ h2 { font-size:1.12rem; margin:1.25rem 0 .55rem; }
 
 .atlas-tracks {
-  border-block:1px solid var(--ai-border);
+  --line:color-mix(in srgb,var(--md-typeset-a-color) 44%,var(--ai-border));
+  --arm:.68rem;
+  --gutter:1.1rem;
+  margin:clamp(1.2rem,4vh,2.2rem) auto 0;
 }
 .md-typeset .atlas-tracks p { margin:0; }
-.atlas-tracks p + p { border-top:1px solid var(--ai-border); }
 .md-typeset .atlas-tracks a {
-  display:grid; grid-template-columns:3.3rem 5rem 1fr .5rem;
-  gap:0 .85rem; align-items:center;
-  padding:.68rem .6rem; color:var(--ai-head); line-height:1.55;
+  display:block; padding:.56rem .65rem;
+  color:var(--md-typeset-a-color);
+  border-radius:.65rem;
+  line-height:1.45;
 }
-html[lang^="en"] .atlas-tracks a { grid-template-columns:3.3rem 7.8rem 1fr .5rem; }
-.atlas-tracks img { width:100%; aspect-ratio:2/1; object-fit:contain; }
-.atlas-tracks strong { font-size:.87rem; }
-.atlas-tracks span { font-size:.79rem; color:var(--md-default-fg-color); }
-.atlas-tracks a::after {
-  content:""; width:.34rem; height:.34rem; transform:rotate(-45deg);
-  border:solid currentColor; border-width:0 1.5px 1.5px 0; color:var(--md-typeset-a-color);
+.atlas-tracks strong { font-size:.96rem; }
+.atlas-tracks span {
+  display:block; margin-top:.12rem;
+  font-size:.75rem; line-height:1.5;
+  color:var(--md-default-fg-color--light); text-wrap:balance;
 }
+.atlas-methods { max-width:20rem; margin-inline:auto; }
+.atlas-methods a { background:var(--ai-soft); }
+.md-typeset .atlas-relation {
+  font-size:.68rem; line-height:1.65;
+  color:var(--md-default-fg-color--light);
+}
+.atlas-relation::before,
+.atlas-methods .atlas-relation::after {
+  content:""; display:block; width:1px;
+  height:var(--arm); background:var(--line); margin:auto;
+}
+.atlas-branches {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:var(--gutter); position:relative;
+  padding-top:calc(2 * var(--arm));
+}
+/* Each endpoint stays on its column's center as the viewport changes. */
+.atlas-branches::before, .atlas-branches::after {
+  content:""; position:absolute; top:0; height:var(--arm);
+  left:50%; border-inline-start:1px solid var(--line);
+}
+.atlas-branches::after {
+  top:var(--arm); inset-inline:calc((100% - var(--gutter)) / 4);
+  border:1px solid var(--line); border-bottom:0; border-radius:.52rem .52rem 0 0;
+}
+.md-typeset .atlas-branches a {
+  height:100%; border:1px solid var(--ai-border);
+}
+.md-typeset .atlas-related {
+  margin-top:1.22rem; padding-top:.5rem;
+  border-top:1px solid var(--ai-border);
+}
+.atlas-related strong { font-size:.8rem; }
+.atlas-related span { display:inline; margin-left:.58rem; }
 .md-typeset .atlas-tracks a:is(:hover,:focus-visible) {
-  background:var(--ai-soft); color:var(--md-typeset-a-color);
+  background:var(--ai-soft); color:var(--md-accent-fg-color);
+  box-shadow:inset 0 0 0 1px currentColor;
 }
-.atlas-tools p { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; }
-.atlas-tools a { font-size:.76rem; font-weight:650; padding-block:.42rem; }
-.atlas-tools a:first-child { margin-right:auto; }
-@media(max-width:40em) {
-  .md-content__inner:has(.atlas-hero) { margin-top:.4rem; }
-  .atlas-hero { border-radius:.75rem; }
-  .atlas-hero p { font-size:.78rem; line-height:1.65; }
-  .md-typeset .atlas-hero ~ h2 { margin-top:1rem; font-size:1rem; }
-  html .md-typeset .atlas-tracks a {
-    grid-template-columns:2.6rem 1fr .45rem; gap:.1rem .6rem; padding:.62rem .12rem;
-  }
-  .atlas-tracks img { grid-row:1/3; align-self:start; margin-top:.1rem; }
-  .atlas-tracks span { grid-column:2; font-size:.73rem; }
-  .atlas-tracks a::after { grid-column:3; grid-row:1/3; }
-  .atlas-tools p { gap:.2rem .7rem; }
+.md-typeset .atlas-tools p { margin:.24rem 0 0; }
+.atlas-tools a { display:inline-block; padding:.45rem; font-size:.76rem; font-weight:650; }
+@media(max-width:30em) {
+  .md-content__inner:has(.atlas-hero) { margin-block:.65rem; }
+  .md-typeset .atlas-hero p { font-size:.74rem; }
+  .atlas-tracks { --gutter:.56rem; --arm:.56rem; margin-top:1rem; }
+  .atlas-methods { max-width:16rem; }
+  .md-typeset .atlas-tracks a { padding:.52rem .3rem; }
+  .atlas-tracks strong { font-size:.89rem; }
+  .atlas-tracks span { font-size:.71rem; }
+  .atlas-related strong { font-size:.8rem; }
+  .atlas-related span { display:block; margin-left:0; }
+  .md-typeset .atlas-related { margin-top:1rem; }
 }
-@media print { .atlas-hero { print-color-adjust:exact; } }

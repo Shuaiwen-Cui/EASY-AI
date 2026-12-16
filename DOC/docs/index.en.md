@@ -8,30 +8,44 @@ title: Roadmap
 
 <div class="atlas-hero" markdown>
 
-# A visual guide to artificial intelligence
+# AI roadmap { #map }
 
-EASY-AI is an open textbook in English and Chinese. Explore algorithms through interactive diagrams, follow the math and test your ideas in code.
+EASY-AI explains AI through interactive diagrams.
 
 </div>
 
-## Fields of study { #map }
-
 <div class="atlas-tracks" markdown>
 
-[![](static/images/chapters/3.svg) **Machine Learning** <span>Learn patterns from data and test how well they predict new observations.</span>](ROUTES/ml.md)
+<div class="atlas-methods" markdown>
 
-[![](static/images/chapters/7.svg) **Deep Learning** <span>See how neural networks learn features for vision, sequences and generation.</span>](ROUTES/dl.md)
+[**Machine Learning** <span>Learn patterns from data</span>](ROUTES/ml.md)
 
-[![](static/images/chapters/10.svg) **Large Models** <span>Explore pretraining, generation, reasoning and alignment at scale.</span>](ROUTES/lm.md)
+<p class="atlas-relation">One branch</p>
 
-[![](static/images/chapters/11.svg) **Embodied AI** <span>Connect perception, planning and control through feedback.</span>](ROUTES/embodied.md)
+[**Deep Learning** <span>Learn features with deep neural networks</span>](ROUTES/dl.md)
 
-[![](static/images/chapters/12.svg) **Other** <span>Explore rule-based reasoning, AI infrastructure and applications.</span>](ROUTES/other.md)
+</div>
+
+<p class="atlas-relation">Often used in</p>
+
+<div class="atlas-branches" markdown>
+
+[**Large Models** <span>Language understanding and generation</span>](ROUTES/lm.md)
+
+[**Embodied AI** <span>Perception, decisions and action</span>](ROUTES/embodied.md)
+
+</div>
+
+<div class="atlas-related" markdown>
+
+[**Other areas** <span>Reasoning and computing systems</span>](ROUTES/other.md)
+
+</div>
 
 </div>
 
 <div class="atlas-tools" markdown>
 
-[Start with a prediction :material-arrow-right:](BASICS/first-model.md) [Course index](BASICS/index.md) [Glossary](BASICS/terms.md)
+[Course index :material-arrow-right:](BASICS/index.md)
 
 </div>

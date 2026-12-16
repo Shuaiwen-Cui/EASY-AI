@@ -745,9 +745,12 @@
       : ["Roadmap","Machine Learning","Deep Learning","Large Models","Embodied AI","Other"];
     check(tabs.map(a=>a.textContent.trim()).join("|")===expectedTabs.join("|"),"roadmap tabs");
     check(tracks.length===5 && tracks.every((a,i)=>a.href===tabs[i+1]?.href),"subject links match navigation");
-    check(document.querySelector(".atlas-hero").offsetWidth<=970,"roadmap width");
+    check(document.querySelector(".atlas-hero").offsetWidth<=720,"roadmap width");
+    check(tracks.every(a=>a.getBoundingClientRect().bottom<=innerHeight), "field map extends below first screen");
+    check(all(".atlas-methods a").length===2 && all(".atlas-branches a").length===2 &&
+          all(".atlas-related a").length===1, "roadmap relationships");
     check(!document.querySelector(".atlas-chapter, .figure-finder, #python-pack"), "detailed index on roadmap");
-    check(all(".atlas-tools a").length<=3, "too many secondary links on roadmap");
+    check(all(".atlas-tools a").length===1 && document.querySelector(".atlas-tools a").pathname.endsWith("/BASICS/"), "course index shortcut");
   }
   if (document.querySelector(".route-lead")) {
     const slug = location.pathname.split("/").filter(Boolean).pop();
